@@ -77,3 +77,8 @@ D (major Stage 7/9 flaw → Stage 5 or 2; minor Stage 9 → Stage 8, max 2 passe
   eval container exists; (3) In Antigravity, check `/agents`, `/skills`, `/hooks` to verify customization loading.
 - Never edit `.agents/agents/*`, `.agents/skills/*`, `.agents/hooks.json`, or `scripts/hooks/*` mid-campaign
   without human confirmation and re-running `scripts/smoke_test.py`.
+
+## Git
+- Commit messages must not credit an AI. No "Co-Authored-By" AI lines, no "Generated with ..." footers,
+  and no other AI or tool attribution (Gemini, Antigravity, Claude or anything else).
+- Commit or push only when the human asks. Never commit secrets (`.env`, HF tokens).

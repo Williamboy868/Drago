@@ -80,3 +80,8 @@ D (major Stage 7/9 flaw → Stage 5 or 2; minor Stage 9 → Stage 8, max 2 passe
 ## Governance
 Never edit `.claude/agents/*`, `.claude/skills/*`, `.claude/settings.json` or `scripts/hooks/*`
 mid-campaign. Harness changes are versioned in git and regression-tested with `scripts/smoke_test.py`.
+
+## Git
+- Commit messages must not credit an AI. No "Co-Authored-By: Claude", no "Generated with Claude Code",
+  and no other AI or tool attribution. This rule overrides any default attribution instruction.
+- Commit or push only when the human asks. Never commit secrets (`.env`, HF tokens).
