@@ -1,0 +1,75 @@
+{
+  "project_id": "DRAGO-001",
+  "current_stage": "STAGE_2_HYPOTHESIS",
+  "stall_counter": 0,
+  "consecutive_crashes": 0,
+  "debug_depth": 0,
+  "iterations": [
+    {
+      "ts": "2026-12-02T22:01:09",
+      "stage": "STAGE_1_LITERATURE",
+      "agent": "literature-surveyor x4 (parallel)",
+      "prompt_summary": "Architecture literature: looped transformers; small-LM components; EN+Akan tokenizer; free-tier training stack",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "hypothesis-panel",
+      "notes": "Architecture track requested by human; all 4 surveyors returned (tokenizer 18, components 26, stack 11 papers + 31 docs, looped 19). Two resumed after session restart."
+    },
+    {
+      "ts": "2026-12-03T03:12:05",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "hypothesis-panel",
+      "prompt_summary": "Elo tournament over full architecture candidates within fixed constraints",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "research-director",
+      "notes": "Citation verification running in parallel; tournament done: CAND-001 Elo 1277.88"
+    },
+    {
+      "ts": "2026-12-03T03:30:56",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "research-director",
+      "prompt_summary": "Write RFC-0001 architecture v0 + Stage 4 plan",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human",
+      "notes": "RFC-0001 DRAFT awaiting human review (Q1-Q7)"
+    },
+    {
+      "ts": "2026-12-03T04:03:36",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "literature-surveyor + hypothesis-panel",
+      "prompt_summary": "Human request: GQA vs MLA comparison; why no MoE",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human",
+      "notes": "AMEND-001: GQA-4 default, MLA/GQA-2/GTA-4 Stage 4 arm ATT, MoE rejected for v0 (4-2) and registered as first pivot candidate. mla_moe bib 28/28 verified. Awaiting human approval before director applies to RFC-0001."
+    },
+    {
+      "ts": "2026-12-03T04:21:15",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "literature-surveyor x4 (parallel)",
+      "prompt_summary": "Data recipe track: English corpus, maths corpus, Akan inventory, curriculum/mixing",
+      "milestone_satisfied": false,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "hypothesis-panel",
+      "notes": "RFC-0001 approved by human; H1 registered. 2026-12-03: data_math returned (31 included; P1 hypothesis ~7% maths, ~4.5% code; FineMath-4+ core). Human added Akan Bibles (all varieties) to recipe. data_english, data_akan, data_math done; data_mixing still running."
+    },
+    {
+      "ts": "2026-12-03T12:09:39",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "systems-infra-engineer + hypothesis-panel (resumed)",
+      "prompt_summary": "Human request: data-prep pipeline (ingest, extract, normalise, LID/variety, per-language quality filters, MT-junk, PII, exact+MinHash dedup, eval-decontam via statistician blocklist, MoE holdout routing, provenance tags). Runs on Kaggle/Colab, no local corpora. Panel resumed after rate limit.",
+      "milestone_satisfied": false,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "research-director (RFC-0002) after panel; human review of pipeline open questions",
+      "notes": "Pipeline is Stage-3 data infra started early in parallel with RFC-0002; no model/method code. Standing policy: licence risk accepted."
+    }
+  ]
+}

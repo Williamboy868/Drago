@@ -1,0 +1,365 @@
+% Stack/hardware topic refs. All retrieved live 2026-12-02. Docs are @misc with url + retrieval note.
+% Papers: arXiv IDs confirmed through export.arxiv.org API; PaLM also via OpenAlex.
+
+@article{st_anthony2024codesign,
+  title = {The Case for Co-Designing Model Architectures with Hardware},
+  author = {Anthony, Quentin and Hatef, Jacob and Narayanan, Deepak and Biderman, Stella and Bekman, Stas and Yin, Junqi and Shafi, Aamir and Subramoni, Hari and Panda, Dhabaleswar},
+  year = {2024},
+  eprint = {2401.14489},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via arXiv API (export.arxiv.org)}
+}
+
+@article{st_chowdhery2022palm,
+  title = {PaLM: Scaling Language Modeling with Pathways},
+  author = {Chowdhery, Aakanksha and others},
+  year = {2022},
+  doi = {10.48550/arxiv.2204.02311},
+  eprint = {2204.02311},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via OpenAlex W4224308101; methods read via arxiv.org/html/2204.02311 (first 100k chars)}
+}
+
+@article{st_yoo2022fax,
+  title = {Scalable Training of Language Models using JAX pjit and TPUv4},
+  author = {Yoo, Joanna and Perlin, Kuba and Kamalakara, Siddhartha Rao and Ara{\'u}jo, Jo{\~a}o G. M.},
+  year = {2022},
+  eprint = {2204.06514},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via arXiv API}
+}
+
+@article{st_geiping2025huginn,
+  title = {Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach},
+  author = {Geiping, Jonas and McLeish, Sean and Jain, Neel and others},
+  year = {2025},
+  eprint = {2502.05171},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via arXiv API; methods read via arxiv.org/html/2502.05171 (first 100k of 159k chars)}
+}
+
+@article{st_zhu2025ouro,
+  title = {Scaling Latent Reasoning via Looped Language Models},
+  author = {Zhu, Rui-Jie and Wang, Zixuan and Hua, Kai and others},
+  year = {2025},
+  eprint = {2510.25741},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via arXiv API; abstract only (HTML view unavailable)}
+}
+
+@article{st_saunshi2025latent,
+  title = {Reasoning with Latent Thoughts: On the Power of Looped Transformers},
+  author = {Saunshi, Nikunj and Dikkala, Nishanth and Li, Zhiyuan and others},
+  year = {2025},
+  eprint = {2502.17416},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via arXiv API; metadata only, methods not read}
+}
+
+@article{st_bae2025mor,
+  title = {Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation},
+  author = {Bae, Sangmin and Kim, Yujin and Bayat, Reza and others},
+  year = {2025},
+  eprint = {2507.10524},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via arXiv API; metadata only, methods not read}
+}
+
+@article{st_dao2022flashattention,
+  title = {FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness},
+  author = {Dao, Tri and Fu, Daniel Y. and Ermon, Stefano and others},
+  year = {2022},
+  eprint = {2205.14135},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via arXiv API; metadata only}
+}
+
+@article{st_dao2023flashattention2,
+  title = {FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning},
+  author = {Dao, Tri},
+  year = {2023},
+  eprint = {2307.08691},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via arXiv API; metadata only; Turing support taken from the GitHub README, see st_doc_flashattn_readme}
+}
+
+@article{st_chen2016sublinear,
+  title = {Training Deep Nets with Sublinear Memory Cost},
+  author = {Chen, Tianqi and Xu, Bing and Zhang, Chiyuan and Guestrin, Carlos},
+  year = {2016},
+  eprint = {1604.06174},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via arXiv API; metadata only}
+}
+
+@article{st_micikevicius2017mixed,
+  title = {Mixed Precision Training},
+  author = {Micikevicius, Paulius and Narang, Sharan and Alben, Jonah and others},
+  year = {2017},
+  eprint = {1710.03740},
+  archivePrefix = {arXiv},
+  note = {retrieved 2026-12-02 via arXiv API; metadata only (loss-scaling reference)}
+}
+
+% ---------------- Documentation / web sources ----------------
+
+@misc{st_doc_kaggle_cli_kernels,
+  title = {Kaggle CLI documentation: kernels (kaggle kernels push --accelerator)},
+  howpublished = {GitHub Kaggle/kaggle-cli, docs/kernels.md},
+  url = {https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md},
+  year = {2026},
+  note = {retrieved 2026-12-02 via raw.githubusercontent.com; doc states "Accelerators available as of Sep 2026"}
+}
+
+@misc{st_doc_kaggle_notebooks,
+  title = {Kaggle Notebooks Documentation},
+  howpublished = {Kaggle docs; page is JavaScript-rendered, text obtained via r.jina.ai proxy},
+  url = {https://www.kaggle.com/docs/notebooks},
+  year = {2026},
+  note = {retrieved 2026-12-02 (proxy text; direct fetch returned title only)}
+}
+
+@misc{st_doc_kaggle_tpu,
+  title = {Kaggle Tensor Processing Units (TPUs) Documentation},
+  howpublished = {Kaggle docs; text obtained via r.jina.ai proxy; page says it was written for earlier TPU versions that Kaggle no longer supports},
+  url = {https://www.kaggle.com/docs/tpu},
+  year = {2026},
+  note = {retrieved 2026-12-02 (proxy text; STALE for hardware type)}
+}
+
+@misc{st_doc_kaggle_efficient_gpu,
+  title = {Kaggle Efficient GPU Usage Tips Documentation},
+  howpublished = {Kaggle docs; text obtained via r.jina.ai proxy},
+  url = {https://www.kaggle.com/docs/efficient-gpu-usage},
+  year = {2026},
+  note = {retrieved 2026-12-02 (proxy text)}
+}
+
+@misc{st_web_kaggle_qa_accelerators,
+  title = {Different Accelerators in Kaggle (community Q\&A thread)},
+  howpublished = {Kaggle questions-and-answers/408081; community content, not official policy},
+  url = {https://www.kaggle.com/questions-and-answers/408081},
+  year = {2022},
+  note = {retrieved 2026-12-02 via r.jina.ai proxy; low reliability}
+}
+
+@misc{st_doc_colab_faq,
+  title = {Colaboratory Frequently Asked Questions},
+  howpublished = {Google Research},
+  url = {https://research.google.com/colaboratory/faq.html},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_hf_storage_limits,
+  title = {Hugging Face Hub documentation: Storage limits},
+  howpublished = {Hugging Face},
+  url = {https://huggingface.co/docs/hub/storage-limits},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_hf_rate_limits,
+  title = {Hugging Face Hub documentation: Rate limits},
+  howpublished = {Hugging Face},
+  url = {https://huggingface.co/docs/hub/rate-limits},
+  year = {2026},
+  note = {retrieved 2026-12-02; page states tiers as of September 2025}
+}
+
+@misc{st_doc_hf_upload,
+  title = {huggingface\_hub guide: Upload files to the Hub},
+  howpublished = {Hugging Face},
+  url = {https://huggingface.co/docs/huggingface_hub/main/en/guides/upload},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_tpu_v3,
+  title = {Cloud TPU documentation: TPU v3},
+  howpublished = {Google Cloud},
+  url = {https://docs.cloud.google.com/tpu/docs/v3},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_tpu_v5e,
+  title = {Cloud TPU documentation: TPU v5e},
+  howpublished = {Google Cloud},
+  url = {https://docs.cloud.google.com/tpu/docs/v5e},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_tpu_v6e,
+  title = {Cloud TPU documentation: TPU v6e},
+  howpublished = {Google Cloud},
+  url = {https://docs.cloud.google.com/tpu/docs/v6e},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_tpu_sysarch,
+  title = {Cloud TPU documentation: System architecture (TPU VM)},
+  howpublished = {Google Cloud},
+  url = {https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_scalingbook_tpus,
+  title = {How to Scale Your Model, Part 2: All About TPUs},
+  author = {Austin, Jacob and Douglas, Sholto and Frostig, Roy and Levskaya, Anselm and Chen, Charlie and Vikram, Sharad and Lebron, Federico and Choy, Peter and Ramasesh, Vinay and Webson, Albert and Pope, Reiner},
+  howpublished = {Google DeepMind / jax-ml.github.io},
+  url = {https://jax-ml.github.io/scaling-book/tpus/},
+  year = {2025},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_scalingbook_transformers,
+  title = {How to Scale Your Model, Part 4: All the Transformer Math You Need to Know},
+  author = {Austin, Jacob and Douglas, Sholto and Frostig, Roy and Levskaya, Anselm and Chen, Charlie and Vikram, Sharad and Lebron, Federico and Choy, Peter and Ramasesh, Vinay and Webson, Albert and Pope, Reiner},
+  howpublished = {Google DeepMind / jax-ml.github.io},
+  url = {https://jax-ml.github.io/scaling-book/transformers/},
+  year = {2025},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_jax_fori_loop,
+  title = {JAX documentation: jax.lax.fori\_loop},
+  howpublished = {docs.jax.dev},
+  url = {https://docs.jax.dev/en/latest/_autosummary/jax.lax.fori_loop.html},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_jax_scan,
+  title = {JAX documentation: jax.lax.scan},
+  howpublished = {docs.jax.dev},
+  url = {https://docs.jax.dev/en/latest/_autosummary/jax.lax.scan.html},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_jax_checkpoint,
+  title = {JAX documentation: jax.checkpoint (jax.remat)},
+  howpublished = {docs.jax.dev},
+  url = {https://docs.jax.dev/en/latest/_autosummary/jax.checkpoint.html},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_pytorch_xla_repo,
+  title = {pytorch/xla repository README (deprecation notice)},
+  howpublished = {GitHub},
+  url = {https://github.com/pytorch/xla},
+  year = {2026},
+  note = {retrieved 2026-12-02; states repo will be archived on November 15, 2026}
+}
+
+@misc{st_doc_torchtpu_google,
+  title = {TorchTPU: Running PyTorch Natively on TPUs at Google Scale},
+  howpublished = {Google Developers Blog, published April 7, 2026},
+  url = {https://developers.googleblog.com/en/torchtpu-running-pytorch-natively-on-tpus-at-google-scale/},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_torchtpu_docs,
+  title = {Cloud TPU documentation: PyTorch on TPU (TorchTPU)},
+  howpublished = {Google Cloud},
+  url = {https://docs.cloud.google.com/tpu/docs/pytorch-on-tpu},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_flashattn_readme,
+  title = {Dao-AILab/flash-attention README},
+  howpublished = {GitHub},
+  url = {https://github.com/Dao-AILab/flash-attention},
+  year = {2026},
+  note = {retrieved 2026-12-02 via raw.githubusercontent.com}
+}
+
+@misc{st_doc_nvidia_t4,
+  title = {NVIDIA T4 Tensor Core GPU},
+  howpublished = {NVIDIA},
+  url = {https://www.nvidia.com/en-us/data-center/tesla-t4/},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_pytorch_sdpa,
+  title = {PyTorch 2.15 documentation: torch.nn.functional.scaled\_dot\_product\_attention},
+  howpublished = {PyTorch},
+  url = {https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_pytorch_amp,
+  title = {PyTorch 2.15 documentation: Automatic Mixed Precision package (torch.amp)},
+  howpublished = {PyTorch},
+  url = {https://docs.pytorch.org/docs/2.15/amp.html},
+  year = {2026},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_doc_maxtext,
+  title = {AI-Hypercomputer/maxtext README},
+  howpublished = {GitHub},
+  url = {https://github.com/AI-Hypercomputer/maxtext},
+  year = {2026},
+  note = {retrieved 2026-12-02 via raw.githubusercontent.com}
+}
+
+@misc{st_doc_levanter,
+  title = {stanford-crfm/levanter README},
+  howpublished = {GitHub},
+  url = {https://github.com/stanford-crfm/levanter},
+  year = {2026},
+  note = {retrieved 2026-12-02 via raw.githubusercontent.com}
+}
+
+@misc{st_doc_grain,
+  title = {google/grain README},
+  howpublished = {GitHub},
+  url = {https://github.com/google/grain},
+  year = {2026},
+  note = {retrieved 2026-12-02 via raw.githubusercontent.com}
+}
+
+@misc{st_web_gpt2_jax_tpu,
+  title = {Train a GPT2 model with JAX on TPU for free},
+  author = {Wei, Wei},
+  howpublished = {Google Developers Blog, published Aug. 12, 2025},
+  url = {https://developers.googleblog.com/en/train-gpt2-model-with-jax-on-tpu/},
+  year = {2025},
+  note = {retrieved 2026-12-02}
+}
+
+@misc{st_web_devto_tpu_myth,
+  title = {TPU Mythbusting: Cost and Usage},
+  howpublished = {DEV Community (googleai); post date shows "Apr 16" with no year},
+  url = {https://dev.to/googleai/tpu-mythbusting-cost-and-usage-50ch},
+  year = {2025},
+  note = {retrieved 2026-12-02; secondary; quota wording conflicts with other sources}
+}
+
+@misc{st_web_chiaw_two_weeks,
+  title = {two weeks (personal blog: Kaggle TPU v5e-8, JAX, Tunix)},
+  author = {Chiaw, Chloe},
+  howpublished = {personal blog, dated 2026-02-24},
+  url = {https://chloechiaw.github.io/two-weeks},
+  year = {2026},
+  note = {retrieved 2026-12-02; anecdotal user report, low reliability}
+}
+
+@misc{st_web_maborak_kaggle,
+  title = {Kaggle free GPU quota: weekly reset, limits and terms},
+  author = {{Maborak engineering team}},
+  howpublished = {third-party blog, dated 2026-10-29, summarizes Kaggle docs},
+  url = {https://www.maborak.com/blog/kaggle-free-gpu-ai-server},
+  year = {2026},
+  note = {retrieved 2026-12-02; secondary source}
+}

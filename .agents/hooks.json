@@ -1,0 +1,42 @@
+{
+  "drago-lab-governance": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "..\\.venv\\Scripts\\python.exe ..\\scripts\\hooks\\agy_inject_vsa_state.py",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "read_file|write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "..\\.venv\\Scripts\\python.exe ..\\scripts\\hooks\\agy_policy_gate.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "..\\.venv\\Scripts\\python.exe ..\\scripts\\hooks\\agy_log_indexed_cmd.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "..\\.venv\\Scripts\\python.exe ..\\scripts\\hooks\\agy_update_budget_and_trace.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

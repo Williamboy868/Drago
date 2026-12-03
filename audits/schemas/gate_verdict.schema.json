@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gate verdict artifact (signed by a Pod D role, recorded by scripts/lab/sign_gate.py)",
+  "type": "object",
+  "required": ["gate", "hypothesis_id", "verdict", "signed_by", "evidence", "generated_at"],
+  "properties": {
+    "gate": {"type": "string"},
+    "hypothesis_id": {"type": "string"},
+    "verdict": {"enum": ["PASS", "FAIL"]},
+    "signed_by": {"enum": ["evaluation-statistician", "adversarial-auditor", "blind-peer-reviewer"]},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "details": {"type": "object"},
+    "generated_at": {"type": "string"}
+  }
+}

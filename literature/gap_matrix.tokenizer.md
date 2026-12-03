@@ -1,0 +1,20 @@
+# Gap matrix: tokenizer (Stage 1, retrieved 2026-12-02). BPE is FIXED (human decision); matrix reflects BPE variants/settings.
+
+| Dimension | Evidence strength | Open question | Keys |
+|---|---|---|---|
+| Vocab size vs params | Moderate, English-only, 33M-3B non-vocab params. Approach-3 optimum ~37K at Nnv=3B; ~32-43K near compute-optimal at ~0.2-1B | Optimum for ~500M unique (looped: effective vs unique params?) with 2 languages incl. one tiny-data language; extrapolation below 33M | tk_tao2024vocab, tk_schmidt2024compression, tk_ali2024choice |
+| Multilingual scaling of vocab | Moderate: ~3x larger than English-only for 5 European languages (2.6B) | Does the factor hold for 2 languages with 1000:1 data imbalance? | tk_ali2024choice, tk_rust2021good |
+| Input vs output vocab | Weak-moderate | Large output vocab hurts small models; effect with weight tying and looping unknown | tk_huang2025overtok, tk_xue2022byt5 |
+| Byte-level BPE vs char BPE + byte fallback | Weak: NMT evidence for BBPE; ByT5 pure bytes ~4x longer | No LM-scale head-to-head of byte-level BPE vs char BPE+fallback on Latin-extended text (e, open-e, open-o) | tk_wang2020bbpe, tk_xue2022byt5 |
+| Pre-tokenisation (digits, whitespace, code indent) | Moderate (350M-2.4B): digit/space constraints change accuracy substantially; single-digit untested directly | Single-digit vs R2L-3-digit at 500M; code indentation tokens; no controlled study | tk_schmidt2024compression, tk_singh2024digits |
+| Merge allocation for low-resource language | Moderate for fairness metrics (Gini 0.064->0.007), neutral downstream (1-3B) | Needs parallel dev set (FLORES+ Akan?) ; effect on Twi quality at 500M; temperature-sampled corpus (tau=3.3 used) | tk_foroutan2025parity, tk_conneau2020xlmr (not read) |
+| BPE variants (superword, scaffold, dropout) | Moderate-weak: SuperBPE +4.0% over 30 tasks at 8B/200k, English only; Scaffold-BPE small gains at 468M/32K (English); BPE-dropout helps BERT-base in low-resource incl. Kiswahili | None tested at ~500M with 32-48K vocab on a bilingual high/low-resource mix, nor on code/JSON; no seed variance in any | tk_liu2025superbpe, tk_lian2024scaffold, tk_visser2026bpedropout, tk_provilkov2020bpedropout (not read) |
+| Fertility/parity as quality proxy | Moderate: correlates with downstream but not sufficient | Which Twi downstream task validates it; no Twi fertility figure found anywhere | tk_rust2021good, tk_ali2024choice, tk_lundin2025tax, tk_petrov2023unfair |
+| Akan orthography, Unicode | Weak: only descriptive notes: epsilon/open-o, tone unmarked in writing, nasal tilde in one source; special-char errors in crowdsourced data | NFC vs NFD policy; look-alike chars (Latin epsilon U+025B vs Greek U+03B5, open-o U+0254 vs others, curly vs straight apostrophes) -- NO retrieved source; Fante orthography not covered | tk_azunre2021corpus, tk_alabi2019massive |
+| Dialect coverage | Weak: sources are Akuapem (JW, parallel corpus) and Asante (Bible); Fante absent in read sources | Fante text availability and orthographic divergence | tk_azunre2021corpus, tk_azunre2021embed, tk_alabi2019massive |
+| Twi resources | Small: Bible ~0.66M, JW ~1.8M, JW300-Twi ~13.6M tokens (noisy), parallel 25k pairs; Nsanku benchmark | Larger web corpora (MADLAD/FineWeb2/Glot500) Twi size unchecked | tk_alabi2019massive, tk_azunre2021corpus, tk_moore2026nsanku |
+| Special tokens (chat/tool/think/retrieval) | NONE retrieved as design evidence (Llama 3 report partly read, not citable: metadata unverified) | Number of reserved tokens; template security (reserved-token injection papers seen, unread) | (gap) |
+| Tokenizer vs looped transformer | NONE | Any interaction of vocab/embedding share with parameter sharing | (gap) |
+
+## Follow-ups (not done)
+Read: SentencePiece byte_fallback docs, Llama 3 report (re-fetch for verified title/authors; digits), XLM-R sampling alpha, 2509.05425, 2510.09947 (STRR), 2608.26449 (combining marks), 2609.35932 (reserved tokens), FLORES/NLLB Akan coverage, MADLAD-400/Glot500/FineWeb2 Twi sizes, Unicode UAX #15 (standard, not a paper).

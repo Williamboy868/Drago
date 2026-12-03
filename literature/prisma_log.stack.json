@@ -1,0 +1,50 @@
+{
+  "topic": "stack",
+  "agent": "literature-surveyor",
+  "date": "2026-12-02",
+  "criteria": {
+    "inclusion": ["hardware/software constraints for training 0.3-3B LMs on TPU v3/v5e or T4", "looped/recurrent-depth training implementation evidence", "official platform documentation (Kaggle, Colab, Hugging Face, Google Cloud TPU, JAX, PyTorch)"],
+    "exclusion": ["off-topic", "no empirical or official-documentation content", "superseded version", "scale > 30B without small-scale ablations (PaLM kept only for MFU definition/arch choices)", "unreliable aggregator", "not retrievable"]
+  },
+  "searches": [
+    {"id": "S001", "ts": "2026-12-02", "source": "arxiv", "query": "all:\"co-designing model architectures with hardware\"", "hits": 1},
+    {"id": "S002", "ts": "2026-12-02", "source": "openalex", "query": "search=PaLM scaling language modeling with pathways", "hits": 3},
+    {"id": "S003", "ts": "2026-12-02", "source": "arxiv", "query": "all:\"Scalable Training of Language Models using JAX pjit and TPUv4\"", "hits": 1},
+    {"id": "S004", "ts": "2026-12-02", "source": "arxiv", "query": "all:\"Scaling up Test-Time Compute with Latent Reasoning\"", "hits": 1},
+    {"id": "S005", "ts": "2026-12-02", "source": "arxiv", "query": "all:\"Mixture-of-Recursions\"", "hits": 8},
+    {"id": "S006", "ts": "2026-12-02", "source": "arxiv", "query": "all:FlashAttention max_results=10", "hits": 335},
+    {"id": "S007", "ts": "2026-12-02", "source": "arxiv", "query": "all:\"Training Deep Nets with Sublinear Memory Cost\"", "hits": 1},
+    {"id": "S008", "ts": "2026-12-02", "source": "arxiv", "query": "all:\"Mixed Precision Training\" AND au:Micikevicius", "hits": 2},
+    {"id": "S009", "ts": "2026-12-02", "source": "arxiv", "query": "all:\"Reasoning with Latent Thoughts\" AND all:looped", "hits": 1},
+    {"id": "S010", "ts": "2026-12-02", "source": "arxiv", "query": "all:\"Scaling Latent Reasoning via Looped Language Models\"", "hits": 1},
+    {"id": "S011", "ts": "2026-12-02", "source": "arxiv", "query": "all:\"Small-scale proxies for large-scale Transformer training instabilities\"", "hits": null, "note": "request timed out; not retried; not included (stability topic belongs to another track)"},
+    {"id": "S012", "ts": "2026-12-02", "source": "web", "query": "Kaggle notebooks TPU v5e-8 quota hours per week session limit documentation", "hits": 15},
+    {"id": "S013", "ts": "2026-12-02", "source": "web", "query": "Kaggle TPU VM v3-8 free \"20 hours\" week 9 hours session JAX notebook 2026", "hits": 10},
+    {"id": "S014", "ts": "2026-12-02", "source": "web", "query": "Kaggle announces TPU v5e free notebooks JAX Keras Google developers blog", "hits": 16},
+    {"id": "S015", "ts": "2026-12-02", "source": "web", "query": "kaggle-api kernels accelerator TpuV5E8 Tpu1VM TpuV6E8 machine_shape", "hits": 15},
+    {"id": "S016", "ts": "2026-12-02", "source": "web", "query": "TorchTPU PyTorch native TPU support announcement replaces PyTorch/XLA", "hits": 16},
+    {"id": "S017", "ts": "2026-12-02", "source": "web", "query": "Kaggle \"TPU VM v5e-8\" notebooks accelerator Kaggle TPU 2026 JAX Gemma Tunix hackathon", "hits": 17},
+    {"id": "S018", "ts": "2026-12-02", "source": "web", "query": "direct fetches of official docs: Kaggle docs/tpu, docs/notebooks, docs/efficient-gpu-usage (title only, JS-rendered; re-fetched via r.jina.ai proxy), Colab FAQ, HF storage/rate-limits/upload, Google Cloud TPU v3/v5e/v6e/system-architecture, scaling-book, JAX fori_loop/scan/checkpoint, pytorch/xla, TorchTPU, flash-attention README, MaxText, Levanter, Grain, NVIDIA T4, PyTorch SDPA/AMP, kaggle-cli kernels.md", "hits": 30}
+  ],
+  "records": [
+    {"id": "R01", "title": "The Case for Co-Designing Model Architectures with Hardware", "year": 2024, "ids": {"arxiv": "2401.14489"}, "stage": "fulltext", "decision": "include", "reason": "GPU shape rules; TPU gap noted"},
+    {"id": "R02", "title": "PaLM", "year": 2022, "ids": {"arxiv": "2204.02311", "openalex": "W4224308101"}, "stage": "fulltext", "decision": "include", "reason": "MFU definition/TPU arch choices; scale caveat"},
+    {"id": "R03", "title": "Scalable Training of LMs using JAX pjit and TPUv4", "year": 2022, "ids": {"arxiv": "2204.06514"}, "stage": "fulltext", "decision": "include", "reason": "JAX TPU training, v3 vs v4 step times"},
+    {"id": "R04", "title": "Huginn recurrent depth", "year": 2025, "ids": {"arxiv": "2502.05171"}, "stage": "fulltext", "decision": "include", "reason": "randomized + truncated loop recipe"},
+    {"id": "R05", "title": "Ouro looped LMs", "year": 2025, "ids": {"arxiv": "2510.25741"}, "stage": "abstract", "decision": "include", "reason": "metadata only; handed to architecture track"},
+    {"id": "R06", "title": "Reasoning with Latent Thoughts", "year": 2025, "ids": {"arxiv": "2502.17416"}, "stage": "abstract", "decision": "include", "reason": "metadata only; handed off"},
+    {"id": "R07", "title": "Mixture-of-Recursions", "year": 2025, "ids": {"arxiv": "2507.10524"}, "stage": "abstract", "decision": "include", "reason": "metadata only; dynamic depth relevance to XLA"},
+    {"id": "R08", "title": "FlashAttention", "year": 2022, "ids": {"arxiv": "2205.14135"}, "stage": "abstract", "decision": "include", "reason": "attention kernel baseline"},
+    {"id": "R09", "title": "FlashAttention-2", "year": 2023, "ids": {"arxiv": "2307.08691"}, "stage": "abstract", "decision": "include", "reason": "kernel; Turing status from README"},
+    {"id": "R10", "title": "Training Deep Nets with Sublinear Memory Cost", "year": 2016, "ids": {"arxiv": "1604.06174"}, "stage": "abstract", "decision": "include", "reason": "remat reference"},
+    {"id": "R11", "title": "Mixed Precision Training", "year": 2017, "ids": {"arxiv": "1710.03740"}, "stage": "abstract", "decision": "include", "reason": "loss scaling reference"},
+    {"id": "R12", "title": "Mixed-Precision Training for NLP and Speech Recognition with OpenSeq2Seq", "year": 2018, "ids": {"arxiv": "1805.10387"}, "stage": "title", "decision": "exclude", "reason": "off-topic / superseded by R11"},
+    {"id": "R13", "title": "FlashAttention variants (INT8, SVE, RISC-V, FLASH-D, Systolic, FlashMask, etc., 8 records)", "year": 2024, "ids": {}, "stage": "title", "decision": "exclude", "reason": "off-topic (other hardware/variants)"},
+    {"id": "R14", "title": "MoR derivatives (bioMoR, Soft MoR, MoR-MLLM, MoR4Rec)", "year": 2026, "ids": {}, "stage": "title", "decision": "exclude", "reason": "off-topic (vision/genomics/recsys)"},
+    {"id": "R15", "title": "Promptzone TorchTPU summary", "year": 2026, "ids": {}, "stage": "title", "decision": "exclude", "reason": "unreliable aggregator"},
+    {"id": "R16", "title": "Documentation/web sources (30 entries, see raw_refs.stack.bib st_doc_*, st_web_*)", "year": 2026, "ids": {}, "stage": "fulltext", "decision": "include", "reason": "official docs for platform facts; st_web_* flagged low reliability"}
+  ],
+  "counts": {"identified": 128, "duplicates_removed": 0, "screened": 128, "fulltext_assessed": 14, "included": 11, "included_docs_and_web": 31,
+    "note": "identified = sum of search hits reported for paper searches (S001-S010: 1+3+1+1+8+335 etc. truncated to records actually listed) is not meaningful for web searches; identified here counts distinct records examined: 11 included papers + 1 excluded paper + ~8 FlashAttention variants + 4 MoR derivatives + ~31 doc/web sources + ~70 web result links. Approximate."},
+  "verification": "Paper IDs confirmed via live arXiv/OpenAlex APIs 2026-12-02. citation verifier script not run by this agent (report-only run recommended: uv run python scripts/lab/verify_citations.py literature/raw_refs.stack.bib --report-only)."
+}

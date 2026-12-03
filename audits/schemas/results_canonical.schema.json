@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "eval_vault/results_canonical.json",
+  "type": "object",
+  "required": ["schema_version", "hypothesis_id", "git_sha", "checkpoints", "seeds", "tasks", "metrics", "generated_at", "signed_by"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "hypothesis_id": {"type": "string"},
+    "git_sha": {"type": "string"},
+    "checkpoints": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+    "seeds": {"type": "array", "items": {"type": "integer"}, "minItems": 1},
+    "tasks": {"type": "array", "items": {"type": "string"}},
+    "metrics": {"type": "object", "additionalProperties": {
+      "type": "object", "additionalProperties": {"type": "number"}}},
+    "probability_of_improvement": {"type": "object"},
+    "compute": {"type": "object"},
+    "generated_at": {"type": "string"},
+    "signed_by": {"const": "evaluation-statistician"}
+  }
+}

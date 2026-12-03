@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""SessionStart hook: re-inject the lab's verification state into context (anti-amnesia anchor).
+
+Whatever this prints to stdout is added to the session context by Claude Code.
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+
+def main() -> None:
+    try:
+        payload = json.load(sys.stdin)
+    except Exception:
+        payload = {}
+    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or ".")
+    vsa_path = root / "state/verification_state.yaml"
+    prog_path = root / "state/progress_ledger.json"
+    lines = ["# LAB STATE ANCHOR (auto-injected from state/; the files on disk are canonical)"]
+    try:
+        import yaml  # type: ignore
+        vsa = yaml.safe_load(vsa_path.read_text(encoding="utf-8")) or {}
+        b = vsa.get("budget", {})
+        lines.append(f"project={vsa.get('project_id')} stage={vsa.get('current_stage')} "
+                     f"integrity_mode={vsa.get('integrity_mode')} stall_counter={vsa.get('stall_counter')}")
+        lines.append(f"budget: tokens ${b.get('token_usd_spent')}/{b.get('token_usd_cap')}  "
+                     f"gpu_h {b.get('gpu_hours_spent')}/{b.get('gpu_hours_cap')}")
+        for h in vsa.get("active_hypotheses") or []:
+            gates = h.get("must_work_gates") or {}
+            passed = [g for g, v in gates.items() if (v or {}).get("status") == "PASS"]
+            pending = [g for g, v in gates.items() if (v or {}).get("status") != "PASS"]
+            lines.append(f"{h.get('id')} [{h.get('status')}] rfc={h.get('rfc_path')} "
+                         f"PASS={len(passed)} next_gate={pending[0] if pending else 'none'}")
+        fh = vsa.get("failed_hypotheses") or []
+        lines.append(f"failed_hypotheses: {len(fh)} (never repeat them)")
+    except Exception as e:  # fall back to raw text
+        if vsa_path.exists():
+            lines.append(vsa_path.read_text(encoding="utf-8")[:1500])
+        else:
+            lines.append(f"state/verification_state.yaml missing ({e})")
+    try:
+        prog = json.loads(prog_path.read_text(encoding="utf-8"))
+        it = prog.get("iterations") or []
+        if it:
+            last = it[-1]
+            lines.append(f"last iteration: {last.get('ts')} {last.get('agent')} -> next {last.get('next_agent')}")
+    except Exception:
+        pass
+    lines.append("Rules: read state/ files before acting; obey CLAUDE.md invariants; use /lab-status, /lab-cycle.")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()

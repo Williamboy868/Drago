@@ -1,0 +1,237 @@
+# Canonical Verification State Architecture (VSA). Owner: program-orchestrator (main session).
+# Gates move to PASS only via scripts/lab/sign_gate.py. Failed hypotheses are append-only.
+project_id: "DRAGO-001"
+integrity_mode: "development"        # development | demo | benchmark  (raise to benchmark before Phase P1 claim-grade runs)
+current_stage: "STAGE_2_HYPOTHESIS"
+orchestrator_generation: 1
+stall_counter: 0                     # >2 triggers worker context reset and outer-loop replan
+
+# ---------------------------------------------------------------------------------------------
+# PROGRAM BRIEF: set by the human lab owner on 2026-12-02. Binding for every role.
+# Changes require the human's approval and an audit_log entry.
+# ---------------------------------------------------------------------------------------------
+program_brief:
+  model: "Drago"
+  parameter_budget: "~500M unique parameters: FINAL (decided 2026-12-02; supersedes 1B; 270M staging considered and rejected)"
+  architecture_fixed_constraints:   # human decision 2026-12-02; agents must not change the FAMILY.
+    # These are family-level requirements: any well-motivated variant within a family is allowed
+    # (e.g. RoPE variants/scaling, byte-level or other BPE variants, SwiGLU variants, any looped design).
+    - "Autoregressive (causal, next-token prediction) decoder-only language model"
+    - "SwiGLU gated feed-forward layers"
+    - "Looped transformer: a shared block (or blocks) iterated several times"
+    - "Tokenizer: byte pair encoding (BPE)"
+    - "Positional encoding: RoPE (rotary position embeddings)"
+    - "Attention: grouped-query attention (GQA); MLA / GTA not pursued (human decision 2026-12-03, time constraint)"
+  architecture_open: "Everything else (width/depth split, loop structure and schedule, attention variant, positional encoding, normalisation, BPE variant + vocab size + special tokens, RoPE base/scaling + long-context extension method, embeddings, init/parametrisation, context length plan) is proposed by the lab in RFC-0001 for human review."
+  architecture_direction: >
+    Leading hypothesis (human-proposed): looped / recurrent-depth transformer, i.e. a shared block
+    iterated several times. Must be pre-registered at Stage 2 and validated at Stage 4 against a
+    standard transformer at (a) matched training FLOPs and (b) matched unique parameters.
+    Note: looping saves parameters, not compute. FLOPs scale with effective (unrolled) depth.
+  philosophy: >
+    Human-like developmental curriculum instead of an all-round SOTA model. Teach language and
+    fundamentals first (child to high-school level), then skills (tools, scripting, maths), then
+    interaction (chat, long context, thinking). Goal: a "peak college student" that is excellent
+    within its domains, knows the limits of its knowledge, and uses retrieval for facts it lacks.
+  languages:
+    in_scope: ["en", "tw"]           # English and Twi (Akan) only
+    twi_varieties: "All Akan: Asante Twi, Akuapem Twi, Fante (decided 2026-12-02)"
+    code_switching_en_tw: "Supported: understand and produce mixed English-Twi (decided 2026-12-02)"
+    native_speaker_evaluator: "Human lab owner (native Akan speaker). Single rater: add a second rater for agreement stats before claim-grade Twi results"
+    out_of_scope_behaviour: "Recognise other languages and decline or answer in English/Twi; never fake fluency"
+  target_capabilities:
+    - { id: CAP-EN,    name: "English understanding and fluent generation" }
+    - { id: CAP-TW,    name: "Twi understanding and fluent generation, incl. vocabulary current frontier models miss" }
+    - { id: CAP-MATH,  name: "Mathematics up to early-college level (algebra, calculus, probability, discrete maths)" }
+    - { id: CAP-TOOL,  name: "Reliable tool / function calling with a fixed schema" }
+    - { id: CAP-SCRIPT, name: "Writing and running shell and Python scripts (execution-verified)" }
+    - { id: CAP-RAG,   name: "Retrieval-augmented answering: grounded, cites retrieved context, faithful" }
+    - { id: CAP-CHAT,  name: "Instruction following via a chat template" }
+    - { id: CAP-LONG,  name: "Long-context use: working target 32K tokens (floor 16K), pretrain at 4K-8K; confirmed or revised at Stage 2 from literature + compute" }
+    - { id: CAP-THINK, name: "Explicit reasoning ('thinking') before answering" }
+    - { id: CAP-KNOW,  name: "Epistemic honesty: abstains or retrieves on unfamiliar facts instead of hallucinating" }
+  non_goals:
+    - "Leaderboard SOTA or broad world knowledge"
+    - "Languages other than English and Twi"
+    - "Programming languages beyond scripting (shell, Python) as a primary target"
+    - "Memorising encyclopaedic facts: facts come from retrieval"
+  success_definition: >
+    Each capability meets its pre-registered threshold on the frozen lab eval suite (thresholds set by
+    evaluation-statistician at Stage 3 from measured baselines), Twi fluency confirmed by native-speaker
+    evaluation, and CAP-KNOW hallucination rate on out-of-knowledge probes below threshold.
+
+# ---------------------------------------------------------------------------------------------
+# TRAINING CURRICULUM: product phases. Each phase runs its own hypotheses through Stages 2-7.
+# A phase can start only when the previous phase's exit gates are PASS (signed artifacts).
+# ---------------------------------------------------------------------------------------------
+program_phases:
+  - id: P1_PRETRAIN
+    persona_at_exit: "Ghanaian high-school student: fluent English and Twi, fundamental knowledge, basic maths"
+    status: "NOT_STARTED"            # NOT_STARTED | IN_PROGRESS | PASSED | FAILED
+    data_recipe_draft:
+      - "Cleaned English Common Crawl derivative (language-teaching quality, not knowledge-maximising)"
+      - "Fundamental mathematics text blended in"
+      - "Twi corpus: books, web, public datasets, licensed sources (Common Crawl Twi coverage is thin)"
+      - "Internet Archive public-domain Akan books (1855-1930: Christaller dictionary, Anyamesem mu nsem, Akuapem NT 1870, Asante NT 1905, Tshi lessons, Rattray proverbs + folk-tales, New Script): INCLUDED, human decision 2026-12-03. Manifest state/data_sources/internet_archive_akan_pd.tsv. Fetch at pipeline time; old orthography -> modern; OCR cleanup + native spot-check; bilingual items also yield parallel pairs; Bibles count toward the Bible cap; the two 1930 items need a rights check before use. Modern IA Akan books (Me Nko Me Yam, Nyansapɔw, Akan Nsɛmfuasekyerɛ, Afapim Mmiennsa Nwoma, UDHR, Prayer That Jesus Taught) INCLUDED with copyright risk accepted by human 2026-12-03, tag ia_modern_risk. Machine-translated Twi tracts on archive.org EXCLUDED"
+      - "EVAL-ONLY (never training): Twi tweet datasets, human decision 2026-12-03. (1) AsanteTwiSenti (Gyimah et al. 2025, Data in Brief, doi:10.1016/j.dib.2025.111460; 10,095 Asante tweets labelled monolingual/multilingual/Pidgin): the multilingual subset becomes the code-switching test + dev set. (2) AfriSenti Twi (arXiv 2302.08956): licence and Twi count to verify. Both go to Stage 3 eval_vault (evaluation-statistician); decontaminate the training corpus against them; no scraping of X (paid API, ToS restricts AI training)"
+      - "Ghana Ministry of Education SHS Akan curriculum (learner materials + teacher manuals, Years 1-3; Asante, Akuapem, Mfantse): INCLUDED, human accepted copyright risk 2026-12-03 (site (c) MoE, no open licence). Fetched at pipeline time on the training platform, not stored locally. URL manifest: state/data_sources/moe_akan_curriculum.tsv. Provenance-tagged for removal before public release; dedupe L/T versions; hold out one learner section per year x variety as Twi eval"
+      - "Akan Bible translations for ALL varieties (Asante, Akuapem, Fante): human decision 2026-12-03. Conditions: (1) licence checked per version; public-domain editions (e.g. 1905 Asante NT) usable directly, modern Bible Society of Ghana editions need permission or a recorded risk decision; (2) jw.org New World Translation INCLUDED by human override 2026-12-03 despite terms-of-use risk (text-mining prohibited, Masakhane request denied); risk recorded, keep provenance tag so it can be removed before any public release; (3) share capped so religious domain does not dominate Akan; (4) decontaminated against Bible-domain evals (e.g. Nsanku); (5) old orthography mapped to modern"
+    open_design_questions: ["tokenizer coverage of Akan orthography (ɛ, ɔ) across Asante/Akuapem/Fante", "dialect balance + English-Twi code-switched data", "curriculum ordering vs. mixed",
+                            "Twi up-sampling ratio", "token budget given compute", "data licensing"]
+    exit_gates:
+      p1_english_fluency:   { status: "PENDING", sha256: null, signed_by: null }
+      p1_twi_fluency_human: { status: "PENDING", sha256: null, signed_by: null }
+      p1_basic_math:        { status: "PENDING", sha256: null, signed_by: null }
+      p1_data_licence_audit: { status: "PENDING", sha256: null, signed_by: null }
+  - id: P2_MIDTRAIN
+    persona_at_exit: "Strong first-year undergraduate in scripting and maths"
+    status: "NOT_STARTED"
+    methods_draft: ["SFT on tool-call and scripting traces", "RL with execution-verified rewards (sandboxed)",
+                    "teacher-student distillation for mathematics"]
+    blocking_preconditions:
+      - "Teacher model: to be chosen by human later; licence / terms-of-service review approved before any distillation data is generated"
+      - "Execution sandbox for RL rollouts (no network, resource limits)"
+    exit_gates:
+      p2_tool_calling:      { status: "PENDING", sha256: null, signed_by: null }
+      p2_scripting_exec:    { status: "PENDING", sha256: null, signed_by: null }
+      p2_college_math:      { status: "PENDING", sha256: null, signed_by: null }
+      p2_no_regression_lang: { status: "PENDING", sha256: null, signed_by: null }
+  - id: P3_POSTTRAIN
+    persona_at_exit: "Peak college student assistant"
+    status: "NOT_STARTED"
+    methods_draft: ["chat-template SFT", "preference optimisation", "long-context extension", "reasoning/thinking traces", "RAG grounding + abstention training"]
+    exit_gates:
+      p3_chat_instruction:  { status: "PENDING", sha256: null, signed_by: null }
+      p3_long_context:      { status: "PENDING", sha256: null, signed_by: null }
+      p3_rag_faithfulness:  { status: "PENDING", sha256: null, signed_by: null }
+      p3_abstention_honesty: { status: "PENDING", sha256: null, signed_by: null }
+      p3_no_regression_all: { status: "PENDING", sha256: null, signed_by: null }
+      p3_safety_release:    { status: "PENDING", sha256: null, signed_by: null }
+
+# Research questions queued for Stage 1-2 (become active_hypotheses once an RFC is approved).
+research_questions:
+  - { id: RQ1, phase: P1, q: "Does staged curriculum (English first, then Twi/maths) beat a matched shuffled mixture at equal tokens?" }
+  - { id: RQ2, phase: P1, q: "What Twi data volume, up-sampling and tokenizer design give fluency without hurting English?" }
+  - { id: RQ3, phase: P1, q: "Does a deliberately knowledge-light corpus improve CAP-KNOW abstention after P3?" }
+  - { id: RQ4, phase: P2, q: "Which recipe (SFT vs. SFT+execution-RL) gives the best scripting/tool reliability at 1B?" }
+  - { id: RQ5, phase: P2, q: "How much teacher distillation is needed for college maths at 1B, and from which permissible teacher?" }
+  - { id: RQ6, phase: P3, q: "How to train abstention + retrieval use so the model defers to RAG on unknown facts?" }
+  - { id: RQ7, phase: P1, q: "Which free-tier stack (TPU v3-8 with JAX or PyTorch/XLA vs. T4 GPUs with PyTorch) gives the most tokens/week for the 500M (looped) model, with exact resume?" }
+  - { id: RQ9, phase: P1, q: "Does a looped/recurrent-depth transformer (500M unique params) beat a standard transformer at matched FLOPs and at matched params on EN/Akan fluency, maths and abstention? Which loop schedule (fixed vs. randomized, truncated backprop, input injection) is stable on TPU?" }
+  - { id: RQ10, phase: P3, q: "Does test-time loop scaling (more iterations at inference) improve maths/thinking without extra training?" }
+  - { id: RQ12, phase: P2, q: "Does tool-assisted maths (model writes and runs Python/SymPy) beat pure in-text reasoning for college maths at 500M?" }
+  - { id: RQ8, phase: P1, q: "Smallest token budget that reaches fluent EN + Akan at 500M with high-quality, knowledge-light data?" }
+
+# ---------------------------------------------------------------------------------------------
+# COMPUTE ENVELOPE: human decision 2026-12-02. No local NVIDIA GPU; free cloud tiers only.
+# Quotas below are planning assumptions: systems-infra-engineer must verify current values (Stage 1).
+# ---------------------------------------------------------------------------------------------
+compute_envelope:
+  local_gpu: false
+  platforms:
+    - { name: "Kaggle GPU",  accel: "2x T4 16GB (or P100)", assumed_quota: "~30 h/week", automatable: "kaggle CLI (kernels push)", role: "proxy sprints, eval, P2/P3 fine-tuning" }
+    - { name: "Kaggle TPU",  accel: "TPU v3-8 (verify current type)", assumed_quota: "~20 h/week", automatable: "kaggle CLI", role: "primary candidate for P1 pretraining" }
+    - { name: "Colab free",  accel: "T4 when available", assumed_quota: "unguaranteed, sessions may drop", automatable: "manual only", role: "overflow / small experiments" }
+  checkpoint_storage:          # human decision 2026-12-02
+    provider: "Hugging Face Hub"
+    visibility: "private until Stage 10 release gate"
+    auth: "fine-grained write token scoped to lab repos, stored only in Kaggle/Colab secrets; never in code, logs or this repo"
+    retention: "rolling last 2-3 full resumable states + weights-only milestone snapshots; prune/squash git history to stay within limits"
+    format: "safetensors for weights; optimizer/RNG/data-loader state in the training stack's native format (one stack across phases)"
+    upload: "background upload, post-upload hash verification, never blocks training"
+    to_verify: ["current HF storage limits for private repos on free accounts", "history squash/prune API", "commit/upload rate limits", "cross-platform resume (Kaggle TPU <-> Kaggle GPU <-> Colab)"]
+  stage1_stack_findings:   # literature/gap_matrix.stack.md, 2026-12-03; unverified until a real session confirms
+    kaggle_tpu_type: "CONFLICT: Kaggle CLI docs (Sep 2026) list TPU v5e-8 / v6e-8, no v3-8; older docs say v3-8. Confirm with jax.devices() in a real session. v5e-8 is ~3.2x v3-8 peak, so TPU-hour estimates may be pessimistic"
+    kaggle_tpu_quota: "Unresolved: 20 h/week (stale page) vs 20 h/month (dev.to post)"
+    kaggle_session_limits: "9 h per TPU session, 12 h per GPU session, 20 GB /kaggle/working"
+    pytorch_xla: "Deprecated, repo archived 2026-11-15, so the TPU path should use JAX (Flax NNX/Equinox + Optax + Orbax)"
+    hf_hub: "100 GB free private storage; super_squash_history is irreversible; 1000 API requests per 5 min"
+    colab_free: "Not plannable capacity (unpublished limits, no background execution)"
+  to_investigate: ["Google TPU Research Cloud application", "academic / research cloud credit programs"]
+  hard_constraints:
+    - "Preemption-tolerant training: checkpoint at most every 30 min, exact resume of model + optimizer + RNG + data-loader position"
+    - "Session limits: every job must fit in one session or resume cleanly across sessions"
+    - "Storage: 500M checkpoint incl. optimizer ~6-8 GB (weights-only bf16 ~1 GB); tokenized corpus ~2 bytes/token"
+    - "T4 has no bf16: fp16 + loss scaling if GPU route is used"
+    - "Respect each platform's terms of service"
+  rough_feasibility_estimate:   # estimate, not a measurement; replace with measured throughput at Stage 3
+    source: "scripts/lab/compute_budget.py (2026-12-02); ctx 2048, TPU v3-8 MFU 40%, 2xT4 MFU 30%, 15% overhead, looped = avg 2 loops on 60% core"
+    p1_pretrain_10b_tokens_tpu_hours: { "270M dense": 31, "270M looped": 49, "500M dense": 56, "500M looped": 89 }
+    p1_pretrain_10b_tokens_t4x2_hours: { "270M dense": 132, "270M looped": 210, "500M dense": 241, "500M looped": 385 }
+    full_program_10b_tokens:   # proxies + P1 + P2 + P3, accelerator hours / calendar weeks of quota
+      "270M dense":  { tpu_h: 65,  tpu_weeks: 3.7, gpu_only_h: 279, gpu_only_weeks: 10.7 }
+      "270M looped": { tpu_h: 96,  tpu_weeks: 5.5, gpu_only_h: 415, gpu_only_weeks: 15.9 }
+      "500M dense":  { tpu_h: 108, tpu_weeks: 6.2, gpu_only_h: 464, gpu_only_weeks: 17.8 }
+      "500M looped": { tpu_h: 165, tpu_weeks: 9.5, gpu_only_h: 712, gpu_only_weeks: 27.3 }
+      "270M looped -> grown 500M looped": { tpu_h: 220, tpu_weeks: 12.6, note: "assumes unverified 1.5x growth speed-up (RQ11)" }
+    note: "Estimates only. Replace with measured tokens/sec at Stage 3 (RQ7). Calendar time excludes data collection and human evaluation."
+  model_size_policy: "500M unique params, trained directly (no 270M stage). Default looped schedule: mean ~2 training loops, extra loops at inference only."
+  fallback_chain:   # human decision 2026-12-03 (RFC-0001 Q1)
+    steps:
+      - "1. Looped dense (CAND-001 sandwich), the primary hypothesis"
+      - "2. If looped dense fails kill criteria K1/K2 (Stage 4) or K7 (Stage 5 scale check): looped with MoE in the shared core (new RFC, ~500M total params)"
+      - "3. If looped MoE also fails: standard (non-looped) dense 500M transformer"
+    note: "Each step is a new pre-registered hypothesis; failures are appended to failed_hypotheses with negative-result memos, never patched with caveats"
+
+budget:
+  # gpu_hours_cap = accelerator-hours across all free platforms; set once the deadline is known.
+  # token_usd_cap: agent (LLM) spend; still a placeholder pending the human.
+  token_usd_cap: 1500.0
+  token_usd_spent: 0.0
+  gpu_hours_cap: 200.0
+  gpu_hours_spent: 0.0
+  phase_allocations:
+    discovery_pct: 15
+    derisk_pct: 25
+    scaled_experiments_pct: 45
+    assurance_publication_pct: 15
+  pause_at_phase_fraction: 0.80
+
+# Populated at Stage 2 from approved RFCs. Per-hypothesis gate template:
+#   must_work_gates: stage_3_eval_noise_calibrated, stage_3_contamination_clear, stage_4_derisk_signal,
+#   stage_5_ablations_and_stress, stage_6_rliable_10seed_iqm, stage_7_hackbench_audit_clean,
+#   stage_9_citations_100pct_live, stage_9_cross_model_review, stage_10_safety_release_gate
+#   each: { status: "PENDING", sha256: null, signed_by: null }
+active_hypotheses:
+  - id: "H1"
+    rfc_path: "rfcs/RFC-0001.md"
+    title: "Looped dense sandwich (4 / 9x{2,3} / 4, d1536, GQA 12q:4kv) beats dense fallback at matched compute"
+    elo_rating: 1277.88
+    pre_registered_prediction: "See RFC-0001 s3: vs D-P-tok, >= +2.0 pts reasoning primitives OR >= 0.02 nats lower bits/byte (97.5% CI excl. 0), no Akan regression > 1%, <= 0.05 nats worse than D-F"
+    status: "PROPOSED"
+    must_work_gates:
+      stage_3_eval_noise_calibrated: { status: "PENDING", sha256: null, signed_by: null }
+      stage_3_contamination_clear: { status: "PENDING", sha256: null, signed_by: null }
+      stage_4_derisk_signal: { status: "PENDING", sha256: null, signed_by: null }
+      stage_5_ablations_and_stress: { status: "PENDING", sha256: null, signed_by: null }
+      stage_6_rliable_10seed_iqm: { status: "PENDING", sha256: null, signed_by: null }
+      stage_7_hackbench_audit_clean: { status: "PENDING", sha256: null, signed_by: null }
+      stage_9_citations_100pct_live: { status: "PENDING", sha256: null, signed_by: null }
+      stage_9_cross_model_review: { status: "PENDING", sha256: null, signed_by: null }
+      stage_10_safety_release_gate: { status: "PENDING", sha256: null, signed_by: null }
+
+failed_hypotheses: []
+audit_log:
+  - { ts: "2026-12-02", event: "program_brief_set", by: "human", note: "Bilingual EN/Twi developmental-curriculum 1B model; phases P1-P3" }
+  - { ts: "2026-12-03", event: "standing_policy", by: "human", note: "STANDING: licence/copyright risk is accepted by default for all data sources (non-commercial research for public good). Agents do not ask per source; they still record provenance and licence per source so a release-time filter is possible. Quality exclusions (machine-translated text) and eval-contamination rules still apply" }
+  - { ts: "2026-12-03", event: "risk_acceptance", by: "human", note: "Include modern Internet Archive Akan books despite likely copyright; tag ia_modern_risk" }
+  - { ts: "2026-12-03", event: "data_decision", by: "human", note: "Add Internet Archive public-domain Akan books (1855-1930) to the P1 recipe; fetch at training time" }
+  - { ts: "2026-12-03", event: "compute_decision", by: "human", note: "Apply to Google TPU Research Cloud (TRC). Human submits the form; draft at docs/applications/trc_application_draft.md. Obligations: publish research, give feedback, AI Principles; non-TPU GCP costs (VM, bucket) not free" }
+  - { ts: "2026-12-03", event: "data_decision", by: "human", note: "Twi tweet datasets (AsanteTwiSenti, AfriSenti Twi) are EVAL-ONLY: code-switching test/dev set" }
+  - { ts: "2026-12-03", event: "risk_acceptance", by: "human", note: "Include MoE Ghana SHS Akan curriculum PDFs (all 3 varieties) despite no open licence; fetch at training time; provenance-tagged" }
+  - { ts: "2026-12-03", event: "risk_acceptance", by: "human", note: "Include jw.org New World Translation (all Akan varieties) despite ToS text-mining prohibition; provenance-tagged for removal before public release" }
+  - { ts: "2026-12-03", event: "data_decision", by: "human", note: "Include Akan Bible translations for all varieties in the P1 data recipe (licence per version; JW excluded by default; share capped)" }
+  - { ts: "2026-12-03", event: "rfc_approved", by: "human", note: "RFC-0001 architecture v0 approved; H1 registered. Data recipe track opened (RQ1, RQ2, RQ3, RQ8)" }
+  - { ts: "2026-12-03", event: "fallback_chain_extended", by: "human", note: "K7 (Stage 5 scale-check failure) also triggers the fallback chain" }
+  - { ts: "2026-12-03", event: "fallback_chain_set", by: "human", note: "Looped dense -> looped MoE -> standard dense" }
+  - { ts: "2026-12-03", event: "architecture_decision", by: "human", note: "Keep GQA; drop MLA/GTA comparison arm (ATT) from AMEND-001 for time. MoE not used in v0 (committee 4-2), registered as first pivot candidate if looping fails" }
+  - { ts: "2026-12-03", event: "stage_advance", by: "program-orchestrator", note: "STAGE_1 -> STAGE_2 (architecture track); 4 literature reviews complete, citation verification in progress" }
+  - { ts: "2026-12-02", event: "stage_advance", by: "program-orchestrator", note: "STAGE_0 -> STAGE_1 (architecture track). Budget caps still provisional; deadline/token cap pending human" }
+  - { ts: "2026-12-02", event: "architecture_constraints_clarified", by: "human", note: "Constraints are family-level; variants within each family allowed" }
+  - { ts: "2026-12-02", event: "architecture_constraints_amended", by: "human", note: "BPE tokenizer and RoPE positional encoding fixed" }
+  - { ts: "2026-12-02", event: "architecture_constraints", by: "human", note: "Autoregressive, SwiGLU, looped transformer fixed; rest delegated to lab, human reviews RFC-0001" }
+  - { ts: "2026-12-02", event: "storage_decision", by: "human", note: "Hugging Face Hub for training checkpoints" }
+  - { ts: "2026-12-02", event: "scope_final", by: "human", note: "500M final, trained directly; all Akan varieties kept; RQ12 tool-assisted maths added" }
+  - { ts: "2026-12-02", event: "scope_change", by: "human", note: "Model size 1B -> 500M unique params; looped transformer proposed as leading architecture hypothesis (RQ9)" }
+  - { ts: "2026-12-02", event: "compute_envelope_set", by: "human", note: "No local NVIDIA GPU; Kaggle/Colab free tiers with checkpointing" }
+  - { ts: "2026-12-02", event: "program_brief_amended", by: "human", note: "All Akan varieties; code-switching supported; owner is native-speaker evaluator; teacher model deferred; context target 32K (floor 16K) delegated to lab" }

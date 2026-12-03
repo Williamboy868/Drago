@@ -1,0 +1,15 @@
+# Gap matrix: stack/hardware track (RQ7), retrieved 2026-12-02
+
+| Design dimension | Evidence strength | Open question / gap | Keys |
+|---|---|---|---|
+| Kaggle TPU hardware type | Conflicting. Official Sep 2026 CLI list: TpuV5E8, TpuV6E8, no v3-8. Notebook docs (proxy text) still say v3-8; TPU doc says it is stale | Which TPU a free account actually gets; free access to v6e unknown. Resolve by running jax.devices() in a session | st_doc_kaggle_cli_kernels, st_doc_kaggle_notebooks, st_doc_kaggle_tpu, st_web_chiaw_two_weeks, st_web_gpt2_jax_tpu |
+| Kaggle quotas/session | Medium. GPU 30 h/week "or higher"; TPU 20 h/week (stale page); sessions 12 h GPU, 9 h TPU; 20 GB /kaggle/working; idle 20 vs 60 min conflict | Current TPU weekly quota; whether idle time counts | st_doc_kaggle_notebooks, st_doc_kaggle_efficient_gpu, st_doc_kaggle_tpu, st_web_devto_tpu_myth |
+| Colab free | Low (by design) | Limits unpublished, accelerator varies, 12 h max; unusable as planned capacity | st_doc_colab_faq |
+| HF Hub storage/resume | Good for storage (100 GB private free; super_squash_history) | Per-commit rate limits undocumented; Xet dedup vs quota accounting; Orbax/Grain exact-resume not confirmed | st_doc_hf_storage_limits, st_doc_hf_rate_limits, st_doc_hf_upload |
+| TPU framework | Medium. PyTorch/XLA deprecated (archive 2026-11-15); TorchTPU targets v6e/TPU7x, v3/v5e unknown. JAX stack documented | No measured MFU for 500M model on Kaggle TPU; Levanter vs custom loop untested | st_doc_pytorch_xla_repo, st_doc_torchtpu_google, st_doc_torchtpu_docs, st_doc_maxtext, st_doc_levanter, st_doc_grain, st_yoo2022fax |
+| TPU memory/precision | Good (specs official). bf16 native, MXU accumulate fp32; v5e 16 GiB/chip, v3 32 GiB/chip | 500M+Adam fit is derived arithmetic, verify at Stage 3 | st_doc_tpu_v3, st_doc_tpu_v5e, st_doc_tpu_v6e, st_doc_tpu_sysarch, st_doc_scalingbook_tpus |
+| T4 path | Good. 16 GB, fp16 only, FA2 not on Turing (third-party Turing repo), GradScaler needed | FA-Turing quality; SDPA mem-efficient on sm75 untested; 2xT4 interconnect unverified | st_doc_nvidia_t4, st_doc_flashattn_readme, st_doc_pytorch_amp, st_doc_pytorch_sdpa, st_micikevicius2017mixed |
+| Looped model on XLA | Medium (docs + Huginn recipe). static fori_loop = scan, differentiable; dynamic = while_loop, no reverse-mode; scan compile time constant | No paper found on looped/recurrent-depth LMs trained on TPU/XLA; randomized loop counts need static buckets (inference, untested) | st_doc_jax_fori_loop, st_doc_jax_scan, st_doc_jax_checkpoint, st_geiping2025huginn, st_bae2025mor, st_zhu2025ouro |
+| Remat | Good for method; no small-model TPU numbers | Cost 6N->8N tokens with block remat; truncated BPTT as alternative | st_doc_scalingbook_transformers, st_chen2016sublinear, st_doc_jax_checkpoint |
+| Shape/dims | GPU: multiples of 64, vocab padded to 64 (GPU only). TPU: multiples of 128 (256 on v6e) | No TPU-specific head-dim study at 500M; head dim 128 plausible (inference) | st_anthony2024codesign, st_doc_scalingbook_tpus, st_chowdhery2022palm |
+| Achievable MFU | None for target setup | PaLM 46.2% at 540B on v4 only | st_chowdhery2022palm |

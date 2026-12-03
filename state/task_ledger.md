@@ -1,0 +1,123 @@
+# Task Ledger (Outer Loop). Owner: program-orchestrator
+
+Updated only after a verified stage completion, a human decision, or a stall reset.
+
+## Mandate
+Drago: a ~500M-parameter **English + Twi** model trained with a human-like developmental curriculum
+(P1 pretrain → P2 mid-train → P3 post-train). It is not a leaderboard model. It should excel at
+scripting (shell/Python), tool calls, RAG and college-level maths, and know the limits of its knowledge.
+The canonical spec is `program_brief` + `program_phases` in `state/verification_state.yaml`.
+No architecture commitments before Stage 2 produces an approved RFC.
+
+## Verified Facts (human decisions, 2026-12-02)
+- Languages: English and Twi only. Other languages are out of scope.
+- P1 pretraining: cleaned English Common Crawl derivative + fundamental maths, with Twi from books,
+  web and datasets, because Common Crawl Twi coverage is thin. The aim is language competence, not knowledge volume.
+- P1 exit persona: "Ghanaian high-school student" (fluent EN/Twi, fundamentals).
+- P2 mid-training: SFT + RL (+ other techniques) for tool calls and shell/Python scripting;
+  teacher-student training for mathematics using a frontier LLM teacher.
+- P3 post-training: chat template, long context, thinking.
+- Final persona: "peak college student", strong within its domains, with no knowledge of unseen topics.
+- Twi scope = all Akan varieties (Asante Twi, Akuapem Twi, Fante).
+- English–Twi code-switching is supported in both understanding and generation.
+- Native-speaker evaluation: the lab owner (native Akan speaker).
+- Context length: delegated to the lab. Working target 32K (floor 16K), confirmed at Stage 2.
+- Model size: ~500M unique parameters, FINAL, trained directly (no 270M stage). All Akan varieties kept.
+- Default loop schedule for experiments: mean ~2 training loops, more at inference. Fall back to dense if looped loses at matched FLOPs.
+- Planning estimate: 500M looped full program ~165 TPU-h (~9.5 wk of Kaggle TPU quota); dense ~108 TPU-h (~6.2 wk).
+- Architecture direction: looped / recurrent-depth transformer is the leading hypothesis (RQ9), to be validated against a standard transformer. Not yet a fact.
+- Checkpoint storage: Hugging Face Hub (private repos, token in platform secrets only).
+- Compute: no local NVIDIA GPU. Free tiers only (Kaggle GPU/TPU, Colab), with checkpointing.
+- (2026-12-03) RFC-0001 architecture APPROVED. Fallback chain: looped dense → looped MoE → standard dense (K1/K2/K7).
+- (2026-12-03) P1 data: include Akan Bible translations for all varieties (Asante, Akuapem, Fante), with these conditions:
+  - Check the licence for each version. Public-domain editions can be used directly; modern Bible Society of Ghana editions need permission or a recorded risk decision.
+  - jw.org NWT INCLUDED (human override 2026-12-03; ToS risk accepted; provenance-tagged so it can be dropped before public release).
+  - Cap the Bible's share of the Akan data.
+  - Decontaminate against Bible-domain evals.
+  - Map old orthography to modern.
+
+- (2026-12-03, STANDING) Data licence risk is accepted by default. The project is non-commercial and for public good. Don't ask the human for each source; just record provenance and licence per source. Quality filters and eval decontamination still apply.
+
+## Open Lookup Queue
+### Needs the human
+- [ ] Target deadline for the program (sets gpu_hours_cap from weekly quotas)
+- [ ] Agent token-spend cap (or confirm agents run under a flat subscription)
+- [x] Apply to Google TPU Research Cloud: YES (human 2026-12-03). [ ] Human submits form at sites.research.google/trc using docs/applications/trc_application_draft.md; [ ] on acceptance, infra re-plans compute_envelope (TPU type, quota window, GCS bucket cost)
+- [ ] Teacher model for P2 maths distillation: human chooses later; licence/terms review required (BLOCKING for P2 only)
+- [ ] Second native Akan rater (recommended before claim-grade Twi results)
+### For the agents (Stage 1)
+- [ ] (infra) Verify current Kaggle/Colab free quotas, accelerator types, session limits, storage limits, terms of service
+- [ ] (infra) HF Hub checkpoint plan: verify private-repo storage limits, history pruning, rate limits; retention policy; resume-from-Hub test across Kaggle TPU/GPU and Colab
+- [ ] (infra) Where the tokenized corpus lives (HF dataset repo vs. Kaggle datasets) and streaming throughput to TPU
+- [ ] (infra) Measure real tokens/sec for 1B on Kaggle TPU vs. T4x2 (RQ7), including resume correctness
+- [ ] Akan corpora inventory per variety (Asante/Akuapem/Fante): sizes, licences, orthography (books, religious text, news, radio transcripts, public datasets)
+- [ ] Code-switched English–Twi data sources (social media, transcripts) and how to evaluate code-switching
+- [ ] Existing Twi/Akan NLP benchmarks and test sets; gaps that need a lab-built eval
+- [ ] Evidence on curriculum ordering / developmental pretraining for LMs
+- [ ] Knowledge-light pretraining + retrieval reliance; abstention training methods
+- [ ] Looped / recurrent-depth / universal transformers: training stability, loop schedules, truncated backprop, knowledge vs. reasoning trade-off, test-time loop scaling, TPU/XLA implementations (RQ9, RQ10)
+- [ ] Small-model (≤ 2B) recipes for tool use, code execution RL, and maths distillation
+- [ ] Tokenizers for low-resource languages with diacritics (ɛ, ɔ)
+- [ ] Eval suites per capability (EN fluency, maths, tool calling, scripting-by-execution, RAG faithfulness, long context, hallucination/abstention)
+
+### Data leads found by orchestrator (2026-12-03, pending human licence decision)
+- [x] (INCLUDED, human accepted risk 2026-12-03; fetch at training time; manifest state/data_sources/moe_akan_curriculum.tsv) Ministry of Education Ghana, curriculumresources.edu.gh: SHS Year 1-3 learner materials (8 sections/yr) and teacher manuals for Asante Twi, Akuapem Twi and Mfantse.
+  - Format: free PDFs, born-digital InDesign files. Text extracts cleanly, with correct ɛ/ɔ, and is mostly in Akan.
+  - Size: about 18k characters per learner section. L and T versions look like duplicates, so dedupe them.
+  - Rights: the site says "©2026 Ministry of Education", and no open licence was found. Needs MoE/NaCCA permission or a recorded risk decision.
+  - Use: hold out part of it as a Twi eval set. It is the biggest known Fante source.
+- [ ] Kumawood movie dialogue (Asante): no Twi subtitle files were found, only English subtitles. Would need ASR plus native review. Commercial copyright.
+- [ ] Asante/Twi–English parallel corpora:
+  - GhanaNLP parallel corpora, arXiv 2603.13793 (dialect-labelled)
+  - Mendeley x3f8w84s7h (16k pairs, dialect unstated)
+  - HF ghananlpcommunity/twi-english-parallel-text
+
+- [x] (EVAL-ONLY, human 2026-12-03) Twi tweets: AsanteTwiSenti (10,095 tweets; "multilingual" label = code-switched EN-Twi) and AfriSenti Twi. Stage 3: statistician locks them as code-switching test/dev sets. Training corpus must be decontaminated against them.
+- [ ] (human, open) Synthetic code-switching in training: allow a small capped share, or real mixing only?
+- [ ] (human) Provide a few hundred natural EN-Twi mixed sentences for the code-switching test set.
+
+### Additional Akan book leads (orchestrator search, 2026-12-03; for the Akan surveyor or the data pipeline to verify)
+- [x] Internet Archive public-domain items ADDED to the recipe (human 2026-12-03); manifest at state/data_sources/internet_archive_akan_pd.tsv. Modern IA items: INCLUDED, risk accepted by human 2026-12-03 (tag ia_modern_risk).
+- MoE site: no more Akan learner books beyond the 94 already in the manifest. The "Ghanaian Language(s)" series are cross-language documents in English, each re-uploaded 10-20 times under the same file size. Nzema is not Akan, so exclude it.
+- Internet Archive (283 hits for Akan-language texts):
+  - Likely public domain:
+    - Christaller dictionary 1881
+    - Anyamesem mu nsem 1855
+    - Akuapem NT 1870
+    - Asante NT 1905
+    - Tshi lessons 1911
+    - Rattray proverbs 1916
+    - Rattray "Akan-Ashanti folk-tales" 1930, bilingual (1930 US works have been public domain since 2026-01-01; verify)
+    - "The New Script" 1930
+  - Modern, rights to check:
+    - "Me Nko Me Yam: Agorɔ Bi" (1960 Twi play)
+    - "Nyansapɔw" (2000)
+    - "Akan Nsɛmfuasekyerɛ" (2006)
+    - "Afapim Mmiennsa Nwoma"
+    - UDHR in Akan (x3)
+    - Twi/Fante "Prayer That Jesus Taught" (2025)
+    - Bible Society Asante/Akuapem Bibles (DBS uploads)
+  - Religious, other: islamhouse.com Akan Islamic books (licence to check). LDS Fante/Asante hymnbooks are copyright Intellectual Reserve; exclude unless the human decides otherwise.
+  - EXCLUDE: about 60 "Twi ... Tract" items from one uploader, at least one labelled "Google Cloud Translation". These are machine-translated.
+- Still to check:
+  - Bloom Library: the API refused our anonymous request; check its language filter by hand.
+  - USAID/FHI360 "Learning" early-grade readers in Asante, Akuapem and Fante, P1-P3 (2014-2023; 15M+ materials). No download location found yet. Ask GES or FHI360 whether they are on the Global Digital Library.
+  - Bureau of Ghana Languages publications. Not digitised online; would need direct contact.
+
+## Derived Facts
+- RAG is the intended source of factual knowledge, so CAP-KNOW (abstain/retrieve) is a first-class target.
+- Twi fluency cannot be validated by automatic metrics alone, so native-speaker evaluation is required.
+
+## Educated Guesses (unverified; must not be treated as facts)
+- Twi data will be orders of magnitude smaller than English, so up-sampling and tokenizer choices will dominate Twi quality.
+- Curriculum ordering may help less than data quality; RQ1 tests this against a shuffled control.
+- Free-tier-only timeline estimate (2026-12-02, unmeasured; assumes Kaggle TPU v3-8 ~20 h/wk + 2xT4 ~30 h/wk, 1B dense on 20B tokens, superseded by 500M decision): Stages 0-3 3-6 wk; proxy sprints 3-6 wk; P1 9-12 wk (bottleneck); P2 4-8 wk; P3 3-6 wk; eval/review 2-4 wk. Total ~6-10 months. GPU-only route ~12-15 months. Replace with measured throughput at Stage 3 (RQ7).
+- 500M revision: dense 500M on 20B tokens takes P1 to ~5-6 weeks of TPU quota (total ~5-8 months). A looped 500M costs by effective depth, e.g. ~1.4B-equivalent if a 300M core loops 4x (P1 ~13-16 weeks), unless training uses fewer or randomized loops.
+
+## Milestone DAG
+- M0 Stage 0 brief ✅ (program brief) + budget envelope ⏳ → M1 literature grounding (RQ1–RQ6, Twi data inventory)
+  → M2 RFCs for P1 → M3 eval suite + noise floor (EN, Twi, maths) → M4 proxy-scale curriculum sprints
+  → M5 P1 full run → P1 exit gates → P2 (same loop) → P3 (same loop) → M9 review → M10 release
+
+## Stall / Replan History
+- (none)

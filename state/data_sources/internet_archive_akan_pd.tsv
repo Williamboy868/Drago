@@ -1,0 +1,24 @@
+# Internet Archive public-domain Akan texts. Added to the P1 recipe by human decision 2026-12-03.
+# Fetch at pipeline time on the training platform, NOT locally: https://archive.org/download/<identifier>/<identifier>_djvu.txt (OCR text), with the PDF as a fallback.
+# All are OLD ORTHOGRAPHY with OCR noise: map to modern spelling, run OCR cleanup, and have a native speaker spot-check before use.
+# The bilingual items also give English-Akan parallel pairs. Bible items count toward the Bible share cap.
+# Copies of the same work are listed once each; dedupe by text hash.
+identifier	year	title	variety	domain	rights_note
+dictionaryofasan00chriuoft	1881	Christaller, A dictionary of the Asante and Fante language called Tshi	asante+fante	dictionary (bilingual)	NOT_IN_COPYRIGHT
+adictionaryasan00chrigoog	1881	Christaller dictionary (Google scan, alternate copy)	asante+fante	dictionary (bilingual)	NOT_IN_COPYRIGHT; dedupe against the above
+anyamesemmunsem00bart	1855	Anyamesem mu nsem	akuapem	religious	LoC: no known restrictions
+AKANTB_DBS_HS	1870	Akuapem New Testament	akuapem	bible	DBS: no known restrictions; BIBLE CAP
+AKA1905_DBS_HS	1905	Asante (Fante-Tshi) New Testament	asante	bible	DBS: no known restrictions; BIBLE CAP
+tshilessonsforbe00belliala	1911	Tshi lessons for beginners, with grammatical guide	asante	language teaching (bilingual)	NOT_IN_COPYRIGHT
+ashantiproverbst00rattuoft	1916	Rattray, Ashanti proverbs (Twi + English)	asante	proverbs (bilingual)	NOT_IN_COPYRIGHT
+akanashantifolkt0000ratt	1930	Rattray, Akan-Ashanti folk-tales (Twi + English)	asante	folk tales (bilingual)	VERIFY: 1930 US works public domain since 2026-01-01; check for a lending restriction
+the-new-script-and-its-relation-with-the-languages-of-the-gold-coast	1930	The New Script and its relation with the languages of the Gold Coast	mixed	orthography	VERIFY: 1930; mostly English
+# --- MODERN items: copyright likely. Human ACCEPTED the risk 2026-12-03. Provenance tag ia_modern_risk, so they can be removed before public release. ---
+me-nko-me-yam	1960	Me Nko Me Yam: Agorɔ Bi (Twi play)	asante?	drama	RISK ACCEPTED
+nyansapow	2000	Nyansapɔw	unknown	unknown	RISK ACCEPTED
+akan-nsemfuasekyere	2006	Akan Nsɛmfuasekyerɛ	unknown	language/grammar	RISK ACCEPTED
+akan_20220323	?	Afapim Mmiennsa Nwoma	unknown	unknown	RISK ACCEPTED
+rosettaproject_aka_undec-1	1998	Universal Declaration of Human Rights (Akan)	unknown	legal	UN text; dedupe the -2 and -3 copies
+prayer-jesus-taught-twi-Aku	2025	Prayer That Jesus Taught (English + Akuapem)	akuapem	religious (bilingual)	RISK ACCEPTED; BIBLE CAP
+prayer-jesus-taught-asante	2025	Prayer That Jesus Taught (English + Asante)	asante	religious (bilingual)	RISK ACCEPTED; BIBLE CAP
+prayer-jesus-taught-fante	2025	Prayer That Jesus Taught (English + Fante)	fante	religious (bilingual)	RISK ACCEPTED; BIBLE CAP

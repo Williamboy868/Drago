@@ -1,0 +1,24 @@
+{
+  "topic": "data_akan", "agent": "literature-surveyor", "date": "2026-12-03",
+  "note": "Counts are approximate and conservative. Many dataset-card fetches used WebFetch (LLM summariser); figures should be re-checked by direct download before use. Semantic Scholar / OpenAlex returned HTTP 429 and were not usable this session.",
+  "criteria": {"inclusion": ["Akan/Twi/Fante text or transcribed speech with retrievable size/licence", "methodology on LID, code-switching, synthetic data for low-resource LMs"],
+    "exclusion": ["off-topic (e.g. 'TWI'=Thinking with Images)", "no Akan content", "inaccessible (HTTP 4xx) - listed as UNVERIFIED"]},
+  "searches": [
+    {"id":"S001","ts":"2026-12-03","source":"arxiv","query":"all:Twi AND all:language max_results=40","hits":22,"agent":"literature-surveyor"},
+    {"id":"S002","ts":"2026-12-03","source":"web","query":"FineWeb2 Twi Akan Fante language subset aka_Latn twi_Latn fat_Latn rows size","hits":13},
+    {"id":"S003","ts":"2026-12-03","source":"web","query":"Akan Twi Fante code-switching English corpus dataset social media","hits":10},
+    {"id":"S004","ts":"2026-12-03","source":"web","query":"Fante language corpus dataset NLP low-resource monolingual Fante text","hits":10},
+    {"id":"S005","ts":"2026-12-03","source":"web","query":"JW300 licence terms Jehovah's Witnesses corpus removed OPUS copyright","hits":10},
+    {"id":"S006","ts":"2026-12-03","source":"web","query":"Akan Twi Wikipedia (ak.wikipedia.org) number of articles","hits":15},
+    {"id":"S007","ts":"2026-12-03","source":"web","query":"MAFAND-MT Twi English news translation dataset African languages Adelani licence","hits":10},
+    {"id":"S008","ts":"2026-12-03","source":"web","query":"UGSpeechData University of Ghana Akan speech corpus transcripts licence Lacuna Fund Financial Inclusion Speech Dataset","hits":10},
+    {"id":"S009","ts":"2026-12-03","source":"web","query":"machine-translated synthetic pretraining data low-resource language translationese model collapse African languages LLM","hits":10},
+    {"id":"S010","ts":"2026-12-03","source":"huggingface_api","query":"datasets?search=twi&limit=40","hits":40},
+    {"id":"S011","ts":"2026-12-03","source":"archive.org","query":"advancedsearch subject:\"Twi language\"","hits":17},
+    {"id":"S012","ts":"2026-12-03","source":"semantic_scholar/openalex/arxiv id_list","query":"batch id lookups","hits":0,"error":"HTTP 429"}
+  ],
+  "fetches_dataset_cards_and_apis": ["madlad-400 card","fineweb-2 card (truncated)","datasets-server size twi_Latn/fat_Latn","fineweb2 tree aka_Latn (404)","Glot500 card","GlotSparse card","goldfish twi card","HPLT2.0 card (truncated)","CulturaX card","FLORES-200 README","FLORES+ card","lafand-mt repo","archive.org metadata x4","asp-source contents x3","africanstorybook.org","tw/ak wikipedia statistics API","knowledgegov JW300","cipit JW300"],
+  "inaccessible": ["wisc.pb.unizin.org (403)","digital.soas.ac.uk (403)","huggingface ghananlp/parallel-corpora (401)","Quality at a Glance PDF and MAFAND PDF (binary, unreadable)","arXiv 2603.13793 and 2207.03546 html (404)","opus.nlpl.eu JW300 pages (404)"],
+  "counts": {"identified": 75, "duplicates_removed": 8, "screened": 67, "fulltext_assessed": 24, "included": 38, "excluded_reasons": {"off-topic (TWI acronym)": 5, "no Akan content (CulturaX/CC100/mC4)": 3, "inaccessible": 6}},
+  "included_keys": "see literature/raw_refs.data_akan.bib (38 entries: 21 arXiv papers + 17 dataset cards/docs)"
+}

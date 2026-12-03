@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Blind peer review verdict",
+  "type": "object",
+  "required": ["round", "track", "verdict", "blockers", "signed_by"],
+  "properties": {
+    "round": {"type": "integer", "minimum": 1},
+    "track": {"type": "string"},
+    "verdict": {"enum": ["PASS", "MINOR_REVISION", "BACKTRACK_TO_EXPERIMENTS", "REJECT"]},
+    "blockers": {"type": "array", "items": {
+      "type": "object", "required": ["defect", "evidence", "severity"],
+      "properties": {"defect": {"type": "string"}, "evidence": {"type": "string"},
+                     "severity": {"enum": ["major", "minor"]}}}},
+    "citation_audit": {"type": "object", "properties": {
+      "total": {"type": "integer"}, "verified": {"type": "integer"},
+      "failed_keys": {"type": "array", "items": {"type": "string"}}}},
+    "signed_by": {"const": "blind-peer-reviewer"}
+  }
+}
