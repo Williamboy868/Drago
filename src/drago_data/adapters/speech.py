@@ -183,7 +183,7 @@ class SpeechHFAdapter(SpeechMixin, HFParquetAdapter):
         if self._alt is None:
             import pyarrow.parquet as pq
             a = self.cfg["alt"]
-            sub = HFParquetAdapter(self.name + "_alt", {**self.cfg, "repo": a["repo"], "path_prefix": a["path_prefix"]})
+            sub = HFParquetAdapter(self.name + "_alt", {**self.cfg, "repo": a["repo"], "path_prefix": a["path_prefix"], "download_once": False})
             self._alt = {}
             for f in sub._list_files():
                 with sub._filesystem().open(f"datasets/{a['repo']}/{f}", "rb") as fh:
@@ -213,7 +213,7 @@ class SpeechHFAdapter(SpeechMixin, HFParquetAdapter):
 
         def rows():
             n = 0
-            with self._filesystem().open(f"datasets/{self.cfg['repo']}/{f}", "rb") as fh:
+            with self._open_parquet(f, b) as fh:
                 pf = pq.ParquetFile(fh)
                 have = set(pf.schema_arrow.names)
                 proj = [c for c in dict.fromkeys(want) if c.split(".")[0] in have]

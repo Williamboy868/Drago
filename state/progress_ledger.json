@@ -114,6 +114,17 @@
       "forward_progress": true,
       "next_agent": "human (re-run Kaggle smoke incl. reduce)",
       "notes": "216 tests pass (verified by orchestrator); bundle rebuilt 108 KiB; uncommitted. Risks: headingless whole-book docs rely on paragraph dedup only; parallel Modal shards may not share the Bible index."
+    },
+    {
+      "ts": "2026-12-04T06:30:00",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "systems-infra-engineer",
+      "prompt_summary": "Fix Kaggle real-run crash: HF 429 commit rate limit (one commit per shard) and repeated speech-parquet downloads with timeouts",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (resume RUN_GROUP a with new bundle)",
+      "notes": "BatchedPusher (<=~20 commits/h, 429 backoff, flush on budget/finally/atexit); download-once for speech parquets, text columns only; HF_HUB_DOWNLOAD_TIMEOUT=60. 227 tests pass (orchestrator verified). Retry/download paths mock-tested only. Uncommitted."
     }
   ]
 }

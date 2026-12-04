@@ -84,6 +84,7 @@ sources:
   # rule (clip id / transcript hash in ANY mirror's test split -> removed from every mirror's train) is enforced in the dedup stage.
   waxal_aka:                          # google/WaxalNLP Akan ASR; train/test files under data/ASR/aka (verified 2026-12-04)
     type: speech_hf
+    download_once: true               # fetch each remote parquet once (hf_hub_download), reuse for all row-group sub-shards, delete after the last; text columns only are read
     repo: google/WaxalNLP
     path_prefix: data/ASR/aka
     tier: gold
@@ -97,6 +98,7 @@ sources:
     row_groups_per_shard: 8
   kasaspeech:                         # EN-Twi code-switched; public HF mirror (Kaggle original is 4 GB with audio: not used)
     type: speech_hf
+    download_once: true               # fetch each remote parquet once (hf_hub_download), reuse for all row-group sub-shards, delete after the last; text columns only are read
     repo: ghanaopenai/Ghana_English-Twi_Code-switching_Speech
     path_prefix: data
     tier: gold
@@ -111,6 +113,7 @@ sources:
   ugspeech_hci:                       # UGSpeechData mirror: dedupe vs WAXAL by transcript hash happens in the dedup stage
     enabled: false                    # repo listed no parquet files on 2026-12-04 (gated/private/other format): verify layout, then enable
     type: speech_hf
+    download_once: true               # fetch each remote parquet once (hf_hub_download), reuse for all row-group sub-shards, delete after the last; text columns only are read
     repo: hci-lab-dcug/ugspeech-akan-clean-100hrs
     path_prefix: data
     tier: gold
@@ -124,6 +127,7 @@ sources:
   ugspeech_farmerline:
     enabled: false                    # gated / layout unverified (see ugspeech_hci)
     type: speech_hf
+    download_once: true               # fetch each remote parquet once (hf_hub_download), reuse for all row-group sub-shards, delete after the last; text columns only are read
     repo: Farmerline-DCS-HCI25/ugspeechdata-akan
     path_prefix: data
     tier: gold
@@ -149,6 +153,7 @@ sources:
   afrispeech_akan:                    # gated: needs a token with access; Akan/Twi accents only
     enabled: false
     type: speech_hf
+    download_once: true               # fetch each remote parquet once (hf_hub_download), reuse for all row-group sub-shards, delete after the last; text columns only are read
     repo: intronhealth/afrispeech-200
     path_prefix: data
     tier: gold
@@ -163,6 +168,7 @@ sources:
   # ---- silver (machine ASR): provenance_tag silver_asr ----
   ghana_podcasts:
     type: speech_hf
+    download_once: true               # fetch each remote parquet once (hf_hub_download), reuse for all row-group sub-shards, delete after the last; text columns only are read
     repo: ghanaopenai/ghana-podcasts-twi-en
     path_prefix: data
     tier: silver
@@ -175,6 +181,7 @@ sources:
     row_groups_per_shard: 2
   kumawood_stt:
     type: speech_hf
+    download_once: true               # fetch each remote parquet once (hf_hub_download), reuse for all row-group sub-shards, delete after the last; text columns only are read
     repo: ghanaopenai/kumawood-speech-transcriptions
     path_prefix: data
     tier: silver
@@ -187,6 +194,7 @@ sources:
     row_groups_per_shard: 2
   twi_health_google:                  # health-TV: Google STT transcript, second ASR transcript (Gemini) joined by audio id for agreement
     type: speech_hf
+    download_once: true               # fetch each remote parquet once (hf_hub_download), reuse for all row-group sub-shards, delete after the last; text columns only are read
     repo: ghanaopenai/twi-health-asr
     path_prefix: data
     tier: silver
@@ -202,6 +210,7 @@ sources:
   kasagadi:                           # gated; schema unverified (Twi = Angel FM + Peace FM). Fill columns after access is granted.
     enabled: false
     type: speech_hf
+    download_once: true               # fetch each remote parquet once (hf_hub_download), reuse for all row-group sub-shards, delete after the last; text columns only are read
     repo: African-Languages-Lab/kasagadi
     path_prefix: data/angel_fm
     tier: silver

@@ -5,6 +5,11 @@ passed explicitly, logged, or written to config.
 """
 from __future__ import annotations
 
+import contextlib
+import os
+import tempfile
+import time
+from pathlib import Path
 from typing import Any, Iterator
 
 from ..schema import Doc
@@ -12,8 +17,46 @@ from ..splits import path_is_eval
 from .base import Adapter
 
 
+def cache_root() -> Path:
+    return Path(os.environ.get("DRAGO_HF_CACHE") or Path(tempfile.gettempdir()) / "drago_hf_cache")
+
+
+def cached_path(repo: str, f: str) -> Path:
+    return cache_root() / repo.replace("/", "__") / f
+
+
+def fetch_remote_file(repo: str, f: str, retries: int = 4, backoff: float = 5.0, sleep=time.sleep, log=print) -> Path:
+    """Download one remote parquet ONCE into a local cache (reused by every row-group sub-shard of that file). hf_hub_download
+    only renames into place when complete, so an existing file is a complete one. Transient failures are retried."""
+    dest = cached_path(repo, f)
+    if dest.exists():
+        return dest
+    from huggingface_hub import hf_hub_download
+    last: Exception | None = None
+    for i in range(retries):
+        try:
+            return Path(hf_hub_download(repo_id=repo, repo_type="dataset", filename=f, local_dir=str(cache_root() / repo.replace("/", "__"))))
+        except Exception as e:  # noqa: BLE001 - timeouts, resets, 429/5xx
+            last = e
+            log(f"[hf] download of {repo}/{f} failed ({type(e).__name__}); attempt {i + 1}/{retries}")
+            if i + 1 < retries:
+                sleep(backoff * 2 ** i)
+    raise RuntimeError(f"could not download {repo}/{f} after {retries} tries: {last!r}") from last
+
+
+def release_remote_file(repo: str, f: str) -> None:
+    """Delete the cached download (Kaggle disk is small). Safe if absent."""
+    dest = cached_path(repo, f)
+    for p in (dest, dest.parent / ".cache" / "huggingface" / "download" / (dest.name + ".metadata"),
+              dest.parent / ".cache" / "huggingface" / "download" / (dest.name + ".lock")):
+        with contextlib.suppress(OSError):
+            os.remove(p)
+
+
 class HFParquetAdapter(Adapter):
-    """cfg: repo, path_prefix (dir in repo), columns {text, identifier, year}, row_groups_per_shard, max_docs (smoke)."""
+    """cfg: repo, path_prefix (dir in repo), columns {text, identifier, year}, row_groups_per_shard, max_docs (smoke),
+    download_once (bool: fetch each remote file once into a local cache shared by its row-group sub-shards, instead of range-reading
+    it per sub-shard; used for the wide speech parquets; freed after the file's last sub-shard)."""
 
     def __init__(self, name: str, cfg: dict[str, Any]):
         super().__init__(name, cfg)
@@ -25,6 +68,23 @@ class HFParquetAdapter(Adapter):
             from huggingface_hub import HfFileSystem
             self._fs = HfFileSystem()
         return self._fs
+
+    @contextlib.contextmanager
+    def _open_parquet(self, f: str, last_rg: int | None = None):
+        """Binary handle on remote file `f`. With download_once: from the local one-time download; it is released when this
+        read covers the file's last row group (`last_rg` = exclusive end of the range just read, checked on clean exit)."""
+        if not self.cfg.get("download_once"):
+            with self._filesystem().open(f"datasets/{self.cfg['repo']}/{f}", "rb") as fh:
+                yield fh
+            return
+        path = fetch_remote_file(self.cfg["repo"], f)
+        with open(path, "rb") as fh:
+            yield fh
+            import pyarrow.parquet as pq
+            fh.seek(0)
+            if last_rg is not None and last_rg >= pq.ParquetFile(fh).num_row_groups:
+                fh.close()
+                release_remote_file(self.cfg["repo"], f)
 
     def _list_files(self) -> list[str]:
         if self._files is None:
@@ -58,7 +118,7 @@ class HFParquetAdapter(Adapter):
         want = [c for c in {cols["text"], cols["identifier"], cols.get("year")} if c]
         n = 0
         limit = self.cfg.get("max_docs")
-        with self._filesystem().open(f"datasets/{self.cfg['repo']}/{f}", "rb") as fh:
+        with self._open_parquet(f, b) as fh:
             pf = pq.ParquetFile(fh)
             have = set(pf.schema_arrow.names)
             for rg in range(a, b):

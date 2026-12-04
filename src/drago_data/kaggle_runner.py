@@ -1,7 +1,8 @@
 """Helpers for the Kaggle notebook (src/drago_data/notebooks/kaggle_data_pipeline.ipynb). Importable and testable offline.
 
 Durable state lives in the private HF dataset repo (`_state/` markers + dedup state + shard parquet); /kaggle/working is
-treated as disposable. After every shard the parquet and its done marker are pushed in ONE commit and the local parquet is deleted.
+treated as disposable. Shard artifacts (parquet + done marker) are buffered and pushed in batched commits (~every 5 min; HF allows
+128 commits/hour/repo); the local parquet is deleted only after a successful commit. HTTP 429 never crashes the run.
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from typing import Any, Callable
 
 from .bundle import BUNDLE_NAME, HUB_CODE_PATH
 from .config import load_pipeline_config
-from .hub import HubState, kaggle_secret_to_env
+from .hub import BatchedPusher, HubRetryBudgetExhausted, HubState, kaggle_secret_to_env
 from .pipeline import Pipeline, TimeBudgetReached
 
 # Run order (config cells in the notebook choose one group per session, in order a -> b -> c).
@@ -97,7 +98,9 @@ def self_test_lid(repo_root: str | Path | None = None, lid=None, lid_cfg: dict |
 
 
 def build_pipeline(repo_root: str | Path, out_dir: str | Path, sources: list[str], clock: RunClock, hub: HubState | None,
-                   smoke: bool = False, max_docs: int = 50, blocklist: str | None = None, log=print, lid=None) -> Pipeline:
+                   smoke: bool = False, max_docs: int = 50, blocklist: str | None = None, log=print, lid=None,
+                   commit_interval_s: float = 300.0, commit_max_files: int = 400, commit_max_bytes: int = 2_000_000_000,
+                   commit_min_gap_s: float = 180.0) -> Pipeline:
     cfg = load_pipeline_config(Path(repo_root) / "configs" / "data" / "pipeline.yaml")
     allsrc = cfg["sources_config"]["sources"]
     unknown = [s for s in sources if s not in allsrc]
@@ -110,32 +113,64 @@ def build_pipeline(repo_root: str | Path, out_dir: str | Path, sources: list[str
         for v in allsrc.values():
             v["max_docs"] = v["max_docs_per_shard"] = max_docs
         hub = None
-    on_art = (lambda rels: hub.push(out_dir, rels, delete_local=True)) if hub is not None else None
-    return Pipeline(cfg, out_dir, repo_root=repo_root, lid=lid, blocklist=blocklist, max_hours=clock.remaining_hours(),
-                    on_artifacts=on_art, log=log)
+    pusher = None
+    if hub is not None:
+        hub.remaining_s = lambda: clock.remaining_hours() * 3600          # 429 back-off must fit in the remaining budget
+        pusher = BatchedPusher(hub, out_dir, interval_s=commit_interval_s, max_files=commit_max_files, max_bytes=commit_max_bytes,
+                               min_gap_s=commit_min_gap_s, log=log)
+    pl = Pipeline(cfg, out_dir, repo_root=repo_root, lid=lid, blocklist=blocklist, max_hours=clock.remaining_hours(),
+                  on_artifacts=pusher, log=log)
+    pl.pusher = pusher
+    return pl
+
+
+def _final_flush(pl: Pipeline) -> int:
+    """Commit whatever is still buffered. Returns EXIT_OK, or EXIT_TIME_BUDGET if a 429 outlasted the budget (the unflushed shards
+    have no marker on the hub and are simply re-processed next session)."""
+    pusher = getattr(pl, "pusher", None)
+    if pusher is None:
+        return EXIT_OK
+    try:
+        pusher.flush()
+    except HubRetryBudgetExhausted as e:
+        print(f"TIME BUDGET: {e}. Unflushed shards will be re-processed next session.")
+        return EXIT_TIME_BUDGET
+    return EXIT_OK
 
 
 def run_stage1(pl: Pipeline, hub: HubState | None) -> int:
     """Pull resume state, then process the pending shards of the selected sources. Returns an exit code."""
-    if hub is not None:
-        hub.pull_state(pl.out)
+    code = EXIT_OK
     try:
+        if hub is not None:
+            hub.pull_state(pl.out)
         pl.run_stage1()
     except TimeBudgetReached as e:
-        print(f"TIME BUDGET: {e}. Everything finished so far is on the hub; start a new session and rerun the same cell.")
-        return EXIT_TIME_BUDGET
-    return EXIT_OK
+        print(f"TIME BUDGET: {e}. Everything flushed so far is on the hub; start a new session and rerun the same cell.")
+        code = EXIT_TIME_BUDGET
+    except HubRetryBudgetExhausted as e:
+        print(f"TIME BUDGET: {e}. Start a new session and rerun the same cell.")
+        code = EXIT_TIME_BUDGET
+    finally:
+        flushed = _final_flush(pl)
+    return code or flushed
 
 
 def run_reduce(pl: Pipeline, hub: HubState | None, state_push_every: int = 5) -> int:
     """Global dedup from the hub state alone (shards are pulled one at a time and deleted)."""
-    if hub is not None:
-        hub.pull_state(pl.out)
+    code = EXIT_OK
     try:
-        pl.run_stage2(hub=hub, state_push_every=state_push_every)
-    except TimeBudgetReached as e:
-        print(f"TIME BUDGET: {e}. Rerun the reduce cell in a new session; it resumes from _state/.")
+        if hub is not None:
+            hub.pull_state(pl.out)
+        try:
+            pl.run_stage2(hub=hub, state_push_every=state_push_every)
+        except TimeBudgetReached as e:
+            print(f"TIME BUDGET: {e}. Rerun the reduce cell in a new session; it resumes from _state/.")
+            code = EXIT_TIME_BUDGET
         pl.write_report(hub)
-        return EXIT_TIME_BUDGET
-    pl.write_report(hub)
-    return EXIT_OK
+    except HubRetryBudgetExhausted as e:
+        print(f"TIME BUDGET: {e}. Rerun the reduce cell in a new session; it resumes from _state/.")
+        code = EXIT_TIME_BUDGET
+    finally:
+        flushed = _final_flush(pl)
+    return code or flushed

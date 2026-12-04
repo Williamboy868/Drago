@@ -272,12 +272,33 @@ class Pipeline:
     def run_stage1(self) -> None:
         self.prepare_holdout()
         router = HoldoutRouter(self.cfg["holdout_config"], self.selection)
-        for name, shard in self.shard_plan():
-            if self.is_done(name, shard):
-                continue
-            self.deadline.check(f"{name}:{shard}")
-            self.process_shard(name, shard, router)
+        prev: tuple[str, str] | None = None                 # (repo, remote file) of a cached full-file download, freed when we move on
+        try:
+            for name, shard in self.shard_plan():
+                key = self._cached_remote(name, shard)
+                if prev and key != prev:
+                    self._release_remote(prev)
+                    prev = None
+                if self.is_done(name, shard):
+                    continue
+                prev = key or prev
+                self.deadline.check(f"{name}:{shard}")
+                self.process_shard(name, shard, router)
+        finally:
+            if prev:
+                self._release_remote(prev)
         self.log(self.failure_summary())
+
+    def _cached_remote(self, name: str, shard: str) -> tuple[str, str] | None:
+        c = self.sources.get(name, {})
+        if c.get("download_once") and c.get("repo") and "#" in shard:
+            return c["repo"], shard.rsplit("#", 1)[0]
+        return None
+
+    @staticmethod
+    def _release_remote(key: tuple[str, str]) -> None:
+        from .adapters.hf import release_remote_file
+        release_remote_file(*key)
 
     # ---------------------------------------------------------------- stage 2
     def _stage_files(self, kind: str, hub=None) -> list[tuple[str, str]]:

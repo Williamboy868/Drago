@@ -9,7 +9,7 @@ cells = [
 MD("""
 # Drago P1 data pipeline on Kaggle (CPU)
 
-Runs the cleaning pipeline and keeps ALL durable state in a **private** Hugging Face dataset repo (`_state/` markers, dedup state, shard parquet). `/kaggle/working` is disposable: after every shard its parquet + done marker are pushed in one commit and the local parquet is deleted.
+Runs the cleaning pipeline and keeps ALL durable state in a **private** Hugging Face dataset repo (`_state/` markers, dedup state, shard parquet). `/kaggle/working` is disposable: shard parquet + done markers are pushed in batched commits (about every 5 min) and local parquet is deleted only after a successful commit.
 
 Before you run: upload `dist/drago_data_bundle.zip` as a private Kaggle Dataset (or push it to the HF repo with `push-bundle`), add the `HF_TOKEN` secret, turn **Internet on**, choose **CPU** (no accelerator). Details: `src/drago_data/DESIGN.md`, section "Running on Kaggle".
 
@@ -26,10 +26,16 @@ RUN_GROUP = "a"                          # "a" Akan small + gold speech | "b" si
 SOURCES = None                           # optional explicit list, overrides RUN_GROUP, e.g. ["moe_curriculum", "ia_akan"]
 BLOCKLIST = None                         # path to the n-gram hash blocklist from evaluation-statistician (None = UNDECONTAMINATED run)
 OUT = "/kaggle/working/drago_data"
+# Hub commit batching (HF allows 128 commits/hour/repo): shard artifacts are buffered and pushed together. ~12 commits/hour by default.
+COMMIT_INTERVAL_S = 300                  # commit when this long has passed since the last commit ...
+COMMIT_MAX_FILES = 400                   # ... or the buffer holds this many files ...
+COMMIT_MAX_BYTES = 2_000_000_000         # ... or this many bytes (protects Kaggle disk); never sooner than 180 s after the previous commit
 """),
 CODE("""
 # ---- Environment + secret check (fails clearly; the token is only put into os.environ, never printed or written) ----
 import os, socket, time
+os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "60")   # must be set before huggingface_hub is imported (default 10 s times out on big parquets)
+os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "30")
 T0 = time.time()
 problems = []
 try:
@@ -98,8 +104,9 @@ lid = kr.self_test_lid(root)             # aborts here, before stage 1, with a c
 print("SMOKE" if SMOKE else "REAL RUN", "| sources:", sources, "| hours left:", round(clock.remaining_hours(), 2))
 """),
 CODE("""
-# ---- STAGE 1 (map): per shard -> push parquet + done marker in one commit -> delete local parquet. Resumes from _state/. ----
-pl = kr.build_pipeline(root, OUT, sources, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST, lid=lid)
+# ---- STAGE 1 (map): per shard -> buffered; batched commit of parquet + done markers -> delete local parquet. Resumes from _state/. ----
+pl = kr.build_pipeline(root, OUT, sources, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST, lid=lid,
+                       commit_interval_s=COMMIT_INTERVAL_S, commit_max_files=COMMIT_MAX_FILES, commit_max_bytes=COMMIT_MAX_BYTES)
 code = kr.run_stage1(pl, hub)
 print("stage 1 exit code:", code, "(0 = finished all pending shards, 3 = time budget reached: start a new session and rerun this cell)")
 """),
@@ -107,7 +114,8 @@ CODE("""
 # ---- REDUCE (global dedup): separate step, works from the HF repo state alone; resumable. Run once speech groups a and b are done
 # (holdout clips must be registered before training docs are deduplicated), then again after group c. ----
 ALL_SOURCES = [s for g in "abc" for s in kr.RUN_GROUPS[g]]
-pl2 = kr.build_pipeline(root, OUT, sources if SMOKE else ALL_SOURCES, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST, lid=lid)
+pl2 = kr.build_pipeline(root, OUT, sources if SMOKE else ALL_SOURCES, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST, lid=lid,
+                        commit_interval_s=COMMIT_INTERVAL_S, commit_max_files=COMMIT_MAX_FILES, commit_max_bytes=COMMIT_MAX_BYTES)
 code2 = kr.run_reduce(pl2, hub)
 print("reduce exit code:", code2)
 """),
