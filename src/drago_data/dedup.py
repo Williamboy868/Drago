@@ -15,6 +15,7 @@ from .schema import Doc
 from .stats import StatsCollector
 
 _NONWORD = re.compile(r"[\W_]+", re.UNICODE)
+_VERSE_NUM = re.compile(r"(?<![^\W_])\d{1,3}(?!\d)")   # 1-3 digit run at a word start: a verse/footnote number, not part of a word or a year
 
 
 def normalise_for_hash(text: str) -> str:
@@ -53,6 +54,20 @@ class Deduplicator:
         # Cross-mirror speech rule: clip ids / transcript hashes seen in ANY mirror's test/val split are barred from training.
         self.holdout_clip_ids: set[str] = set()
         self.holdout_seg_hashes: set[str] = set()
+        # Paragraph-level exact dedup (CCNet style) and chapter-unit near-dup for Bible-domain docs.
+        pc = self.cfg.get("paragraph", {})
+        self.para_on = bool(pc.get("enabled", True))
+        self.para_groups = set(pc.get("groups", ["akan"]))
+        self.para_min = int(pc.get("min_chars", 50))
+        self.para_min_frac = float(pc.get("min_remaining_frac", 0.30))
+        cu = self.cfg.get("chapter_units", {})
+        self.unit_on = bool(cu.get("enabled", True)) and self.near_on
+        self.unit_min_words = int(cu.get("min_words", 20))
+        self.unit_thr = float(cu.get("threshold", 0.80))
+        self.unit_tag_thr = float(cu.get("tag_threshold", self.tag_thr))
+        self.para_seen: dict[int, str] = {}                  # paragraph hash -> source that first kept it
+        self.unit_lsh: Any = None
+        self.unit_meta: dict[str, tuple[Any, str]] = {}      # unit key -> (minhash, source)
 
     # -- helpers -------------------------------------------------------------------------------
     def _group(self, doc: Doc) -> str:
@@ -96,12 +111,13 @@ class Deduplicator:
                     stats.drop(doc, "dedup", reason, other)
                 return False
             self.exact_seen[g].setdefault(key, (doc.doc_id, holdout))
+        m, cross = None, []
         if self.near_on and len(norm.split()) >= self.min_words:
             m = self._minhash(norm)
             lsh = self._lsh(g)
             policy = self.policies.get(doc.provenance_tag, {})
             scope, thr = policy.get("scope", "language"), float(policy.get("threshold", self.thr))
-            best_drop, cross = None, []
+            best_drop = None
             if not holdout:
                 for cid in lsh.query(m):
                     cm, cwork, chold = self.meta[g][cid]
@@ -119,12 +135,110 @@ class Deduplicator:
                 if stats:
                     stats.drop(doc, "dedup", "near_dup_of_holdout" if chold else "near_dup", f"{cid} J~{j:.2f}")
                 return False
+        pend = self._partial_dups(doc, g, stats, holdout)     # chapter units + paragraphs (may shorten doc.text)
+        if pend is None:
+            return False
+        if m is not None:
             if cross:
                 doc.add_tag("near_dup_cross")
                 doc.extra["near_dup_cross"] = [[c, round(j, 3)] for c, j in cross[:5]]
-            lsh.insert(doc.doc_id, m)
+            self._lsh(g).insert(doc.doc_id, m)
             self.meta[g][doc.doc_id] = (m, doc.work_id, holdout)
+        hashes, units = pend
+        for h in hashes:
+            self.para_seen.setdefault(h, "holdout" if holdout else doc.source)
+        for key, um in units:
+            self.unit_lsh.insert(key, um)
+            self.unit_meta[key] = (um, doc.source)
         return True
+
+    # -- partial duplicates ---------------------------------------------------------------------
+    @staticmethod
+    def para_hash(line: str) -> int:
+        n = _VERSE_NUM.sub("", normalise_for_hash(line))
+        return int.from_bytes(hashlib.blake2b(" ".join(n.split()).encode("utf-8"), digest_size=8).digest(), "big")
+
+    def _partial_dups(self, doc: Doc, g: str, stats: StatsCollector | None, holdout: bool):
+        """Chapter-unit near-dup (Bible-domain docs) then paragraph-level exact dedup (whole Akan pool).
+        Returns None when the doc must be dropped, else (paragraph hashes, unit minhashes) to register once the doc is kept."""
+        hashes: list[int] = []
+        units: list[tuple[str, Any]] = []
+        if not self.para_on and not self.unit_on:
+            return hashes, units
+        orig, text = len(doc.text), doc.text
+        by_src: Counter = Counter()
+        chap_removed = para_removed = 0
+        if self.unit_on and doc.domain == "bible" and g in self.para_groups:
+            if self.unit_lsh is None:
+                from datasketch import MinHashLSH
+                # candidate threshold below the tag threshold: LSH recall is probabilistic near the cut-off, the exact Jaccard decides
+                self.unit_lsh = MinHashLSH(threshold=max(0.3, min(self.unit_thr, self.unit_tag_thr) - 0.15), num_perm=self.num_perm)
+            keep_units, cross = [], []
+            for i, u in enumerate(text.split("\n\n")):
+                un = normalise_for_hash(u)
+                if len(un.split()) < self.unit_min_words:
+                    keep_units.append(u)
+                    continue
+                um = self._minhash(un)
+                best = None
+                if not holdout:
+                    for cid in self.unit_lsh.query(um):
+                        cm, csrc = self.unit_meta[cid]
+                        j = um.jaccard(cm)
+                        if j >= self.unit_thr and (best is None or j > best[1]):
+                            best = (cid, j, csrc)
+                        elif j >= self.unit_tag_thr:
+                            cross.append((cid, round(j, 3)))
+                if best is not None:
+                    chap_removed += len(u)
+                    by_src[("chapter_dup", best[2])] += len(u)
+                    continue
+                keep_units.append(u)
+                units.append((f"{doc.doc_id}#{i}", um))
+            text = "\n\n".join(keep_units)
+            if cross:
+                doc.add_tag("near_dup_cross")
+                doc.extra.setdefault("near_dup_cross", [[c, j] for c, j in cross[:5]])
+        if self.para_on and g in self.para_groups:
+            local: set[int] = set()
+            out = []
+            for line in text.split("\n"):
+                if len(normalise_for_hash(line)) >= self.para_min:
+                    h = self.para_hash(line)
+                    if not holdout:
+                        src = self.para_seen.get(h)
+                        if src is not None or h in local:
+                            para_removed += len(line) + 1
+                            by_src[("para_dup", src or "self")] += len(line) + 1
+                            continue
+                    local.add(h)
+                    hashes.append(h)
+                out.append(line)
+            if para_removed:
+                text = "\n".join(out)
+        if holdout or not (chap_removed or para_removed):
+            return hashes, units
+        text = re.sub(r"\n{3,}", "\n\n", text).strip()
+        remaining = len(text) / max(1, orig)
+        if remaining < self.para_min_frac or not text:
+            if stats:
+                for (kind, src), n in by_src.items():
+                    stats.remove(doc.source, kind, n)
+                    stats.remove(doc.source, f"{kind}_from:{src}", n)
+                stats.remove(doc.source, "dup_doc_residual", len(text))
+                stats.drop(doc, "dedup", "chapter_dup" if chap_removed >= para_removed else "para_dup", f"remaining={remaining:.2f}")
+            return None
+        if stats:
+            for (kind, src), n in by_src.items():
+                stats.remove(doc.source, kind, n)
+                stats.remove(doc.source, f"{kind}_from:{src}", n)
+        doc.text = text
+        if chap_removed:
+            doc.add_tag("chapter_dup_removed")
+        if para_removed:
+            doc.add_tag("para_dup_removed")
+        doc.extra["partial_dup_chars"] = chap_removed + para_removed
+        return hashes, units
 
     def register_holdout(self, doc: Doc) -> None:
         self.process(doc, None, holdout=True)

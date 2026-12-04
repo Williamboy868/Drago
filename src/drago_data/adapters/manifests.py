@@ -2,14 +2,16 @@
 from __future__ import annotations
 
 import csv
+import json
 import re
+from urllib.parse import quote
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
 from ..extract import clean_djvu_ocr, pdf_bytes_to_text
 from ..holdout import moe_work_id, parse_moe_url
 from ..schema import Doc
-from .base import Adapter, http_get
+from .base import Adapter, FetchError, http_get
 
 Fetcher = Callable[[str], bytes]
 
@@ -128,6 +130,7 @@ class IAManifestAdapter(Adapter):
         self.fetch = fetcher or (lambda u: http_get(u, timeout=cfg.get("timeout_s", 180)))
         self.root = Path(repo_root) if repo_root else Path.cwd()
         self._rows: list[dict[str, str]] | None = None
+        self._meta_cache: dict[str, list[str]] = {}
 
     def rows(self) -> list[dict[str, str]]:
         if self._rows is None:
@@ -159,14 +162,40 @@ class IAManifestAdapter(Adapter):
             "variety_raw": r.get("variety", ""),
         }
 
+    def resolve_files(self, identifier: str) -> list[str]:
+        """Candidate download URLs from https://archive.org/metadata/<id> (files[].name), best first: *_djvu.txt, then
+        *_text.pdf, then the smallest other PDF. Names are URL-encoded (spaces, parentheses). Cached per identifier."""
+        if identifier in self._meta_cache:
+            return self._meta_cache[identifier]
+        meta = json.loads(self.fetch(f"https://archive.org/metadata/{quote(identifier)}").decode("utf-8"))
+        files = meta.get("files", [])
+        size = lambda f: int(f.get("size") or 0)  # noqa: E731
+        djvu = [f for f in files if f["name"].endswith("_djvu.txt")]
+        textpdf = [f for f in files if f["name"].lower().endswith("_text.pdf")]
+        pdfs = sorted((f for f in files if f["name"].lower().endswith(".pdf") and f not in textpdf), key=size)
+        ordered = sorted(djvu, key=size, reverse=True) + sorted(textpdf, key=size) + pdfs
+        urls = [f"https://archive.org/download/{quote(identifier)}/{quote(f['name'])}" for f in ordered]
+        self._meta_cache[identifier] = urls
+        return urls
+
     def read(self, shard_id: str) -> Iterator[Doc]:
         r = next(x for x in self.rows() if x["identifier"] == shard_id)
         c = self.classify(r)
         i = shard_id
-        try:
-            text = clean_djvu_ocr(self.fetch(f"https://archive.org/download/{i}/{i}_djvu.txt").decode("utf-8", "replace"))
-        except Exception:  # noqa: BLE001 - documented fallback to the PDF text layer
-            text = pdf_bytes_to_text(self.fetch(f"https://archive.org/download/{i}/{i}.pdf"))
+        urls = self.resolve_files(i)
+        if not urls:
+            raise FetchError(f"no text-bearing file in metadata of {i}", permanent=True)
+        last: Exception | None = None
+        text = None
+        for u in urls:
+            try:
+                raw = self.fetch(u)
+                text = clean_djvu_ocr(raw.decode("utf-8", "replace")) if u.endswith("_djvu.txt") or "_djvu.txt" in u else pdf_bytes_to_text(raw)
+                break
+            except Exception as e:  # noqa: BLE001 - try the next candidate (e.g. PDF text layer)
+                last = e
+        if text is None:
+            raise FetchError(f"all candidate files failed for {i}: {last!r}")
         base = self.base_doc_kwargs()
         base.update(provenance_tag=c["provenance_tag"], variety=c["variety"], year=c["year"], domain=c["domain"], licence=c["licence"])
         extra = {"title": c["title"], "bilingual": c["bilingual"], "variety_raw": c["variety_raw"], "collection": "internet_archive"}

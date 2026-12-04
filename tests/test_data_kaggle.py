@@ -68,7 +68,9 @@ def test_bundle_contains_only_allowed_trees_and_manifest(tmp_path):
     man = json.loads(zf.read("BUNDLE_MANIFEST.json"))
     assert set(man["files"]) == {n for n in names if n not in ("requirements-kaggle.txt", "BUNDLE_MANIFEST.json")}
     req = zf.read("requirements-kaggle.txt").decode()
-    assert "pyarrow" in req and "datasketch" in req and "fasttext-wheel" in req and "pyyaml" in req.lower()
+    lines = [l for l in req.split() if l]
+    assert sorted(l.split("==")[0] for l in lines) == ["datasketch", "fasttext-predict", "pypdf"]
+    assert all("==" in l for l in lines)
 
 
 def test_bundle_cli_writes_to_chosen_dir(tmp_path, capsys):
@@ -197,7 +199,7 @@ def test_cross_session_resume_from_hub_state(tmp_path):
     seen = []
     pl2 = Pipeline(cfg, out2, on_artifacts=lambda r: hub.push(out2, r, delete_local=True), log=seen.append)
     assert kr.run_stage1(pl2, hub) == 0
-    assert sum(1 for m in seen if m.startswith("[stage1]")) == 2
+    assert sum(1 for m in seen if m.startswith("[stage1] done")) == 2
     assert len([p for p in api.store if p.startswith("_state/stage1/loc/") and p.endswith(".done.json")]) == 3
     assert len([p for p in api.store if p.startswith("stage1/loc/") and p.endswith(".parquet")]) == 3
     assert not list(out2.rglob("*.parquet"))
@@ -248,3 +250,66 @@ def test_smoke_mode_is_local_only_and_limits_docs(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         kr.build_pipeline(REPO_ROOT, tmp_path / "x", ["nope"], clock, None)
     assert 10.9 < clock.remaining_hours() <= 11
+
+
+def _nb_find_cell():
+    nb = json.loads((REPO_ROOT / "src" / "drago_data" / "notebooks" / "kaggle_data_pipeline.ipynb").read_text(encoding="utf-8"))
+    return next("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code" and "BUNDLE_SOURCE ==" in "".join(c["source"]))
+
+
+@pytest.mark.parametrize("layout", ["nested", "zip_only"])
+def test_bundle_discovery_nested_and_zip_only(tmp_path, layout, capsys):
+    built = build_bundle(REPO_ROOT, tmp_path / "d")
+    inp = tmp_path / "input"
+    if layout == "nested":
+        deep = inp / "datasets" / "someuser" / "drago-bundle" / "v1"
+        zipfile.ZipFile(built).extractall(deep)
+        expected = deep
+    else:
+        (inp / "datasets" / "u" / "slug").mkdir(parents=True)
+        (inp / "datasets" / "u" / "slug" / built.name).write_bytes(built.read_bytes())
+        expected = tmp_path / "work"
+    # runner helper
+    got = kr.find_bundle_root(inp, tmp_path / "work")
+    assert got == expected and (got / "src" / "drago_data" / "__init__.py").exists()
+    # the notebook cell itself (up to the pip install), with the input/working roots redirected
+    code = _nb_find_cell().split("# Install ONLY")[0]
+    code = code.replace("/kaggle/input", str(inp).replace(chr(92), "/")).replace("/kaggle/working/bundle", str(tmp_path / "work").replace(chr(92), "/"))
+    ns = {"BUNDLE_SOURCE": "kaggle_dataset", "HUB_REPO": "u/r"}
+    exec(compile(code, "cell", "exec"), ns)
+    assert (ns["root"] / "src" / "drago_data" / "__init__.py").exists()
+
+
+def test_bundle_discovery_failure_prints_listing(tmp_path, capsys):
+    (tmp_path / "input" / "a").mkdir(parents=True)
+    (tmp_path / "input" / "a" / "x.txt").write_text("x")
+    assert kr.find_bundle_root(tmp_path / "input", tmp_path / "w") is None
+    assert "x.txt" in capsys.readouterr().out
+    code = _nb_find_cell().split("# Install ONLY")[0].replace("/kaggle/input", str(tmp_path / "input").replace(chr(92), "/"))
+    with pytest.raises(RuntimeError):
+        exec(compile(code, "cell", "exec"), {"BUNDLE_SOURCE": "kaggle_dataset", "HUB_REPO": "u/r"})
+    assert "x.txt" in capsys.readouterr().out
+
+
+def test_kaggle_requirements_do_not_touch_preinstalled_packages(tmp_path):
+    from drago_data.bundle import KAGGLE_PREINSTALLED
+    req = zipfile.ZipFile(build_bundle(REPO_ROOT, tmp_path)).read("requirements-kaggle.txt").decode().lower()
+    for pkg in KAGGLE_PREINSTALLED:
+        assert pkg not in req
+    for pkg in ("numpy", "pyarrow", "scipy"):
+        assert pkg not in req
+    assert not [l for l in req.split() if "==" in l and l.split("==")[0] in KAGGLE_PREINSTALLED]
+    src = "".join(json.loads((REPO_ROOT / "src/drago_data/notebooks/kaggle_data_pipeline.ipynb").read_text(encoding="utf-8"))["cells"][3]["source"])
+    assert "--no-deps" in src and "find_spec" in src and "numpy.__version__" in src and "-r" not in src.replace("--no-deps", "")
+
+
+def test_push_folder_falls_back_without_upload_large_folder(monkeypatch):
+    import drago_data.hub as hubmod
+
+    class OldApi(FakeApi):
+        def upload_folder(self, **kw):
+            self.uploaded = kw
+    api = OldApi()
+    monkeypatch.setattr(hubmod, "_api", lambda: api)
+    hubmod.push_folder("some/dir", "u/r")
+    assert api.uploaded["folder_path"] == "some/dir"

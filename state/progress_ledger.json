@@ -103,6 +103,17 @@
       "forward_progress": true,
       "next_agent": "human (run notebook; RFC-0002 budget)",
       "notes": "Speech adapters + silver filters done (165 tests pass). Human kept current plan after considering language-first pivot."
+    },
+    {
+      "ts": "2026-12-04T04:15:00",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "systems-infra-engineer",
+      "prompt_summary": "Native-review fixes: line-level script stripping, bible_web detector, verse-number stripping (Bible only), per-reason dropped samples, chapter-unit + CCNet paragraph dedup with source priority, ia_akan overlap report",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (re-run Kaggle smoke incl. reduce)",
+      "notes": "216 tests pass (verified by orchestrator); bundle rebuilt 108 KiB; uncommitted. Risks: headingless whole-book docs rely on paragraph dedup only; parallel Modal shards may not share the Bible index."
     }
   ]
 }

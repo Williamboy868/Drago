@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Iterable, Iterator
 
 from .schema import Doc, parquet_schema
+from .splits import LeakError, path_is_eval
 
 
 def safe_name(shard_id: str) -> str:
@@ -31,6 +32,11 @@ def write_docs(docs: Iterable[Doc], path: str | Path, row_group_size: int = 2000
     if not docs:
         return 0
     path = Path(path)
+    if "holdout_staging" not in path.parts:               # HARD GUARD: no test/val/dev/eval document may enter a training output
+        for d in docs:
+            src = str(d.extra.get("source_file", ""))
+            if d.split == "holdout_staging" or d.extra.get("eval_split") or (src and path_is_eval(src)):
+                raise LeakError(f"held-out doc {d.doc_id} (file {src or '?'}, split {d.split}) refused for training output {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".parquet.tmp")
     rows = [d.to_row() for d in docs]

@@ -290,3 +290,94 @@ def test_pipeline_speech_end_to_end(tmp_path):
     review = (out / "reports" / "native_review_silver.jsonl").read_text(encoding="utf-8").splitlines()
     assert 0 < len(review) <= 5 and "audio_id" in json.loads(review[0]) and "bytes" not in review[0]
     assert rep["per_source"]["silver"]["input"]["segments_in"] == 13
+
+
+# ------------------------------------------------------------------------------------------ REGRESSION: test-file rows leaked into training
+def test_split_decided_by_file_path_for_every_shard_of_a_test_file(tmp_path):
+    from drago_data.splits import LeakError, path_is_eval
+    # KasaSpeech-style: the mirror's TEST file carries rows whose own `split` column says 'train' (seen 2026-12-04), spread over
+    # several row groups, so shards starting at a non-first row group used to route them to training.
+    kasa = [{"file_name": f"k{i}.ogg", "speaker_id": "1", "transcript": TW[i % 6] + f" ɛ{i}", "split": "test" if i < 5 else "train",
+             "audio_path": f"k{i}.ogg"} for i in range(16)]
+    _write_parquet(tmp_path / "data/test-00000-of-00001.parquet", kasa)                       # 4 row groups of 4 rows
+    _write_parquet(tmp_path / "data/train-00000-of-00001.parquet", [dict(r, file_name="t" + r["file_name"], split="train",
+                   transcript=r["transcript"] + " tr") for r in kasa[:8]])
+    cfg = {"tier": "gold", "row_groups_per_shard": 1, "columns": {"text": "transcript", "id": "file_name", "split": "split"},
+           "eval_splits": ["test", "validation"]}
+    a = _adapter(tmp_path, "o/kasa", cfg, ["data/test-00000-of-00001.parquet", "data/train-00000-of-00001.parquet"])
+    shards = a.shards()
+    assert [s for s in shards if s.startswith("data/test")] == [f"data/test-00000-of-00001.parquet#{k}-{k + 1}" for k in range(4)]
+    docs = {s: list(a.read(s)) for s in shards}
+    for s, ds in docs.items():
+        assert ds, s
+        if s.startswith("data/test"):
+            assert all(d.split == "holdout_staging" and d.extra["eval_split"] and "holdout" in d.tags for d in ds), s     # EVERY row, every range
+            assert all(d.extra["source_file"] == "data/test-00000-of-00001.parquet" for d in ds)
+        else:
+            assert all(d.split == "train" and not d.extra["eval_split"] for d in ds)
+    # WAXAL-style: path only, no split column
+    waxal = [{"id": f"w{i}", "speaker_id": "2", "transcription": TW[i % 6] + f" w{i}ɔ", "audio_path": f"w{i}.wav"} for i in range(12)]
+    _write_parquet(tmp_path / "data/ASR/aka/aka-test-00001.parquet", waxal)
+    wcfg = {"tier": "gold", "row_groups_per_shard": 1, "columns": {"text": "transcription", "id": "id", "speaker": "speaker_id"}}
+    w = _adapter(tmp_path, "o/waxal2", wcfg, ["data/ASR/aka/aka-test-00001.parquet"])
+    for s in w.shards():
+        assert all(d.split == "holdout_staging" for d in w.read(s))
+    assert len(w.shards()) == 3
+    # a row labelled validation inside a train-named file is also held out
+    mixed = [{"id": f"m{i}", "transcription": TW[i % 6] + f" m{i}ɛ", "split": "validation" if i == 3 else "train", "audio_path": "m.wav"} for i in range(4)]
+    _write_parquet(tmp_path / "data/train-00007.parquet", mixed)
+    m = _adapter(tmp_path, "o/mix", {"tier": "gold", "columns": {"text": "transcription", "id": "id", "split": "split"}}, ["data/train-00007.parquet"])
+    got = {d.extra["clip_id"]: d.split for s in m.shards() for d in m.read(s)}
+    assert got["m3"] == "holdout_staging" and got["m0"] == "train"
+    for p in ("data/test-0", "x/aka-validation-1.parquet", "d/dev-000.parquet", "d/eval_set/a.parquet", "val/x.parquet", "a/valid-1.parquet"):
+        assert path_is_eval(p), p
+    for p in ("data/train-00000-of-00001.parquet", "data/ASR/aka/aka-train-00000.parquet", "data/protest-1.parquet", "data/developer.parquet"):
+        assert not path_is_eval(p), p
+
+
+def test_training_writer_refuses_any_test_val_doc(tmp_path):
+    from drago_data.io import write_docs
+    from drago_data.splits import LeakError
+    ok = Doc(text="x y z", source="s", doc_id="a")
+    leak_file = Doc(text="x y z", source="s", doc_id="b", extra={"source_file": "data/test-00000-of-00001.parquet"})
+    leak_flag = Doc(text="x y z", source="s", doc_id="c", extra={"eval_split": True})
+    leak_split = Doc(text="x y z", source="s", doc_id="d", split="holdout_staging")
+    assert write_docs([ok], tmp_path / "stage1" / "s" / "a.parquet") == 1
+    for bad in (leak_file, leak_flag, leak_split):
+        with pytest.raises(LeakError):
+            write_docs([ok, bad], tmp_path / "stage1" / "s" / "b.parquet")
+        with pytest.raises(LeakError):
+            write_docs([bad], tmp_path / "final" / "source=s" / "x.parquet")
+    assert not (tmp_path / "stage1" / "s" / "b.parquet").exists()
+    assert write_docs([leak_file, leak_flag, leak_split], tmp_path / "holdout_staging" / "s" / "h.parquet") == 3   # holdout path is the only home
+
+
+def test_pipeline_never_puts_test_file_rows_in_training(tmp_path):
+    d = tmp_path / "in"; d.mkdir()
+    rows = [{"file_name": f"g{i}.wav", "transcript": TW[i % 6] + f" ɛ{i}", "split": "train"} for i in range(6)]
+    (d / "test-0000.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")   # all labelled train
+    (d / "train-0000.jsonl").write_text(json.dumps({"file_name": "z", "transcript": TW[1] + " zz", "split": "train"}, ensure_ascii=False), encoding="utf-8")
+    cfg = load_pipeline_config(CONFIG_DIR / "pipeline.yaml")
+    cfg["lid"] = {"backend": "heuristic"}
+    for v in cfg["sources_config"]["sources"].values():
+        v["enabled"] = False
+    cfg["sources_config"]["sources"]["g"] = {"type": "speech_local", "path": str(d / "*.jsonl"), "tier": "gold", "filter": "akan_speech",
+        "lang_hint": "akan", "columns": {"text": "transcript", "id": "file_name", "split": "split"}, "provenance_tag": "speech_human"}
+    cfg["source_priority"] = ["g"]
+    out = tmp_path / "out"
+    pl = Pipeline(cfg, out, log=lambda *_: None)
+    pl.run_stage1(); pl.run_stage2()
+    train = [x for p in (out / "stage1").rglob("*.parquet") for x in read_docs(p)] + [x for p in (out / "final").rglob("*.parquet") for x in read_docs(p)]
+    hold = [x for p in (out / "holdout_staging").rglob("*.parquet") for x in read_docs(p)]
+    assert len(hold) == 6 and len(train) >= 1
+    assert all("test-0000" not in x.extra.get("source_file", "") for x in train)
+
+
+def test_short_code_switched_utterances_are_not_judged_by_the_english_web_filter():
+    from drago_data.filters import FilterBank
+    cfg = load_pipeline_config(CONFIG_DIR / "pipeline.yaml")
+    bank = FilterBank(cfg["filters_akan_config"], cfg["filters_en_config"], cfg["filters_en_light_config"],
+                      speech_cfg=cfg["filters_akan_speech_config"], speech_sources={"kasaspeech"})
+    d = Doc(text="Wait, ma men Google where the place is exactly.", source="kasaspeech", doc_id="x", lang="en", lang_hint="akan")
+    d.en_share = 1.0
+    assert bank.apply(d, StatsCollector()) is True        # was dropped as too_short_chars (English min 200 chars) / akan_source_is_english

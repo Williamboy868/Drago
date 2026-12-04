@@ -50,14 +50,21 @@ def check_environment(host: str = "huggingface.co", resolver: Callable[[str], An
         raise RuntimeError("Environment check failed:\n- " + "\n- ".join(problems))
 
 
-def find_bundle_root(input_dir: str | Path = "/kaggle/input") -> Path | None:
-    """The uploaded Kaggle Dataset is extracted under /kaggle/input/<name>/; find the folder that holds src/drago_data."""
+def find_bundle_root(input_dir: str | Path = "/kaggle/input", work_dir: str | Path = "/kaggle/working/bundle") -> Path | None:
+    """Locate the code bundle at ANY depth under the Kaggle input root, or extract an unextracted drago_data_bundle*.zip.
+    Prints a listing of the input root (first 50 paths) when nothing is found."""
     base = Path(input_dir)
-    if not base.exists():
-        return None
-    for cand in sorted(base.glob("*")) + sorted(base.glob("*/*")):
-        if (cand / "src" / "drago_data" / "__init__.py").exists():
-            return cand
+    if base.exists():
+        hits = sorted(base.rglob("src/drago_data/__init__.py"))
+        if hits:
+            return hits[0].parents[2]
+        zips = sorted(base.rglob("drago_data_bundle*.zip"))
+        if zips:
+            with zipfile.ZipFile(zips[0]) as z:
+                z.extractall(work_dir)
+            return Path(work_dir)
+    listing = [str(p) for p in sorted(base.rglob("*"))[:50]] if base.exists() else []
+    print(f"{input_dir} listing (first 50):", *listing, sep=chr(10))
     return None
 
 
@@ -70,8 +77,27 @@ def fetch_bundle_from_hub(hub: HubState, dest: str | Path) -> Path:
     return dest / "bundle"
 
 
+def self_test_lid(repo_root: str | Path | None = None, lid=None, lid_cfg: dict | None = None):
+    """Run one Twi and one English sentence through LID BEFORE stage 1; abort with a clear message if LID is broken
+    (e.g. numpy-2 incompatibility in whichever `fasttext` build is loaded). Returns the working backend."""
+    from .langid import InfraError, make_lid
+    from .schema import AKAN_LANGS
+    if lid is None:
+        cfg = lid_cfg if lid_cfg is not None else load_pipeline_config(Path(repo_root) / "configs" / "data" / "pipeline.yaml")["lid"]
+        lid = make_lid(cfg)
+    try:
+        tw, _ = lid.predict("Me pɛ sɛ meka sɛ ɛnnɛ ɛyɛ da pa ma yɛn nyinaa kɔ sukuu")
+        en, _ = lid.predict("The children went to the market in the morning and bought some fruit for the family.")
+    except InfraError as e:
+        raise RuntimeError(f"LID self-test FAILED, aborting before stage 1: {e}") from e
+    if tw not in AKAN_LANGS or en != "en":
+        raise RuntimeError(f"LID self-test FAILED, aborting before stage 1: Twi sentence -> {tw!r}, English sentence -> {en!r}")
+    print(f"LID self-test ok (Twi -> {tw}, English -> {en})")
+    return lid
+
+
 def build_pipeline(repo_root: str | Path, out_dir: str | Path, sources: list[str], clock: RunClock, hub: HubState | None,
-                   smoke: bool = False, max_docs: int = 50, blocklist: str | None = None, log=print) -> Pipeline:
+                   smoke: bool = False, max_docs: int = 50, blocklist: str | None = None, log=print, lid=None) -> Pipeline:
     cfg = load_pipeline_config(Path(repo_root) / "configs" / "data" / "pipeline.yaml")
     allsrc = cfg["sources_config"]["sources"]
     unknown = [s for s in sources if s not in allsrc]
@@ -85,7 +111,7 @@ def build_pipeline(repo_root: str | Path, out_dir: str | Path, sources: list[str
             v["max_docs"] = v["max_docs_per_shard"] = max_docs
         hub = None
     on_art = (lambda rels: hub.push(out_dir, rels, delete_local=True)) if hub is not None else None
-    return Pipeline(cfg, out_dir, repo_root=repo_root, blocklist=blocklist, max_hours=clock.remaining_hours(),
+    return Pipeline(cfg, out_dir, repo_root=repo_root, lid=lid, blocklist=blocklist, max_hours=clock.remaining_hours(),
                     on_artifacts=on_art, log=log)
 
 

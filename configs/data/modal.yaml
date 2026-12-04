@@ -28,4 +28,4 @@ volume:
   hf_cache: /vol/cache/hf             # GlotLID model cache
 secret_name: hf-token                 # Modal Secret holding HF_TOKEN (never printed, never in code)
 python_version: "3.12"
-image_pip: [pyyaml, pyarrow, datasketch, pypdf, numpy, huggingface_hub, fasttext-wheel]
+image_pip: [pyyaml, pyarrow, datasketch, pypdf, numpy, huggingface_hub, fasttext-predict]

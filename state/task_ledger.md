@@ -107,6 +107,12 @@ No architecture commitments before Stage 2 produces an approved RFC.
   - USAID/FHI360 "Learning" early-grade readers in Asante, Akuapem and Fante, P1-P3 (2014-2023; 15M+ materials). No download location found yet. Ask GES or FHI360 whether they are on the Global Digital Library.
   - Bureau of Ghana Languages publications. Not digitised online; would need direct contact.
 
+- (2026-12-04, native review of smoke run) FineWeb2 twi_Latn is heavily BIBLE text, in Twi and in mislabelled foreign scripts, with verse numbers glued into words. Consequences:
+  - The non-religious Akan estimate (~24M) is probably inflated. Re-derive it after the bible_web tagging.
+  - Web Bible text must count toward the RFC-0002 Bible cap.
+  - The whole-document script filter dropped real Twi chapters. Changed to line-level stripping.
+  - (2026-12-04, smoke re-run after fixes, 100-doc sample, preliminary) fineweb2_twi: 98/100 docs kept (was 87); bible_web = 42% of docs, 56% of chars. moe_curriculum para_dup 23% (learner/teacher copies, expected). ia_akan overlap 0% is not meaningful in smoke (2 IA items). Real figures come from the full RUN_GROUP a run. Output still UNDECONTAMINATED: statistician blocklist needed before training.
+
 ## Derived Facts
 - RAG is the intended source of factual knowledge, so CAP-KNOW (abstain/retrieve) is a first-class target.
 - Twi fluency cannot be validated by automatic metrics alone, so native-speaker evaluation is required.

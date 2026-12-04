@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any, Iterator
 
 from ..schema import Doc
+from ..splits import path_is_eval
 from .base import Adapter
 
 
@@ -66,7 +67,12 @@ class HFParquetAdapter(Adapter):
                     kw = dict(base)
                     if cols.get("year") and row.get(cols["year"]):
                         kw["year"] = str(row[cols["year"]])[:4]
-                    yield Doc(text=row[cols["text"]], identifier=str(row.get(cols["identifier"]) or f"{f}#{rg}.{i}"), **kw)
+                    d = Doc(text=row[cols["text"]], identifier=str(row.get(cols["identifier"]) or f"{f}#{rg}.{i}"), **kw)
+                    d.extra["source_file"] = f
+                    if path_is_eval(f):
+                        d.extra["eval_split"] = True
+                        d.split = "holdout_staging"
+                    yield d
                     n += 1
                     if limit and n >= limit:
                         return

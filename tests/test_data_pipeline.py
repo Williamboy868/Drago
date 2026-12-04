@@ -435,10 +435,9 @@ def _fake_fetch(url: str) -> bytes:
     if url.endswith(".pdf") and "fx/" in url:
         sec = int(url.split("section-")[1][0]) if "section-" in url else 9
         return _make_pdf([[f"Header", "ascii text body " + str(sec)]])   # ASCII-only PDF; text replaced below
-    if url.endswith("_djvu.txt"):
-        ident = url.split("/")[-2]
-        body = {"oldbook1": TWI_1 * 3, "oldbook1copy": TWI_1 * 3, "modern1": TWI_2 * 3}[ident]
-        return body.encode("utf-8")
+    if "archive.org" in url:
+        from _ia import ia_fetcher
+        return ia_fetcher({"oldbook1": TWI_1 * 3, "oldbook1copy": TWI_1 * 3, "modern1": TWI_2 * 3})(url)
     raise RuntimeError(url)
 
 

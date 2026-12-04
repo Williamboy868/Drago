@@ -52,21 +52,37 @@ import subprocess, sys, zipfile
 from pathlib import Path
 root = None
 if BUNDLE_SOURCE == "kaggle_dataset":
-    for cand in sorted(Path("/kaggle/input").glob("*")) + sorted(Path("/kaggle/input").glob("*/*")):
-        if (cand / "src" / "drago_data" / "__init__.py").exists():
-            root = cand
-            break
+    INPUT = Path("/kaggle/input")
+    hits = sorted(INPUT.rglob("src/drago_data/__init__.py")) if INPUT.exists() else []   # any mount depth
+    if hits:
+        root = hits[0].parents[2]
+    else:                                                                                # zip left unextracted
+        zips = sorted(INPUT.rglob("drago_data_bundle*.zip")) if INPUT.exists() else []
+        if zips:
+            root = Path("/kaggle/working/bundle")
+            zipfile.ZipFile(zips[0]).extractall(root)
     if root is None:
-        raise RuntimeError("No bundle under /kaggle/input. Add your private Kaggle Dataset (Add Input) containing drago_data_bundle.zip's contents.")
+        listing = [str(p) for p in sorted(INPUT.rglob("*"))[:50]] if INPUT.exists() else []
+        print("/kaggle/input listing (first 50):", *listing, sep=chr(10))
+        raise RuntimeError("No bundle under /kaggle/input. Add your private Kaggle Dataset (Add Input) containing drago_data_bundle.zip.")
 else:
     from huggingface_hub import hf_hub_download
     zp = hf_hub_download(repo_id=HUB_REPO, repo_type="dataset", filename="code/drago_data_bundle.zip")
     root = Path("/kaggle/working/bundle")
     zipfile.ZipFile(zp).extractall(root)
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(root / "requirements-kaggle.txt")], check=True)
+# Install ONLY what Kaggle lacks (datasketch, fasttext-predict, pypdf), with --no-deps, and never touch numpy/scipy/pyarrow/etc.
+# Kaggle ships its own `fasttext` (broken under numpy 2 in its Python wrapper); our LID calls the C++ predictor directly, so either build works.
+import importlib.util
+MODULE_OF = {"datasketch": "datasketch", "fasttext-predict": "fasttext", "pypdf": "pypdf"}
+todo = [r for r in (root / "requirements-kaggle.txt").read_text().split() if importlib.util.find_spec(MODULE_OF[r.split("==")[0]]) is None]
+if todo:
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", *todo], check=True)
+for need, mod in {"numpy": "numpy", "scipy": "scipy", "pyarrow": "pyarrow", "pyyaml": "yaml", "huggingface_hub": "huggingface_hub"}.items():
+    if importlib.util.find_spec(mod) is None:                       # only if Kaggle really lacks it: unpinned, latest compatible
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", need], check=True)
 sys.path.insert(0, str(root / "src"))
-import drago_data
-print("code root:", root)
+import drago_data, numpy, scipy, pyarrow, huggingface_hub
+print("code root:", root, "| numpy", numpy.__version__, "| scipy", scipy.__version__, "| pyarrow", pyarrow.__version__, "| huggingface_hub", huggingface_hub.__version__)
 """),
 CODE("""
 # ---- Setup: clock, hub state (non-smoke runs), private-repo check ----
@@ -78,11 +94,12 @@ if not SMOKE:
     hub = HubState(HUB_REPO)
     ensure_private(hub.api, HUB_REPO)        # creates it private if missing; raises PublicRepoError if it is public
 sources = SOURCES or kr.RUN_GROUPS[RUN_GROUP]
+lid = kr.self_test_lid(root)             # aborts here, before stage 1, with a clear message if language ID is broken
 print("SMOKE" if SMOKE else "REAL RUN", "| sources:", sources, "| hours left:", round(clock.remaining_hours(), 2))
 """),
 CODE("""
 # ---- STAGE 1 (map): per shard -> push parquet + done marker in one commit -> delete local parquet. Resumes from _state/. ----
-pl = kr.build_pipeline(root, OUT, sources, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST)
+pl = kr.build_pipeline(root, OUT, sources, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST, lid=lid)
 code = kr.run_stage1(pl, hub)
 print("stage 1 exit code:", code, "(0 = finished all pending shards, 3 = time budget reached: start a new session and rerun this cell)")
 """),
@@ -90,7 +107,7 @@ CODE("""
 # ---- REDUCE (global dedup): separate step, works from the HF repo state alone; resumable. Run once speech groups a and b are done
 # (holdout clips must be registered before training docs are deduplicated), then again after group c. ----
 ALL_SOURCES = [s for g in "abc" for s in kr.RUN_GROUPS[g]]
-pl2 = kr.build_pipeline(root, OUT, sources if SMOKE else ALL_SOURCES, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST)
+pl2 = kr.build_pipeline(root, OUT, sources if SMOKE else ALL_SOURCES, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST, lid=lid)
 code2 = kr.run_reduce(pl2, hub)
 print("reduce exit code:", code2)
 """),
@@ -102,6 +119,12 @@ print((rep / "stats.md").read_text(encoding="utf-8") if (rep / "stats.md").exist
 for f in sorted(rep.glob("native_review_*.jsonl")):
     print("native review sample:", f, "|", f"https://huggingface.co/datasets/{HUB_REPO}/blob/main/reports/{f.name}" if not SMOKE else "(smoke: local only)")
 print("stats:", f"https://huggingface.co/datasets/{HUB_REPO}/blob/main/reports/stats.md" if not SMOKE else "(smoke: local only)")
+# Dropped samples for native-speaker review: one file per source AND reason (stage1/<src>/samples/dropped_samples/<src>/<stage>-<reason>.<shard>.jsonl)
+dropped = sorted(Path(OUT).glob("stage*/*/samples/dropped_samples/*/*.jsonl"))
+print(len(dropped), "dropped-sample files (per source and reason):")
+for f in dropped:
+    rel = f.relative_to(OUT).as_posix()
+    print(" ", f, "|", f"https://huggingface.co/datasets/{HUB_REPO}/blob/main/{rel}" if not SMOKE else "(smoke: local only)")
 """),
 MD("""
 Recipe upload (RFC-0002, manifests, configs, dataset card) is done from the repo on your own machine, not here:

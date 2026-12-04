@@ -1,0 +1,37 @@
+# Text cleanup applied in stage 1 after normalisation + PII, before LID/filters.
+# ALL THRESHOLDS: initial, to calibrate against the native-speaker review samples in dropped_samples/<source>/.
+skip_split: [holdout_staging]           # held-out docs and official eval splits are left exactly as normalised
+
+script_strip:                           # (1) line/paragraph-level foreign-script stripping, Akan-hinted sources only
+  enabled: true
+  line_nonlatin_max: 0.50               # a line whose letters are >= this share non-Latin is removed
+  min_letters: 3                        # lines with fewer letters are kept as they are (numbers, punctuation)
+  strip_stray_runs: true                # in kept lines also remove stray non-Latin letter runs (glued footnote letters, e.g. '1-2אל')
+  min_remainder_chars: 40               # after removing something: remainder shorter than this => drop (foreign_script_only)
+
+bible_detect:                           # (2) Bible-domain detector for all non-Bible sources
+  enabled: true
+  bible_provenance: [bible, jw_nwt]     # these are Bible by construction (segmented + verse-stripped, never re-tagged)
+  skip_provenance: [moe_curriculum]
+  verse:                                # glued verse numbers '1Bere a'
+    min_count: 5
+    min_rate_per_1000_chars: 3.0
+    min_sequential_share: 0.4           # share of numbers that are previous+1 or restart at 1 (rejects '10km', '3rd')
+    strong_count: 8                     # this many sequential verse numbers at strong_rate is enough on its own
+    strong_rate_per_1000_chars: 6.0
+  terms:
+    min_distinct: 4
+    min_density_per_1000_words: 8.0
+    list: [awurade, onyankopɔn, yesu, kristo, israel, israelfoɔ, abraham, abram, isak, yakob, mose, dawid, yerusalem,
+           farao, misraim, egypt, kronkron, ɔsoro, honhom, mmarahyɛ, nkɔmhyɛfoɔ]
+  heading_lines_min: 1                  # book/chapter heading lines ('Mateo 5'); a supporting signal
+  overlap:                              # n-gram overlap with the ingested Bible sources
+    shingle_words: 8
+    sample_mod: 4                       # keep shingles with hash % 4 == 0 (index size / 4)
+    min_share: 0.15
+    min_hits: 3
+  min_signals: 2                        # verse-strong or overlap alone suffice; otherwise need this many of {verse, terms, heading}
+
+verse_strip:                            # (3) Bible-domain docs only. Numbers are never stripped from non-Bible text.
+  enabled: true
+  chapter_units: true                   # split into chapter units (headings + verse restart) and join them with a blank line

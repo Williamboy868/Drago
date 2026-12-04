@@ -13,8 +13,22 @@ near_dup:
   policies:
     bible:  { scope: work, threshold: 0.90 }
     jw_nwt: { scope: work, threshold: 0.90 }
+    bible_web: { scope: language, threshold: 0.85 }   # web copies of one translation collapse; other translations only get near_dup_cross
 boilerplate_lines:
   enabled: false                      # optional line-level boilerplate removal (two-pass). Off until calibrated.
   min_docs: 20                        # a normalised line seen in >= this many docs of the same source is boilerplate
   max_line_chars: 200
   skip_provenance_tags: [bible, jw_nwt]
+
+# Partial-duplicate removal (stage 2, after doc-level dedup). Documents are processed in source priority order, so the
+# higher-priority copy wins: human-edited books/curriculum > ia_akan > bible_web / web > silver speech.
+paragraph:                            # CCNet-style exact paragraph/line dedup across the whole Akan pool
+  enabled: true
+  groups: [akan]
+  min_chars: 50                       # normalised (lower-cased, punctuation/whitespace/digits removed) line length
+  min_remaining_frac: 0.30            # drop the doc if less than this share of its chars remains
+chapter_units:                        # Bible-domain docs are chapter units joined by blank lines (stage 1 cleanup)
+  enabled: true
+  min_words: 20
+  threshold: 0.80                     # near-identical chapter => same translation => later copy removed
+  tag_threshold: 0.60                 # similar but different (other translation) => only tagged near_dup_cross

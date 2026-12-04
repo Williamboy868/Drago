@@ -37,6 +37,11 @@ def is_mixed_sentence(sent: str, min_each: int = 2) -> bool:
     return en >= min_each and tw >= min_each
 
 
+class InfraError(RuntimeError):
+    """Language-ID infrastructure failure (model missing, numpy/fastText incompatibility, ...). Must fail the SHARD loudly
+    (failed.json, retried on rerun); it must never be converted into per-document drops."""
+
+
 class LIDBackend(Protocol):
     def predict(self, text: str) -> tuple[str, float]:
         """Return (label in {en, twi, aka, fat, other, ...}, score in [0,1]) for one sentence."""
@@ -77,8 +82,21 @@ class GlotLIDBackend:
         return {"eng": "en"}.get(code, code)
 
     def predict(self, text: str) -> tuple[str, float]:
-        labels, probs = self.model.predict(text.replace("\n", " ")[:2000], k=1)
-        return self.short(labels[0]), float(probs[0])
+        """Calls the C++ predictor directly (`model.f.predict`), which avoids fastText's Python wrapper
+        `np.array(probs, copy=False)` that raises ValueError on numpy>=2. Works with `fasttext` and `fasttext-predict`."""
+        text = text.replace(chr(10), " ")[:2000]
+        try:
+            f = getattr(self.model, "f", None)
+            if f is not None:
+                pred = f.predict(text, 1, 0.0, "strict")           # [(prob, label), ...]
+                if not pred:
+                    return "other", 0.0
+                prob, label = pred[0]
+                return self.short(label), float(prob)
+            labels, probs = self.model.predict(text, k=1)
+            return self.short(labels[0]), float(probs[0])
+        except Exception as e:  # noqa: BLE001
+            raise InfraError(f"GlotLID predict failed: {type(e).__name__}: {str(e)[:200]}") from e
 
 
 def make_lid(cfg: dict[str, Any]) -> LIDBackend:

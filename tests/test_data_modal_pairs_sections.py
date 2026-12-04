@@ -132,7 +132,7 @@ def test_parallel_pairs_separate_output_with_provenance(tmp_path):
         v["enabled"] = k == "ia_akan"
     cfg["sources_config"]["sources"]["ia_akan"]["manifest"] = str(root / "state" / "ia.tsv")
     out = tmp_path / "out"
-    pl = Pipeline(cfg, out, repo_root=root, fetcher=lambda u: book.encode("utf-8"), log=lambda *_: None)
+    pl = Pipeline(cfg, out, repo_root=root, fetcher=__import__("_ia").ia_fetcher({"proverbs1": book}), log=lambda *_: None)
     pl.run_stage1(); pl.run_stage2(); pl.write_report()
     files = list((out / "pairs" / "ia_akan").glob("*.parquet"))
     assert len(files) == 1
@@ -164,7 +164,7 @@ def test_old_orthography_unmapped_docs_reach_training_tagged(tmp_path):
         v["enabled"] = k == "ia_akan"
     cfg["sources_config"]["sources"]["ia_akan"]["manifest"] = str(root / "state" / "ia.tsv")
     out = tmp_path / "out"
-    pl = Pipeline(cfg, out, repo_root=root, fetcher=lambda u: (TWI * 3).encode("utf-8"), log=lambda *_: None)
+    pl = Pipeline(cfg, out, repo_root=root, fetcher=__import__("_ia").ia_fetcher({"old1": TWI * 3}), log=lambda *_: None)
     pl.run_stage1(); pl.run_stage2()
     docs = [d for p in (out / "final").rglob("*.parquet") for d in read_docs(p)]
     assert len(docs) == 1 and "orthography_old_unmapped" in docs[0].tags

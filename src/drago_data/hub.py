@@ -74,8 +74,8 @@ def _check_path(rel: str) -> str:
 def to_repo_path(rel: str) -> str:
     """Local out-dir relative path -> repo path. Resume metadata goes under _state/, data at its natural path."""
     rel = _check_path(rel)
-    if (rel.endswith(".done.json") or rel in ("holdout_selection.json", "state/dedup_state.pkl")
-            or rel.startswith("native_review/")):
+    if (rel.endswith((".done.json", ".failed.json")) or rel in ("holdout_selection.json", "state/dedup_state.pkl")
+            or rel.startswith(("native_review/", "state/bible_ngrams/"))):
         return STATE_PREFIX + rel
     return rel
 
@@ -88,7 +88,10 @@ def push_folder(local_dir: str | Path, repo_id: str) -> None:
     """Resumable bulk upload (chunked, hash-checked by huggingface_hub)."""
     api = _api()
     ensure_private(api, repo_id)
-    api.upload_large_folder(repo_id=repo_id, folder_path=str(local_dir), repo_type="dataset")
+    if hasattr(api, "upload_large_folder"):          # huggingface_hub >= 0.25; Kaggle may ship an older 0.x
+        api.upload_large_folder(repo_id=repo_id, folder_path=str(local_dir), repo_type="dataset")
+    else:
+        api.upload_folder(repo_id=repo_id, folder_path=str(local_dir), repo_type="dataset")
 
 
 def push_files(local_dir: str | Path, rel_paths: list[str], repo_id: str) -> None:

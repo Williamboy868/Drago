@@ -117,7 +117,7 @@ class FilterBank:
         self.mismatch_share = hint_mismatch_min_share
 
     def select(self, doc: Doc) -> QualityFilter:
-        if self.speech is not None and doc.source in self.speech_sources and (doc.lang == "akan" or doc.code_switched):
+        if self.speech is not None and doc.source in self.speech_sources:      # code-switched utterances LID-ed "en" must not meet the web filter
             return self.speech
         if doc.lang == "akan" or doc.code_switched:
             return self.akan
@@ -128,7 +128,7 @@ class FilterBank:
         if doc.lang == "other":
             stats.drop(doc, "lang", "other_language", doc.lang_label)
             return False
-        if self.drop_mismatch and not doc.code_switched:
+        if self.drop_mismatch and not doc.code_switched and doc.source not in self.speech_sources:
             if doc.lang_hint == "akan" and doc.lang == "en" and doc.en_share >= self.mismatch_share:
                 stats.drop(doc, "lang", "akan_source_is_english")
                 return False

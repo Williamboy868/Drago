@@ -14,6 +14,7 @@ decontam_config: decontam.yaml
 pairs_config: pairs.yaml
 speech_silver_config: speech_silver.yaml
 filters_akan_speech_config: filters_akan_speech.yaml
+text_cleanup_config: text_cleanup.yaml
 
 # Order matters for dedup: the FIRST seen copy wins, so put the most authoritative / highest-quality sources first.
 # Gold speech sits before web/silver so human transcripts win exact/near dedup; silver last among Akan.

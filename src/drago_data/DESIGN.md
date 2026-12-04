@@ -61,7 +61,7 @@ Every numeric threshold in `configs/data/*.yaml` is initial and must be calibrat
 
 CLI (output dir should be on `/kaggle/working`, 20 GB cap; the hub sync is the durable store):
 ```
-pip install -q pyyaml pyarrow datasketch pypdf numpy huggingface_hub fasttext-wheel
+pip install -q pyyaml pyarrow datasketch pypdf numpy huggingface_hub fasttext-predict
 export HF_TOKEN=...   # on Kaggle: Add-ons > Secrets; the CLI copies the secret into the env itself
 PYTHONPATH=src python -m drago_data run --config configs/data/pipeline.yaml \
     --out /kaggle/working/drago_data --hub-repo <user>/<private-dataset-repo> \
@@ -145,3 +145,24 @@ Run groups (one per session, in order): **a** moe_curriculum, ia_akan, fineweb2_
 8. Edit the config cell: `HUB_REPO`, keep `SMOKE = True` for the first run (2 shards/source, 50 docs/shard, nothing pushed). Run all; check the printed stats.
 9. Set `SMOKE = False`, `RUN_GROUP = "a"`, run all. If it prints exit code 3 (time budget), start a new session and rerun the same cell. Then group `b`, the reduce cell, group `c` over several sessions, and the reduce cell again.
 10. Review `reports/native_review_*.jsonl` and `reports/stats.md` in the HF repo (links printed in the last cell). Pass `BLOCKLIST` (path to the evaluation-statistician's file, e.g. from a private Kaggle Dataset) when it exists; until then the report says UNDECONTAMINATED.
+
+## 10. Script stripping, Bible domain, partial duplicates (native-speaker review 2026-12-04)
+Config: `configs/data/text_cleanup.yaml` (stage 1), `configs/data/dedup.yaml` (`paragraph`, `chapter_units`, `bible_web` policy). All thresholds initial.
+- **Script (stage 1, `cleanup.strip_foreign_script_lines`)**: line level, not whole doc. Lines whose letters are >= 50% non-Latin are removed, stray
+  non-Latin letters in kept lines too; tag `script_stripped` + `extra.script_stripped_chars`. If what remains is < 40 chars the doc is dropped
+  (`script:foreign_script_only`), so a Chinese/Arabic page mislabelled `twi_Latn` still goes. Akan-hinted sources only; holdout/eval docs untouched.
+- **Bible detector (all non-Bible sources)**: glued sequential verse numbers (rate + sequentiality, so `10km` does not count), Akan Bible terms
+  (>= 4 distinct, dense), book/chapter heading lines, and sampled 8-word-shingle overlap with the ingested Bible sources (`state/bible_ngrams/`,
+  persisted per shard, synced under `_state/`). Overlap or strong verse numbering suffices; otherwise two signals. A news paragraph that merely
+  mentions `Onyankopɔn` is not tagged. Match: `domain=bible`, `provenance_tag=bible_web`, tag `bible_web`, `extra.bible_signals`.
+- **Verse stripping (Bible-domain only)**: glued verse numbers/ranges, glued footnote numbers, cross-reference parentheses, line-start verse numbers;
+  headings and space-separated numbers stay. Text is segmented into **chapter units** (heading lines + verse-number restart) joined by a blank line.
+- **Stage 2 partial duplicates** (processing order = source priority, first copy wins): (a) chapter units of Bible-domain docs are MinHash-matched
+  across sources: J >= 0.80 removes the later unit (same translation), 0.60 <= J < 0.80 only tags `near_dup_cross` (other translation);
+  (b) CCNet-style exact paragraph/line dedup over the whole Akan pool (lines >= 50 normalised chars, digits-at-word-start ignored); a doc with < 30%
+  left is dropped (`dedup:para_dup` / `dedup:chapter_dup`). Removed chars are counted per source (`removed_chars`, `*_from:<matched source>`);
+  `reports/stats.json` has `bible_web` (docs/chars share per source) and `duplication` (incl. `share_duplicating_ia_akan`).
+- Dropped samples are written per source and reason: `<stage>/<source>/samples/dropped_samples/<source>/<stage>-<reason>.<shard>.jsonl`; the
+  notebook's stats cell prints every path.
+- Limits: a whole-book doc with neither headings nor verse numbers is one unit (only paragraph dedup can match it); Bible-read speech utterances
+  shorter than 50 chars are not paragraph-deduped; parallel Modal shards may miss the Bible index of sibling shards (stage 2 still dedups).

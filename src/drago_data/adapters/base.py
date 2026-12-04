@@ -10,17 +10,35 @@ from ..schema import Doc
 USER_AGENT = "drago-data-pipeline/0.1 (research; polite)"
 
 
-def http_get(url: str, timeout: float = 60.0, retries: int = 3, backoff: float = 5.0) -> bytes:
+class FetchError(RuntimeError):
+    """Fetch failed. `permanent` is True for 4xx (except 429): retrying cannot help."""
+
+    def __init__(self, msg: str, permanent: bool = False):
+        super().__init__(msg)
+        self.permanent = permanent
+
+
+def http_get(url: str, timeout: float = 60.0, retries: int = 3, backoff: float = 2.0, log=lambda m: print(m, flush=True)) -> bytes:
+    """GET with a timeout. Retries only transient failures (5xx, 429, timeouts, connection errors); 4xx fail immediately."""
+    import urllib.error
     last: Exception | None = None
     for i in range(retries):
         try:
+            log(f"[fetch] GET {url} (attempt {i + 1}/{retries})")
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - https URLs from our manifests only
                 return r.read()
-        except Exception as e:  # noqa: BLE001
+        except urllib.error.HTTPError as e:
+            if 400 <= e.code < 500 and e.code != 429:
+                log(f"[fetch] HTTP {e.code} is permanent, not retrying: {url}")
+                raise FetchError(f"HTTP {e.code} for {url}", permanent=True) from e
             last = e
+        except Exception as e:  # noqa: BLE001 - timeouts, URLError, resets
+            last = e
+        log(f"[fetch] transient failure ({type(last).__name__}); retrying in {backoff * (i + 1):.0f}s")
+        if i + 1 < retries:
             time.sleep(backoff * (i + 1))
-    raise RuntimeError(f"fetch failed after {retries} tries: {url}: {last!r}")
+    raise FetchError(f"fetch failed after {retries} tries: {url}: {last!r}")
 
 
 class Adapter:

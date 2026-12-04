@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import time
 import tomllib
 import zipfile
@@ -21,7 +22,35 @@ def requirements_from_pyproject(root: Path, extras=("data", "lid")) -> list[str]
     reqs = list(cfg.get("dependencies", []))
     for e in extras:
         reqs += cfg.get("optional-dependencies", {}).get(e, [])
-    return sorted(dict.fromkeys(r for r in reqs if not r.startswith("jsonschema")))
+    reqs = sorted(dict.fromkeys(r for r in reqs if not r.startswith("jsonschema")))
+    lock = root / "uv.lock"
+    if not lock.exists():
+        return reqs
+    # Pin to the locked (tested) versions; all have cp313 manylinux x86_64 wheels or are pure-python (checked 2026-12).
+    pins = {}
+    for blk in tomllib.loads(lock.read_text(encoding="utf-8")).get("package", []):
+        pins[blk["name"].lower().replace("_", "-")] = blk["version"]
+    out = []
+    for r in reqs:
+        name = re.split(r"[<>=!~ ]", r, 1)[0].lower().replace("_", "-")
+        out.append(f"{name}=={pins[name]}" if name in pins else r)
+    return out
+
+
+# Packages Kaggle does NOT ship. Everything else (numpy, scipy, pyarrow, pyyaml, huggingface-hub, ...) is left exactly as
+# Kaggle installed it: overwriting numpy/scipy under a running kernel breaks the session (seen 2026-12-04).
+KAGGLE_EXTRA_PACKAGES = ("datasketch", "fasttext-predict", "pypdf")
+KAGGLE_PREINSTALLED = ("numpy", "scipy", "pyarrow", "pyyaml", "huggingface-hub", "pandas")
+
+
+def kaggle_requirements(root: Path) -> list[str]:
+    """Pins (from uv.lock) for ONLY the packages Kaggle lacks. Installed with --no-deps by the notebook."""
+    pins = {}
+    lock = root / "uv.lock"
+    if lock.exists():
+        for blk in tomllib.loads(lock.read_text(encoding="utf-8")).get("package", []):
+            pins[blk["name"].lower().replace("_", "-")] = blk["version"]
+    return [f"{n}=={pins[n]}" if n in pins else n for n in KAGGLE_EXTRA_PACKAGES]
 
 
 def collect_files(root: Path) -> list[Path]:
@@ -43,6 +72,6 @@ def build_bundle(root: str | Path, out_dir: str | Path | None = None) -> Path:
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for p in files:
             z.write(p, str(p.relative_to(root)).replace(chr(92), "/"))
-        z.writestr("requirements-kaggle.txt", "\n".join(requirements_from_pyproject(root)) + "\n")
+        z.writestr("requirements-kaggle.txt", "\n".join(kaggle_requirements(root)) + "\n")
         z.writestr("BUNDLE_MANIFEST.json", json.dumps(manifest, indent=1))
     return target
