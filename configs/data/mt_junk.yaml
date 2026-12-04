@@ -1,0 +1,25 @@
+# Stage f: machine-translation / junk detection for Akan. Heuristic. Each rule: action = tag | drop | off.
+# Known pattern: machine-translated Twi tracts uploaded to archive.org ("Twi ... Tract"). Recipe says such items are EXCLUDED.
+# ALL THRESHOLDS: initial, to calibrate.
+rules:
+  uploader_tract:
+    action: drop
+    # matched against identifier + title + first 300 chars of text
+    pattern: '(?i)\bTwi\b.{0,60}\bTracts?\b'
+  boilerplate_digitisation:
+    action: tag                       # IA/Google scan boilerplate; tag for later line-level removal
+    pattern: '(?i)(digitized by|this is a digital copy of a book|full text of ".{0,80}"|scanned by|www\.archive\.org)'
+  mt_marker_strings:
+    action: tag
+    patterns: []                      # STUB: native speaker supplies tell-tale MT artefacts
+  high_english_in_akan_source:
+    action: tag                       # an Akan-hint doc whose function words are mostly English
+    max_en_function_word_share: 0.35
+  repeated_sentence_template:
+    action: tag                       # many sentences share identical first 4 words (templated/MT output)
+    min_sentences: 20
+    max_template_share: 0.50
+  ocr_garbage:
+    action: tag
+    max_symbol_char_share: 0.12       # share of chars that are neither letters, digits, space nor common punctuation
+    max_single_char_token_share: 0.30

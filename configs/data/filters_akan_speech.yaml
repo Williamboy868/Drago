@@ -1,0 +1,18 @@
+# Akan filter for HUMAN-transcribed speech utterances (short, unpunctuated, prompts). Even gentler than filters_akan.yaml.
+# ALL THRESHOLDS: initial, to calibrate.
+language: akan
+min_chars: 8
+max_chars: 20000
+min_words: 2
+mean_word_len: { min: 1.5, max: 14.0 }
+alpha_ratio_min: 0.50
+symbol_word_ratio_max: 0.30
+non_latin_ratio_max: 0.20
+max_dup_line_frac: null
+max_top_ngram_char_frac: null
+upper_ratio_max: 0.70
+url_density_max: 0.20
+require_stopwords: null
+terminal_punct_line_frac_min: null
+boilerplate_substrings: []
+dropped_sample_per_reason: 50

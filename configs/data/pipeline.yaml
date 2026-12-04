@@ -1,0 +1,33 @@
+# Top-level P1 data pipeline config. Keys ending in _config are loaded from the sibling file.
+# Invoke:  python -m drago_data run --config configs/data/pipeline.yaml --out /kaggle/working/drago_data --hub-repo <user>/<private-repo>
+sources_config: sources.yaml
+normalisation_config: akan_normalisation.yaml
+old_orthography_config: old_orthography.yaml
+filters_akan_config: filters_akan.yaml
+filters_en_config: filters_en.yaml
+filters_en_light_config: filters_en_light.yaml
+mt_junk_config: mt_junk.yaml
+pii_config: pii.yaml
+dedup_config: dedup.yaml
+holdout_config: holdout.yaml
+decontam_config: decontam.yaml
+pairs_config: pairs.yaml
+speech_silver_config: speech_silver.yaml
+filters_akan_speech_config: filters_akan_speech.yaml
+
+# Order matters for dedup: the FIRST seen copy wins, so put the most authoritative / highest-quality sources first.
+# Gold speech sits before web/silver so human transcripts win exact/near dedup; silver last among Akan.
+source_priority: [moe_curriculum, ia_akan, waxal_aka, ugspeech_hci, ugspeech_farmerline, ugakan_impaired, afrispeech_akan, kasaspeech,
+                  fineweb2_twi, fineweb2_fat, ghana_podcasts, kumawood_stt, twi_health_google, kasagadi, fineweb_edu, finemath_4plus]
+
+lid:
+  backend: glotlid                    # glotlid | heuristic (heuristic is for tests / emergencies only)
+  fallback_to_heuristic: false
+  model_path: null                    # null => hf_hub_download('cis-lmu/glotlid', 'model.bin') at runtime
+  max_sentences: 200                  # initial, to calibrate
+  akan_share_threshold: 0.80          # initial, to calibrate
+  en_share_threshold: 0.80            # initial, to calibrate
+  code_switch_min_share: 0.15         # both languages >= this share of sentences => code_switched tag
+  code_switch_mixed_sentence_share: 0.15   # share of intra-sentence mixed sentences (function words of both languages)
+
+max_hours: 8.0                        # host-enforced wall-clock budget for one invocation (Kaggle TPU 9 h / GPU 12 h session)

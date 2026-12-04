@@ -1,0 +1,26 @@
+# Silver (machine-ASR) transcript filter. ALL THRESHOLDS: initial, to calibrate against the native-speaker sample (200 clips/source).
+min_words: 3
+min_chars: 10
+max_words: 80                         # segments are 5-12 s; more is a hallucination/loop
+max_chars: 600
+max_words_per_sec: 6.0                # only when start/end exist
+min_confidence: null                  # set (e.g. 0.5) for sources that expose an ASR confidence column
+agreement:                            # two ASR transcripts of the SAME clip (e.g. Google vs Gemini health set)
+  enabled: true
+  min_similarity: 0.60                # char-level (difflib ratio, case/punct-insensitive)
+lid:
+  enabled: true
+  drop_pure_english: true             # code-switched (both languages in the segment) is KEPT
+repetition:
+  ngram: 3
+  max_ngram_repeats: 3                # same word 3-gram >= 3 times
+  max_top_word_share: 0.40
+  max_char_run: 8
+merge:
+  target_chars: 4000                  # document-length units so the LM sees context
+  min_unit_chars: 400
+  max_gap_s: 3.0                      # break the unit if neighbours are further apart in time
+  max_gap_segments: 1                 # or (no timestamps) if more than 1 segment was dropped between neighbours
+native_review:
+  n_clips: 200
+  seed: "drago-native-review-v1"

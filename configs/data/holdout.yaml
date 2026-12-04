@@ -1,0 +1,9 @@
+# Stage j: holdout routing for the MoE curriculum. Holdout output goes to holdout_staging/ and NEVER to training.
+# The evaluation-statistician later moves it into the evaluation vault. Selection is deterministic (seeded hash) and recorded in holdout_selection.json.
+enabled: true
+provenance_tag: moe_curriculum
+doc_type: learner_material
+seed: "drago-holdout-v1"
+# What happens when a (year, variety) group has only ONE learner section (cannot hold out without losing all training data):
+single_section_policy: skip          # skip | holdout   (flagged in holdout_selection.json either way; human to decide)
+# Documents that are near-duplicates of holdout docs are removed from training (see dedup stage).

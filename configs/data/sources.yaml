@@ -1,0 +1,224 @@
+# Source registry for the P1 data pipeline. Licence is RECORDED only (standing human policy: licence risk accepted,
+# nothing is dropped for licence reasons). provenance_tag lets any source be removed before a public release.
+# `lang_hint` = expected language group (en | akan). `filter: en_light` = already-filtered English (light filtering + dedup only).
+# Manifest paths are relative to the repo root. HF sources stream remote parquet; nothing is stored locally.
+sources:
+  moe_curriculum:
+    type: moe_manifest
+    manifest: state/data_sources/moe_akan_curriculum.tsv
+    lang_hint: akan
+    provenance_tag: moe_curriculum
+    licence: "(c) Ghana Ministry of Education; no open licence; risk accepted by human 2026-12-03"
+  ia_akan:
+    type: ia_manifest                  # emits provenance_tag ia_pd or ia_modern_risk per row (see manifest)
+    manifest: state/data_sources/internet_archive_akan_pd.tsv
+    lang_hint: akan
+    provenance_tag: ia_pd
+  fineweb2_twi:
+    type: hf_parquet
+    repo: HuggingFaceFW/fineweb-2
+    path_prefix: data/twi_Latn/train
+    columns: { text: text, identifier: url, year: date }
+    lang_hint: akan
+    provenance_tag: web
+    domain: web
+    licence: "ODC-By 1.0 + Common Crawl terms of use"
+    row_groups_per_shard: 4
+  fineweb2_fat:
+    type: hf_parquet
+    repo: HuggingFaceFW/fineweb-2
+    path_prefix: data/fat_Latn/train
+    columns: { text: text, identifier: url, year: date }
+    lang_hint: akan
+    variety: fante                     # FineWeb2 'fat_Latn' claims Fante; LID precision suspect, so tags/variety get rechecked
+    provenance_tag: web
+    domain: web
+    licence: "ODC-By 1.0 + Common Crawl terms of use"
+    row_groups_per_shard: 4
+  fineweb_edu:
+    type: hf_parquet
+    repo: HuggingFaceFW/fineweb-edu
+    path_prefix: sample/10BT
+    columns: { text: text, identifier: url, year: date }
+    lang_hint: en
+    filter: en_light
+    provenance_tag: web_edu
+    domain: web_edu
+    licence: "ODC-By 1.0 + Common Crawl terms of use"
+    row_groups_per_shard: 4
+  finemath_4plus:
+    type: hf_parquet
+    repo: HuggingFaceTB/finemath
+    path_prefix: finemath-4plus
+    columns: { text: text, identifier: url }
+    lang_hint: en
+    filter: en_light
+    provenance_tag: math
+    domain: math
+    licence: "ODC-By 1.0 + Common Crawl terms of use"
+    row_groups_per_shard: 8
+  # --- Local sources supplied by the human (paths are set on the training platform). Disabled until files exist. ---
+  bible_asante_example:
+    enabled: false
+    type: local
+    path: /kaggle/input/drago-bibles/asante/*.txt
+    lang_hint: akan
+    variety: asante
+    provenance_tag: bible
+    domain: religious
+    work_id: bible:asante:EXAMPLE_VERSION
+    licence: "per-version; to record"
+  jw_nwt_example:
+    enabled: false
+    type: local
+    path: /kaggle/input/drago-jw/*.jsonl
+    lang_hint: akan
+    provenance_tag: jw_nwt
+    domain: religious
+    work_id: jw_nwt:EXAMPLE
+    licence: "jw.org terms prohibit text-mining; override by human 2026-12-03; recorded risk"
+
+  # ======================= SPEECH TRANSCRIPTS (human decision 2026-12-04): text only, audio is never downloaded/kept =======================
+  # Gold = human transcripts (provenance_tag speech_human, one doc per UNIQUE utterance). Silver = machine ASR (provenance_tag silver_asr,
+  # filtered + merged into document-length units). Official test/validation splits go to holdout_staging (eval_splits); the cross-mirror
+  # rule (clip id / transcript hash in ANY mirror's test split -> removed from every mirror's train) is enforced in the dedup stage.
+  waxal_aka:                          # google/WaxalNLP Akan ASR; train/test files under data/ASR/aka (verified 2026-12-04)
+    type: speech_hf
+    repo: google/WaxalNLP
+    path_prefix: data/ASR/aka
+    tier: gold
+    filter: akan_speech
+    columns: { text: transcription, id: id, speaker: speaker_id, language: language }
+    eval_splits: [test, validation]
+    lang_hint: akan
+    provenance_tag: speech_human
+    domain: speech_transcript
+    licence: "CC-BY-4.0 (WAXAL card)"
+    row_groups_per_shard: 8
+  kasaspeech:                         # EN-Twi code-switched; public HF mirror (Kaggle original is 4 GB with audio: not used)
+    type: speech_hf
+    repo: ghanaopenai/Ghana_English-Twi_Code-switching_Speech
+    path_prefix: data
+    tier: gold
+    filter: akan_speech
+    columns: { text: transcript, id: file_name, speaker: speaker_id, split: split }
+    eval_splits: [test, validation]
+    lang_hint: akan
+    provenance_tag: speech_human
+    domain: speech_transcript_codeswitched
+    licence: "Apache-2.0 (Kaggle/ghanaopenai) vs CC BY 4.0 (other mirror): conflict, recorded only"
+    row_groups_per_shard: 8
+  ugspeech_hci:                       # UGSpeechData mirror: dedupe vs WAXAL by transcript hash happens in the dedup stage
+    enabled: false                    # repo listed no parquet files on 2026-12-04 (gated/private/other format): verify layout, then enable
+    type: speech_hf
+    repo: hci-lab-dcug/ugspeech-akan-clean-100hrs
+    path_prefix: data
+    tier: gold
+    filter: akan_speech
+    columns: { text: transcription, id: id, speaker: speaker_id }
+    eval_splits: [test, validation]
+    lang_hint: akan
+    provenance_tag: speech_human
+    domain: speech_transcript
+    licence: "paper CC BY 4.0; mirror blank; earlier listing CC BY-NC-ND (unverified)"
+  ugspeech_farmerline:
+    enabled: false                    # gated / layout unverified (see ugspeech_hci)
+    type: speech_hf
+    repo: Farmerline-DCS-HCI25/ugspeechdata-akan
+    path_prefix: data
+    tier: gold
+    filter: akan_speech
+    columns: { text: transcription, id: id, speaker: speaker_id }
+    eval_splits: [test, validation]
+    lang_hint: akan
+    provenance_tag: speech_human
+    domain: speech_transcript
+    licence: "unverified"
+  ugakan_impaired:                    # Mendeley release has no HF mirror: put the transcript table (csv/tsv/jsonl, NO audio) on the Modal Volume
+    enabled: false
+    type: speech_local
+    path: /vol/inputs/ugakan_impaired/*.csv
+    tier: gold
+    filter: akan_speech
+    columns: { text: transcription, id: file_name }
+    lang_hint: akan
+    variety: asante
+    provenance_tag: speech_human
+    domain: speech_transcript_impaired
+    licence: "CC BY 4.0"
+  afrispeech_akan:                    # gated: needs a token with access; Akan/Twi accents only
+    enabled: false
+    type: speech_hf
+    repo: intronhealth/afrispeech-200
+    path_prefix: data
+    tier: gold
+    filter: akan_speech
+    columns: { text: transcript, id: audio_id, speaker: speaker_id }
+    row_filter: { column: accent, values: [twi, akan, "akan (fante)"] }
+    eval_splits: [test, validation, dev]
+    lang_hint: akan
+    provenance_tag: speech_human
+    domain: speech_transcript
+    licence: "CC BY-NC-SA 4.0, gated"
+  # ---- silver (machine ASR): provenance_tag silver_asr ----
+  ghana_podcasts:
+    type: speech_hf
+    repo: ghanaopenai/ghana-podcasts-twi-en
+    path_prefix: data
+    tier: silver
+    columns: { text: transcription, audio_id: audio.path, group: episode_id, order: chunk_index, start: start_time, end: end_time, language: language }
+    eval_splits: [test, validation]
+    lang_hint: akan
+    provenance_tag: silver_asr
+    domain: radio_podcast
+    licence: "CC-BY-NC-4.0 (radio audio rights are not the packager's)"
+    row_groups_per_shard: 2
+  kumawood_stt:
+    type: speech_hf
+    repo: ghanaopenai/kumawood-speech-transcriptions
+    path_prefix: data
+    tier: silver
+    columns: { text: twi_text, audio_id: audio.path, group: film, order: start, start: start, end: end }   # Twi = Google STT; English subtitles ('text') unused
+    eval_splits: [test, validation]      # held out by film upstream
+    lang_hint: akan
+    provenance_tag: silver_asr
+    domain: film_dialogue
+    licence: "CC BY-NC 4.0"
+    row_groups_per_shard: 2
+  twi_health_google:                  # health-TV: Google STT transcript, second ASR transcript (Gemini) joined by audio id for agreement
+    type: speech_hf
+    repo: ghanaopenai/twi-health-asr
+    path_prefix: data
+    tier: silver
+    columns: { text: transcription, audio_id: audio.path }
+    id_regex: '^(?P<group>.+)_(?P<order>\d+)\.\w+$'
+    alt: { repo: ghanaopenai/twi-health-asr-gemini-500hrs, path_prefix: data, text: transcription, audio_id: audio.path }
+    eval_splits: [test, validation]
+    lang_hint: akan
+    provenance_tag: silver_asr
+    domain: health_tv
+    licence: "CC BY-NC 4.0 (card: not human-verified). The Gemini set is only the agreement partner, not ingested separately (same audio, counted once)"
+    row_groups_per_shard: 2
+  kasagadi:                           # gated; schema unverified (Twi = Angel FM + Peace FM). Fill columns after access is granted.
+    enabled: false
+    type: speech_hf
+    repo: African-Languages-Lab/kasagadi
+    path_prefix: data/angel_fm
+    tier: silver
+    columns: { text: transcription, audio_id: audio.path }
+    eval_splits: [test, validation]
+    lang_hint: akan
+    provenance_tag: silver_asr
+    domain: radio_news
+    licence: "CC BY 4.0, gated"
+
+# Documentation-only register of eval-only datasets (never training). Listed in the HF dataset card; not read by the pipeline.
+eval_only_registry:
+  - { name: AsanteTwiSenti (Gyimah 2025), note: "Twi tweets; multilingual subset = code-switching test/dev (eval vault)" }
+  - { name: AfriSenti Twi, note: "eval-only; decontaminate training against it" }
+  - { name: FLORES-200 / FLORES+ aka_Latn twi_Latn, note: "do not train on it; decontamination blocklist" }
+  - { name: MAFAND-MT Twi test, note: "eval-only" }
+  - { name: AfriSwitch Akan, note: "whole config test-only; human code-switching eval (repo id to be supplied)" }
+  - { name: ghana-speech-eval / meetkai ghana-asr-eval-clips, note: "evaluation only, do not train" }
+  - { name: MoE curriculum held-out sections, note: "one learner section per year x variety -> holdout_staging" }
+  - { name: Speech test/validation splits (WAXAL, KasaSpeech, UG mirrors, AfriSpeech, Kumawood, podcasts), note: "-> holdout_staging; cross-mirror rule removes the same clips/transcripts from every train split" }

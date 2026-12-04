@@ -1,0 +1,260 @@
+"""Speech-dataset TRANSCRIPT adapters. Only transcript + metadata columns are read; audio is never downloaded or kept.
+
+HF sources: parquet column projection over HfFileSystem (range reads fetch only the projected column chunks; the nested
+`audio.path` field gives an audio-id pointer without touching `audio.bytes`). Local sources: csv/tsv/jsonl transcript tables.
+Gold (human) sources -> one Doc per UNIQUE utterance. Silver (machine) sources -> filter, then merge consecutive segments
+into document-length units. Eval splits (test/val/...) are emitted with split='holdout_staging' and never reach training.
+"""
+from __future__ import annotations
+
+import csv
+import glob
+import json
+import re
+from pathlib import Path
+from typing import Any, Iterator
+
+from ..dedup import exact_key, normalise_for_hash
+from ..schema import Doc
+from ..speech_silver import NativeReviewSampler, SilverFilter, merge_segments
+from .base import Adapter
+from .hf import HFParquetAdapter
+
+_SPLIT_RE = re.compile(r"(?i)(?:^|[/_.-])(train|test|validation|valid|val|dev)(?=[/_.-]|$)")
+_SPLIT_NORM = {"valid": "validation", "val": "validation", "dev": "validation"}
+FORBIDDEN_COLUMNS = {"audio", "audio.bytes", "array", "waveform"}
+
+
+def _get(row: dict[str, Any], key: str):
+    """Row lookup that understands dotted nested keys such as 'audio.path'."""
+    if key in row:
+        return row[key]
+    head, _, tail = key.partition(".")
+    v = row.get(head)
+    return v.get(tail) if tail and isinstance(v, dict) else None
+
+
+def detect_split(path_or_value: str, default: str = "train") -> str:
+    m = _SPLIT_RE.search(path_or_value or "")
+    if not m:
+        return default
+    s = m.group(1).lower()
+    return _SPLIT_NORM.get(s, s)
+
+
+class SpeechMixin:
+    """Shared segment -> Doc logic. Subclasses provide `iter_rows(shard)` -> (split, row dict) pairs."""
+
+    cfg: dict[str, Any]
+    name: str
+
+    def _init_speech(self, silver_cfg: dict[str, Any] | None):
+        self.tier = self.cfg.get("tier", "gold")
+        self.silver = SilverFilter(silver_cfg or {}, lid=None)
+        self.silver_cfg = silver_cfg or {}
+        nr = self.silver_cfg.get("native_review", {})
+        self.sampler = NativeReviewSampler(int(nr.get("n_clips", 200)), nr.get("seed", "drago-native-review-v1"))
+        self.eval_splits = set(self.cfg.get("eval_splits", ["test", "validation"]))
+        self.stat_counts: dict[str, int] = {}
+
+    def bind(self, lid) -> None:
+        """Pipeline hands over the LID backend (used by the silver filter's Twi/code-switch check)."""
+        self.silver.lid = lid
+
+    def drain_stats(self) -> dict[str, int]:
+        out = dict(self.silver.counts)
+        out.update(self.stat_counts)
+        self.silver.counts.clear()
+        self.stat_counts = {}
+        return out
+
+    def drain_review_sample(self) -> list[dict[str, Any]]:
+        res = self.sampler.result()
+        self.sampler.items = []
+        return res
+
+    # ---- segment construction
+    def _segment(self, row: dict[str, Any], idx: int) -> dict[str, Any] | None:
+        c = {"text": "text", "alt_text": "alt_text", **self.cfg.get("columns", {})}
+        t = _get(row, c["text"])
+        if not isinstance(t, str) or not t.strip():
+            return None
+        audio = _get(row, c["audio_id"]) if "audio_id" in c else None
+        cid = str((_get(row, c["id"]) if "id" in c else None) or audio or f"{self.name}#{idx}")
+        cid = cid.rsplit("/", 1)[-1]
+        g = lambda k: _get(row, c[k]) if k in c else None  # noqa: E731
+        group, order = g("group"), g("order")
+        rx = self.cfg.get("id_regex")                      # e.g. '^(?P<group>.+)_(?P<order>\\d+)\\.\\w+$' on the audio file name
+        if rx:
+            m = re.match(rx, cid)
+            if m:
+                group, order = m.group("group"), int(m.group("order"))
+        return {"text": t.strip(), "alt_text": g("alt_text") or None, "id": cid, "group": group,
+                "order": order, "start": g("start"), "end": g("end"), "confidence": g("confidence"),
+                "speaker": g("speaker"), "language": g("language")}
+
+    def _doc(self, text: str, segs: list[dict], split: str, tag: str, ident: str, shard: str) -> Doc:
+        base = self.base_doc_kwargs()
+        doc = Doc(text=text, identifier=ident, work_id=f"speech:{self.name}:{segs[0].get('group') or 'all'}", doc_type="speech_transcript", **base)
+        hashes = [exact_key(s["text"]).hex() for s in segs]
+        doc.extra.update({"clip_ids": [s["id"] for s in segs], "seg_hashes": hashes, "n_segments": len(segs),
+                          "speech_tier": self.tier, "speech_split": split, "eval_split": split in self.eval_splits or bool(self.cfg.get("eval_only")),
+                          "audio_dropped": True})
+        if len(segs) == 1:
+            doc.extra["clip_id"] = segs[0]["id"]
+            if segs[0].get("speaker"):
+                doc.extra["speaker_id"] = str(segs[0]["speaker"])
+        doc.add_tag("speech_transcript")
+        doc.add_tag(tag)
+        if doc.extra["eval_split"]:
+            doc.split = "holdout_staging"
+            doc.add_tag("holdout")
+            doc.add_tag("speech_eval_split")
+        return doc
+
+    def emit(self, shard: str, rows: Iterator[tuple[str, dict[str, Any]]]) -> Iterator[Doc]:
+        by_split: dict[str, list[dict]] = {}
+        for i, (split, row) in enumerate(rows):
+            seg = self._segment(row, i)
+            if seg is not None:
+                by_split.setdefault(split, []).append(seg)
+        for split, segs in by_split.items():
+            is_eval = split in self.eval_splits or bool(self.cfg.get("eval_only"))
+            if self.tier == "gold":
+                seen = set()
+                for s in segs:
+                    h = normalise_for_hash(s["text"])
+                    if h in seen:                                  # unique sentences only (KasaSpeech repeats prompts ~1000x)
+                        self.stat_counts["segments_duplicate_in_shard"] = self.stat_counts.get("segments_duplicate_in_shard", 0) + 1
+                        continue
+                    seen.add(h)
+                    self.sampler.offer(self.name, s, True)
+                    yield self._doc(s["text"], [s], split, "speech_gold", f"{shard}#{s['id']}", shard)
+            else:
+                if is_eval:                                        # eval splits are kept raw (no silver filtering), only merged
+                    kept = segs
+                    for s in segs:
+                        s["drop_reason"] = None
+                else:
+                    kept = self.silver.filter(segs)
+                units = merge_segments(kept, self.silver_cfg.get("merge", {}))
+                in_unit = set()
+                for u in units:
+                    if u["too_short"] and not is_eval:
+                        self.stat_counts["unit_too_short"] = self.stat_counts.get("unit_too_short", 0) + 1
+                        continue
+                    in_unit.update(s["id"] for s in u["segs"])
+                    yield self._doc(u["text"], u["segs"], split, "silver_asr", f"{shard}#{u['group']}:{u['segs'][0]['id']}", shard)
+                if not is_eval:
+                    for s in segs:
+                        self.sampler.offer(self.name, s, s["id"] in in_unit)
+
+
+class SpeechHFAdapter(SpeechMixin, HFParquetAdapter):
+    """cfg: repo, path_prefix, file_regex?, tier, columns {text, alt_text?, id?, audio_id: 'audio.path', group, order, start, end,
+    confidence, speaker, split?}, eval_splits, eval_only, alt: {repo, path_prefix, text, audio_id} (second ASR transcript joined by audio id)."""
+
+    def __init__(self, name, cfg, silver_cfg=None):
+        HFParquetAdapter.__init__(self, name, cfg)
+        self._init_speech(silver_cfg)
+        self._alt: dict[str, str] | None = None
+
+    def _list_files(self):
+        files = super()._list_files()
+        rx = self.cfg.get("file_regex")
+        return [f for f in files if re.search(rx, f)] if rx else files
+
+    def _check_columns(self, cols: list[str]) -> None:
+        bad = [c for c in cols if c in FORBIDDEN_COLUMNS]
+        if bad:
+            raise ValueError(f"refusing to read audio columns {bad} for {self.name}")
+
+    def _load_alt(self) -> dict[str, str]:
+        """Second ASR transcript keyed by audio id (projection of audio.path + transcript only)."""
+        if self._alt is None:
+            import pyarrow.parquet as pq
+            a = self.cfg["alt"]
+            sub = HFParquetAdapter(self.name + "_alt", {**self.cfg, "repo": a["repo"], "path_prefix": a["path_prefix"]})
+            self._alt = {}
+            for f in sub._list_files():
+                with sub._filesystem().open(f"datasets/{a['repo']}/{f}", "rb") as fh:
+                    pf = pq.ParquetFile(fh)
+                    for rg in range(pf.num_row_groups):
+                        t = pf.read_row_group(rg, columns=[a.get("audio_id", "audio.path"), a["text"]]).to_pylist()
+                        for r in t:
+                            ap = r.get("audio")
+                            ap = ap.get("path") if isinstance(ap, dict) else None
+                            if ap:
+                                self._alt[ap.rsplit("/", 1)[-1]] = r[a["text"]]
+        return self._alt
+
+    def read(self, shard_id: str) -> Iterator[Doc]:
+        import pyarrow.parquet as pq
+        f, rng = shard_id.rsplit("#", 1)
+        a, b = (int(x) for x in rng.split("-"))
+        cols = {"text": "text", **self.cfg.get("columns", {})}
+        want = [v for k, v in cols.items() if k != "alt_text" and isinstance(v, str)]
+        rf = self.cfg.get("row_filter")                    # e.g. {column: accent, values: [twi, akan]}
+        if rf:
+            want.append(rf["column"])
+        self._check_columns(want)
+        file_split = detect_split(f)
+        limit = self.cfg.get("max_docs")
+        alt = self._load_alt() if self.cfg.get("alt") else None
+
+        def rows():
+            n = 0
+            with self._filesystem().open(f"datasets/{self.cfg['repo']}/{f}", "rb") as fh:
+                pf = pq.ParquetFile(fh)
+                have = set(pf.schema_arrow.names)
+                proj = [c for c in dict.fromkeys(want) if c.split(".")[0] in have]
+                for rg in range(a, b):
+                    for r in pf.read_row_group(rg, columns=proj).to_pylist():
+                        if rf and r.get(rf["column"]) not in rf["values"]:
+                            continue
+                        if alt is not None:
+                            ap = r.get("audio")
+                            ap = (ap.get("path") if isinstance(ap, dict) else None) or ""
+                            r["alt_text"] = alt.get(ap.rsplit("/", 1)[-1])
+                        sp = detect_split(str(r.get(cols["split"]))) if cols.get("split") and r.get(cols["split"]) else file_split
+                        yield sp, r
+                        n += 1
+                        if limit and n >= limit:
+                            return
+        yield from self.emit(shard_id, rows())
+
+
+class SpeechLocalAdapter(SpeechMixin, Adapter):
+    """Local transcript tables (csv/tsv/jsonl), e.g. UGAkan-ImpairedSpeechData transcripts exported from the Mendeley release.
+    cfg: path (glob), columns (same keys as the HF adapter), split (default 'train'), tier."""
+
+    def __init__(self, name, cfg, silver_cfg=None):
+        Adapter.__init__(self, name, cfg)
+        self._init_speech(silver_cfg)
+
+    def shards(self) -> list[str]:
+        return sorted(f for f in glob.glob(self.cfg["path"], recursive=True) if Path(f).is_file())
+
+    def read(self, shard_id: str) -> Iterator[Doc]:
+        cols = {"text": "text", **self.cfg.get("columns", {})}
+        self._check_cols(cols)
+        default_split = self.cfg.get("split") or detect_split(shard_id)
+
+        def rows():
+            if shard_id.endswith(".jsonl"):
+                with open(shard_id, encoding="utf-8") as fh:
+                    for line in fh:
+                        if line.strip():
+                            r = json.loads(line)
+                            yield (detect_split(str(r[cols["split"]])) if cols.get("split") and r.get(cols["split"]) else default_split), r
+            else:
+                delim = "\t" if shard_id.endswith((".tsv", ".txt")) else ","
+                with open(shard_id, encoding="utf-8", newline="") as fh:
+                    for r in csv.DictReader(fh, delimiter=delim):
+                        yield (detect_split(r[cols["split"]]) if cols.get("split") and r.get(cols["split"]) else default_split), r
+        yield from self.emit(shard_id, rows())
+
+    def _check_cols(self, cols):
+        bad = [v for v in cols.values() if v in FORBIDDEN_COLUMNS]
+        if bad:
+            raise ValueError(f"refusing to read audio columns {bad}")

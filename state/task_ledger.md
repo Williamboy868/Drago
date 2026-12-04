@@ -38,6 +38,9 @@ No architecture commitments before Stage 2 produces an approved RFC.
 
 - (2026-12-03, STANDING) Data licence risk is accepted by default. The project is non-commercial and for public good. Don't ask the human for each source; just record provenance and licence per source. Quality filters and eval decontamination still apply.
 
+- (2026-12-03) Data cleaning platform: Modal (Starter $30/month credits). Training platforms are unchanged.
+- (2026-12-03, revised) RFC-0002: code is 0% in P1, with no code test arm. Code and scripting are left to P2.
+
 ## Open Lookup Queue
 ### Needs the human
 - [ ] Target deadline for the program (sets gpu_hours_cap from weekly quotas)

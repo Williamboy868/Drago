@@ -1,0 +1,8 @@
+# Stage g: PII scrub. Replaces matches with placeholder tokens; counts per type are logged per source.
+enabled: true
+placeholders: { email: "<EMAIL>", phone: "<PHONE>", ip: "<IP>" }
+email: true
+phone: true            # Ghana (+233 / 0XX) and generic international
+ip: true               # IPv4 (octet-validated) and IPv6
+# Skip phone matching for sources where long digit runs are normal (math). Source names:
+phone_skip_sources: []

@@ -1,0 +1,8 @@
+# Stage i: eval decontamination via an n-gram hash blocklist supplied LATER by evaluation-statistician.
+# This stage only consumes the file. Format: text file, one lowercase 16-hex-char hash per line, '#' comment/header lines.
+# Hashes are produced by drago_data.decontam.ngram_hashes (blake2b-8 over NFC-lowercased \w+ tokens joined by a single space).
+enabled: true
+blocklist_path: null                 # set via CLI --blocklist or env DRAGO_BLOCKLIST; null => stage runs as a no-op and the run is marked UNDECONTAMINATED in the report
+ngram: 13
+min_hits: 1                          # drop doc when >= min_hits n-grams match
+action: drop                         # drop | tag

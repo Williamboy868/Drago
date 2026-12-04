@@ -1,0 +1,20 @@
+# Stage h: deduplication. ALL THRESHOLDS: initial, to calibrate (use the MoE L/T pairs and IA duplicate scans as positives).
+exact:
+  enabled: true                       # normalised-text hash, global within a language group (akan / en)
+near_dup:
+  enabled: true                       # MinHash-LSH. For very large English pools set false and rely on source dedup (see DESIGN.md)
+  num_perm: 128
+  shingle_words: 5
+  threshold: 0.80                     # default: Jaccard >= threshold -> drop later copy (scope: whole language group)
+  tag_threshold: 0.60                 # cross-scope similarity at or above this is only TAGGED (near_dup_cross), never dropped
+  min_words: 20                       # shorter docs are exact-dedup only
+  # Policies by provenance_tag. scope=work: only compare for dropping within the same work_id
+  # (distinct translations / Bible versions are never collapsed; cross-work similarity is tagged).
+  policies:
+    bible:  { scope: work, threshold: 0.90 }
+    jw_nwt: { scope: work, threshold: 0.90 }
+boilerplate_lines:
+  enabled: false                      # optional line-level boilerplate removal (two-pass). Off until calibrated.
+  min_docs: 20                        # a normalised line seen in >= this many docs of the same source is boilerplate
+  max_line_chars: 200
+  skip_provenance_tags: [bible, jw_nwt]

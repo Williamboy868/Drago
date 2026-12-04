@@ -1,0 +1,18 @@
+# English web heuristics (Gopher / C4 / FineWeb-style) for UNFILTERED English sources.
+# ALL THRESHOLDS: initial, to calibrate.
+language: en
+min_chars: 200
+max_chars: 2000000
+min_words: 50
+mean_word_len: { min: 3.0, max: 10.0 }
+alpha_ratio_min: 0.70
+symbol_word_ratio_max: 0.10
+non_latin_ratio_max: 0.30
+max_dup_line_frac: 0.30
+max_top_ngram_char_frac: { 2: 0.20, 3: 0.18, 4: 0.16 }
+upper_ratio_max: 0.40
+url_density_max: 0.05
+require_stopwords: { min_distinct: 2, words: [the, be, to, of, and, that, have, with] }
+terminal_punct_line_frac_min: 0.12
+boilerplate_substrings: ["lorem ipsum", "javascript is disabled", "enable cookies", "all rights reserved", "click here to"]
+dropped_sample_per_reason: 50

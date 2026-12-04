@@ -1,0 +1,10 @@
+# Old orthography -> modern orthography mapping. STUB for the human to fill in.
+# STATUS: PENDING HUMAN INPUT. No rules are defined; the hook is disabled, and documents from
+# old-orthography sources are tagged `orthography_old_unmapped` so they can be routed/excluded later.
+# Rule format (applied in order, only to docs whose `year` <= max_year or whose source sets orthography: old):
+#   - { pattern: "<regex>", repl: "<replacement>", note: "...", variety: [asante, akuapem, fante] (optional) }
+enabled: false
+max_year: 1930
+rules: []
+# Examples of the sort of rule expected (NOT active, NOT verified):
+#   - { pattern: "\\bdze\\b", repl: "ɛdze", note: "illustration only" }

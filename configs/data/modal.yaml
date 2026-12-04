@@ -1,0 +1,31 @@
+# Modal (modal.com) runner config for the data cleaning run. Training stays on Kaggle/Colab/TRC.
+# RATES ARE ASSUMPTIONS: verify at modal.com/pricing before every run (Starter plan ~ $30/month credits).
+pricing:                              # USD per second (per-second billing)
+  cpu_core_per_s: 0.0000131           # verify at modal.com/pricing
+  mem_gib_per_s: 0.00000222           # verify at modal.com/pricing
+  gpu_per_s: null                     # no GPU needed now; set when an optional model-based step is added
+spend:
+  max_spend_usd: 10.0                 # per-run cap: the launcher REFUSES to start if the estimate exceeds it
+  monthly_credit_usd: 30.0            # Starter plan; a warning is printed if one run would use > 50% of it
+  safety_factor: 1.5                  # multiplies the estimate (retries, slow shards, cold starts)
+containers:
+  map:    { cpu: 2, memory_mb: 6144, timeout_s: 7200, retries: 2, max_containers: 50 }   # one shard per call; fastText LID fits
+  reduce: { cpu: 4, memory_mb: 16384, timeout_s: 43200, retries: 0 }                     # single global dedup + report + push
+  startup_s: 30                       # per container cold start (image + GlotLID load from the Volume cache)
+est_seconds_per_shard:                # INITIAL GUESSES, to calibrate from the first real run (done.json holds the real seconds)
+  default: 600
+  moe_curriculum: 60
+  ia_akan: 90
+  fineweb2_twi: 300
+  fineweb2_fat: 120
+  fineweb_edu: 1800
+  finemath_4plus: 1200
+est_reduce_seconds: 3600
+volume:
+  name: drago-data-work               # resumable working state + caches (NOT the durable store)
+  mount: /vol
+  out_dir: /vol/out
+  hf_cache: /vol/cache/hf             # GlotLID model cache
+secret_name: hf-token                 # Modal Secret holding HF_TOKEN (never printed, never in code)
+python_version: "3.12"
+image_pip: [pyyaml, pyarrow, datasketch, pypdf, numpy, huggingface_hub, fasttext-wheel]

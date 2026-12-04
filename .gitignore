@@ -17,3 +17,5 @@ literature/*.report.json
 .env.*
 *.token
 hf_token*
+dist/
+*.egg-info/

@@ -1,0 +1,36 @@
+# Akan text normalisation table.
+# STATUS: PENDING HUMAN REVIEW (RFC-0001 Q6). Nothing in this file is validated by a native speaker or by literature.
+# Applied ONLY in Akan-context text (source hint = akan, or doc has >= akan_context_min_markers canonical e-open/o-open chars),
+# and only to characters that sit inside a word that also contains Latin letters (so real Greek/Cyrillic text is untouched).
+# `enabled: false` entries are documented candidates that are NOT applied until the human enables them.
+status: "PENDING HUMAN REVIEW (RFC-0001 Q6)"
+unicode_form: NFC
+akan_context_min_markers: 3
+
+# Canonical targets: lowercase e-open U+025B, o-open U+0254, uppercase E-open U+0190, O-open U+0186.
+lookalikes:
+  - { char: "ε", name: "GREEK SMALL LETTER EPSILON",             to: "ɛ", enabled: true }
+  - { char: "ϵ", name: "GREEK LUNATE EPSILON SYMBOL",            to: "ɛ", enabled: true }
+  - { char: "ɜ", name: "LATIN SMALL LETTER REVERSED OPEN E",     to: "ɛ", enabled: true }
+  - { char: "є", name: "CYRILLIC SMALL LETTER UKRAINIAN IE",     to: "ɛ", enabled: true }
+  - { char: "Є", name: "CYRILLIC CAPITAL LETTER UKRAINIAN IE",   to: "Ɛ", enabled: true }
+  - { char: "ͻ", name: "GREEK SMALL REVERSED LUNATE SIGMA",      to: "ɔ", enabled: true }
+  - { char: "ↄ", name: "LATIN SMALL LETTER REVERSED C",          to: "ɔ", enabled: true }
+  - { char: "ᴐ", name: "LATIN LETTER SMALL CAPITAL OPEN O",      to: "ɔ", enabled: true }
+  - { char: "Ͻ", name: "GREEK CAPITAL REVERSED LUNATE SIGMA",    to: "Ɔ", enabled: true }
+  - { char: "Ↄ", name: "ROMAN NUMERAL REVERSED ONE HUNDRED",     to: "Ɔ", enabled: true }
+  # Candidates NOT applied (ambiguous with real characters); human to decide:
+  - { char: "Ε", name: "GREEK CAPITAL EPSILON (looks like Latin E)", to: "Ɛ", enabled: false, note: "ambiguous with Latin E look-alike; needs word-level rule" }
+  - { char: "3",      name: "DIGIT THREE used as e-open in ASCII-ised Twi", to: "ɛ", enabled: false, note: "collides with numerals; would need word-internal rule" }
+
+# Apostrophe policy (PENDING review). Applied only between letters (elision, e.g. w'ani) in Akan context.
+apostrophe:
+  enabled: true
+  canonical: "'"                     # U+0027
+  variants: ["’", "‘", "ʼ", "`", "´"]
+  note: "Canonical choice is a guess; RFC-0001 row 31 says 'apostrophe policy' is undecided."
+
+# Diagnostics only (never rewritten): ASCII-ised Twi where e-open/o-open are written e/o. Tagged `ascii_twi_suspect`.
+ascii_suspect:
+  min_words: 80
+  max_marker_ratio: 0.002           # markers per char; initial, to calibrate

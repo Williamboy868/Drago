@@ -70,6 +70,39 @@
       "forward_progress": true,
       "next_agent": "research-director (RFC-0002) after panel; human review of pipeline open questions",
       "notes": "Pipeline is Stage-3 data infra started early in parallel with RFC-0002; no model/method code. Standing policy: licence risk accepted."
+    },
+    {
+      "ts": "2026-12-03T12:18:47",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "research-director",
+      "prompt_summary": "Write RFC-0002 P1 data recipe from tournament (winner DATA-CAND-001 E1 capped mix-then-anneal, Elo 1277.90; control C1; test arm E2 + literal RQ1)",
+      "milestone_satisfied": false,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (RFC-0002 review)",
+      "notes": "Data tournament done: 8 entrants, 22 matches. Est. Akan pool ~29M tokens -> 4.2% share is supply-limited. Proxy campaign 46.8 v5e TPU-h (lite 31.6) vs 8.5 h de-risk left: budget decision needed."
+    },
+    {
+      "ts": "2026-12-03T12:23:55",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "research-director",
+      "prompt_summary": "RFC-0002 written (DRAFT)",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (RFC-0002 review, questions a-f)",
+      "notes": "E1 adopted; C1 control/fallback; E2 + C3 test arms; 10 seeds each. Budget gap: full 46.8 / shared 40.0 / lite 31.6 v5e TPU-h vs 8.5 h unallocated."
+    },
+    {
+      "ts": "2026-12-04T01:27:30",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "systems-infra-engineer",
+      "prompt_summary": "Kaggle notebook for the data pipeline (bundle upload, HF_TOKEN via Kaggle secrets, cross-session resume via HF _state, MAX_HOURS) + push-recipe to private HF dataset repo",
+      "milestone_satisfied": false,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (run notebook; RFC-0002 budget)",
+      "notes": "Speech adapters + silver filters done (165 tests pass). Human kept current plan after considering language-first pivot."
     }
   ]
 }

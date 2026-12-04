@@ -1,0 +1,7 @@
+# Optional EN-Akan parallel-pair extraction from bilingual IA items (extra.bilingual): proverbs, folk tales, lessons, dictionary.
+# Output is a SEPARATE dataset: pairs/<source>/<shard>.parquet. Never mixed into monolingual shards. ALL THRESHOLDS: initial, to calibrate.
+enabled: true
+methods: [delimiter, adjacent_lines]   # delimiter: "english = twi" on one line; adjacent_lines: EN line followed by Akan line (or reverse)
+min_chars: 3
+max_len_ratio: 6.0
+min_lid_score: 0.5

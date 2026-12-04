@@ -1,0 +1,19 @@
+# Quality filters for Akan (twi/aka/fat) and code-switched docs. GENTLE by design: English web heuristics
+# (Gopher/C4/FineWeb) wrongly reject Twi (short words, e-open/o-open letters, few English stop words, sparse punctuation).
+# ALL THRESHOLDS: initial, to calibrate against the native-speaker review samples in dropped_samples/.
+language: akan
+min_chars: 40
+max_chars: 2000000
+min_words: 8
+mean_word_len: { min: 2.0, max: 12.0 }
+alpha_ratio_min: 0.50               # counts any Unicode letter, incl. e-open / o-open
+symbol_word_ratio_max: 0.20         # '#' and '...' per word
+non_latin_ratio_max: 0.15           # share of letters outside Latin script (Akan is Latin script)
+max_dup_line_frac: 0.50             # repeated lines (Bible verses legitimately repeat refrains; keep loose)
+max_top_ngram_char_frac: { 2: 0.30, 3: 0.25, 4: 0.20 }   # Gopher-style, relaxed
+upper_ratio_max: 0.60
+url_density_max: 0.10               # URLs per word
+require_stopwords: null             # English-only rule: disabled for Akan
+terminal_punct_line_frac_min: null  # English-only rule: disabled for Akan
+boilerplate_substrings: []          # STUB: human/native speaker to supply Akan boilerplate strings (cookie banners etc.)
+dropped_sample_per_reason: 50       # reservoir size for native-speaker review

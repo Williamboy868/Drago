@@ -1,0 +1,147 @@
+# drago_data: P1 data-preparation pipeline (design)
+
+Data infrastructure only (no model or method code). Owner: systems-infra-engineer. Date: 2026-12-03.
+Binding inputs: `state/verification_state.yaml` (`data_recipe_draft`, standing policy: licence risk accepted, never drop for licence, always record provenance),
+RFC-0001 row 31 (text normalisation) and Q6, manifests in `state/data_sources/`.
+Mixing ratios, up-sampling and the Bible cap enforcement are NOT here (RFC-0002). Shards are addressable so the mixer can do it.
+
+## 1. Stage diagram
+
+```
+ manifests / HF / local ──► [a] ingest adapters (shard = PDF | IA item | parquet row-group range | file)
+                              │  [b] extract: pypdf + header/footer/page-number strip; djvu OCR tidy
+                              ▼
+   STAGE 1 (per shard, resumable, parallel-safe; writes stage1/<source>/<shard>.parquet + .done.json)
+   [c] normalise (NFC, look-alike table, apostrophe, old-orthography hook)
+   [g] PII scrub (before anything is sampled or written)
+   [d] LID per sentence (GlotLID) → lang, twi_share, en_share, code_switched; variety stub
+   [f] MT/junk heuristics (tag or drop per rule)
+   [e] quality filters (akan | en | en_light configs) → drop counts + dropped samples
+   [i] eval decontamination (13-gram hash blocklist file, supplied later)
+   [j] holdout routing (MoE: 1 learner section per year x variety) ──► holdout_staging/ (never training)
+                              ▼
+   STAGE 2 (global, resumable, state pickled after every shard)
+   [h] holdout docs registered first → exact dedup → MinHash-LSH near-dup (scope-aware) → optional line boilerplate
+                              ▼
+   final/source=…/lang=…/variety=…/tag=…/<shard>.parquet  +  final/_index.jsonl (sha256, n_docs)  +  reports/stats.{json,md}
+```
+
+Why this order: PII first so dropped-sample files for native-speaker review and all shards never contain raw PII. Normalisation before LID so e-open/o-open
+are canonical when LID and the stopword/char heuristics see them. Decontamination before holdout/dedup so a leaked doc never enters the dedup index.
+Holdout docs enter the dedup index before any training doc, so near-copies of held-out sections (L/T versions, "-1" re-uploads) are removed from training.
+
+## 2. Tool choices and reasons
+
+| Choice | Reason |
+|---|---|
+| **datasketch** (MinHash + LSH) instead of datatrove | The Akan pool is tiny (<~65 MB) and needs custom logic datatrove's executor model does not give for free: holdout-first registration, per-`provenance_tag` scope policies (Bible versions never collapsed), provenance carried on every doc, tag-vs-drop thresholds, one pickled resumable state. datatrove's MinHash is a 4-stage disk pipeline built for multi-TB and its Python 3.14/Kaggle image compatibility is unverified. **Limit:** datasketch keeps the LSH in RAM. Fine for Akan + MoE + IA (<1M docs). For the English pool (FineWeb-Edu is already deduped; FineMath is deduped) set `near_dup.enabled: false` (exact dedup stays on) or run datatrove MinHash separately if RFC-0002 needs cross-source English near-dup at scale. |
+| **pypdf** (not pymupdf) | Pure Python, permissive licence, no native build on Kaggle/Colab. pymupdf is AGPL. Risk: PDFs with non-Unicode font encodings may garble e-open/o-open; check `ascii_twi_suspect` and look-alike counts in the first run. |
+| **GlotLID v3 via fastText** | Covers `twi_Latn`, `aka_Latn`, `fat_Latn`, `eng_Latn` and is cited in the Akan gap matrix. Model is downloaded at runtime (`hf_hub_download`) on the platform, never stored locally. `HeuristicLID` (function words + e-open/o-open) is a dependency-free fallback for tests/emergencies only; `fallback_to_heuristic` defaults to false so a missing model fails loudly. |
+| **HF parquet streaming via `HfFileSystem` + pyarrow** (not `datasets`) | Shard = (file, row-group range) gives exact deterministic resumption without `.skip(n)` scans; no `datasets` dependency; nothing stored locally. Token read by `huggingface_hub` from `HF_TOKEN` or Kaggle secret only. |
+| **Parquet (zstd), Hive-style partition dirs** | Addressable by source, tag, language, variety without scanning; `_index.jsonl` carries sha256 per shard (data manifest). |
+
+## 3. Per-stage notes
+
+- **Normalisation.** Table in `configs/data/akan_normalisation.yaml`, header "PENDING HUMAN REVIEW (RFC-0001 Q6)". Applied only in Akan context (source hint = akan, or doc has >= 3 canonical/look-alike markers) and only inside words that also contain Latin letters, so genuine Greek/Cyrillic words and English maths (epsilon) are untouched. Ambiguous candidates (Greek capital Epsilon, digit 3) are listed but `enabled: false`. Apostrophe: curly/modifier variants between letters mapped to U+0027 (a guess, flagged). ASCII-ised Twi (no e-open/o-open) is only tagged `ascii_twi_suspect`, never "repaired".
+- **Old orthography.** `OldOrthographyMapper` hook + `configs/data/old_orthography.yaml` stub (`enabled: false`, no rules). Old sources (year <= 1930 or `orthography: old`) get tag `orthography_old_unmapped` so they can be routed or excluded later.
+- **LID / code-switching.** Sentence-level LID; doc is code-switched if both languages hold >= 15% of sentences, or >= 15% of sentences contain function words of both languages. Such docs are tagged `code_switched`, never discarded by LID, and use the gentle Akan filter. Variety: `VarietyClassifier` protocol with `StubVarietyClassifier` (returns source-declared variety or `unknown`); swap in the trained model later.
+- **Filters.** `filters_akan.yaml` (gentle: no stopword or terminal-punctuation rule, wide word-length band, loose repetition), `filters_en.yaml` (Gopher/C4/FineWeb-style), `filters_en_light.yaml` (FineWeb-Edu, FineMath: sanity checks only). A test asserts the same Twi text passes the Akan config and fails the English one. Every drop is counted per `source -> stage:reason`; a seeded reservoir of up to 50 dropped docs per reason is written to `stage*/<source>/samples/dropped_samples/` for native-speaker review.
+- **MT/junk.** Rules in `mt_junk.yaml`, each `drop | tag | off`: `uploader_tract` (`Twi ... Tract`, default drop, matches the recipe's exclusion), digitisation boilerplate (tag), `mt_marker_strings` (stub), `high_english_in_akan_source` (tag), templated sentences (tag), OCR garbage (tag). Tags are `junk:<rule>`.
+- **PII.** Email, Ghana phones (+233 / 00233 / 0XX, mobile 02x/05x, landline 03x), generic international phones, IPv4 (octet-validated, version strings like 1.2.3.4.5 untouched), IPv6. Placeholders `<EMAIL> <PHONE> <IP>`. Phone matching can be skipped per source (digit-heavy maths).
+- **Dedup.** Exact: BLAKE2b of case/punctuation/whitespace-normalised text, per language group (akan, en), across sources; first-seen wins, so `source_priority` order matters. Near-dup: 5-word shingles, 128 perms. Default: Jaccard >= 0.80 drops the later copy anywhere in the language group. Policy `scope: work` (Bible, JW): only copies inside the same `work_id` (same version) are dropped at >= 0.90; similar docs in other versions get tag `near_dup_cross` and are kept. Similarity >= 0.60 outside the drop scope is tagged `near_dup_cross`. Optional line boilerplate (off by default).
+- **Decontamination.** Interface only. `configs/data/decontam.yaml` + `--blocklist PATH` (or env `DRAGO_BLOCKLIST`). File: `# drago-ngram-blocklist ngram=13 hash=blake2b-8 normaliser=v1` header, then one 16-hex hash per line. `drago_data.decontam.ngram_hashes` / `write_blocklist` is the shared hashing function so the evaluation-statistician can build the file without us reading eval data. Header mismatch (n, normaliser) raises. Without a blocklist the run proceeds but the report says `UNDECONTAMINATED` and the CLI warns.
+- **Holdout.** `select_holdout`: per (year, variety) over learner_material work_ids, pick min of sha256(seed|year|variety|work_id). All files of the chosen section (L/T versions, re-uploads) route to `holdout_staging/`. Selection is computed from the manifest before any fetching and saved to `holdout_selection.json` (never re-rolled once it exists). Year/section/version are parsed from file names; inferred values are flagged.
+- **Resumability.** Per-shard `.done.json` written last; atomic parquet writes (tmp + rename); dedup state pickled atomically after each shard. A host-enforced wall-clock budget (`max_hours`, default 8; CLI `--max-hours`) stops before starting a shard that may not finish (1.2 x longest shard so far) and exits with code 3; rerun the same command. All network calls have timeouts and bounded retries. `push`/`pull` sync the output dir with a private HF dataset repo so a new session resumes from the hub.
+
+## 4. Thresholds (all initial, to calibrate)
+
+Every numeric threshold in `configs/data/*.yaml` is initial and must be calibrated against the dropped-sample review: Akan filter limits (min 40 chars / 8 words, alpha >= 0.50, non-Latin <= 0.15, dup lines <= 0.50, n-gram repetition 0.30/0.25/0.20), English filter limits, LID shares (0.80 / 0.15), dedup (0.80 drop, 0.60 tag, 0.90 for Bible scope, min 20 words), header/footer rule (>= 40% of pages, edge 2 lines), `ascii_suspect` ratio 0.002, junk-rule shares, token estimate (2.5 tok/word Akan, 1.3 English; replace with measured tokenizer fertility).
+
+## 5. Running it (Kaggle / Colab, CPU is fine)
+
+CLI (output dir should be on `/kaggle/working`, 20 GB cap; the hub sync is the durable store):
+```
+pip install -q pyyaml pyarrow datasketch pypdf numpy huggingface_hub fasttext-wheel
+export HF_TOKEN=...   # on Kaggle: Add-ons > Secrets; the CLI copies the secret into the env itself
+PYTHONPATH=src python -m drago_data run --config configs/data/pipeline.yaml \
+    --out /kaggle/working/drago_data --hub-repo <user>/<private-dataset-repo> \
+    --max-hours 8 [--blocklist /kaggle/input/drago-eval-blocklist/blocklist.txt] [--sources moe_curriculum,ia_akan]
+# exit code 3 = time budget reached, progress saved: rerun the identical command (or `pull` first in a fresh session).
+```
+Notebook cell:
+```python
+import subprocess, sys, os
+from kaggle_secrets import UserSecretsClient
+os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")      # never print it
+os.chdir("/kaggle/working/drago-lab")                                   # repo clone / uploaded dataset incl. state/data_sources
+r = subprocess.run([sys.executable, "-m", "drago_data", "run", "--out", "/kaggle/working/drago_data",
+                    "--hub-repo", "USER/drago-p1-data", "--max-hours", "8"], env={**os.environ, "PYTHONPATH": "src"})
+print("exit", r.returncode)   # 3 => rerun this cell
+```
+Subcommands: `run` (stage1+stage2+report), `stage1`, `stage2`, `report`, `push`, `pull`. Smoke test: `--sources fineweb2_fat --max-docs 50 --no-push`.
+
+## 6. Open questions for the human (updated 2026-12-03 after orchestrator answers)
+
+Resolved and applied: **Q2** unmapped old-orthography docs enter training, tagged `orthography_old_unmapped` so the mixer can down-weight them (rules come later from the human). **Q4** whole-year Y2/Y3 MoE learner files are split by internal section headings (`section_heading_regex` in `sources.yaml`, default `Section N` / Twi equivalents, repeated running headings merged); one section per year x variety is held out. If a file has no detectable headings it stays one section and the `single_section_policy` flag in `holdout_selection.json` shows it. **Q6** optional pair-extraction stage (see 7b). **Q7** English stays on FineWeb-Edu (RFC-0002). Q5 (Bible locations) pending: stubs left.
+
+Still open:
+1. **Review `configs/data/akan_normalisation.yaml`** (RFC-0001 Q6): the 10 enabled look-alike mappings, the two disabled candidates, the apostrophe form.
+2. **Section heading wording**: confirm the Akan word(s) used for "section" in the Y2/Y3 PDFs (the default regex is a guess: `section`, `ɔfã`, `ɔfa`, `nkyekyɛmu`, `kyekyɛmu`).
+3. **Threshold calibration**: review `dropped_samples/` and `near_dup_cross` tags after the first run; calibrate Akan filter and 0.80/0.60/0.90 Jaccard thresholds.
+4. **Old-orthography rules** for the 1855-1930 IA texts (stub).
+5. **Bible/JW locations, version ids, per-version licence notes** (stubs, orchestrator will supply).
+6. **Variety labels**: `fat_Latn` is labelled `fante` on trust; `twi_Latn` stays `unknown` until the classifier is trained.
+7. Two 1930 IA items still need the rights check; they are processed and recorded, not dropped.
+8. **Pair quality**: review a sample of `pairs/` (adjacent-line and delimiter heuristics; dictionary entries are the weakest case).
+
+## 7. Modal runner (data cleaning on modal.com; training stays on Kaggle/Colab/TRC)
+
+Decision 2026-12-03: cleaning runs on Modal (serverless CPU). Code: `src/drago_data/modal_app.py`, config `configs/data/modal.yaml`, extra `[modal]` (`uv sync --extra modal`). The Kaggle/Colab CLI is unchanged and still works.
+
+**Map -> reduce.**
+```
+local: plan (shard list, dry-run cost estimate, spend guard) -> refuses above cap
+  prepare()      1 container: fix holdout selection (never re-rolled), list pending shards (done markers skipped)
+  map_shard()    N CPU containers via .map: ONE shard per call -> Volume /vol/out/stage1|holdout_staging|pairs (unique paths)
+  reduce_and_push() 1 big-memory container: stage 2 (holdout-first, exact + MinHash dedup, boilerplate) + report -> push to private HF repo
+```
+Exact dedup and MinHash need all documents, hence the single reduce container (`reduce`: 4 CPU, 16 GB, 12 h; resumable via the pickled state on the Volume; if it hits its budget, rerun the same command). GlotLID (fastText) runs on CPU; no GPU is requested (`gpu_per_s: null`; add one only for a future model-based step).
+**Storage.** Durable output = private HF dataset repo (pushed by the reduce step; `upload_large_folder` is resumable). The Volume `drago-data-work` holds working state and caches only: stage-1 shards and done markers, the dedup LSH pickle, `HF_HOME` cache with the GlotLID model. A killed run is resumed by relaunching: finished shards are skipped, map retries are idempotent.
+**Secrets.** `modal.Secret.from_name("hf-token")` must expose `HF_TOKEN`; the code never reads, prints or stores it (create it with `modal secret create hf-token HF_TOKEN=...` in your terminal, not in a file in this repo).
+**Cost control.** `estimate_cost` = shards x estimated seconds per source (config guesses, calibrate from `seconds` in done.json) + cold starts, x (cores x cpu rate + GiB x mem rate) per second, + the reduce container, x `safety_factor` 1.5. Rates in `modal.yaml` are assumptions marked "verify at modal.com/pricing". `check_spend` raises `SpendGuardError` before anything launches if the estimate exceeds `--max-spend` (default $10/run); it warns above 50% of the $30 monthly credit. The estimate is an upper bound (the local planner cannot see markers already on the Volume). Concurrency is capped by `max_containers` (50).
+**Invoke.**
+```
+uv sync --extra modal && modal token set ...           # once, interactive
+modal run src/drago_data/modal_app.py --hub-repo USER/drago-p1-data --dry-run                  # estimate only
+modal run src/drago_data/modal_app.py --hub-repo USER/drago-p1-data --sources moe_curriculum,ia_akan --max-docs 50   # small smoke
+modal run src/drago_data/modal_app.py --hub-repo USER/drago-p1-data --blocklist /vol/blocklist/blocklist.txt
+```
+Put the evaluation-statistician's blocklist on the Volume (`modal volume put drago-data-work blocklist.txt /blocklist/blocklist.txt`). Caveats: concurrent HF listing/requests are rate limited (1000 per 5 min), so keep `max_containers` modest for HF-streaming sources; the Modal functions have not been run against a live account (only the offline helpers are tested).
+
+### 7b. Parallel pairs (`configs/data/pairs.yaml`, `pairs.py`)
+For bilingual IA items (`extra.bilingual`), stage 1 also extracts EN-Akan pairs: `delimiter` (`english = twi` on one line) and `adjacent_lines` (EN line then Akan line, or reverse), decided by LID. Pairs are normalised and PII-scrubbed, checked against the eval blocklist, exact-deduplicated per shard, and written to `pairs/<source>/<shard>.parquet` with source, identifier, licence, provenance_tag, variety, year, domain, work_id, tags. They are never written into monolingual shards. Initial heuristics, to calibrate.
+
+## 8. Speech-transcript sources (human decision 2026-12-04; inventory: `literature/gap_matrix.data_akan_speech.md`)
+
+Text only: `adapters/speech.py` reads transcript + metadata columns by parquet column projection (nested `audio.path` gives an audio-id pointer; `audio`/`audio.bytes` are refused), so audio is never downloaded or kept. Local csv/tsv/jsonl transcript tables are supported for releases without an HF mirror (UGAkan-Impaired on Mendeley).
+- **Gold** (`provenance_tag speech_human`, tag `speech_gold`): WAXAL `aka_asr`, KasaSpeech (HF mirror), UGSpeechData mirrors, UGAkan-Impaired, AfriSpeech Akan. One doc per UNIQUE utterance (in-shard normalised-hash dedupe; the global exact dedup in stage 2 is the hash-join that collapses the shared UG/WAXAL pool and the ~1000x repeated KasaSpeech prompts). Gentle `filters_akan_speech.yaml`.
+- **Silver** (`silver_asr`): ghana-podcasts, Kumawood STT (Twi `twi_text` only), health-TV (Google transcript + Gemini transcript joined by audio id), kasagadi (gated, disabled). `speech_silver.py` + `speech_silver.yaml`: char-level agreement between two ASR transcripts, confidence threshold when a column exists, Twi LID (code-switched kept, pure English dropped), repetition/hallucination detectors, too-short/long and speech-rate checks, then merging consecutive segments per episode/film into ~4000-char units. A seeded 200-clip native-review sample per source (transcript + audio id pointer, kept and dropped segments) is written to `reports/native_review_<source>.jsonl` (shard-mergeable, equal to a global uniform sample).
+- **Holdout**: every `eval_splits` split (test/validation/dev, from file name or `split` column) goes to `holdout_staging/` raw (no quality filters). **Cross-mirror rule** (dedup stage): clip ids and transcript hashes of all holdout docs are registered first; any training doc (gold utterance or silver unit) containing one is dropped (`speech_cross_mirror_holdout`).
+- Caveats: hashes are computed on raw text before look-alike normalisation; a silver unit is dropped whole if any segment is held out; the health-TV join key is the audio file name (verified to exist in both sets); `ugspeech_*` repos listed no parquet on 2026-12-04 (disabled); thresholds are initial.
+
+## 9. Running on Kaggle (target for the notebook `notebooks/kaggle_data_pipeline.ipynb`; Modal runner stays available)
+
+**Design.** `/kaggle/working` is disposable. The private HF dataset repo is the only durable store: shard parquet at `stage1/<source>/`, `holdout_staging/` (README: NOT FOR TRAINING), `pairs/`, `final/`, `reports/`, and resume metadata under `_state/` (done markers, `holdout_selection.json`, dedup state pickle, native-review samples). After every shard, parquet + marker go in ONE commit (so a marker implies its parquet), then the local parquet is deleted (20 GB disk). Session start pulls `_state/`, so finished shards are skipped. Every cell respects `MAX_HOURS` (default 11) via a notebook-wide clock and exits with code 3 when the budget is reached; rerun the cell in a new session. The global reduce (`run_reduce`) is a separate cell: it lists `stage1/` and `holdout_staging/` on the hub, pulls one shard at a time, dedups, pushes `final/` shards, and pushes the dedup state every 5 shards and at exit. All writers check that the repo is private and refuse otherwise (`PublicRepoError`). Smoke mode (default ON) is local only and pushes nothing.
+Run groups (one per session, in order): **a** moe_curriculum, ia_akan, fineweb2_twi, fineweb2_fat, waxal_aka, kasaspeech (add the ugspeech/afrispeech sources once their stubs are enabled); **b** silver speech (ghana_podcasts, kumawood_stt, twi_health_google); **c** fineweb_edu, finemath_4plus (several sessions). Run the reduce cell after a and b (holdout clips of every speech mirror must be registered before training docs are deduplicated), and again after c.
+
+**Steps for the human**
+1. On your machine, in the repo: `uv sync --extra data` then `uv run python -m drago_data bundle` (writes `dist/drago_data_bundle.zip`, ~85 KB: src/drago_data, configs/data, the source TSVs, requirements, manifest).
+2. kaggle.com > Datasets > New Dataset > upload the zip, visibility **Private**, name e.g. `drago-bundle`. (Alternative: `HF_TOKEN=... uv run python -m drago_data push-bundle --hub-repo USER/drago-p1-data` and set `BUNDLE_SOURCE = "hub"`.)
+3. huggingface.co: create a fine-grained **write** token scoped to the dataset repo `USER/drago-p1-data` (the notebook creates the repo as private if missing and refuses a public one).
+4. Locally, save the recipe: `HF_TOKEN=... uv run python -m drago_data push-recipe --hub-repo USER/drago-p1-data` (RFC-0002, manifests, configs, dataset card).
+5. Kaggle > New Notebook > File > Import Notebook > `src/drago_data/notebooks/kaggle_data_pipeline.ipynb`. Add Input: your private bundle dataset.
+6. Add-ons > Secrets > add `HF_TOKEN` (your token) and attach it to the notebook.
+7. Settings: Accelerator **None (CPU)**, Internet **On**, Persistence off is fine.
+8. Edit the config cell: `HUB_REPO`, keep `SMOKE = True` for the first run (2 shards/source, 50 docs/shard, nothing pushed). Run all; check the printed stats.
+9. Set `SMOKE = False`, `RUN_GROUP = "a"`, run all. If it prints exit code 3 (time budget), start a new session and rerun the same cell. Then group `b`, the reduce cell, group `c` over several sessions, and the reduce cell again.
+10. Review `reports/native_review_*.jsonl` and `reports/stats.md` in the HF repo (links printed in the last cell). Pass `BLOCKLIST` (path to the evaluation-statistician's file, e.g. from a private Kaggle Dataset) when it exists; until then the report says UNDECONTAMINATED.
