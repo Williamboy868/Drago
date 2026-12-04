@@ -50,6 +50,9 @@ class Deduplicator:
         self.policies = nd.get("policies", {})
         self.exact_seen: dict[str, dict[bytes, tuple[str, bool]]] = defaultdict(dict)   # group -> key -> (doc_id, holdout)
         self.lsh: dict[str, Any] = {}
+        self.seen_ids: dict[str, bool] = {}                  # doc_id -> holdout flag, for collision guard
+        self.ident_of: dict[str, tuple[str, str]] = {}       # doc_id -> (source, identifier)
+        self.n_id_dup = 0
         self.meta: dict[str, dict[str, tuple[Any, str, bool]]] = defaultdict(dict)     # group -> doc_id -> (minhash, work_id, holdout)
         # Cross-mirror speech rule: clip ids / transcript hashes seen in ANY mirror's test/val split are barred from training.
         self.holdout_clip_ids: set[str] = set()
@@ -86,6 +89,33 @@ class Deduplicator:
                 p.get("threshold", self.thr) for p in self.policies.values())), num_perm=self.num_perm)
         return self.lsh[group]
 
+    def _ids(self) -> dict[str, bool]:
+        """doc_id -> was-holdout for every doc registered in an index. Rebuilt lazily so state pickled by older code still loads."""
+        ids = getattr(self, "seen_ids", None)
+        if ids is None:
+            ids = {}
+            for per in self.exact_seen.values():
+                for did, hold in per.values():
+                    ids[did] = ids.get(did, False) or hold
+            for per in self.meta.values():
+                for did, (_m, _w, hold) in per.items():
+                    ids[did] = ids.get(did, False) or hold
+            self.seen_ids = ids
+            self.ident_of = getattr(self, "ident_of", {})
+        return ids
+
+    def _mark_holdout(self, doc_id: str) -> None:
+        """A holdout doc collided with an already-indexed train id: the id becomes holdout everywhere (holdout wins)."""
+        self._ids()[doc_id] = True
+        for g, per in self.meta.items():
+            if doc_id in per:
+                m, w, _ = per[doc_id]
+                per[doc_id] = (m, w, True)
+        for per in self.exact_seen.values():
+            for k, (did, _h) in list(per.items()):
+                if did == doc_id:
+                    per[k] = (did, True)
+
     # -- main API ------------------------------------------------------------------------------
     def process(self, doc: Doc, stats: StatsCollector | None = None, holdout: bool = False) -> bool:
         """Return True if kept. Registers the doc in the indices when kept (or when it is a holdout doc)."""
@@ -99,6 +129,18 @@ class Deduplicator:
                 if stats:
                     stats.drop(doc, "dedup", "speech_cross_mirror_holdout", str(sorted(hit)[:3]))
                 return False
+        ids = self._ids()
+        if doc.doc_id in ids:
+            # doc_id collision (same source/identifier/first 2000 chars, different tail). Never crash: it is a duplicate of the
+            # earlier doc, and a holdout id is never allowed to survive as train output.
+            self.n_id_dup = getattr(self, "n_id_dup", 0) + 1
+            if holdout:
+                self._mark_holdout(doc.doc_id)
+                return False
+            doc.extra["dup_of"] = doc.doc_id
+            if stats:
+                stats.drop(doc, "dedup", "id_dup", doc.doc_id)
+            return False
         norm = normalise_for_hash(doc.text)
         if self.exact_on:
             key = exact_key(doc.text)
@@ -122,7 +164,8 @@ class Deduplicator:
                 for cid in lsh.query(m):
                     cm, cwork, chold = self.meta[g][cid]
                     j = m.jaccard(cm)
-                    same_scope = scope == "language" or (doc.work_id and cwork == doc.work_id)
+                    same_scope = (scope == "language" or bool(doc.work_id and cwork == doc.work_id)
+                                  or self.ident_of.get(cid) == (doc.source, doc.identifier))   # same source+identifier = same item
                     if same_scope and j >= thr:
                         if best_drop is None or j > best_drop[1]:
                             best_drop = (cid, j, chold)
@@ -142,14 +185,18 @@ class Deduplicator:
             if cross:
                 doc.add_tag("near_dup_cross")
                 doc.extra["near_dup_cross"] = [[c, round(j, 3)] for c, j in cross[:5]]
-            self._lsh(g).insert(doc.doc_id, m)
-            self.meta[g][doc.doc_id] = (m, doc.work_id, holdout)
+            if doc.doc_id not in self.meta[g]:
+                self._lsh(g).insert(doc.doc_id, m)
+                self.meta[g][doc.doc_id] = (m, doc.work_id, holdout)
+                self.ident_of[doc.doc_id] = (doc.source, doc.identifier)
+        ids[doc.doc_id] = holdout
         hashes, units = pend
         for h in hashes:
             self.para_seen.setdefault(h, "holdout" if holdout else doc.source)
         for key, um in units:
-            self.unit_lsh.insert(key, um)
-            self.unit_meta[key] = (um, doc.source)
+            if key not in self.unit_meta:
+                self.unit_lsh.insert(key, um)
+                self.unit_meta[key] = (um, doc.source)
         return True
 
     # -- partial duplicates ---------------------------------------------------------------------

@@ -113,6 +113,16 @@ No architecture commitments before Stage 2 produces an approved RFC.
   - The whole-document script filter dropped real Twi chapters. Changed to line-level stripping.
   - (2026-12-04, smoke re-run after fixes, 100-doc sample, preliminary) fineweb2_twi: 98/100 docs kept (was 87); bible_web = 42% of docs, 56% of chars. moe_curriculum para_dup 23% (learner/teacher copies, expected). ia_akan overlap 0% is not meaningful in smoke (2 IA items). Real figures come from the full RUN_GROUP a run. Output still UNDECONTAMINATED: statistician blocklist needed before training.
 
+- (2026-12-04, MEASURED: full RUN_GROUP a run, reduce exit 0; UNDECONTAMINATED) Final est. tokens:
+  - fineweb2_twi 6.90M (4,358/6,023 docs; bible_web = 54% of docs and 64% of chars; chapter_dup 26.5%, exact_dup 803; 0% overlap with the IA Bibles, which use a different translation and orthography)
+  - ia_akan 3.62M (17 docs)
+  - moe_curriculum 1.35M (62/215 docs; 47 dropped for quality:mean_word_len, SUSPECTED PDF-extraction defect, under investigation)
+  - waxal_aka 0.87M (10,106 utterances)
+  - fineweb2_fat 0.56M
+  - kasaspeech ~0 (32,951 train rows share text with held-out splits; read-prompt corpus; expected)
+  - TOTAL Akan ~13.3M tokens. Non-religious approx. 7-8M, versus the RFC-0002 estimate of ~29M pool / 20M web non-religious. Web non-religious Twi is ~2.5M, not ~20M.
+  - Consequence: at a 16-epoch cap the gold Akan share is about 1%, not 4.2%. RFC-0002 §3.3 re-derivation is needed. The silver tier (H5), enabling the disabled Bible sources (cap-limited) and new non-religious sources now matter much more.
+
 ## Derived Facts
 - RAG is the intended source of factual knowledge, so CAP-KNOW (abstain/retrieve) is a first-class target.
 - Twi fluency cannot be validated by automatic metrics alone, so native-speaker evaluation is required.

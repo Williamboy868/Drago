@@ -35,7 +35,8 @@ class Doc:
 
     def finalize_id(self) -> None:
         if not self.doc_id:
-            h = hashlib.sha1(f"{self.source}\x00{self.identifier}\x00{self.text[:2000]}".encode("utf-8"))
+            full = hashlib.sha1(self.text.encode("utf-8")).hexdigest()      # full text: docs differing only in the tail must not collide
+            h = hashlib.sha1(f"{self.source}\x00{self.identifier}\x00{len(self.text)}\x00{full}".encode("utf-8"))
             self.doc_id = h.hexdigest()[:20]
 
     def add_tag(self, tag: str) -> None:

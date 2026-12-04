@@ -125,6 +125,17 @@
       "forward_progress": true,
       "next_agent": "human (resume RUN_GROUP a with new bundle)",
       "notes": "BatchedPusher (<=~20 commits/h, 429 backoff, flush on budget/finally/atexit); download-once for speech parquets, text columns only; HF_HUB_DOWNLOAD_TIMEOUT=60. 227 tests pass (orchestrator verified). Retry/download paths mock-tested only. Uncommitted."
+    },
+    {
+      "ts": "2026-12-04T16:00:00",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "systems-infra-engineer (resumed after session restart)",
+      "prompt_summary": "Fix stage-2 crash: datasketch 'key already exists' (doc_id collision) in reduce; verify state/artifact ordering under BatchedPusher",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (rerun reduce on Kaggle with new bundle)",
+      "notes": "id_dup guard (holdout wins), finalize_id hashes full text, same source+identifier compared at language scope, stage-2 resume consistency check. Root cause probable not confirmed (no Kaggle data access). 239 tests pass (orchestrator verified). Uncommitted."
     }
   ]
 }

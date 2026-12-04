@@ -329,11 +329,23 @@ class Pipeline:
         state_path = self.out / "state" / "dedup_state.pkl"
         dd: Deduplicator
         done: set[str] = set()
+        loaded = None
         if state_path.exists():
-            with open(state_path, "rb") as f:
-                dd, done = pickle.load(f)
+            try:
+                with open(state_path, "rb") as f:
+                    dd, done = pickle.load(f)
+                problem = self._stage2_state_problem(done, hub)
+                if problem:
+                    self.log(f"[stage2] resume state inconsistent ({problem}); restarting stage 2 from scratch (outputs are overwritten)")
+                else:
+                    loaded = (dd, done)
+            except Exception as e:  # noqa: BLE001 - unreadable/incompatible pickle
+                self.log(f"[stage2] resume state unreadable ({type(e).__name__}: {e}); restarting stage 2 from scratch")
+        if loaded:
+            dd, done = loaded
         else:
-            dd = Deduplicator(self.cfg["dedup_config"])
+            dd, done = Deduplicator(self.cfg["dedup_config"]), set()
+            state_path.unlink(missing_ok=True)
         for _, rel in self._stage_files("holdout_staging", hub):   # holdout docs enter the index first (each file once)
             hkey = f"__holdout__/{rel}"
             if hkey in done:
@@ -389,6 +401,20 @@ class Pipeline:
         finally:
             if n_done and state_path.exists():
                 self.on_artifacts(["state/dedup_state.pkl"])
+
+    def _stage2_state_problem(self, done: set[str], hub=None) -> str | None:
+        """None if every shard in `done` has its marker and all its final/ parquet (locally or on the hub); else a description.
+        Guards against a state pickle that is newer than the artifacts it claims to cover."""
+        remote = set(hub.list_files("final/")) if hub is not None else set()
+        for key in sorted(k for k in done if not k.startswith("__holdout__/")):
+            name, fname = key.split("/", 1)
+            marker = self.out / "stage2" / name / f"{Path(fname).stem}.done.json"
+            if not marker.exists():
+                return f"no stage-2 marker for {key}"
+            for rel in json.loads(marker.read_text(encoding="utf-8")).get("files", []):
+                if not (self.out / rel).exists() and rel not in remote:
+                    return f"{key}: output {rel} missing"
+        return None
 
     @staticmethod
     def _save_state(path: Path, dd: Deduplicator, done: set[str]) -> None:
