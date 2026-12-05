@@ -43,6 +43,7 @@ No architecture commitments before Stage 2 produces an approved RFC.
 
 ## Open Lookup Queue
 ### Needs the human
+- [ ] **REMINDER (human asked 2026-12-05): build the Asante BECE test.** It was PAUSED mid-run by the human. On resume, re-dispatch the evaluation-statistician with the same brief: wiseman blog 2009-2019, ~439 MCQ + 150 P2; dev/test split; scoring spec; 50-item native answer-check sheet; hashed decontam blocklist. Check eval_vault/ for partial output first. Remind the human at the next session or status check.
 - [ ] Target deadline for the program (sets gpu_hours_cap from weekly quotas)
 - [ ] Agent token-spend cap (or confirm agents run under a flat subscription)
 - [x] Apply to Google TPU Research Cloud: YES (human 2026-12-03). [ ] Human submits form at sites.research.google/trc using docs/applications/trc_application_draft.md; [ ] on acceptance, infra re-plans compute_envelope (TPU type, quota window, GCS bucket cost)
@@ -76,6 +77,9 @@ No architecture commitments before Stage 2 produces an approved RFC.
   - HF ghananlpcommunity/twi-english-parallel-text
 
 - [x] (EVAL-ONLY, human 2026-12-03) Twi tweets: AsanteTwiSenti (10,095 tweets; "multilingual" label = code-switched EN-Twi) and AfriSenti Twi. Stage 3: statistician locks them as code-switching test/dev sets. Training corpus must be decontaminated against them.
+- [ ] (human 2026-12-05) WASSCE + BECE Akan past papers (all 3 varieties): collect as an EVALUATION benchmark (P1 exit persona = SHS student); training use limited to older-year comprehension passages, if any. Inventory requested from literature-surveyor -> literature/data_sources/wassce_bece_akan.tsv; then the statistician designs the held-out set. WAEC copyright; standing risk policy applies, tag the provenance.
+  - (2026-12-05, surveyor result) No WASSCE Akan papers were found online; only Chief Examiners' reports (2011-14, 2016-19) and one sample/scheme PDF. BECE on Kuulchat (typed web pages): Asante 29 sittings (1990-2024), Akuapem 28 (1991-2022), each 40 MCQ + ~34 theory items. Questions are free; solutions are behind a premium paywall. Fante is available only from paid Word Publishers. Answer provenance unknown everywhere. No exam-derived Akan benchmark exists (AfriMMLU-Twi is translated MMLU; Afri-MCQA-Twi has 537 cultural MCQs). Kuulchat is typed web text, so the FineWeb2 Twi corpus may contain it: it must be in the decontamination blocklist.
+  - (2026-12-05, surveyor round 2) FREE answers: wisemaneducationsite.blogspot.com, BECE Asante Twi 2009-2019. 439 MCQ with answers, plus 150 P2 items (comprehension and lexis, 2010-14). The author is unattributed; 7/7 spot-checks plausible; answers need native verification. None free for Akuapem, Fante or WASSCE. The MySchoolGist PDF is a syllabus, not a marking scheme.
 - [ ] (human, open) Synthetic code-switching in training: allow a small capped share, or real mixing only?
 - [ ] (human) Provide a few hundred natural EN-Twi mixed sentences for the code-switching test set.
 
@@ -116,7 +120,7 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - (2026-12-04, MEASURED: full RUN_GROUP a run, reduce exit 0; UNDECONTAMINATED) Final est. tokens:
   - fineweb2_twi 6.90M (4,358/6,023 docs; bible_web = 54% of docs and 64% of chars; chapter_dup 26.5%, exact_dup 803; 0% overlap with the IA Bibles, which use a different translation and orthography)
   - ia_akan 3.62M (17 docs)
-  - moe_curriculum 1.35M (62/215 docs; 47 dropped for quality:mean_word_len, SUSPECTED PDF-extraction defect, under investigation)
+  - moe_curriculum 1.35M (62/215 docs; 47 dropped for quality:mean_word_len. ROOT CAUSE: split_sections took contents-page rows as section headings, so the dropped docs were tiny TOC fragments (~15k words) and the real text landed in oversized sections. Volume is unchanged (~1.19M words), but the MoE HOLDOUT SELECTION IS INVALID: the held-out sections were fragments, and the real text went to training. moe_curriculum must be redone (REDO_SOURCES) and stage 2 recomputed before the statistician locks the MoE eval)
   - waxal_aka 0.87M (10,106 utterances)
   - fineweb2_fat 0.56M
   - kasaspeech ~0 (32,951 train rows share text with held-out splits; read-prompt corpus; expected)

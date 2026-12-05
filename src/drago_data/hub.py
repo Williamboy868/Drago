@@ -249,6 +249,36 @@ class HubState:
                         pass
 
 
+    def commit_ops(self, adds: dict[str, bytes] | None = None, deletes: list[str] | None = None, message: str = "drago_data update",
+                   batch: int = 400) -> int:
+        """Small-bytes adds and path deletes as few commits as possible (HF allows ~128 commits/hour/repo): deletes are chunked by
+        `batch` ops; the adds ride in the LAST commit. Deletes are listed explicitly (never folder deletes), so a prefix typo cannot
+        take out a sibling. Returns the number of commits. 429s are retried inside the remaining budget."""
+        from huggingface_hub import CommitOperationAdd, CommitOperationDelete
+        self._private()
+        dels = [_check_path(p) for p in dict.fromkeys(deletes or [])]
+        chunks = [dels[i:i + batch] for i in range(0, len(dels), batch)] or [[]]
+        n = 0
+        for i, chunk in enumerate(chunks):
+            ops: list[Any] = [CommitOperationDelete(path_in_repo=p) for p in chunk]
+            if i == len(chunks) - 1:
+                ops += [CommitOperationAdd(path_in_repo=_check_path(p), path_or_fileobj=b) for p, b in (adds or {}).items()]
+            if not ops:
+                continue
+            self._retry(lambda ops=ops: self.api.create_commit(repo_id=self.repo_id, repo_type="dataset", operations=ops,
+                                                               commit_message=f"{message} ({len(ops)} ops)"), "commit")
+            n += 1
+        return n
+
+    def read_bytes(self, repo_path: str) -> bytes | None:
+        """Content of one small repo file, or None if it does not exist."""
+        import tempfile
+        if repo_path not in self.list_files(repo_path):
+            return None
+        with tempfile.TemporaryDirectory() as td:
+            return self.download(repo_path, Path(td) / "f").read_bytes()
+
+
 class BatchedPusher:
     """Buffers shard artifacts and commits them together, to stay far below the Hub's 128 commits/hour/repo limit.
 

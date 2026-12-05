@@ -136,6 +136,17 @@
       "forward_progress": true,
       "next_agent": "human (rerun reduce on Kaggle with new bundle)",
       "notes": "id_dup guard (holdout wins), finalize_id hashes full text, same source+identifier compared at language scope, stage-2 resume consistency check. Root cause probable not confirmed (no Kaggle data access). 239 tests pass (orchestrator verified). Uncommitted."
+    },
+    {
+      "ts": "2026-12-04T17:00:00",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "systems-infra-engineer x3 (sequential/background)",
+      "prompt_summary": "MoE section-split fix (TOC rows taken as headings); silver-ASR native scoring kit (silver-review / silver-score); REDO_SOURCES mechanism to redo moe_curriculum + recompute stage 2",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (finish group b; redo moe + reduce + build review kit; native scoring)",
+      "notes": "284 tests pass (orchestrator verified). MoE holdout selection from prior run invalid -> redo required before statistician locks MoE eval. Silver kit untested on real audio rows. Uncommitted."
     }
   ]
 }

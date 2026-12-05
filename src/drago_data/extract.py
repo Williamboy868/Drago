@@ -49,6 +49,28 @@ def tidy_text(text: str) -> str:
     return text.strip()
 
 
+_LEADER = re.compile(r"(?:\.\s*){5,}|(?:[\u00b7\u2022\u2026\ufffd]\s*){3,}")   # dot / bullet / lost-glyph leaders: "Title . . . . 12"
+_TOC_TAIL = re.compile(r"\s\d{1,3}\s*$")
+_LOST_GLYPH_TOKEN = re.compile(r"(?<!\S)\ufffd(?!\S)")
+
+
+def strip_toc_lines(text: str) -> str:
+    """Drop table-of-contents residue from a PDF: lines with dot/lost-glyph leaders, and mostly-uppercase entries ending in a
+    page number ('ANO KASA DWUMADZI 2'). Such lines are ~1-char tokens or all-caps titles (they wreck mean_word_len and
+    uppercase_ratio) and carry no running text. Also removes standalone U+FFFD tokens (leader glyphs the PDF font could not map)."""
+    out = []
+    for line in text.split("\n"):
+        if _LEADER.search(line):
+            continue
+        s = line.strip()
+        if len(s.split()) >= 3 and _TOC_TAIL.search(s):
+            letters = [c for c in s if c.isalpha()]
+            if len(letters) >= 6 and sum(c.isupper() for c in letters) / len(letters) >= 0.8:
+                continue
+        out.append(_LOST_GLYPH_TOKEN.sub("", line))
+    return "\n".join(out)
+
+
 def pdf_bytes_to_text(data: bytes, **hf_kwargs) -> str:
     from pypdf import PdfReader
     reader = PdfReader(io.BytesIO(data))

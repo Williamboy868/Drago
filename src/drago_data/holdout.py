@@ -84,3 +84,37 @@ def save_selection(sel: dict[str, Any], out_dir: str | Path) -> Path:
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(sel, indent=2, ensure_ascii=False), encoding="utf-8")
     return p
+
+
+FRAGMENT_WORDS = 300       # a learner section shorter than this is almost certainly a contents-page / heading fragment
+
+
+def section_word_counts(adapter: Any) -> dict[str, int]:
+    """work_id -> words of the (already split, TOC-stripped) section text, for a MoE adapter. Reuses the adapter's section cache."""
+    out: dict[str, int] = {}
+    for e in adapter.expanded_entries():
+        if e.get("doc_type") != "learner_material":
+            continue
+        texts = [t for sec, t in adapter._sections(e) if sec == e["section"]] or [t for _, t in adapter._sections(e)]
+        out[e["work_id"]] = out.get(e["work_id"], 0) + sum(len(t.split()) for t in texts)
+    return out
+
+
+def attach_word_counts(sel: dict[str, Any], words: dict[str, int]) -> dict[str, Any]:
+    for v in sel["selected"].values():
+        v["words"] = words.get(v["work_id"])
+        v["candidate_words"] = {w: words.get(w) for w in v["candidates"]}
+    return sel
+
+
+def format_selection(sel: dict[str, Any], fragment_words: int = FRAGMENT_WORDS) -> list[str]:
+    """Human-readable lines: per (year/variety) the chosen work_id and section with word counts (and every candidate's count)."""
+    lines = [f"holdout selection (seed {sel.get('seed')!r}): per year/variety the held-out learner section"]
+    for key, v in sorted(sel["selected"].items()):
+        w = v.get("words")
+        cand = ", ".join(f"s{c.rsplit(':s', 1)[-1]}={n if n is not None else '?'}" for c, n in sorted(v.get("candidate_words", {}).items()))
+        flag = "  <-- LOOKS LIKE A FRAGMENT" if isinstance(w, int) and w < fragment_words else ""
+        lines.append(f"  {key:<14} {v['work_id']:<28} section={v['section']:<6} words={w if w is not None else '?':>7}   [candidates: {cand}]{flag}")
+    for key, v in sorted(sel.get("skipped", {}).items()):
+        lines.append(f"  {key:<14} SKIPPED ({v['reason']}): {v['works']}")
+    return lines

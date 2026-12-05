@@ -16,6 +16,7 @@ from typing import Any, Callable
 from .bundle import BUNDLE_NAME, HUB_CODE_PATH
 from .config import load_pipeline_config
 from .hub import BatchedPusher, HubRetryBudgetExhausted, HubState, kaggle_secret_to_env
+from . import redo as redo_mod
 from .pipeline import Pipeline, TimeBudgetReached
 
 # Run order (config cells in the notebook choose one group per session, in order a -> b -> c).
@@ -138,9 +139,23 @@ def _final_flush(pl: Pipeline) -> int:
     return EXIT_OK
 
 
+def run_redo(hub: HubState | None, requested: list[str], tag: str, confirm: bool, repo_root: str | Path, out_dir: str | Path | None = None,
+             log=print) -> list[str]:
+    """Notebook REDO cell. Returns the sources stage 1 must process instead of the run group ([] = no redo). See redo.py."""
+    if not requested and hub is None:
+        return []
+    if hub is None:
+        raise redo_mod.RedoError("REDO_SOURCES needs a real run (SMOKE=False): there is no hub in a smoke run")
+    cfg = load_pipeline_config(Path(repo_root) / "configs" / "data" / "pipeline.yaml")
+    types = {k: v.get("type") for k, v in cfg["sources_config"]["sources"].items()}
+    return redo_mod.run_redo(hub, requested, tag, confirm, types, out_dir=out_dir, log=log)
+
+
 def run_stage1(pl: Pipeline, hub: HubState | None) -> int:
     """Pull resume state, then process the pending shards of the selected sources. Returns an exit code."""
     code = EXIT_OK
+    if hub is not None:
+        redo_mod.assert_no_pending(hub)                   # an interrupted redo must be finished by the REDO cell first
     try:
         if hub is not None:
             hub.pull_state(pl.out)
@@ -159,6 +174,9 @@ def run_stage1(pl: Pipeline, hub: HubState | None) -> int:
 def run_reduce(pl: Pipeline, hub: HubState | None, state_push_every: int = 5) -> int:
     """Global dedup from the hub state alone (shards are pulled one at a time and deleted)."""
     code = EXIT_OK
+    marker = None
+    if hub is not None:
+        marker = redo_mod.prepare_reduce(hub, pl.out, log=pl.log)      # BEFORE pull_state: a redo invalidated stage 2 -> wipe it, restart from scratch
     try:
         if hub is not None:
             hub.pull_state(pl.out)
@@ -173,4 +191,27 @@ def run_reduce(pl: Pipeline, hub: HubState | None, state_push_every: int = 5) ->
         code = EXIT_TIME_BUDGET
     finally:
         flushed = _final_flush(pl)
+    if marker is not None and not (code or flushed):      # only a reduce that ran to completion resolves the invalidation
+        redo_mod.finish_reduce(hub, marker, log=pl.log)
     return code or flushed
+
+
+def build_silver_review_kit(repo_root: str | Path, out_dir: str | Path, review_dir: str | Path, hub: HubState | None = None,
+                            sources: list[str] | None = None, n: int = 200, min_per_source: int = 40, seed: str | None = None,
+                            overlap: float = 0.2, fetcher=None, log=print) -> dict[str, Any]:
+    """Build the native-speaker scoring kit (RFC-0002 row 23) for the silver sources from stage-1 native-review samples.
+
+    Pulls `_state/native_review/` from the hub first (if given), draws the stratified sample from filter-surviving clips, fetches only
+    those rows' audio and writes <review_dir>/silver_review.zip + manifest.json. Run after group b, before training anything."""
+    from . import silver_review as sr
+    cfg = load_pipeline_config(Path(repo_root) / "configs" / "data" / "pipeline.yaml")
+    srcs = list(sources or RUN_GROUPS["b"])
+    if hub is not None:
+        hub.pull_state(out_dir)
+    pool = sr.load_pool(out_dir, srcs, int(cfg.get("speech_silver_config", {}).get("native_review", {}).get("n_clips", 200)))
+    for s in srcs:
+        c = sum(r["source"] == s for r in pool)
+        log(f"[silver-review] {s}: {c} filter-surviving clips in the pool")
+    fetcher = fetcher or sr.HFAudioFetcher(cfg["sources_config"]["sources"], log=log)
+    return sr.build_review(pool, fetcher, review_dir, n=n, min_per_source=min_per_source, seed=seed or sr.DEFAULT_SEED,
+                           overlap=overlap, log=log)

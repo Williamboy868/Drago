@@ -8,7 +8,7 @@ from urllib.parse import quote
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
-from ..extract import clean_djvu_ocr, pdf_bytes_to_text
+from ..extract import clean_djvu_ocr, pdf_bytes_to_text, strip_toc_lines
 from ..holdout import moe_work_id, parse_moe_url
 from ..schema import Doc
 from .base import Adapter, FetchError, http_get
@@ -40,13 +40,33 @@ def _read_tsv(path: Path) -> tuple[list[dict[str, str]], list[str]]:
     return rows, markers
 
 
-DEFAULT_HEADING = r"(?im)^\s*(?:section|ɔfã|ɔfa|nkyekyɛmu|kyekyɛmu)\s+(\d{1,2})\b"
+# Heading keyword + number. Tolerates a glued running header ("Year TwoƆFA 2"), no space ("ƆFA1") and ':' ("ƆFA 1: ..."),
+# and rejects sub-references like "Ɔfa 8.5". Table-of-contents entries are rejected in split_sections (see _is_toc_entry).
+DEFAULT_HEADING = (r"(?im)^[ \t]*(?:(?:year|gyinapɛn)[ \t]*(?:one|two|three|four|\d)[ \t]*)?"
+                   r"(?:section|ɔfã|ɔfa|nkyekyɛmu|kyekyɛmu)[ \t]*(\d{1,2})\b(?![.,]\d)")
+_TOC_LEADER = re.compile(r"(?:\.\s*){5,}|(?:[\u00b7\u2022\u2026\ufffd]\s*){3,}")
+_TOC_PAGE_TAIL = re.compile(r"\S.*\s\d{1,3}\s*$")
+
+
+def _is_toc_entry(text: str, m: re.Match) -> bool:
+    """A heading match that is really a contents line: leaders or a trailing page number on its line, or leaders on the
+    wrapped next line. Treating these as headings turned each contents row into a tiny 'section' (mean_word_len ~1.6)."""
+    eol = text.find("\n", m.end())
+    rest = text[m.end(): eol if eol != -1 else len(text)]
+    if _TOC_LEADER.search(rest) or _TOC_PAGE_TAIL.match(rest):
+        return True
+    if eol != -1:
+        nxt_end = text.find("\n", eol + 1)
+        if _TOC_LEADER.search(text[eol + 1: nxt_end if nxt_end != -1 else len(text)]):
+            return True
+    return False
 
 
 def split_sections(text: str, heading_regex: str = DEFAULT_HEADING) -> list[tuple[str, str]]:
     """Split a whole-year file by internal section headings. Returns [(section_id, text)]; repeated headings of the
-    same number (running page headers) are merged. Text before the first heading becomes section 'front'."""
-    ms = list(re.finditer(heading_regex, text))
+    same number (running page headers) are merged. Text before the first heading becomes section 'front'.
+    Contents-page entries are not headings."""
+    ms = [m for m in re.finditer(heading_regex, text) if not _is_toc_entry(text, m)]
     if not ms:
         return [("all", text)]
     segs: dict[str, list[str]] = {}
@@ -89,9 +109,10 @@ class MoEManifestAdapter(Adapter):
         if e["url"] not in self._split:
             text = pdf_bytes_to_text(self.fetch(e["url"]))
             if e["section"] == "all" and e["doc_type"] == "learner_material":
-                self._split[e["url"]] = split_sections(text, self.cfg.get("section_heading_regex", DEFAULT_HEADING))
+                secs = split_sections(text, self.cfg.get("section_heading_regex", DEFAULT_HEADING))
             else:
-                self._split[e["url"]] = [(e["section"], text)]
+                secs = [(e["section"], text)]
+            self._split[e["url"]] = [(k, strip_toc_lines(v)) for k, v in secs]       # after the split: split needs contents lines to reject them
         return self._split[e["url"]]
 
     def expanded_entries(self) -> list[dict[str, Any]]:

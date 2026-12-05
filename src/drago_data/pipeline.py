@@ -21,7 +21,7 @@ from .cleanup import TextCleanup
 from .decontam import Decontaminator
 from .dedup import Deduplicator, LineBoilerplate
 from .filters import FilterBank
-from .holdout import HoldoutRouter, save_selection, select_holdout
+from .holdout import HoldoutRouter, attach_word_counts, format_selection, save_selection, section_word_counts, select_holdout
 from .io import read_docs, safe_name, sha256_file, write_docs
 from .langid import InfraError, LangAnnotator, StubVarietyClassifier
 from .splits import LeakError
@@ -93,15 +93,25 @@ class Pipeline:
         path = self.out / "holdout_selection.json"
         if path.exists():  # already decided: never re-roll mid-run
             self.selection = json.loads(path.read_text(encoding="utf-8"))
+            if not getattr(self, "_selection_logged", False):
+                self._selection_logged = True
+                for line in format_selection(self.selection):
+                    self.log("[holdout] " + line)
             return self.selection
         entries: list[dict] = []
+        words: dict[str, int] = {}
         for name, scfg in self.sources.items():
             if scfg["type"] == "moe_manifest":
-                entries += build_adapter(name, scfg, self.fetcher, self.root, silver_cfg=self.cfg.get('speech_silver_config')).expanded_entries()
+                ad = build_adapter(name, scfg, self.fetcher, self.root, silver_cfg=self.cfg.get('speech_silver_config'))
+                entries += ad.expanded_entries()
+                words.update(section_word_counts(ad))
         if not entries:
             return None
-        self.selection = select_holdout(entries, hcfg)
+        self.selection = attach_word_counts(select_holdout(entries, hcfg), words)
         save_selection(self.selection, self.out)
+        self._selection_logged = True
+        for line in format_selection(self.selection):
+            self.log("[holdout] " + line)
         self.on_artifacts(["holdout_selection.json"])
         return self.selection
 

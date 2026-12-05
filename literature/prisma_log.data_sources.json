@@ -1,0 +1,43 @@
+{
+  "topic": "wassce_bece_akan_data_sources",
+  "agent": "literature-surveyor",
+  "date": "2026-12-05",
+  "searches": [
+    {"id": "D001", "source": "web", "query": "WAEC Akan Twi past questions WASSCE pdf"},
+    {"id": "D002", "source": "web", "query": "BECE Asante Twi past questions and answers"},
+    {"id": "D003", "source": "web", "query": "Twi exam question benchmark Akan language model WAEC dataset"},
+    {"id": "D004", "source": "web", "query": "kuulchat WASSCE past questions Akuapem Twi Asante Twi Fante"},
+    {"id": "D005", "source": "web", "query": "Ghana BECE Twi past questions 2023 pdf Asante Twi paper 1 paper 2 download"},
+    {"id": "D006", "source": "web", "query": "\"Asante Twi\" WASSCE past questions 2022 2023 paper 1 paper 2 download"},
+    {"id": "D007", "source": "archive.org advancedsearch", "query": "(twi OR akan OR fante) AND (WAEC OR WASSCE OR BECE)", "hits": 0},
+    {"id": "D008", "source": "archive.org advancedsearch", "query": "(twi OR akuapem OR fante OR asante) AND (past questions OR waec OR bece OR wassce)", "hits": 51, "note": "all irrelevant"},
+    {"id": "D009", "source": "archive.org advancedsearch", "query": "title:(bece) OR title:(wassce) OR title:(waec ghana)", "hits": 13, "note": "no Akan exam papers"},
+    {"id": "D010", "source": "web", "query": "Ghanaian languages benchmark LLM Twi question answering WASSCE OR BECE OR \"school exam\" arXiv"},
+    {"id": "D011", "source": "web", "query": "Akan Twi Fante BECE Ghanaian Language past questions Telegram OR \"Google Drive\" OR docsity OR scribd"},
+    {"id": "D012", "source": "web", "query": "docsity Twi Asante WASSCE OR BECE past question paper"},
+    {"id": "D013", "source": "web", "query": "Belebele Akan Twi aka_Latn OR twi_Latn flores languages included"},
+    {"id": "D014", "source": "web", "query": "BECE Twi past questions with answers Asante Twi objective test solved"},
+    {"id": "D015", "source": "web", "query": "WASSCE Twi (Asante) past questions and answers quiz online"},
+    {"id": "D016", "source": "web", "query": "Akuapem Twi OR Fante BECE Ghanaian language past questions and answers practice test online"},
+    {"id": "D017", "source": "web", "query": "WASSCE Twi Asante past questions answers passco OR kuulchat OR wordpub SHS \"Twi\" paper 1 essay"},
+    {"id": "D018", "source": "web", "query": "youtube BECE Twi past questions solved Asante Twi 2023 OR 2024 OR 2022 answers"},
+    {"id": "D019", "source": "web", "query": "passco.com.gh wassce-passco Twi OR \"Akuapem\" OR \"Fante\" past questions"},
+    {"id": "D020", "source": "web", "query": "Uhura benchmark ARC-Easy African languages Amharic Hausa Northern Sotho Swahili Yoruba Zulu"},
+    {"id": "D021", "source": "web", "query": "questionsbankgh Twi OR \"Ghanaian Language\" BECE WASSCE past questions possible answers"}
+  ],
+  "fetched_urls": [
+    "https://kuulchat.com", "https://kuulchat.com/bece/questions", "https://kuulchat.com/wassce/questions",
+    "https://kuulchat.com/bece/questions/twi-asante-2024/", "https://kuulchat.com/bece/questions/twi-asante-2023/",
+    "https://kuulchat.com/bece/questions/ghanaian-language-asante-twi-june-2022", "https://kuulchat.com/bece/questions/ghanaian-language-akuapem-twi-june-2022",
+    "https://kuulchat.com/wassce/chief_examiners_report/2019 Languages.pdf",
+    "https://waecgh.org", "https://waecgh.org/chief-examiners-report/", "https://waecgh.org/bece-guidelines-scheme-and-structure/", "https://waecgh.org/home/wassce-school/",
+    "https://passco.com.gh", "https://passco.com.gh/past-questions/bece-passco/2019-2021/twi/asante-twi-2019-2021-bece-qna", "https://passco.com.gh/past-questions/bece-passco/2019-2021/twi",
+    "https://passco-hub.blogspot.com/2021/10/2019-ghanaian-language-culture-asante.html",
+    "https://bece.wordpub.org/", "https://bece.wordpub.org/product-category/ghanaian-language-past-questions/", "https://bece.wordpub.org/product/asante-twi-2020-bece-past-questions-answers-pdf/", "https://bece.wordpub.org/bece-2014-akuapem-twi-past-questions-objectives-paper-1/",
+    "https://myschoolgist.com/news/weac-may-june-sample-questions-and-scheme/",
+    "https://www.scribd.com/document/980157736/Files-2", "https://www.scribd.com/document/980156690/Files", "https://www.scribd.com/document/750244629/2024-BECE-AKWAPEM-TWI-SAMPLE-QUESTIONS-FROM-WAEC",
+    "https://huggingface.co/datasets/masakhane/afrimmlu", "https://huggingface.co/datasets/Atnafu/Afri-MCQA", "https://arxiv.org/html/2601.05699v2", "https://arxiv.org/abs/2406.03368",
+    "https://raw.githubusercontent.com/facebookresearch/belebele/main/README.md", "https://t.me/s/learnriteherecom?before=258"
+  ],
+  "failed_fetches": ["educationghana.org/classroom/bece-past-questions (404)", "educationghana.org/classroom/wassce-past-questions (404)", "waecgh.org/past-questions/ (404)", "questionsbankgh.com (connection refused)", "kuulchat variants twi-akuapem-2024, fante-2024/2023, twi-asante-2022/2015 (404)", "PDF fetches (timetable, gheducate guidelines, kuulchat report) returned undecodable binary"]
+}
