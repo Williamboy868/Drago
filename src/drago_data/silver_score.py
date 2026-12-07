@@ -2,7 +2,7 @@
 
 Reads scoring_sheet .xlsx / .csv file(s) (one combined file, or one copy per rater: rows are merged by clip_id + rater) and writes
 `silver_score.json`: transcript error rate (WER-like: words_wrong / reference words) overall and per source with a seeded clip-level
-bootstrap 95% CI, usable share, inter-rater agreement on the double-rated clips, and a PASS/FAIL against the RFC thresholds.
+bootstrap 95% CI, usable share, intra-rater consistency (the same person's two passes W and Y on the overlap clips), per-register error rates, and a PASS/FAIL against the RFC thresholds.
 It never writes to eval_vault/; the evaluation-statistician signs the gate from this file.
 
 Conventions (fixed here, before any data): the denominator is the word count of `corrected_transcript` when the rater typed one,
@@ -78,7 +78,7 @@ def merge_ratings(rows: list[dict[str, Any]]) -> tuple[dict[tuple[str, str], dic
         rec = {"source": r.get("source"), "wrong": ww, "words": _int(r.get("transcript_word_count"), f"{k[0]} word count", problems),
                "language": _LANG.get(str(r.get("language") or "").strip().lower()), "usable": _YN.get(str(r.get("usable") or "").strip().lower()),
                "variety": (str(r.get("variety_guess") or "").strip().lower() or None),
-               "corrected": r.get("corrected_transcript"), "machine": r.get("machine_transcript"), "band": r.get("filter_band"), "double": str(r.get("double_rated") or "").lower() == "yes"}
+               "corrected": r.get("corrected_transcript"), "machine": r.get("machine_transcript"), "band": r.get("filter_band"), "register": r.get("register"), "double": str(r.get("double_rated") or "").lower() == "yes"}
         if k not in merged or (merged[k]["wrong"] is None and ww is not None):
             merged[k] = rec
         elif ww is not None and merged[k]["wrong"] is not None and (ww, rec["usable"]) != (merged[k]["wrong"], merged[k]["usable"]):
@@ -153,7 +153,7 @@ def score(paths: list[str | Path], boot: int = 10000, seed: int = 20261204, pool
         corr = v["corrected"]
         den = len(str(corr).split()) if corr else (v["words"] or 0)
         den = max(den, 1)
-        ent = clips.setdefault(c, {"source": v["source"], "wrong": [], "den": [], "usable": [], "ratings": {}})
+        ent = clips.setdefault(c, {"source": v["source"], "register": v.get("register"), "wrong": [], "den": [], "usable": [], "ratings": {}})
         ent["wrong"].append(v["wrong"])
         ent["den"].append(den)
         ent["usable"].append(1.0 if v["usable"] == "yes" else 0.0)
@@ -186,6 +186,12 @@ def score(paths: list[str | Path], boot: int = 10000, seed: int = 20261204, pool
             warnings.append(f"{s}: only {len(cs)} scored clips (< {min_per_source} required by RFC-0002 row 23)")
     if not groups:
         raise ValueError("no scored clips found: words_wrong is empty in every row")
+    per_register: dict[str, Any] = {}
+    for s_, cs_ in sorted(by_src.items()):
+        for g_ in sorted({str(clips[c].get("register") or "unknown") for c in cs_}):
+            sub = [c for c in cs_ if str(clips[c].get("register") or "unknown") == g_]
+            w_, d_ = arrays(sub)
+            per_register.setdefault(s_, {})[g_] = {"n_clips": len(sub), "error_rate": round(float(w_.sum() / d_.sum()), 4)}
     allw = list(groups.values())
     est_all, ci_all = _pooled_ci(allw, boot, rng)
     keep = [s for s, v in per_source.items() if v["within_source_limit"]]
@@ -200,7 +206,10 @@ def score(paths: list[str | Path], boot: int = 10000, seed: int = 20261204, pool
         warnings.append(f"{len(unrated)} assigned (clip, rater) rows have no words_wrong: " + ", ".join(unrated[:10]) + (" ..." if len(unrated) > 10 else ""))
     # ---- agreement on double-rated clips
     two = [c for c, e in clips.items() if len(e["ratings"]) >= 2]
-    ag: dict[str, Any] = {"n_double_rated_scored": len(two)}
+    ag: dict[str, Any] = {"metric": "intra-rater consistency",
+                          "note": "Raters W and Y are two scoring passes by the SAME person (Y a day after W); the overlap clips "
+                                  "measure that person's consistency with themselves, not agreement between two people.",
+                          "n_double_rated_scored": len(two)}
     if two:
         a = [(clips[c]["ratings"][sorted(clips[c]["ratings"])[0]], clips[c]["ratings"][sorted(clips[c]["ratings"])[1]]) for c in two]
         wa = np.array([x["wrong"] for x, _ in a], float)
@@ -208,6 +217,7 @@ def score(paths: list[str | Path], boot: int = 10000, seed: int = 20261204, pool
         da = np.array([max(x["words"] or 1, 1) for x, _ in a], float)
         tol = np.abs(wa - wb) <= np.maximum(1.0, 0.1 * da)
         ag.update({
+            "passes": sorted({r for c in two for r in clips[c]["ratings"]}),
             "raters": sorted({r for c in two for r in clips[c]["ratings"]}),
             "pearson_words_wrong": round(float(np.corrcoef(wa, wb)[0, 1]), 4) if wa.std() > 0 and wb.std() > 0 else None,
             "mean_abs_diff_words_wrong": round(float(np.abs(wa - wb).mean()), 3),
@@ -242,7 +252,7 @@ def score(paths: list[str | Path], boot: int = 10000, seed: int = 20261204, pool
         "n_clips_scored": len(clips), "n_ratings_scored": len(rated), "n_ratings_assigned": assigned, "unscored": unrated,
         "overall_all_sources": {"error_rate": round(est_all, 4), "ci95": ci_all, "usable_share": round(u_all, 4),
                                 "macro_mean_over_sources": round(float(np.mean([v["error_rate"] for v in per_source.values()])), 4)},
-        "per_source": per_source, "surviving_sources": keep, "dropped_sources": [s for s in per_source if s not in keep],
+        "per_source": per_source, "per_register_descriptive": per_register, "surviving_sources": keep, "dropped_sources": [s for s in per_source if s not in keep],
         "pooled_over_surviving_sources": None if est_keep is None else {"error_rate": round(est_keep, 4), "ci95": ci_keep,
                                                                          "meets_threshold": est_keep <= pooled_max},
         "agreement": ag, "gate": {"verdict": verdict, "reason": why,

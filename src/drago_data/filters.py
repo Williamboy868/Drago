@@ -13,17 +13,24 @@ _URL = re.compile(r"https?://\S+|www\.\S+")
 _WORD = re.compile(r"\S+")
 
 
+_ASCII_RUN = re.compile(r"[\x00-\x7f]+")
+_NOT_ASCII_LETTER = re.compile("[^A-Za-z]+")
+
+
 def _script_ratio(text: str) -> float:
-    """Share of letters outside Latin script (Latin Extended incl. U+0180-024F and IPA U+0250-02AF counts as Latin)."""
-    letters = [c for c in text if c.isalpha()]
-    if not letters:
+    """Share of letters outside Latin script (Latin Extended incl. U+0180-024F and IPA U+0250-02AF counts as Latin).
+    Fast path: ASCII letters are Latin, so only the (usually few) non-ASCII characters are examined one by one."""
+    if text.isascii():
         return 0.0
+    letters = len(_NOT_ASCII_LETTER.sub("", text))                 # ASCII letters
     non_latin = 0
-    for c in letters:
-        if ord(c) < 0x0370 or 0x1E00 <= ord(c) <= 0x1EFF:
+    for c in _ASCII_RUN.sub("", text):                             # non-ASCII characters only
+        if not c.isalpha():
             continue
-        non_latin += 1
-    return non_latin / len(letters)
+        letters += 1
+        if not (ord(c) < 0x0370 or 0x1E00 <= ord(c) <= 0x1EFF):
+            non_latin += 1
+    return non_latin / letters if letters else 0.0
 
 
 def _top_ngram_frac(words: list[str], n: int) -> float:

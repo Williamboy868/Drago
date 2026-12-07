@@ -214,6 +214,7 @@ active_hypotheses:
 
 failed_hypotheses: []
 audit_log:
+  - { ts: "2026-12-06", event: "data_decision", by: "human", note: "Register control for Akan: the model must produce BOTH pure Twi and natural EN-Twi mixing on request. Implement all four levers: (1) per-doc English-word share, with silver kept mostly-Twi (strict cutoff; mixed silver capped); (2) decay phase uses human-written Akan only; (3) register tags (pure vs mixed) as controllable training conditioning, plus pure-Twi default in P3; (4) Twi-purity metric plus an H5 kill criterion if silver raises unwanted mixing. Lab picks the thresholds; human will not measure. Native silver scoring paused, to be redone on the filtered pool" }
   - { ts: "2026-12-02", event: "program_brief_set", by: "human", note: "Bilingual EN/Twi developmental-curriculum 1B model; phases P1-P3" }
   - { ts: "2026-12-04", event: "artifact_published", by: "human", note: "Recipe (RFC-0002 draft, manifests, configs, dataset card) pushed to PRIVATE HF dataset repo williamboy868/drago-p1-data; anonymous access returns 401 (verified)" }
   - { ts: "2026-12-04", event: "scope_check", by: "human", note: "Considered a language-first pivot (drop hard maths, standard dense, smaller model); human decided to CONTINUE the current plan unchanged (RFC-0001 500M looped, maths kept). Data pipeline to run as a Kaggle notebook; dataset + recipe saved to private HF dataset repo" }

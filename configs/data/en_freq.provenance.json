@@ -1,0 +1,11 @@
+{
+ "source": "HuggingFaceFW/fineweb-edu/sample/10BT/000_00000.parquet (streamed, first row groups, text column)",
+ "licence": "ODC-By 1.0",
+ "docs": 83000,
+ "text_mb": 402,
+ "total_ascii_words": 64230444,
+ "min_count": 20,
+ "types_kept": 59569,
+ "built": "2026-12-06",
+ "tool": "drago_data.tools.build_en_lexicon"
+}

@@ -79,6 +79,19 @@ def call_with_rate_limit_retry(fn: Callable[[], Any], remaining_s: Callable[[], 
             n += 1
 
 
+# Process-wide 429 budget for reads done OUTSIDE HubState (HF adapters, HfFileSystem opens). build_pipeline points it at the run clock.
+_BUDGET: dict[str, Callable[[], float] | None] = {"remaining_s": None}
+
+
+def set_rate_limit_budget(remaining_s: Callable[[], float] | None) -> None:
+    _BUDGET["remaining_s"] = remaining_s
+
+
+def retry_429(fn: Callable[[], Any], what: str, **kw: Any) -> Any:
+    """Run a hub READ (listing, footer, HEAD/GET) with 429 back-off honouring Retry-After, inside the process-wide budget."""
+    return call_with_rate_limit_retry(fn, kw.pop("remaining_s", None) or _BUDGET["remaining_s"], what, **kw)
+
+
 def _api():
     from huggingface_hub import HfApi
     # token=None -> huggingface_hub reads HF_TOKEN / cached login itself. We never read, print or store it.
@@ -132,7 +145,7 @@ def _check_path(rel: str) -> str:
 def to_repo_path(rel: str) -> str:
     """Local out-dir relative path -> repo path. Resume metadata goes under _state/, data at its natural path."""
     rel = _check_path(rel)
-    if (rel.endswith((".done.json", ".failed.json")) or rel in ("holdout_selection.json", "state/dedup_state.pkl")
+    if (rel.endswith((".done.json", ".failed.json")) or rel in ("holdout_selection.json", "state/dedup_state.pkl", "state/decontam_state.json", "state/light_state.pkl")
             or rel.startswith(("native_review/", "state/bible_ngrams/"))):
         return STATE_PREFIX + rel
     return rel
@@ -169,6 +182,9 @@ class HubState:
         self.api = api or _api()
         self._downloader = downloader
         self._checked = False
+        self._tree: set[str] | None = None
+        self._tree_t = 0.0
+        self.n_listings = 0
         self.remaining_s = remaining_s            # wall-clock budget for 429 back-off (None = unbounded)
         self._sleep = sleep
 
@@ -180,9 +196,59 @@ class HubState:
             self._retry(lambda: ensure_private(self.api, self.repo_id), 'repo check')
             self._checked = True
 
-    def list_files(self, prefix: str = "") -> list[str]:
-        files = self._retry(lambda: self.api.list_repo_files(self.repo_id, repo_type="dataset"), "list files")
-        return sorted(f for f in files if f.startswith(prefix))
+    # ---- ONE repo listing per session: every existence / prefix question is answered from this cache ----
+    TREE_TTL_S = 900.0
+
+    def _tree_files(self, refresh: bool = False) -> list[str]:
+        now = time.monotonic()
+        if refresh or self._tree is None or now - self._tree_t > self.TREE_TTL_S:
+            self._tree = set(self._retry(lambda: self.api.list_repo_files(self.repo_id, repo_type="dataset"), "list files"))
+            self._tree_t = now
+            self.n_listings += 1
+        return self._tree  # type: ignore[return-value]
+
+    def list_files(self, prefix: str = "", refresh: bool = False) -> list[str]:
+        """Files under `prefix`. Served from a per-session cache (refreshed on `refresh=True`, after TTL_S, and kept exact for our own
+        commits), so loops never cost one hub call per query. Writers OTHER than this process show up after a refresh."""
+        return sorted(f for f in self._tree_files(refresh) if f.startswith(prefix))
+
+    def exists(self, repo_path: str) -> bool:
+        return repo_path in self._tree_files()
+
+    def _tree_update(self, adds: list[str], deletes: list[str] = ()) -> None:
+        if self._tree is not None:
+            self._tree.difference_update(deletes)
+            self._tree.update(adds)
+
+    def _http_get(self, repo_path: str, dest: Path) -> None:
+        """Plain GET of one file (no preceding HEAD: hf_hub_download costs two requests per file). Atomic via .part."""
+        from huggingface_hub import hf_hub_url
+        from huggingface_hub.utils import build_hf_headers, get_session, hf_raise_for_status
+        url = hf_hub_url(self.repo_id, repo_path, repo_type="dataset")
+        part = dest.with_name(dest.name + ".part")
+        with get_session().get(url, headers=build_hf_headers(), stream=True, timeout=60) as r:
+            hf_raise_for_status(r)
+            with open(part, "wb") as fh:
+                for chunk in r.iter_content(1 << 20):
+                    fh.write(chunk)
+        os.replace(part, dest)
+
+    def _hub_download_legacy(self, repo_path: str, dest: Path) -> None:
+        from huggingface_hub import hf_hub_download
+        tmp = hf_hub_download(repo_id=self.repo_id, repo_type="dataset", filename=repo_path)
+        shutil.copyfile(tmp, dest)
+        try:
+            os.remove(Path(tmp).resolve())            # do not keep a second copy in the HF cache (20 GB disk)
+        except OSError:
+            pass
+
+    def _fetch(self, repo_path: str, dest: Path) -> None:
+        try:
+            self._http_get(repo_path, dest)
+        except Exception as e:  # noqa: BLE001
+            if is_rate_limit(e):
+                raise                                  # handled by the retry wrapper (Retry-After)
+            self._hub_download_legacy(repo_path, dest)  # unknown transport problem / 404: the library path decides (and raises properly)
 
     def download(self, repo_path: str, local_path: str | Path) -> Path:
         local_path = Path(local_path)
@@ -190,21 +256,22 @@ class HubState:
         if self._downloader:
             self._retry(lambda: self._downloader(self.repo_id, repo_path, local_path), f"download {repo_path}")
         else:
-            from huggingface_hub import hf_hub_download
-            tmp = self._retry(lambda: hf_hub_download(repo_id=self.repo_id, repo_type="dataset", filename=repo_path), f"download {repo_path}")
-            shutil.copyfile(tmp, local_path)
-            try:
-                os.remove(Path(tmp).resolve())            # do not keep a second copy in the HF cache (20 GB disk)
-            except OSError:
-                pass
+            self._retry(lambda: self._fetch(repo_path, local_path), f"download {repo_path}")
         return local_path
 
-    def pull_state(self, out_dir: str | Path) -> int:
-        """Download everything under _state/ (done markers, dedup state, holdout selection, native-review samples)."""
+    # resume markers: content never changes once written, so a local copy is final (everything else under _state/ is always refreshed)
+    _KEEP_IF_LOCAL = (".done.json", ".failed.json")
+
+    def pull_state(self, out_dir: str | Path, refresh: bool = True) -> int:
+        """Download everything under _state/ (done markers, dedup state, holdout selection, native-review samples). One tree listing; markers
+        already present locally are not fetched again. Returns the number of files actually downloaded."""
         out = Path(out_dir)
         n = 0
-        for f in self.list_files(STATE_PREFIX):
-            self.download(f, out / from_repo_path(f))
+        for f in self.list_files(STATE_PREFIX, refresh=refresh):
+            dest = out / from_repo_path(f)
+            if f.endswith(self._KEEP_IF_LOCAL) and dest.exists():
+                continue
+            self.download(f, dest)
             n += 1
         return n
 
@@ -215,11 +282,16 @@ class HubState:
     def sha_map(self, prefix: str) -> dict[str, str]:
         """repo path -> sha256 (LFS) for files under prefix; empty if the API cannot provide it."""
         out = {}
-        try:
+
+        def walk() -> None:
             for e in self.api.list_repo_tree(self.repo_id, repo_type="dataset", recursive=True):
                 lfs = getattr(e, "lfs", None)
                 if e.path.startswith(prefix) and lfs is not None:
                     out[e.path] = lfs.sha256 if hasattr(lfs, "sha256") else lfs["sha256"]
+        try:
+            self._retry(walk, "list tree")
+        except HubRetryBudgetExhausted:
+            raise
         except Exception:  # noqa: BLE001
             pass
         return out
@@ -240,6 +312,7 @@ class HubState:
             ops.append(CommitOperationAdd(path_in_repo="holdout_staging/README.md", path_or_fileobj=HOLDOUT_README.encode("utf-8")))
         self._retry(lambda: self.api.create_commit(repo_id=self.repo_id, repo_type="dataset", operations=ops,
                                                    commit_message=f"drago_data artifacts ({len(rels)} files)"), "commit")
+        self._tree_update([o.path_in_repo for o in ops])
         if delete_local:
             for r in rels:
                 if r.endswith(".parquet"):
@@ -267,13 +340,15 @@ class HubState:
                 continue
             self._retry(lambda ops=ops: self.api.create_commit(repo_id=self.repo_id, repo_type="dataset", operations=ops,
                                                                commit_message=f"{message} ({len(ops)} ops)"), "commit")
+            self._tree_update([o.path_in_repo for o in ops if isinstance(o, CommitOperationAdd)],
+                              [o.path_in_repo for o in ops if isinstance(o, CommitOperationDelete)])
             n += 1
         return n
 
-    def read_bytes(self, repo_path: str) -> bytes | None:
+    def read_bytes(self, repo_path: str, refresh: bool = False) -> bytes | None:
         """Content of one small repo file, or None if it does not exist."""
         import tempfile
-        if repo_path not in self.list_files(repo_path):
+        if repo_path not in self._tree_files(refresh):          # cached listing: no per-call hub request for the existence check
             return None
         with tempfile.TemporaryDirectory() as td:
             return self.download(repo_path, Path(td) / "f").read_bytes()

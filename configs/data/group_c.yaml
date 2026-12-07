@@ -1,0 +1,30 @@
+# Group C (English + maths) collection plan, RFC-0002 §2.3 E1 table (totals over the 10.0B P1 tokens).
+# A source is collected to  target_tokens x headroom  (room for later filtering + decontamination) and then STOPPED.
+# Tokens are the pipeline's `est_tokens` (words x 1.3 for English, schema.estimate_tokens), counted on documents KEPT by stage 1.
+# Override any number from the notebook (CAP_OVERRIDES) without editing this file.
+headroom: 1.15
+# Processing order inside a worker: small high-value maths sources first, so a partial campaign never lacks maths.
+order: [c_cosmo_khanacademy, c_cosmo_openstax, c_cosmo_auto_math_text, c_finemath_4plus, c_fineweb_edu_s2, c_fineweb_edu_s3]
+targets:                              # tokens, over all workers
+  c_fineweb_edu_s3:       7.18e9      # FineWeb-Edu >=3 (decay phase needs a Flesch 50-80 subset: extra.flesch + tag flesch_50_80)
+  c_fineweb_edu_s2:       1.80e9      # FineWeb-Edu score-2 band, int_score == 2 only; .gh domains tagged gh_domain (x2 at mix time)
+  c_finemath_4plus:       0.45e9      # FineMath-4+
+  c_cosmo_khanacademy:    0.02e9      # Cosmopedia maths-audience subsets, 0.10B in total (khanacademy is smaller than its share: all of it)
+  c_cosmo_openstax:       0.04e9
+  c_cosmo_auto_math_text: 0.04e9
+shuffle_shards: true                  # visit a source's shards in sha1 order (mixes dumps/files), deterministic
+sample_per_reason: 10                 # dropped-doc samples kept per (source, reason, shard); the Akan default of 50 would add thousands of tiny hub files
+# Planning number for the session estimate before anything has been measured in the session (replaced by the measured rate after the first shard).
+# Measured 2026-12-06 on the dev machine, one process, whole shard incl. network read (8000 docs), light path with decontam on: FineWeb-Edu 102k tokens/s
+# (95 docs/s); before the speed-ups (fast script ratio, PII guards, inlined n-gram hashing, cached syllables, read prefetch) it was 46k. Kaggle CPUs are
+# slower, so the planning value is ~60% of the measurement.
+assumed_tokens_per_s: 60000           # per worker, one CPU process
+# Hub commit budget (HF allows 128 commits/hour/repo for ALL writers). Other jobs on the same repo are assumed to need `other_commits_per_hour`.
+commit:
+  interval_s: 600                     # one commit per worker per 10 min (6/h), plus size triggers no sooner than min_gap_s
+  min_gap_s: 300                      # => at most 12 commits/h per worker even when size triggers fire
+  max_files: 400
+  max_bytes: 2000000000
+  other_commits_per_hour: 20          # the silver run
+  limit_per_hour: 128
+  max_share: 0.6                      # refuse to start if the worst case exceeds this share of the limit

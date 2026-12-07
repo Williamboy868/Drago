@@ -2,7 +2,16 @@
 # This stage only consumes the file. Format: text file, one lowercase 16-hex-char hash per line, '#' comment/header lines.
 # Hashes are produced by drago_data.decontam.ngram_hashes (blake2b-8 over NFC-lowercased \w+ tokens joined by a single space).
 enabled: true
-blocklist_path: null                 # set via CLI --blocklist or env DRAGO_BLOCKLIST; null => stage runs as a no-op and the run is marked UNDECONTAMINATED in the report
+blocklist_path: null                 # path or list of paths; set via CLI --blocklist (repeatable), env DRAGO_BLOCKLIST (os.pathsep-separated), or notebook BLOCKLISTS. null => no-op, run marked UNDECONTAMINATED
 ngram: 13
 min_hits: 1                          # drop doc when >= min_hits n-grams match
 action: drop                         # drop | tag
+
+# ---- Stage 2 (reduce) policy. Stage 2 applies decontamination to EVERY training doc before dedup, with ALL supplied blocklists.
+# Stage 1 keeps `action` above (drop whole doc, reason decontam:eval_ngram_hit).
+reduce_action: cut                   # cut | drop | tag.  cut: remove only the paragraphs overlapped by a matching n-gram (saves data in books/podcasts);
+                                     # drop: remove the whole doc.  A doc that cannot be cut safely (below) is dropped whole.
+cut_min_paragraphs: 4                # docs with fewer paragraphs (blank-line separated; else line separated) are dropped whole, not cut
+cut_max_share: 0.5                   # a cut removing more than this share of the doc's chars => drop whole doc
+cut_min_remaining_chars: 200         # a cut leaving less text than this => drop whole doc
+# Changing any of these (or the blocklist set) restarts stage 2 from scratch (never stage 1).

@@ -26,7 +26,7 @@ def build_card(sources_cfg: dict[str, Any]) -> str:
         "---", "license: other", "private: true", "---", "", "# Drago P1 pretraining data (recipe + shards)", "", PRIVATE_NOTE, "",
         "## Layout", "",
         "- `recipe/` : RFC-0002, source manifests, pipeline configs (this card is generated from `configs/data/sources.yaml`)",
-        "- `final/source=*/lang=*/variety=*/tag=*/` : cleaned, deduplicated training shards; `final/_index.jsonl` has sha256 + counts",
+        "- `final/source=*/lang=*/variety=*/tag=*/register=*/` : cleaned, deduplicated training shards (register = akan_pure | akan_light_mix | akan_mixed | en_dominant | na, from the word-level English share); `final/_index.jsonl` has sha256 + counts",
         "- `pairs/` : EN-Akan parallel pairs (separate from monolingual shards)",
         "- `stage1/` : per-shard intermediate output (input of the global dedup)",
         "- `holdout_staging/` : **NOT FOR TRAINING**. Held-out evaluation material, private path only",
@@ -63,6 +63,26 @@ def push_recipe(repo_id: str, root: str | Path, api: Any = None, include_rfc: bo
            CommitOperationAdd(path_in_repo="holdout_staging/README.md", path_or_fileobj=HOLDOUT_README.encode("utf-8"))]
     ops += [CommitOperationAdd(path_in_repo=_check_path(rp), path_or_fileobj=str(lp)) for rp, lp in files.items()]
     api.create_commit(repo_id=repo_id, repo_type="dataset", operations=ops, commit_message="Dataset recipe and card")
+    return [o.path_in_repo for o in ops]
+
+
+def push_blocklists(repo_id: str, paths: list[str | Path], api: Any = None) -> list[str]:
+    """Upload eval blocklists (hashes only) to `_blocklists/<file name>` of a PRIVATE hub repo, one commit. Refuses a public repo
+    (PublicRepoError) BEFORE reading anything, and validates every header (ValueError) before sending. Returns the repo paths."""
+    from huggingface_hub import CommitOperationAdd
+    from .decontam import load_blocklist
+    if api is None:
+        from huggingface_hub import HfApi
+        api = HfApi()
+    ensure_private(api, repo_id)
+    ops = []
+    for p in paths:
+        b = load_blocklist(p)                                   # raises on a bad header
+        ops.append(CommitOperationAdd(path_in_repo=f"_blocklists/{Path(p).name}", path_or_fileobj=str(p)))
+        print(f"{b.name}: {len(b.hashes)} hashes sha256 {b.sha256}")
+    if len({o.path_in_repo for o in ops}) != len(ops):
+        raise ValueError("two blocklists share a file name")
+    api.create_commit(repo_id=repo_id, repo_type="dataset", operations=ops, commit_message=f"blocklists ({len(ops)})")
     return [o.path_in_repo for o in ops]
 
 

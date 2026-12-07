@@ -21,6 +21,12 @@ merge:
   min_unit_chars: 400
   max_gap_s: 3.0                      # break the unit if neighbours are further apart in time
   max_gap_segments: 1                 # or (no timestamps) if more than 1 segment was dropped between neighbours
+  by_register: true                   # segments are merged per (episode, register) so pure and code-mixed speech never blend
+  register_max_gap_s: 30.0            # gap limits inside one register class of an episode (same-register neighbours are rarely adjacent)
+  register_max_gap_segments: 12
+register:                             # word-level English share per ORIGINAL segment (thresholds + policy: register.yaml)
+  enabled: true                       # segments in register.yaml silver.drop_registers (en_dominant: > 0.60 English words) are dropped
 native_review:
-  n_clips: 200
+  n_clips: 200                        # kit target (silver_review)
+  pool_per_register: 300              # stage-1 pool: survivors only, this many per (source, register)
   seed: "drago-native-review-v1"

@@ -1,0 +1,57 @@
+# Akan/English homograph exclusion list: short ASCII words that are valid Akan and must NOT count as English evidence.
+# SEED (hand-built 2026-12-06): the human-specified core plus other Akan words that are also in en_common_words.txt.
+# EXTEND from the corpus: drago_data.register.derive_homographs(counts, lexicon) lists English-lexicon words that are frequent
+# in pure-Akan gold (MoE / IA) text; review the output and append here. One lower-case word per line.
+a
+me
+na
+so
+no
+ye
+bo
+de
+to
+fa
+ma
+wo
+di
+ba
+he
+man
+pa
+ne
+mo
+mu
+ni
+mi
+ka
+si
+ti
+den
+bra
+yo
+
+# found by the MoE sanity check (Akan words / name fragments that are also frequent English-corpus strings); roman numerals are not English evidence
+san
+sa
+asi
+noa
+sane
+sie
+hon
+tan
+awe
+pam
+fu
+hen
+sen
+ban
+dan
+wee
+ii
+iii
+iv
+vi
+vii
+viii
+ix

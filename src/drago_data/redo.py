@@ -34,8 +34,9 @@ COMPLETED = REDO_DIR + "completed.json"
 STAGE2_INVALID = REDO_DIR + "stage2_invalid.json"
 SELECTION = STATE_PREFIX + "holdout_selection.json"
 DEDUP_STATE = STATE_PREFIX + "state/dedup_state.pkl"
+DECONTAM_STATE = STATE_PREFIX + "state/decontam_state.json"        # blocklist set (name + sha256) + policy that stage 2 was built with
 STAGE2_STATE_PREFIX = STATE_PREFIX + "stage2/"
-STAGE2_DATA_PREFIXES = ("final/", "stage2/")
+STAGE2_DATA_PREFIXES = ("final/", "stage2/", "pairs_clean/")
 STAGE2_REPORTS = ("reports/stats.json", "reports/stats.md")
 
 
@@ -81,7 +82,7 @@ def _assert_scope(paths: list[str], sources: list[str]) -> None:
 
 def plan_stage2_wipe(files: list[str]) -> dict[str, list[str]]:
     """Stage-2 outputs of ALL sources. `state` first (so partial state is never trusted), then `data`."""
-    state = [p for p in files if p == DEDUP_STATE or p.startswith(STAGE2_STATE_PREFIX)]
+    state = [p for p in files if p in (DEDUP_STATE, DECONTAM_STATE) or p.startswith(STAGE2_STATE_PREFIX)]
     data = [p for p in files if p.startswith(STAGE2_DATA_PREFIXES) or p in STAGE2_REPORTS]
     for p in state + data:
         if p.startswith(("stage1/", "holdout_staging/", "pairs/", STATE_PREFIX + "stage1/")):
@@ -90,7 +91,7 @@ def plan_stage2_wipe(files: list[str]) -> dict[str, list[str]]:
 
 
 def _jload(hub: HubState, path: str) -> Any:
-    b = hub.read_bytes(path)
+    b = hub.read_bytes(path, refresh=True)   # redo/invalidations are rare: always see the real repo state
     return json.loads(b.decode("utf-8")) if b is not None else None
 
 
@@ -169,7 +170,7 @@ def run_redo(hub: HubState, requested: list[str], tag: str, confirm: bool, sourc
             log(f"[redo] tag {tag!r} already completed at {prior['at']}: not deleting again; stage 1 resumes for {requested}")
             return requested
         sources = requested
-    files = hub.list_files("")
+    files = hub.list_files("", refresh=True)
     sel_too = any(source_types.get(s) == "moe_manifest" for s in sources)
     if sel_too:
         stranded = [s for s, t in source_types.items() if t == "moe_manifest" and s not in sources]
@@ -206,7 +207,7 @@ def prepare_reduce(hub: HubState, out_dir: str | Path | None = None, log: Callab
     marker = _jload(hub, STAGE2_INVALID)
     if marker is None:
         return None
-    have = hub.list_files(f"{STATE_PREFIX}stage1/")
+    have = hub.list_files(f"{STATE_PREFIX}stage1/", refresh=True)
     missing = [s for s in marker["sources"] if not any(p.startswith(f"{STATE_PREFIX}stage1/{s}/") and p.endswith(".done.json") for p in have)]
     if missing:
         raise RedoError(f"stage 2 was invalidated by the redo of {marker['sources']}, but stage 1 has not re-processed {missing} yet "
@@ -214,7 +215,7 @@ def prepare_reduce(hub: HubState, out_dir: str | Path | None = None, log: Callab
     if marker.get("wiped"):
         log(f"[redo] stage 2 was already wiped for redo tag={marker['tag']!r}; resuming the from-scratch reduce")
         return marker
-    files = hub.list_files("")
+    files = hub.list_files("", refresh=True)
     w = plan_stage2_wipe(files)
     log(f"[redo] stage 2 invalidated by redo tag={marker['tag']!r} {marker['sources']}: deleting dedup state + stage-2 markers "
         f"({len(w['state'])} files) and final/, stage2/ for ALL sources ({len(w['data'])} files); restarting stage 2 from scratch")
@@ -222,10 +223,37 @@ def prepare_reduce(hub: HubState, out_dir: str | Path | None = None, log: Callab
     hub.commit_ops(deletes=w["data"], message="drago_data redo: drop stage-2 outputs")
     hub.commit_ops(adds={STAGE2_INVALID: _jdump({**marker, "wiped": True})}, message="drago_data redo: stage 2 wiped")
     _rm_local(out_dir, w["state"] + w["data"])
-    _rm_local_trees(out_dir, ["final", "stage2", "state/dedup_state.pkl"])
+    _rm_local_trees(out_dir, ["final", "stage2", "pairs_clean", "state/dedup_state.pkl"])
     if out_dir:
         (Path(out_dir) / "state" / "dedup_state.pkl").unlink(missing_ok=True)
+        (Path(out_dir) / "state" / "decontam_state.json").unlink(missing_ok=True)
     return {**marker, "wiped": True}
+
+
+def invalidate_for_blocklists(hub: HubState, record: dict, log: Callable[[str], None] = print) -> bool:
+    """Stage 2 must restart when the blocklist set (name + sha256) or decontam policy changed since it was built. Reuses the REDO stage-2
+    invalidation (journal marker `stage2_invalid.json`; `prepare_reduce` then wipes stage-2 state + outputs; stage 1 is never touched).
+    `record` = Decontaminator.state_record(). A stage 2 built without `decontam_state.json` counts as built with NO blocklists.
+    Refuses (RedoError) to restart with FEWER blocklists than the existing stage 2 used. Returns True if an invalidation was journaled."""
+    assert_no_pending(hub)
+    rec = _jload(hub, DECONTAM_STATE) or {"blocklists": []}
+    if rec == record:
+        return False
+    files = hub.list_files("", refresh=True)
+    if not any(p == DEDUP_STATE or p.startswith(("final/", STAGE2_STATE_PREFIX, "pairs_clean/")) for p in files):
+        return False                                           # nothing built yet: the new set simply applies
+    missing = sorted({b["name"] for b in rec.get("blocklists", [])} - {b["name"] for b in record.get("blocklists", [])})
+    if missing:
+        raise RedoError(f"stage 2 on the hub was built with blocklists {missing} that are not supplied now; refusing to restart it with "
+                        f"fewer blocklists. Supply them again (BLOCKLISTS / BLOCKLISTS_FROM_HUB).")
+    old = {b["name"]: b["sha256"][:12] for b in rec.get("blocklists", [])}
+    new = {b["name"]: b["sha256"][:12] for b in record.get("blocklists", [])}
+    marker = _jload(hub, STAGE2_INVALID) or {"sources": [], "tag": "blocklists"}
+    marker = {**marker, "wiped": False, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "blocklists_old": old, "blocklists_new": new}
+    hub.commit_ops(adds={STAGE2_INVALID: _jdump(marker)}, message="drago_data decontam: stage 2 invalidated (blocklist set changed)")
+    log(f"[decontam] blocklist set/policy changed (stage 2 built with {old or 'none'}, now {new or 'none'}): stage 2 is invalidated and "
+        f"will restart from scratch; stage 1 untouched")
+    return True
 
 
 def finish_reduce(hub: HubState, marker: dict | None, log: Callable[[str], None] = print) -> None:

@@ -29,6 +29,8 @@ class Doc:
     twi_share: float = 0.0           # share of sentences LID-ed as Akan
     en_share: float = 0.0
     code_switched: bool = False
+    en_word_share: float = 0.0       # word-level English share of an Akan doc (register.py); stage 2
+    register: str = ""               # akan_pure | akan_light_mix | akan_mixed | en_dominant | na; stage 2
     split: str = "train"             # train | holdout_staging
     tags: list = field(default_factory=list)
     extra: dict = field(default_factory=dict)  # free metadata (section, orthography, ...)
@@ -82,6 +84,7 @@ def parquet_schema():
         ("lang_hint", pa.string()), ("work_id", pa.string()), ("doc_type", pa.string()),
         ("lang", pa.string()), ("lang_label", pa.string()), ("lang_score", pa.float32()),
         ("twi_share", pa.float32()), ("en_share", pa.float32()), ("code_switched", pa.bool_()),
+        ("en_word_share", pa.float32()), ("register", pa.string()),
         ("split", pa.string()), ("tags", pa.list_(pa.string())), ("extra", pa.string()),
         ("n_chars", pa.int64()), ("est_tokens", pa.int64()), ("text_hash", pa.string()),
     ])

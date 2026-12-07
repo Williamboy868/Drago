@@ -13,6 +13,7 @@ from collections import Counter
 from typing import Any
 
 from .langid import is_mixed_sentence
+from .register import RegisterClassifier
 from .schema import AKAN_LANGS
 
 _PUNCT = re.compile(r"[\W_]+", re.UNICODE)
@@ -55,10 +56,17 @@ def repetition_reason(text: str, cfg: dict[str, Any]) -> str | None:
 class SilverFilter:
     """Filters silver segments. A segment is a dict: text, alt_text?, confidence?, start?, end?, id, group, order."""
 
-    def __init__(self, cfg: dict[str, Any], lid=None):
+    def __init__(self, cfg: dict[str, Any], lid=None, register: RegisterClassifier | None = None):
         self.cfg = cfg or {}
         self.lid = lid
         self.counts: Counter = Counter()
+        self._register = register
+
+    @property
+    def register(self) -> RegisterClassifier:
+        if self._register is None:
+            self._register = RegisterClassifier.default()
+        return self._register
 
     def reason(self, seg: dict[str, Any]) -> str | None:
         c, t = self.cfg, seg["text"]
@@ -90,6 +98,13 @@ class SilverFilter:
                 return "pure_english"
             elif lab not in AKAN_LANGS and lab != "en":
                 return "lid_other"
+        if c.get("register", {}).get("enabled", True):          # word-level English share of the ORIGINAL segment (before merging)
+            en, n = self.register.word_counts(t)
+            share = en / n if n else 0.0
+            seg["en_word_share"], seg["register"] = round(share, 4), self.register.register_of(share)
+            self.counts["seg_words_band:" + self.register.band_of(share)] += n
+            if self.register.silver_action(seg["register"])[0]:
+                return seg["register"]                           # e.g. en_dominant: > 0.60 English words
         return None
 
     def filter(self, segs: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -111,35 +126,45 @@ def merge_segments(segs: list[dict[str, Any]], cfg: dict[str, Any]) -> list[dict
     A unit breaks when the group changes, when the gap between neighbours exceeds `max_gap_s` seconds (if times exist)
     or `max_gap_segments` skipped segments (if only order indices exist), or when `target_chars` is reached.
     Units shorter than `min_unit_chars` are dropped (counted by the caller as `unit_too_short`).
+
+    `by_register` (default on; no effect on segments without a `register`): segments are first partitioned by (group, register
+    class) so pure and code-mixed speech never blend into one unit. Same-register neighbours in an episode are rarely adjacent,
+    so inside a class the gap limits are `register_max_gap_s` / `register_max_gap_segments` (the unit stays within one episode).
+    `register_classes` optionally maps register -> class name (default: each register is its own class).
     """
     target, min_unit = int(cfg.get("target_chars", 4000)), int(cfg.get("min_unit_chars", 400))
     max_gap_s, max_skip = float(cfg.get("max_gap_s", 3.0)), int(cfg.get("max_gap_segments", 1))
-    by_group: dict[str, list[dict]] = {}
+    by_reg = bool(cfg.get("by_register", True))
+    classes = cfg.get("register_classes") or {}
+    reg_gap_s, reg_skip = float(cfg.get("register_max_gap_s", 30.0)), int(cfg.get("register_max_gap_segments", 12))
+    by_group: dict[tuple[str, str], list[dict]] = {}
     for s in segs:
-        by_group.setdefault(str(s.get("group") or "_"), []).append(s)
+        reg = (classes.get(s.get("register"), s.get("register")) or "") if by_reg else ""
+        by_group.setdefault((str(s.get("group") or "_"), reg), []).append(s)
     units: list[dict[str, Any]] = []
-    for g, items in by_group.items():
+    for (g, reg), items in by_group.items():
+        gap_s, skip = (reg_gap_s, reg_skip) if reg else (max_gap_s, max_skip)    # relaxed only inside a register class
         items.sort(key=lambda s: (s.get("order") if s.get("order") is not None else 0))
         cur: list[dict] = []
         for s in items:
             if cur:
                 p = cur[-1]
                 if p.get("end") is not None and s.get("start") is not None:
-                    contiguous = s["start"] - p["end"] <= max_gap_s
+                    contiguous = s["start"] - p["end"] <= gap_s
                 elif p.get("order") is not None and s.get("order") is not None:
-                    contiguous = s["order"] - p["order"] <= 1 + max_skip
+                    contiguous = s["order"] - p["order"] <= 1 + skip
                 else:
                     contiguous = True
                 if not contiguous or sum(len(x["text"]) + 1 for x in cur) >= target:
-                    units.append({"group": g, "segs": cur})
+                    units.append({"group": g, "register": reg, "segs": cur})
                     cur = []
             cur.append(s)
         if cur:
-            units.append({"group": g, "segs": cur})
+            units.append({"group": g, "register": reg, "segs": cur})
     out = []
     for u in units:
         text = " ".join(s["text"].strip() for s in u["segs"])
-        out.append({"group": u["group"], "text": text, "segs": u["segs"], "too_short": len(text) < min_unit})
+        out.append({"group": u["group"], "register": u["register"], "text": text, "segs": u["segs"], "too_short": len(text) < min_unit})
     return out
 
 
@@ -148,11 +173,13 @@ def sample_key(seed: str, clip_id: str) -> str:
 
 
 class NativeReviewSampler:
-    """Uniform random sample of N clips per source for native-speaker scoring, merge-able across parallel shards:
-    each segment gets a deterministic hash key; a shard keeps its N smallest keys; the global sample is the N smallest
-    keys over all shards (equivalent to a uniform sample without replacement). Records carry an audio-id pointer only."""
+    """Uniform random pool of N clips per (source, register) for native-speaker scoring, merge-able across parallel shards:
+    each segment gets a deterministic hash key; a shard keeps the N smallest keys per bucket; the global pool is the N smallest
+    keys per bucket over all shards (equivalent to a uniform sample without replacement). Only segments that SURVIVED every silver
+    filter and went into a training unit should be offered (the review kit samples from surviving docs directly). Records carry an
+    audio-id pointer only. Bucketing by register keeps rare registers (akan_mixed) represented in the pool."""
 
-    def __init__(self, n: int = 200, seed: str = "drago-native-review-v1"):
+    def __init__(self, n: int = 300, seed: str = "drago-native-review-v1"):
         self.n, self.seed = n, seed
         self.items: list[tuple[str, dict]] = []
 
@@ -162,19 +189,29 @@ class NativeReviewSampler:
             return
         rec = {"source": source, "audio_id": cid, "transcript": seg["text"], "alt_transcript": seg.get("alt_text"),
                "group": seg.get("group"), "start": seg.get("start"), "end": seg.get("end"),
-               "agreement": seg.get("agreement"), "drop_reason": seg.get("drop_reason"), "in_training_unit": kept_in_unit}
+               "agreement": seg.get("agreement"), "drop_reason": seg.get("drop_reason"), "in_training_unit": kept_in_unit,
+               "register": seg.get("register") or "", "en_word_share": seg.get("en_word_share")}
         self.items.append((sample_key(self.seed, f"{source}|{cid}"), rec))
-        if len(self.items) > 4 * self.n:
+        if len(self.items) > 4 * self.n * 4:
             self.trim()
 
     def trim(self) -> None:
-        self.items = sorted(self.items, key=lambda kv: kv[0])[: self.n]
+        self.items = _smallest_per_bucket(self.items, self.n)
 
     def result(self) -> list[dict[str, Any]]:
         self.trim()
         return [dict(rec, sample_key=k) for k, rec in self.items]
 
 
-def merge_samples(per_shard: list[list[dict[str, Any]]], n: int = 200) -> list[dict[str, Any]]:
-    allrec = [r for s in per_shard for r in s]
-    return sorted(allrec, key=lambda r: r["sample_key"])[:n]
+def _smallest_per_bucket(items: list[tuple[str, dict]], n: int) -> list[tuple[str, dict]]:
+    by: dict[tuple, list[tuple[str, dict]]] = {}
+    for kv in items:
+        by.setdefault((kv[1]["source"], kv[1].get("register") or ""), []).append(kv)
+    return [kv for b in by.values() for kv in sorted(b, key=lambda x: x[0])[:n]]
+
+
+def merge_samples(per_shard: list[list[dict[str, Any]]], n: int = 300) -> list[dict[str, Any]]:
+    """Global pool: the `n` smallest sample keys per (source, register) over all shards."""
+    allrec = [(r["sample_key"], r) for s in per_shard for r in s]
+    kept = _smallest_per_bucket(allrec, n)
+    return sorted((r for _, r in kept), key=lambda r: r["sample_key"])

@@ -55,7 +55,7 @@ class SpeechMixin:
         self.silver = SilverFilter(silver_cfg or {}, lid=None)
         self.silver_cfg = silver_cfg or {}
         nr = self.silver_cfg.get("native_review", {})
-        self.sampler = NativeReviewSampler(int(nr.get("n_clips", 200)), nr.get("seed", "drago-native-review-v1"))
+        self.sampler = NativeReviewSampler(int(nr.get("pool_per_register", 300)), nr.get("seed", "drago-native-review-v1"))
         self.eval_splits = set(self.cfg.get("eval_splits", ["test", "validation"]))
         self.stat_counts: dict[str, int] = {}
         self._path_key: str | None = None
@@ -156,7 +156,44 @@ class SpeechMixin:
                     yield self._doc(u["text"], u["segs"], split, "silver_asr", f"{shard}#{u['group']}:{u['segs'][0]['id']}", shard)
                 if not is_eval:
                     for s in segs:
-                        self.sampler.offer(self.name, s, s["id"] in in_unit)
+                        if s["id"] in in_unit:                     # pool = SURVIVORS only (not a pre-filter sample)
+                            self.sampler.offer(self.name, s, True)
+
+
+_ALT_CACHE: dict[str, dict[str, str]] = {}
+ALT_LOADS = {"n": 0}                                   # how many times an alt repo was really read in this process (tests / log)
+
+
+def _alt_key(a: dict) -> str:
+    import hashlib
+    return hashlib.sha1(json.dumps([a["repo"], a.get("path_prefix"), a.get("audio_id", "audio.path"), a["text"]]).encode()).hexdigest()[:16]
+
+
+def alt_table(a: dict, fetch) -> dict[str, str]:
+    """clip id -> alt transcript for alt cfg `a`: process cache, then local disk cache, then `fetch()` (the only remote read)."""
+    import gzip
+    import os
+    from .hf import cache_root
+    key = _alt_key(a)
+    if key in _ALT_CACHE:
+        return _ALT_CACHE[key]
+    path = cache_root() / f"alt_{key}.json.gz"
+    if path.exists():
+        try:
+            with gzip.open(path, "rt", encoding="utf-8") as fh:
+                _ALT_CACHE[key] = json.load(fh)
+            return _ALT_CACHE[key]
+        except (OSError, ValueError):
+            path.unlink(missing_ok=True)
+    table = fetch()
+    ALT_LOADS["n"] += 1
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with gzip.open(tmp, "wt", encoding="utf-8") as fh:
+        json.dump(table, fh, ensure_ascii=False)
+    os.replace(tmp, path)
+    _ALT_CACHE[key] = table
+    return table
 
 
 class SpeechHFAdapter(SpeechMixin, HFParquetAdapter):
@@ -179,23 +216,30 @@ class SpeechHFAdapter(SpeechMixin, HFParquetAdapter):
             raise ValueError(f"refusing to read audio columns {bad} for {self.name}")
 
     def _load_alt(self) -> dict[str, str]:
-        """Second ASR transcript keyed by audio id (projection of audio.path + transcript only)."""
+        """Second ASR transcript keyed by audio id (projection of audio.path + transcript only). Loaded ONCE per process (module cache keyed
+        by repo/prefix/columns, shared by every adapter instance, i.e. by every shard) and mirrored in a local gz-JSON file so a restarted
+        kernel in the same session does not re-read the alt repo either."""
         if self._alt is None:
-            import pyarrow.parquet as pq
             a = self.cfg["alt"]
-            sub = HFParquetAdapter(self.name + "_alt", {**self.cfg, "repo": a["repo"], "path_prefix": a["path_prefix"], "download_once": False})
-            self._alt = {}
-            for f in sub._list_files():
-                with sub._filesystem().open(f"datasets/{a['repo']}/{f}", "rb") as fh:
-                    pf = pq.ParquetFile(fh)
-                    for rg in range(pf.num_row_groups):
-                        t = pf.read_row_group(rg, columns=[a.get("audio_id", "audio.path"), a["text"]]).to_pylist()
-                        for r in t:
-                            ap = r.get("audio")
-                            ap = ap.get("path") if isinstance(ap, dict) else None
-                            if ap:
-                                self._alt[ap.rsplit("/", 1)[-1]] = r[a["text"]]
+            self._alt = alt_table(a, lambda: self._fetch_alt())
         return self._alt
+
+    def _fetch_alt(self) -> dict[str, str]:
+        import pyarrow.parquet as pq
+        a = self.cfg["alt"]
+        sub = HFParquetAdapter(self.name + "_alt", {**self.cfg, "repo": a["repo"], "path_prefix": a["path_prefix"], "download_once": False})
+        table: dict[str, str] = {}
+        for f in sub._list_files():
+            with sub._open_remote(f) as fh:
+                pf = pq.ParquetFile(fh)
+                for rg in range(pf.num_row_groups):
+                    t = pf.read_row_group(rg, columns=[a.get("audio_id", "audio.path"), a["text"]]).to_pylist()
+                    for r in t:
+                        ap = r.get("audio")
+                        ap = ap.get("path") if isinstance(ap, dict) else None
+                        if ap:
+                            table[ap.rsplit("/", 1)[-1]] = r[a["text"]]
+        return table
 
     def read(self, shard_id: str) -> Iterator[Doc]:
         import pyarrow.parquet as pq

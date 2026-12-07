@@ -296,3 +296,37 @@ def test_notebook_has_optional_review_cell():
     nb = json.loads((Path(__file__).resolve().parents[1] / "src/drago_data/notebooks/kaggle_data_pipeline.ipynb").read_text(encoding="utf-8"))
     src = "".join(c["source"][i] for c in nb["cells"] if c["cell_type"] == "code" for i in range(len(c["source"])))
     assert "BUILD_REVIEW_KIT = False" in src and "build_silver_review_kit" in src and "/kaggle/working/silver_review" in src
+
+
+# ----------------------------------------------------------------------------------------------- register stratification / pool / labels
+def test_sample_stratified_by_register_from_survivors_only_with_source_minimum():
+    pool = make_pool(n_per=300, only_survivors=True)
+    for r in pool:                                           # skewed registers: few mixed clips in the pool
+        k = int(r["audio_id"].rsplit("_", 1)[1].split(".")[0])
+        r["register"] = "akan_mixed" if k % 10 == 7 else ("akan_light_mix" if k % 10 < 3 else "akan_pure")
+    banded = sr.assign_bands(pool)
+    chosen, rep = sr.draw_sample(banded, 200, 40)
+    assert len(chosen) == 200 and all(r["in_training_unit"] for r in chosen)
+    for s in SRCS:
+        assert sum(r["source"] == s for r in chosen) >= 40
+        rq = rep[s]["by_register"]
+        assert set(rq) == {"akan_pure", "akan_light_mix", "akan_mixed"} and max(rq.values()) - min(rq.values()) <= 1   # equal split over registers
+    kit_rows = sr.make_rows([dict(r, clip_id=f"C{i}", audio_file="a.wav") for i, r in enumerate(chosen[:6])], {f"C{i}": ["W"] for i in range(6)})
+    assert all(row["register"] in ("akan_pure", "akan_light_mix", "akan_mixed") for row in kit_rows["W"]) and "register" in sr.COLUMNS
+
+
+def test_load_pool_keeps_register_and_ignores_non_survivors(tmp_path):
+    recs = [{"source": "ghana_podcasts", "audio_id": f"a{i}.wav", "transcript": "nsɛm bi", "in_training_unit": i % 2 == 0, "drop_reason": None,
+             "register": "akan_mixed" if i % 4 == 0 else ""} for i in range(8)]
+    f = tmp_path / "p.jsonl"
+    f.write_text("\n".join(json.dumps(r) for r in recs), encoding="utf-8")
+    pool = sr.load_pool(f)
+    assert len(pool) == 4 and {r["register"] for r in pool} == {"akan_mixed", "unknown"}
+
+
+def test_overlap_is_labelled_intra_rater_consistency(kit, tmp_path):
+    fill(kit, tmp_path / "f.csv", {s: 0.10 for s in SRCS})
+    r = ss.score([tmp_path / "f.csv"], boot=200)
+    assert r["agreement"]["metric"] == "intra-rater consistency" and r["agreement"]["passes"] == ["W", "Y"]
+    assert set(r["per_register_descriptive"]) == set(SRCS)
+    assert "intra-rater" in sr.INSTRUCTIONS and "ALONE" in sr.INSTRUCTIONS

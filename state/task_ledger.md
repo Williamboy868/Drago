@@ -43,12 +43,19 @@ No architecture commitments before Stage 2 produces an approved RFC.
 
 ## Open Lookup Queue
 ### Needs the human
-- [ ] **REMINDER (human asked 2026-12-05): build the Asante BECE test.** It was PAUSED mid-run by the human. On resume, re-dispatch the evaluation-statistician with the same brief: wiseman blog 2009-2019, ~439 MCQ + 150 P2; dev/test split; scoring spec; 50-item native answer-check sheet; hashed decontam blocklist. Check eval_vault/ for partial output first. Remind the human at the next session or status check.
+- [x] (2026-12-05) Asante BECE test BUILT (evaluation-statistician): 540 items.
+  - dev 2009-12: 155 MCQ + 65 P2; locked test 2013-19: 265 MCQ + 55 P2.
+  - 50 exclusions; 15 WAEC reuse groups deduped.
+  - Files: eval_vault/bece_asante/.
+  - Blocklist: eval_vault/blocklists/bece_asante.txt (24,830 hashes), handoff copy at state/handoff/blocklist_bece_asante.txt.
+- [ ] (human) Answer-check sheet eval_vault/bece_asante/answer_check_sheet.csv (50 dev items). Rule: >=47/50 agree -> trust the keys.
+- [ ] (infra) Stage-2 decontamination, so blocklists apply without re-running stage 1. On resume, re-dispatch the evaluation-statistician with the same brief: wiseman blog 2009-2019, ~439 MCQ + 150 P2; dev/test split; scoring spec; 50-item native answer-check sheet; hashed decontam blocklist. Check eval_vault/ for partial output first. Remind the human at the next session or status check.
 - [ ] Target deadline for the program (sets gpu_hours_cap from weekly quotas)
 - [ ] Agent token-spend cap (or confirm agents run under a flat subscription)
 - [x] Apply to Google TPU Research Cloud: YES (human 2026-12-03). [ ] Human submits form at sites.research.google/trc using docs/applications/trc_application_draft.md; [ ] on acceptance, infra re-plans compute_envelope (TPU type, quota window, GCS bucket cost)
 - [ ] Teacher model for P2 maths distillation: human chooses later; licence/terms review required (BLOCKING for P2 only)
 - [ ] Second native Akan rater (recommended before claim-grade Twi results)
+  - (2026-12-05) Silver gate scoring: the human scores ALONE (Yaw not rating). The kit's W and Y blocks are both filled by the human, at least a day apart. The 29 overlap clips therefore measure INTRA-rater consistency, not inter-rater agreement: report them as such. A single-rater gate is a recorded limitation.
 ### For the agents (Stage 1)
 - [ ] (infra) Verify current Kaggle/Colab free quotas, accelerator types, session limits, storage limits, terms of service
 - [ ] (infra) HF Hub checkpoint plan: verify private-repo storage limits, history pruning, rate limits; retention policy; resume-from-Hub test across Kaggle TPU/GPU and Colab
@@ -127,6 +134,33 @@ No architecture commitments before Stage 2 produces an approved RFC.
   - TOTAL Akan ~13.3M tokens. Non-religious approx. 7-8M, versus the RFC-0002 estimate of ~29M pool / 20M web non-religious. Web non-religious Twi is ~2.5M, not ~20M.
   - Consequence: at a 16-epoch cap the gold Akan share is about 1%, not 4.2%. RFC-0002 §3.3 re-derivation is needed. The silver tier (H5), enabling the disabled Bible sources (cap-limited) and new non-religious sources now matter much more.
 
+- (2026-12-05, MEASURED: redo run; moe_curriculum re-processed; stage 2 rebuilt over groups a+b; reduce exit 0; UNDECONTAMINATED) Final est. tokens:
+  - Gold, ~13.4M: fineweb2_twi 6.90M, ia_akan 3.62M, moe_curriculum 1.36M (224 sections, 94 final after L/T dedup + holdout), waxal_aka 0.87M, fineweb2_fat 0.56M, kasaspeech ~0.
+  - Silver, ~23.0M: ghana_podcasts 22.49M, twi_health_google 0.52M (915 docs), kumawood_stt ~0 (8 docs; effectively dead).
+  - TOTAL ~36.4M tokens, conditional on the silver gate.
+  - Silver review kit: 143 clips (ghana_podcasts 53, twi_health_google 88, kumawood_stt 2), 29 double-rated. The pool was limited by native_review sampling of 200 per source before filtering. Kumawood cannot be judged; drop it from silver.
+  - Still needed: the human's paste of the printed MoE holdout selection, to confirm no fragment flags.
+- (2026-12-06, MEASURED: silver register redo, stage 1 done; reduce hit the time budget, exit 3; decontam ACTIVE bece_asante sha256:7df3a1d6a32e) Silver segment words by English share, before the en_dominant drop:
+  - ghana_podcasts: 0-5% 6.74M | 5-10% 3.59M | 10-20% 4.78M | 20-40% 3.73M | 40-60% 1.04M | >60% 0.28M (dropped). So ~34% of podcast words are near-pure Twi, and ~76% are <=20% English.
+  - kumawood_stt: 1.09M words at 0-5%, but nearly all of it is lost to the too_short and cross-mirror filters.
+  - Gold register (est tokens):
+    - akan_pure + light: fineweb2_twi 5.52M, ia_akan 1.56M, moe 0.97M, waxal 0.86M, fineweb2_fat 0.54M
+    - mixed: fineweb2_twi 1.35M, ia_akan 1.87M, moe 0.37M
+  - CAVEAT: the ia_akan 40-60% band is probably the bilingual Christaller dictionary / Rattray texts (bilingual reference, not code-switching). It should get its own tag, not <|twi-en|>. IA Bibles (old orthography) show 5-10% English, probably false positives from old spelling.
+- (2026-12-07, MEASURED: group c stage 1 DONE, 4 workers, ~8 h each, ~94k tokens/s per worker, no failures, decontam bece_asante applied at stage 1) Kept est. tokens:
+  - c_fineweb_edu_s3 8.14B (cap 8.26B)
+  - c_fineweb_edu_s2 2.08B
+  - c_finemath_4plus 0.527B
+  - c_cosmo_auto_math_text 56.7M
+  - c_cosmo_openstax 55.7M
+  - c_cosmo_khanacademy 18.2M (source exhausted below its 23M cap)
+  - Total ~10.88B. Remaining for English: light stage 2 (global exact dedup + any new blocklists).
+- (2026-12-07) Silver redo: stage 1 used the whole 11 h session twice (twi_health_google is slow; hub 429s on per-file HEAD marker checks while the 4 group-c workers ran), so reduce got ~0 s both times (exit 3 at its first file). The review kit was still built from stage-1 survivors: 200 clips (ghana_podcasts 82, twi_health_google 75, kumawood_stt 43), 29 double-rated. Reduce is still to run.
+- (2026-12-07, MEASURED: Akan reduce COMPLETE, groups a+b, exit 0, decontam ACTIVE bece_asante; register-tagged) Final est. tokens:
+  - Gold 13.31M: fineweb2_twi 6.90M, ia_akan 3.62M, moe_curriculum 1.36M, waxal_aka 0.87M, fineweb2_fat 0.56M.
+  - Silver 29.39M (pending native gate): ghana_podcasts 24.30M (pure 9.16 / light 11.10 / mixed 4.04), twi_health_google 5.08M (0.65 / 3.27 / 1.16), kumawood_stt 0.011M.
+  - TOTAL 42.70M. By register: akan_pure ~15.0M, akan_light_mix ~18.6M, akan_mixed ~8.8M (20.6%; includes ia_akan 1.87M of bilingual reference), en_dominant ~0.23M (gold only).
+  - OPEN: (a) kumawood_stt lost 3,710 docs to speech_cross_mirror_holdout after having 1.09M near-pure words at stage 1; suspected false positives on short generic dialogue lines; investigate. (b) Light mix (5-20% English; 9.1M podcast tokens in the 10-20% band) currently takes the pure <|twi|> tag: director to reconsider the tag boundary. (c) Light English stage 2 (RUN_REDUCE_EN) still to run.
 ## Derived Facts
 - RAG is the intended source of factual knowledge, so CAP-KNOW (abstain/retrieve) is a first-class target.
 - Twi fluency cannot be validated by automatic metrics alone, so native-speaker evaluation is required.
@@ -141,6 +175,29 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - M0 Stage 0 brief ✅ (program brief) + budget envelope ⏳ → M1 literature grounding (RQ1–RQ6, Twi data inventory)
   → M2 RFCs for P1 → M3 eval suite + noise floor (EN, Twi, maths) → M4 proxy-scale curriculum sprints
   → M5 P1 full run → P1 exit gates → P2 (same loop) → P3 (same loop) → M9 review → M10 release
+
+### Next-step plan (orchestrator, 2026-12-06; human to confirm decisions D1-D4)
+- Track A, finish P1 data:
+  - A1: silver register redo (running) -> stats -> native rescoring (W, then Y) -> silver-score -> H5 gate input.
+  - A2: group c English + maths. Throughput test on 1 shard first. NOTE: sources.yaml uses fineweb-edu sample/10BT (score>=3 only), but RFC-0002 row 6 also needs the score-2 band (1.80B, .gh x2), which is not in that sample. Source mismatch to fix.
+  - A3: final reduce with all blocklists.
+- Track B, Stage 3 (gates stage_3_eval_noise_calibrated, stage_3_contamination_clear):
+  - B1: statistician assembles the eval suite (EN, maths, BECE, MoE holdout, tweets CS, speech test transcripts, Afri-MCQA/AfriMMLU-Twi, purity metric) and blocklists for each.
+  - B2: contamination audit (codec-contamination skill).
+  - B3: infra builds the JAX training stack (baseline only), tokenizer (BPE + register special tokens, trained on the final mix sample), shard/stream format and resume tests, RQ7 throughput.
+  - B4: noise floor = multi-seed baseline proxy runs (needs TPU quota).
+- Track C, Stage 4 de-risk sprints: only after both Stage 3 gates PASS.
+- Human decisions:
+  - D1: RFC-0002 budget option (blocks approval).
+  - D2: group c approach (full pipeline on Kaggle vs light path vs Modal).
+  - D3: TRC application status.
+  - D4: commit the pending changes.
+
+- (2026-12-06) Group-c notebook built: src/drago_data/notebooks/kaggle_group_c.ipynb.
+  - Stage 1 only; light English path; per-source token caps; NUM_WORKERS/WORKER_ID parallel workers.
+  - Sources renamed c_* (RUN_GROUPS["c_en"]).
+  - TODO before the final global reduce: the main notebook's ALL_SOURCES covers groups "abc" (legacy c), NOT c_en, so add c_en. English stage 2 must take the light path (no global MinHash).
+  - Local throughput ~100k tokens/s per process with LID stubbed. 355 tests pass.
 
 ## Stall / Replan History
 - (none)

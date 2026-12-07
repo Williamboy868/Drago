@@ -15,7 +15,7 @@ from typing import Any, Callable
 
 from .bundle import BUNDLE_NAME, HUB_CODE_PATH
 from .config import load_pipeline_config
-from .hub import BatchedPusher, HubRetryBudgetExhausted, HubState, kaggle_secret_to_env
+from .hub import BatchedPusher, HubRetryBudgetExhausted, HubState, kaggle_secret_to_env, set_rate_limit_budget
 from . import redo as redo_mod
 from .pipeline import Pipeline, TimeBudgetReached
 
@@ -23,9 +23,32 @@ from .pipeline import Pipeline, TimeBudgetReached
 RUN_GROUPS = {
     "a": ["moe_curriculum", "ia_akan", "fineweb2_twi", "fineweb2_fat", "waxal_aka", "kasaspeech"],   # + ugspeech_*/ugakan_impaired/afrispeech_akan once enabled
     "b": ["ghana_podcasts", "kumawood_stt", "twi_health_google"],                                    # silver speech
-    "c": ["fineweb_edu", "finemath_4plus"],                                                          # English + maths (several sessions)
+    "c": ["fineweb_edu", "finemath_4plus"],                                                          # LEGACY full-path English (disabled in sources.yaml); use c_en
+    "c_en": ["c_fineweb_edu_s3", "c_fineweb_edu_s2", "c_finemath_4plus",                              # English + maths, light path, own notebook
+             "c_cosmo_khanacademy", "c_cosmo_openstax", "c_cosmo_auto_math_text"],                      # (kaggle_group_c.ipynb; stage 1 only)
 }
+REDUCE_GROUPS = ("a", "b")              # sources the Akan reduce (MinHash + holdout index) covers. English c_* is NEVER in it (see LIGHT_GROUPS)
+LIGHT_GROUPS = ("c_en",)                # English light stage 2 (exact dedup + decontam only): run_reduce_english, separate state
 EXIT_OK, EXIT_TIME_BUDGET = 0, 3
+BLOCKLIST_PREFIX = "_blocklists/"
+
+
+class Stage1OnlyError(RuntimeError):
+    """Raised when REDO / reduce / stage 2 is attempted in a process that declared itself stage-1-only (the group-c notebook)."""
+
+
+_STAGE1_ONLY: dict[str, str | None] = {"why": None}
+
+
+def enter_stage1_only(why: str = "group c") -> None:
+    """One-way switch for this process: REDO, reduce and the silver review kit now refuse to run (see group_c.py for the hub-level guard)."""
+    _STAGE1_ONLY["why"] = why
+
+
+def refuse_if_stage1_only(what: str) -> None:
+    if _STAGE1_ONLY["why"]:
+        raise Stage1OnlyError(f"{what} is refused: this process is stage-1-only ({_STAGE1_ONLY['why']}). REDO, stage 2 and the global reduce "
+                              f"run later, once, from the main notebook after every group is done.")
 
 
 class RunClock:
@@ -36,6 +59,13 @@ class RunClock:
 
     def remaining_hours(self) -> float:
         return max(0.0, self.max_hours - (time.time() - self.start) / 3600)
+
+
+def stage1_reserve_hours(max_hours: float, reserve_share: float, run_reduce: bool) -> float:
+    """Hours stage 1 must leave for the later cells: `reserve_share` of the whole session, or 0 when this session does no reduce."""
+    if not 0.0 <= reserve_share < 1.0:
+        raise ValueError(f"reserve_share must be in [0, 1), got {reserve_share}")
+    return max_hours * reserve_share if run_reduce else 0.0
 
 
 def check_environment(host: str = "huggingface.co", resolver: Callable[[str], Any] = socket.gethostbyname) -> None:
@@ -98,10 +128,49 @@ def self_test_lid(repo_root: str | Path | None = None, lid=None, lid_cfg: dict |
     return lid
 
 
+def bundle_selfcheck(root: str | Path, log=print) -> None:
+    """Verify every file the pipeline will load exists and parses, BEFORE any hub write. Raises RuntimeError listing all problems."""
+    from .config import load_yaml
+    from .register import load_en_freq, load_lexicon
+    root = Path(root)
+    cdir = root / "configs" / "data"
+    problems: list[str] = []
+    if not cdir.is_dir():
+        raise RuntimeError(f"bundle self-check FAILED: {cdir} missing; root has: {sorted(p.name for p in root.iterdir())[:30]}")
+    try:
+        pcfg = load_yaml(cdir / "pipeline.yaml")
+    except Exception as e:
+        raise RuntimeError(f"bundle self-check FAILED: cannot parse {cdir / 'pipeline.yaml'}: {e}") from e
+    n = 1
+    for k, v in pcfg.items():
+        if k.endswith("_config") and isinstance(v, str):
+            n += 1
+            try:
+                load_yaml(cdir / v)
+            except Exception as e:
+                problems.append(f"{k} -> {v}: {type(e).__name__}: {e}")
+    try:
+        rcfg = load_yaml(cdir / pcfg.get("register_config", "register.yaml"))
+        for key in ("en_wordlist", "en_freq", "akan_homographs", "akan_homographs_auto"):
+            if rcfg.get(key) and not (cdir / rcfg[key]).is_file() and not (key == "en_freq" and (cdir / (rcfg[key] + ".gz")).is_file()):
+                problems.append(f"register.{key}: {cdir / rcfg[key]} missing (configs/data has: {sorted(p.name for p in cdir.iterdir())})")
+        en, homo = load_lexicon(rcfg, cdir)
+        if len(en) < 1000:
+            problems.append(f"English lexicon suspiciously small ({len(en)} words)")
+        if rcfg.get("en_freq") and len(load_en_freq(cdir / rcfg["en_freq"])) < 1000:
+            problems.append("en_freq lexicon has < 1000 entries")
+    except Exception as e:
+        problems.append(f"register lexicons: {type(e).__name__}: {e}")
+    if problems:
+        raise RuntimeError("bundle self-check FAILED (nothing was written to the hub):" + chr(10) + chr(10).join("- " + p for p in problems))
+    log(f"bundle self-check ok: {n} configs parse, lexicons load")
+
+
 def build_pipeline(repo_root: str | Path, out_dir: str | Path, sources: list[str], clock: RunClock, hub: HubState | None,
-                   smoke: bool = False, max_docs: int = 50, blocklist: str | None = None, log=print, lid=None,
+                   smoke: bool = False, max_docs: int = 50, blocklist: str | list | None = None, log=print, lid=None,
                    commit_interval_s: float = 300.0, commit_max_files: int = 400, commit_max_bytes: int = 2_000_000_000,
-                   commit_min_gap_s: float = 180.0) -> Pipeline:
+                   commit_min_gap_s: float = 180.0, reserve_hours: float = 0.0) -> Pipeline:
+    """`reserve_hours` is kept back from this pipeline's wall-clock deadline (stage 1 passes the share the later cells need)."""
     cfg = load_pipeline_config(Path(repo_root) / "configs" / "data" / "pipeline.yaml")
     allsrc = cfg["sources_config"]["sources"]
     unknown = [s for s in sources if s not in allsrc]
@@ -119,7 +188,8 @@ def build_pipeline(repo_root: str | Path, out_dir: str | Path, sources: list[str
         hub.remaining_s = lambda: clock.remaining_hours() * 3600          # 429 back-off must fit in the remaining budget
         pusher = BatchedPusher(hub, out_dir, interval_s=commit_interval_s, max_files=commit_max_files, max_bytes=commit_max_bytes,
                                min_gap_s=commit_min_gap_s, log=log)
-    pl = Pipeline(cfg, out_dir, repo_root=repo_root, lid=lid, blocklist=blocklist, max_hours=clock.remaining_hours(),
+    set_rate_limit_budget(lambda: clock.remaining_hours() * 3600)        # adapter-level 429 back-off also fits the session
+    pl = Pipeline(cfg, out_dir, repo_root=repo_root, lid=lid, blocklist=blocklist, max_hours=max(0.0, clock.remaining_hours() - reserve_hours),
                   on_artifacts=pusher, log=log)
     pl.pusher = pusher
     return pl
@@ -142,6 +212,7 @@ def _final_flush(pl: Pipeline) -> int:
 def run_redo(hub: HubState | None, requested: list[str], tag: str, confirm: bool, repo_root: str | Path, out_dir: str | Path | None = None,
              log=print) -> list[str]:
     """Notebook REDO cell. Returns the sources stage 1 must process instead of the run group ([] = no redo). See redo.py."""
+    refuse_if_stage1_only("REDO")
     if not requested and hub is None:
         return []
     if hub is None:
@@ -149,6 +220,41 @@ def run_redo(hub: HubState | None, requested: list[str], tag: str, confirm: bool
     cfg = load_pipeline_config(Path(repo_root) / "configs" / "data" / "pipeline.yaml")
     types = {k: v.get("type") for k, v in cfg["sources_config"]["sources"].items()}
     return redo_mod.run_redo(hub, requested, tag, confirm, types, out_dir=out_dir, log=log)
+
+
+def resolve_blocklists(paths: list[str] | None, hub: HubState | None = None, from_hub: bool = False,
+                       dest: str | Path = "/kaggle/working/blocklists", log=print) -> list[str]:
+    """Notebook BLOCKLISTS cell. `paths` = files or directories (e.g. a private Kaggle dataset input; *.txt inside a directory);
+    `from_hub` also downloads every `_blocklists/*.txt` of the private hub repo (see `push-blocklist`). Every file is header-validated.
+    Two different files with the same blocklist name must be byte-identical (else ValueError); returns local paths, name order."""
+    from .decontam import load_blocklist
+    found: list[Path] = []
+    for p in paths or []:
+        pp = Path(p)
+        if pp.is_dir():
+            found += sorted(pp.glob("*.txt"))
+        elif pp.is_file():
+            found.append(pp)
+        else:
+            raise FileNotFoundError(f"BLOCKLISTS entry not found: {p}")
+    if from_hub:
+        if hub is None:
+            raise RuntimeError("BLOCKLISTS_FROM_HUB needs a real run (SMOKE=False): there is no hub in a smoke run")
+        for f in hub.list_files(BLOCKLIST_PREFIX):
+            if f.endswith(".txt"):
+                found.append(hub.download(f, Path(dest) / Path(f).name))
+    by_name: dict[str, Any] = {}
+    for p in found:
+        b = load_blocklist(p)
+        if b.name in by_name and by_name[b.name].sha256 != b.sha256:
+            raise ValueError(f"blocklist {b.name!r} supplied twice with DIFFERENT content ({by_name[b.name].path} vs {p}); "
+                             f"remove the stale copy (Kaggle input vs hub)")
+        by_name.setdefault(b.name, b)
+    for b in by_name.values():
+        log(f"[decontam] blocklist {b.name}: {len(b.hashes)} hashes, ngram={b.ngram}, sha256 {b.sha256}")
+    if not by_name:
+        log("[decontam] WARNING: no blocklists supplied; output will be UNDECONTAMINATED")
+    return [by_name[k].path for k in sorted(by_name)]
 
 
 def run_stage1(pl: Pipeline, hub: HubState | None) -> int:
@@ -168,14 +274,22 @@ def run_stage1(pl: Pipeline, hub: HubState | None) -> int:
         code = EXIT_TIME_BUDGET
     finally:
         flushed = _final_flush(pl)
+        for line in pl.stage1_status_lines():          # after the final flush: markers counted here are on the hub
+            print(line)
     return code or flushed
 
 
-def run_reduce(pl: Pipeline, hub: HubState | None, state_push_every: int = 5) -> int:
-    """Global dedup from the hub state alone (shards are pulled one at a time and deleted)."""
+def run_reduce(pl: Pipeline, hub: HubState | None, state_push_every: int = 5, require_decontam: bool = False) -> int:
+    """Global decontamination + dedup from the hub state alone (shards are pulled one at a time and deleted).
+    If the blocklist set (names + sha256) or decontam policy differs from what the existing stage 2 was built with, stage 2 is
+    invalidated and restarted from scratch (redo.py machinery); stage 1 is never touched."""
+    refuse_if_stage1_only("reduce / stage 2")
     code = EXIT_OK
     marker = None
+    if require_decontam and not pl.decontam.active:
+        raise RuntimeError("REDUCE refused: no blocklists supplied (BLOCKLISTS / BLOCKLISTS_FROM_HUB), so the output would be UNDECONTAMINATED.")
     if hub is not None:
+        redo_mod.invalidate_for_blocklists(hub, pl.decontam.state_record(), log=pl.log)    # journal only; prepare_reduce does the wipe
         marker = redo_mod.prepare_reduce(hub, pl.out, log=pl.log)      # BEFORE pull_state: a redo invalidated stage 2 -> wipe it, restart from scratch
     try:
         if hub is not None:
@@ -196,19 +310,43 @@ def run_reduce(pl: Pipeline, hub: HubState | None, state_push_every: int = 5) ->
     return code or flushed
 
 
+def run_reduce_english(pl: Pipeline, hub: HubState | None, state_push_every: int = 5, require_decontam: bool = False) -> int:
+    """Light English stage 2 (exact dedup + decontam only) for the `light_path` sources of `pl` (build the pipeline with LIGHT_GROUPS only).
+    Independent of the Akan reduce: own state file, no MinHash, no holdout index; resumable from _state/ like run_reduce."""
+    refuse_if_stage1_only("English reduce / stage 2")
+    code = EXIT_OK
+    if require_decontam and not pl.decontam.active:
+        raise RuntimeError("English REDUCE refused: no blocklists supplied (BLOCKLISTS / BLOCKLISTS_FROM_HUB), so the output would be UNDECONTAMINATED.")
+    try:
+        if hub is not None:
+            hub.pull_state(pl.out)
+        try:
+            pl.run_stage2_light(hub=hub, state_push_every=state_push_every)
+        except TimeBudgetReached as e:
+            print(f"TIME BUDGET: {e}. Rerun the English reduce cell in a new session; it resumes from _state/.")
+            code = EXIT_TIME_BUDGET
+        pl.write_report(hub)
+    except HubRetryBudgetExhausted as e:
+        print(f"TIME BUDGET: {e}. Rerun the English reduce cell in a new session; it resumes from _state/.")
+        code = EXIT_TIME_BUDGET
+    finally:
+        flushed = _final_flush(pl)
+    return code or flushed
+
+
 def build_silver_review_kit(repo_root: str | Path, out_dir: str | Path, review_dir: str | Path, hub: HubState | None = None,
                             sources: list[str] | None = None, n: int = 200, min_per_source: int = 40, seed: str | None = None,
                             overlap: float = 0.2, fetcher=None, log=print) -> dict[str, Any]:
     """Build the native-speaker scoring kit (RFC-0002 row 23) for the silver sources from stage-1 native-review samples.
 
-    Pulls `_state/native_review/` from the hub first (if given), draws the stratified sample from filter-surviving clips, fetches only
+    Pulls `_state/native_review/` from the hub first (if given), draws the sample directly from filter-surviving clips (stratified source -> register -> confidence band), fetches only
     those rows' audio and writes <review_dir>/silver_review.zip + manifest.json. Run after group b, before training anything."""
     from . import silver_review as sr
     cfg = load_pipeline_config(Path(repo_root) / "configs" / "data" / "pipeline.yaml")
     srcs = list(sources or RUN_GROUPS["b"])
     if hub is not None:
         hub.pull_state(out_dir)
-    pool = sr.load_pool(out_dir, srcs, int(cfg.get("speech_silver_config", {}).get("native_review", {}).get("n_clips", 200)))
+    pool = sr.load_pool(out_dir, srcs, int(cfg.get("speech_silver_config", {}).get("native_review", {}).get("pool_per_register", 300)))
     for s in srcs:
         c = sum(r["source"] == s for r in pool)
         log(f"[silver-review] {s}: {c} filter-surviving clips in the pool")

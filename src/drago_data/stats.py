@@ -26,6 +26,8 @@ class StatsCollector:
         self.removed = defaultdict(lambda: Counter())     # source -> kind -> chars removed inside/with docs (para_dup, chapter_dup, ...)
         self.pii = defaultdict(lambda: Counter())
         self.by_axis = defaultdict(lambda: Counter())  # "lang|variety|tag" -> docs / est_tokens
+        self.reg = defaultdict(lambda: Counter())      # source -> "docs:<register>" / "tok:<register>" / "btok:<en band>" (Akan docs only)
+        self.band_of = None                            # set by the pipeline: en_word_share -> band label
 
     def count_input(self, doc: Doc) -> None:
         c = self.input[doc.source]
@@ -63,6 +65,11 @@ class StatsCollector:
         for tag in doc.tags:
             self.tags[doc.source][tag] += 1
             self.tag_chars[doc.source][tag] += len(doc.text)
+        if doc.register and doc.register != "na":
+            self.reg[doc.source]["docs:" + doc.register] += 1
+            self.reg[doc.source]["tok:" + doc.register] += t
+            if self.band_of is not None:
+                self.reg[doc.source]["btok:" + self.band_of(doc.en_word_share)] += t
         ax = self.by_axis[f"{doc.split}|{doc.lang}|{doc.variety}|{doc.provenance_tag}"]
         ax["docs"] += 1
         ax["est_tokens"] += t
@@ -79,7 +86,7 @@ class StatsCollector:
     def merge(self, other: "StatsCollector") -> None:
         for name in ("seen",):
             getattr(self, name).update(getattr(other, name))
-        for name in ("kept", "input", "drops", "drop_chars", "tags", "tag_chars", "removed", "pii", "by_axis"):
+        for name in ("kept", "input", "drops", "drop_chars", "tags", "tag_chars", "removed", "pii", "by_axis", "reg"):
             for k, c in getattr(other, name).items():
                 getattr(self, name)[k].update(c)
         for k, v in other.samples.items():
@@ -94,6 +101,7 @@ class StatsCollector:
                 for s in sorted(set(self.input) | set(self.kept) | set(self.drops) | set(self.removed))
             },
             "by_split_lang_variety_tag": {k: dict(v) for k, v in sorted(self.by_axis.items())},
+            "register": {s: dict(v) for s, v in sorted(self.reg.items())},
         }
 
     @classmethod
@@ -106,6 +114,8 @@ class StatsCollector:
             o.tag_chars[s].update(v.get("tag_chars", {})); o.removed[s].update(v.get("removed", {}))
         for k, v in d.get("by_split_lang_variety_tag", {}).items():
             o.by_axis[k].update(v)
+        for s, v in d.get("register", {}).items():
+            o.reg[s].update(v)
         return o
 
     def write(self, out_dir: str | Path, name: str = "stats", stats_json: bool = True) -> list[str]:

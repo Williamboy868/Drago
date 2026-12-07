@@ -4,12 +4,13 @@ Builds a review zip (audio + scoring sheet + plain-language instructions) from t
 Only the sampled rows' audio is ever fetched, one parquet row group at a time (nothing is cached on disk beyond the sample).
 
 Pool: the native-review records written by stage 1 (`native_review/<source>/<shard>.json`, merged into
-`reports/native_review_<source>.jsonl`). Each record is one ASR segment with `in_training_unit` = True when it survived every
-silver filter and went into a training unit; only those are eligible. The stage-1 sampler already draws that pool uniformly
-(smallest deterministic hash keys), so the draw here is uniform within each stratum.
+`reports/native_review_<source>.jsonl`). Stage 1 offers ONLY segments that survived every silver filter (incl. the word-level
+en_dominant drop) and went into a training unit, keeping the smallest deterministic hash keys per (source, register); so the pool
+is drawn from survivors directly (not from a pre-filter sample) and the draw here is uniform within each stratum.
 
 Sample: N clips (default 200), proportional to pool size with a per-source minimum (default 40, RFC row 23), split evenly across
-three filter-confidence bands inside each source (ASR confidence if the record has one, else the two-ASR agreement score, else
+the registers present (akan_pure / akan_light_mix / akan_mixed) inside each source, then evenly across
+three filter-confidence bands inside each register (ASR confidence if the record has one, else the two-ASR agreement score, else
 transcript length as a proxy; recorded per source in the manifest). Everything is keyed by SHA-256(seed|source|audio id), so the
 same pool + seed gives the same sample. Clips whose audio is longer than 30 s are skipped (no word-level timestamps exist, so a
 matching transcript span cannot be cut) and replaced by the next clip of the same stratum.
@@ -38,13 +39,13 @@ VARIETIES = ["asante", "akuapem", "fante", "unsure"]
 YESNO = ["yes", "no"]
 RATERS = ("W", "Y")
 COLUMNS = ["clip_id", "source", "audio_file", "machine_transcript", "transcript_word_count", "double_rated", "rater",
-           "words_wrong", "language", "variety_guess", "usable", "corrected_transcript", "notes", "filter_band"]
+           "words_wrong", "language", "variety_guess", "usable", "corrected_transcript", "notes", "filter_band", "register"]
 RATER_INPUT_COLS = ["words_wrong", "language", "variety_guess", "usable", "corrected_transcript", "notes"]
 BANDS = ("low", "mid", "high")
 
 
 # --------------------------------------------------------------------------------------------------- pool
-def load_pool(path: str | Path, sources: tuple[str, ...] | list[str] = SILVER_SOURCES, n_pool: int = 200) -> list[dict[str, Any]]:
+def load_pool(path: str | Path, sources: tuple[str, ...] | list[str] = SILVER_SOURCES, n_pool: int = 300) -> list[dict[str, Any]]:
     """Read native-review records for `sources` and keep only clips that survived the silver filters.
 
     `path` is a pipeline out dir (uses reports/native_review_<src>.jsonl, else merges native_review/<src>/*.json exactly as the
@@ -71,7 +72,7 @@ def load_pool(path: str | Path, sources: tuple[str, ...] | list[str] = SILVER_SO
                 or not str(r.get("transcript") or "").strip() or not k[1] or k in seen):
             continue
         seen.add(k)
-        out.append(r)
+        out.append(dict(r, register=r.get("register") or "unknown"))
     return out
 
 
@@ -144,18 +145,25 @@ def draw_sample(banded: list[dict[str, Any]], n: int = 200, min_per_source: int 
     quota = allocate(n, {s: len(v) for s, v in by.items()}, minimum=min_per_source)
     chosen, report = [], {}
     for s, items in sorted(by.items()):
-        bands = {b: sorted((r for r in items if r["band"] == b), key=lambda r: _key(seed, "draw", s, r["audio_id"])) for b in BANDS}
-        bq = allocate(quota[s], {b: len(v) for b, v in bands.items()}, weights={b: 1.0 for b in BANDS})
-        for b in BANDS:
-            chosen += bands[b][: bq[b]]
-        report[s] = {"pool": len(items), "quota": quota[s], "by_band": bq, "band_basis": items[0]["band_basis"]}
+        regs = {g: [r for r in items if r.get("register", "unknown") == g] for g in sorted({r.get("register", "unknown") for r in items})}
+        rq = allocate(quota[s], {g: len(v) for g, v in regs.items()}, weights={g: 1.0 for g in regs})     # equal split over registers
+        by_band = {b: 0 for b in BANDS}
+        for g, ritems in regs.items():
+            bands = {b: sorted((r for r in ritems if r["band"] == b), key=lambda r: _key(seed, "draw", s, r["audio_id"])) for b in BANDS}
+            bq = allocate(rq[g], {b: len(v) for b, v in bands.items()}, weights={b: 1.0 for b in BANDS})
+            for b in BANDS:
+                chosen += bands[b][: bq[b]]
+                by_band[b] += bq[b]
+        report[s] = {"pool": len(items), "quota": quota[s], "by_register": rq, "pool_by_register": {g: len(v) for g, v in regs.items()},
+                     "by_band": by_band, "band_basis": items[0]["band_basis"]}
     return chosen, report
 
 
 # --------------------------------------------------------------------------------------------------- raters / rows
 def assign_raters(clips: list[dict[str, Any]], overlap: float = 0.2, raters: tuple[str, str] = RATERS,
                   seed: str = DEFAULT_SEED) -> dict[str, list[str]]:
-    """clip_id -> list of raters. `overlap` of the clips (spread over sources) go to both; the rest alternate W/Y per source."""
+    """clip_id -> list of raters. W and Y are two scoring PASSES by the same person (W first, Y a day later, without looking at W):
+    `overlap` of the clips (spread over sources) are in both passes (intra-rater consistency); the rest alternate W/Y per source."""
     by: dict[str, list[dict]] = defaultdict(list)
     for c in clips:
         by[c["source"]].append(c)
@@ -183,7 +191,7 @@ def make_rows(clips: list[dict[str, Any]], assign: dict[str, list[str]], raters:
                 "machine_transcript": c["transcript"], "transcript_word_count": len(str(c["transcript"]).split()),
                 "double_rated": "yes" if len(assign[c["clip_id"]]) > 1 else "no", "rater": r,
                 "words_wrong": None, "language": None, "variety_guess": None, "usable": None,
-                "corrected_transcript": None, "notes": None, "filter_band": c["band"]})
+                "corrected_transcript": None, "notes": None, "filter_band": c["band"], "register": c.get("register", "unknown")})
     for r in raters:
         blocks[r].sort(key=lambda row: _key(seed, "order", r, row["clip_id"]))
     return blocks
@@ -196,7 +204,7 @@ def write_sheets(blocks: dict[str, list[dict[str, Any]]], xlsx_path: Path, csv_p
     for r, rows in blocks.items():
         sheets.append({
             "name": r, "header": COLUMNS, "rows": [[row[c] for c in COLUMNS] for row in rows],
-            "widths": [9, 18, 16, 60, 10, 9, 7, 11, 13, 13, 9, 50, 30, 10],
+            "widths": [9, 18, 16, 60, 10, 9, 7, 11, 13, 13, 9, 50, 30, 10, 14],
             "wrap_cols": [col["machine_transcript"]], "input_cols": [col[c] for c in RATER_INPUT_COLS],
             "lists": {col["language"]: LANGUAGES, col["variety_guess"]: VARIETIES, col["usable"]: YESNO},
             "int_cols": [col["words_wrong"]]})
@@ -265,13 +273,16 @@ class HFAudioFetcher:
     @staticmethod
     def _list(repo: str, prefix: str) -> list[str]:
         from huggingface_hub import HfApi
-        return sorted(f.path for f in HfApi().list_repo_tree(repo, path_in_repo=prefix.rstrip("/"), repo_type="dataset", recursive=True)
-                      if f.path.endswith(".parquet"))
+        from .hub import retry_429
+        return retry_429(lambda: sorted(f.path for f in HfApi().list_repo_tree(repo, path_in_repo=prefix.rstrip("/"), repo_type="dataset",
+                                                                                  recursive=True) if f.path.endswith(".parquet")),
+                         f"list {repo}")
 
     @staticmethod
     def _open(repo: str, f: str):
         from huggingface_hub import HfFileSystem
-        return HfFileSystem().open(f"datasets/{repo}/{f}", "rb")
+        from .hub import retry_429
+        return retry_429(lambda: HfFileSystem().open(f"datasets/{repo}/{f}", "rb"), f"open {repo}/{f}")
 
     def fetch(self, source: str, ids: set[str]) -> dict[str, tuple[bytes, str]]:
         import pyarrow.parquet as pq
@@ -308,8 +319,9 @@ INSTRUCTIONS = """# Scoring the Akan machine transcripts (about {n} clips, 1 pag
 **What this is.** A computer typed out some Twi speech. We need to know how many of its words are wrong. Your honest scores decide
 whether this kind of data is used to train Drago. Please do not be generous: a wrong word is a wrong word.
 
-**What you have.** The folder `audio/` (short clips) and the file `scoring_sheet.xlsx`. Open the sheet tab with your own letter
-(**W** or **Y**). Only fill the yellow columns, only on the rows of your own tab. Each row is one clip: play
+**What you have.** The folder `audio/` (short clips) and the file `scoring_sheet.xlsx`. You score ALONE, in two passes: first
+the tab **W**; then, a day later, the tab **Y** (do not look at your W answers while doing Y). Only fill the yellow columns, on the
+rows of the tab you are doing. Each row is one clip: play
 `audio/<clip_id>` (the `audio_file` column), read `machine_transcript`, then fill:
 
 1. **words_wrong** (a whole number, 0 or more). Listen and count the words in the computer's text that are NOT what was said,
@@ -328,11 +340,12 @@ whether this kind of data is used to train Drago. Please do not be generous: a w
 6. **notes** (optional): anything odd (a name, a song, a very fast speaker...).
 
 **Tips.** Listen up to twice per clip; do not spend more than 1-2 minutes on one. Do the clips in the order given. Some clips
-appear in both W and Y tabs on purpose, so we can check that two people agree: do them alone, do not compare notes until finished.
+appear in both W and Y tabs on purpose, so we can check that you give the same answer twice (intra-rater consistency): score each
+clip fresh, do not copy from the W pass.
 Skip nothing: if you are unsure, give your best answer and write why in notes.
 
-**Returning your work.** Save the file (File > Save), keep the name `scoring_sheet.xlsx` but add your letter, for example
-`scoring_sheet_W.xlsx`, and send it back to the person who gave you the zip. Do not change the clip_id or any grey columns.
+**Returning your work.** Save the file (File > Save), keep the name `scoring_sheet.xlsx` but add the pass letter, for example
+`scoring_sheet_W.xlsx` after pass W and `scoring_sheet_Y.xlsx` after pass Y, and send them back to the person who gave you the zip. Do not change the clip_id or any grey columns.
 """
 
 
@@ -407,10 +420,11 @@ def build_review(pool: list[dict[str, Any]], fetcher: AudioFetcher, out_dir: str
         "n_requested": n, "n_clips": len(sample), "seed": seed, "min_per_source": min_per_source, "overlap_fraction": overlap,
         "n_double_rated": sum(len(v) > 1 for v in assign.values()), "raters": list(raters), "allocation": alloc,
         "skipped": dict(skipped), "shortfall": max(0, n - len(sample)), "zip": str(zp),
-        "clips": {r["clip_id"]: {"source": r["source"], "audio_id": r["audio_id"], "band": r["band"], "raters": assign[r["clip_id"]],
+        "clips": {r["clip_id"]: {"source": r["source"], "audio_id": r["audio_id"], "band": r["band"], "register": r.get("register"),
+                                 "en_word_share": r.get("en_word_share"), "raters": assign[r["clip_id"]],
                                  "duration_s": got[(r["source"], r["audio_id"])]["duration_s"], "audio_file": r["audio_file"]}
                   for r in sample},
-        "note": "Pool = filter-surviving native-review records (in_training_unit). Post-reduce dedup/decontam survival is not "
+        "note": "Pool = filter-surviving native-review records (in_training_unit), drawn from survivors directly, stratified by register. Post-reduce dedup/decontam survival is not "
                 "applied. The evaluation-statistician signs the gate from silver_score.json; nothing is written to eval_vault/."}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
     if manifest["shortfall"]:

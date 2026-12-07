@@ -35,7 +35,13 @@ sources:
     domain: web
     licence: "ODC-By 1.0 + Common Crawl terms of use"
     row_groups_per_shard: 4
+  # ======================= GROUP C: English + maths (own notebook: notebooks/kaggle_group_c.ipynb; targets in configs/data/group_c.yaml) =======================
+  # Light English path (src/drago_data/english_light.py). Hub-visible names carry a `c_` prefix ON PURPOSE: an older bundle that is
+  # already running elsewhere (silver redo + its reduce) lists stage1/<name>/ only for the names it knows, so it can never pick up group-c
+  # data and run its full-path MinHash dedup over millions of English docs.
+  # Legacy entries (old names, full path, 4 row groups/shard) are kept disabled only so older tests/configs still resolve.
   fineweb_edu:
+    enabled: false                     # superseded by c_fineweb_edu_s3
     type: hf_parquet
     repo: HuggingFaceFW/fineweb-edu
     path_prefix: sample/10BT
@@ -47,6 +53,7 @@ sources:
     licence: "ODC-By 1.0 + Common Crawl terms of use"
     row_groups_per_shard: 4
   finemath_4plus:
+    enabled: false                     # superseded by c_finemath_4plus
     type: hf_parquet
     repo: HuggingFaceTB/finemath
     path_prefix: finemath-4plus
@@ -57,6 +64,85 @@ sources:
     domain: math
     licence: "ODC-By 1.0 + Common Crawl terms of use"
     row_groups_per_shard: 8
+  # FineWeb-Edu >=3 band. sample/10BT = 14 parquet files, 9.67M docs, ~10B tokens (Hub API, 2026-12-06): enough for the RFC-0002 §2.3 E1
+  # target 7.18B x 1.15 = 8.26B. If its usable tokens fall short, switch path_prefix to sample/100BT (same columns).
+  c_fineweb_edu_s3:
+    type: hf_parquet
+    repo: HuggingFaceFW/fineweb-edu
+    path_prefix: sample/10BT
+    columns: { text: text, identifier: url, year: date }
+    extra_columns: { edu_score: score, int_score: int_score, dump: dump }
+    lang_hint: en
+    filter: en_light
+    light_path: true
+    annotate: [flesch, gh_domain]
+    provenance_tag: web_edu
+    domain: web_edu
+    licence: "ODC-By 1.0 + Common Crawl terms of use"
+    row_groups_per_shard: 8            # 1000 docs per row group -> ~8k docs (~8M tokens) per shard
+    prefetch_row_groups: 2             # read the next row groups in a background thread while the current one is processed
+    footer_threads: 8                  # list shards: read the remote parquet footers 8 at a time
+  # FineWeb-Edu score-2 band. The repo holds int_score >= 2 (it contains the >=3 docs too): keep ONLY int_score == 2, so it never
+  # overlaps c_fineweb_edu_s3. Layout: data/<CC-MAIN-dump>/<NNN_NNNNN>.parquet (~110 dumps, 2.15 GB files, 791 row groups each).
+  # max_files: 24 evenly spaced files (~0.6B score-2 tokens each; the cap needs ~4); shards are visited in hash order (all dumps mixed).
+  c_fineweb_edu_s2:
+    type: hf_parquet
+    repo: HuggingFaceFW/fineweb-edu-score-2
+    path_prefix: data
+    max_files: 24
+    row_filter: { column: int_score, values: [2] }
+    columns: { text: text, identifier: url, year: date }
+    extra_columns: { edu_score: score, int_score: int_score, dump: dump }
+    lang_hint: en
+    filter: en_light
+    light_path: true
+    annotate: [flesch, gh_domain]
+    provenance_tag: web_edu2
+    domain: web_edu
+    licence: "ODC-By 1.0 + Common Crawl terms of use"
+    row_groups_per_shard: 8
+    prefetch_row_groups: 2
+    footer_threads: 8                  # list shards: read the remote parquet footers 8 at a time
+  c_finemath_4plus:                    # 64 files, 6.7M docs; the cap needs ~5% of it
+    type: hf_parquet
+    repo: HuggingFaceTB/finemath
+    path_prefix: finemath-4plus
+    columns: { text: text, identifier: url }
+    extra_columns: { int_score: int_score, math_score: score }
+    lang_hint: en
+    filter: en_light
+    light_path: true
+    annotate: []
+    provenance_tag: math
+    domain: math
+    licence: "ODC-By 1.0 + Common Crawl terms of use"
+    row_groups_per_shard: 8
+    prefetch_row_groups: 2
+    footer_threads: 8                  # list shards: read the remote parquet footers 8 at a time
+  # Cosmopedia maths-audience subsets (synthetic; Apache-2.0 per the dataset card). Layout verified 2026-12-06 (metadata API only):
+  # data/khanacademy (1 file, 24k docs), data/openstax (2 files, 63k docs each), data/auto_math_text (18 files, ~108k docs each).
+  c_cosmo_khanacademy: &cosmo
+    type: hf_parquet
+    repo: HuggingFaceTB/cosmopedia
+    path_prefix: data/khanacademy
+    columns: { text: text }            # no url column: identifier falls back to <file>#<row group>.<row>
+    extra_columns: { audience: audience, format: format }
+    lang_hint: en
+    filter: en_light
+    light_path: true
+    annotate: []
+    provenance_tag: synthetic_math
+    domain: math_synthetic
+    licence: "Apache-2.0 (Cosmopedia dataset card)"
+    row_groups_per_shard: 8
+    prefetch_row_groups: 2
+    footer_threads: 8                  # list shards: read the remote parquet footers 8 at a time
+  c_cosmo_openstax:
+    <<: *cosmo
+    path_prefix: data/openstax
+  c_cosmo_auto_math_text:
+    <<: *cosmo
+    path_prefix: data/auto_math_text
   # --- Local sources supplied by the human (paths are set on the training platform). Disabled until files exist. ---
   bible_asante_example:
     enabled: false

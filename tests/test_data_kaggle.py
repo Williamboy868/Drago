@@ -313,3 +313,44 @@ def test_push_folder_falls_back_without_upload_large_folder(monkeypatch):
     monkeypatch.setattr(hubmod, "_api", lambda: api)
     hubmod.push_folder("some/dir", "u/r")
     assert api.uploaded["folder_path"] == "some/dir"
+
+
+# ------------------------------------------------------------------------------------------ Kaggle extraction robustness
+def test_bundle_has_no_compressed_assets(tmp_path):
+    names = zipfile.ZipFile(build_bundle(REPO_ROOT, tmp_path)).namelist()
+    assert not [n for n in names if n.lower().endswith((".gz", ".bz2", ".xz", ".zst", ".tgz")) or (n.endswith(".zip"))]
+    assert "configs/data/en_freq.tsv" in names
+
+
+def test_load_en_freq_accepts_gz_sibling_and_magic_bytes(tmp_path):
+    import gzip
+    from drago_data.langid import InfraError
+    from drago_data.register import load_en_freq
+    (tmp_path / "a.tsv").write_text("the\t10\nof\t5\n", encoding="utf-8")
+    assert load_en_freq(tmp_path / "a.tsv.gz") == {"the": 10, "of": 5}           # configured .gz, only plain exists
+    (tmp_path / "b.tsv.gz").write_bytes(gzip.compress(b"the\t7\n"))
+    assert load_en_freq(tmp_path / "b.tsv") == {"the": 7}                         # configured plain, only .gz exists
+    (tmp_path / "c.tsv").write_bytes(gzip.compress(b"x\t1\n"))                    # gzip content under a plain name
+    assert load_en_freq(tmp_path / "c.tsv") == {"x": 1}
+    with pytest.raises(InfraError, match="Files in"):
+        load_en_freq(tmp_path / "missing.tsv")
+
+
+def test_kaggle_extracted_bundle_constructs_pipeline(tmp_path):
+    """Unzip the bundle, gunzip any nested .gz the way Kaggle does, run the self-check and build Pipeline from the extracted copy."""
+    import gzip, shutil, subprocess, sys
+    root = tmp_path / "input" / "ds"
+    zipfile.ZipFile(build_bundle(REPO_ROOT, tmp_path / "d")).extractall(root)
+    for gz in list(root.rglob("*.gz")):
+        gz.with_suffix("").write_bytes(gzip.decompress(gz.read_bytes())); gz.unlink()
+    kr.bundle_selfcheck(root, log=lambda *_: None)
+    code = ("import sys; sys.path.insert(0, sys.argv[1] + '/src')\n"
+            "from drago_data.config import load_pipeline_config; from drago_data.pipeline import Pipeline\n"
+            "import drago_data; assert drago_data.__file__.startswith(sys.argv[1]), drago_data.__file__\n"
+            "cfg = load_pipeline_config(sys.argv[1] + '/configs/data/pipeline.yaml'); cfg['lid'] = {'backend': 'heuristic'}\n"
+            "Pipeline(cfg, sys.argv[2], log=lambda *_: None); print('OK')")
+    r = subprocess.run([sys.executable, "-c", code, str(root), str(tmp_path / "out")], capture_output=True, text=True, cwd=tmp_path)
+    assert r.returncode == 0 and "OK" in r.stdout, r.stderr[-2000:]
+    (root / "configs" / "data" / "en_freq.tsv").unlink()
+    with pytest.raises(RuntimeError, match="bundle self-check FAILED"):
+        kr.bundle_selfcheck(root, log=lambda *_: None)

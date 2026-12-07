@@ -202,7 +202,7 @@ def test_silver_hf_adapter_audio_path_pointer_alt_join_and_filtering(tmp_path, s
     assert "vid1_003.wav" not in ids and "vid1_005.wav" not in ids and "vid1_000.wav" in ids      # pointer = audio file name only
     assert any(len(d.extra["clip_ids"]) >= 3 for d in docs)                                         # consecutive segments merged
     sample = a.drain_review_sample()
-    assert len(sample) == 8 and any(r["drop_reason"] == "asr_disagreement" for r in sample) and all(r["audio_id"].endswith(".wav") for r in sample)
+    assert len(sample) == 6 and all(r["drop_reason"] is None and r["in_training_unit"] for r in sample) and all(r["audio_id"].endswith(".wav") for r in sample)   # pool = survivors only
     assert all(col != "audio" and not col.endswith(".bytes") for c in spy_reads for col in (c or []))
 
 
@@ -263,7 +263,7 @@ def test_pipeline_speech_end_to_end(tmp_path):
     cfg = load_pipeline_config(CONFIG_DIR / "pipeline.yaml")
     cfg["lid"] = {"backend": "heuristic"}
     cfg["speech_silver_config"]["merge"]["min_unit_chars"] = 50
-    cfg["speech_silver_config"]["native_review"]["n_clips"] = 5
+    cfg["speech_silver_config"]["native_review"]["pool_per_register"] = 5
     for k, v in cfg["sources_config"]["sources"].items():
         v["enabled"] = False
     S = cfg["sources_config"]["sources"]
@@ -288,7 +288,8 @@ def test_pipeline_speech_end_to_end(tmp_path):
     assert silver and all("silver_asr" in x.tags and x.provenance_tag == "silver_asr" for x in silver)
     assert all("ep9_100.wav" not in x.extra["clip_ids"] for x in silver)                              # too short/isolated or cross-rule removed
     review = (out / "reports" / "native_review_silver.jsonl").read_text(encoding="utf-8").splitlines()
-    assert 0 < len(review) <= 5 and "audio_id" in json.loads(review[0]) and "bytes" not in review[0]
+    from collections import Counter
+    assert 0 < len(review) and max(Counter(json.loads(r)["register"] for r in review).values()) <= 5 and "audio_id" in json.loads(review[0]) and "bytes" not in review[0]
     assert rep["per_source"]["silver"]["input"]["segments_in"] == 13
 
 

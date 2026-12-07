@@ -24,15 +24,20 @@ class PIIScrubber:
 
     def scrub_text(self, text: str, phone: bool = True) -> tuple[str, dict[str, int]]:
         counts = {"email": 0, "phone": 0, "ip": 0}
-        if self.cfg.get("email", True):
+        # Cheap necessary conditions first (same results, far fewer regex passes over long web docs): an e-mail needs '@', an IPv6
+        # address needs ':', an IPv4 address needs '.'.
+        if self.cfg.get("email", True) and "@" in text:
             text, counts["email"] = EMAIL.subn(self.ph["email"], text)
         if phone and self.cfg.get("phone", True):
             text, a = GH_PHONE.subn(self.ph["phone"], text)
             text, b = INTL_PHONE.subn(self.ph["phone"], text)
             counts["phone"] = a + b
         if self.cfg.get("ip", True):
-            text, a = IPV6.subn(self.ph["ip"], text)
-            text, b = IPV4.subn(self.ph["ip"], text)
+            a = b = 0
+            if ":" in text:
+                text, a = IPV6.subn(self.ph["ip"], text)
+            if "." in text:
+                text, b = IPV4.subn(self.ph["ip"], text)
             counts["ip"] = a + b
         return text, counts
 

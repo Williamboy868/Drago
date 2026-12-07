@@ -1,0 +1,25 @@
+# Word-level English share and register of every Akan doc (drago_data.register). ALL numbers are INITIAL, to calibrate on the
+# first stats report (reports/stats.md "register" section).
+en_wordlist: en_common_words.txt          # provenance in the file header
+extra_en_wordlists: []                    # more lists (relative to this dir), unioned
+en_freq: en_freq.tsv                 # FineWeb-Edu word-frequency lexicon (provenance: en_freq.provenance.json; build: tools/build_en_lexicon.py)
+en_freq_min_count: 50                     # a frequency-lexicon word counts as English if seen >= this many times in the sample
+en_freq_min_len: 2                        # single letters are not taken from the frequency list (hand list has a/i)
+akan_homographs: akan_en_homographs.txt   # hand-built seed: words valid in Akan that never count as English
+akan_homographs_auto: akan_en_homographs.auto.tsv   # derived by tools/build_homographs.py (frequency-ratio rule on pure-Akan gold)
+akan_marker_chars: "ɛɔŋƐƆŊ"               # a token containing any of these is Akan
+min_stem_len: 5                           # tokens >= this long also match English after stripping s/es/ed/ing/ly
+use_lid: false                            # true: sentences GlotLID calls English (>= lid_min_score, no Akan marker) count fully as English
+lid_min_score: 0.90
+# register = first whose upper bound >= en_word_share; above the last bound -> en_dominant
+register_bounds:
+  akan_pure: 0.05
+  akan_light_mix: 0.20
+  akan_mixed: 0.60
+# stats bands (upper edges, share <= edge); labels 0-5, 5-10, 10-20, 20-40, 40-60, >60 (%)
+band_edges: [0.05, 0.10, 0.20, 0.40, 0.60]
+# silver (machine-ASR) policy. Applied per ORIGINAL SEGMENT in stage 1 (dropping) and per final doc in stage 2 (drop + tag).
+# Gold docs are never dropped for mixing; they only carry en_word_share / register.
+silver:
+  drop_registers: [en_dominant]           # add akan_mixed here for a hard 0.20 cap
+  tag_registers: {akan_mixed: silver_mixed}   # mixer can cap docs tagged silver_mixed

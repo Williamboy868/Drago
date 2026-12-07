@@ -13,13 +13,15 @@ holdout_config: holdout.yaml
 decontam_config: decontam.yaml
 pairs_config: pairs.yaml
 speech_silver_config: speech_silver.yaml
+register_config: register.yaml
 filters_akan_speech_config: filters_akan_speech.yaml
 text_cleanup_config: text_cleanup.yaml
 
 # Order matters for dedup: the FIRST seen copy wins, so put the most authoritative / highest-quality sources first.
 # Gold speech sits before web/silver so human transcripts win exact/near dedup; silver last among Akan.
 source_priority: [moe_curriculum, ia_akan, waxal_aka, ugspeech_hci, ugspeech_farmerline, ugakan_impaired, afrispeech_akan, kasaspeech,
-                  fineweb2_twi, fineweb2_fat, ghana_podcasts, kumawood_stt, twi_health_google, kasagadi, fineweb_edu, finemath_4plus]
+                  fineweb2_twi, fineweb2_fat, ghana_podcasts, kumawood_stt, twi_health_google, kasagadi, fineweb_edu, finemath_4plus,
+                  c_fineweb_edu_s3, c_fineweb_edu_s2, c_finemath_4plus, c_cosmo_khanacademy, c_cosmo_openstax, c_cosmo_auto_math_text]
 
 lid:
   backend: glotlid                    # glotlid | heuristic (heuristic is for tests / emergencies only)
@@ -30,5 +32,12 @@ lid:
   en_share_threshold: 0.80            # initial, to calibrate
   code_switch_min_share: 0.15         # both languages >= this share of sentences => code_switched tag
   code_switch_mixed_sentence_share: 0.15   # share of intra-sentence mixed sentences (function words of both languages)
+
+# Light English path (sources with `light_path: true`; see src/drago_data/english_light.py). Initial values, to calibrate.
+light_english:
+  lid_sentences: 8                    # sampled sentences for the language check (full path: up to `lid.max_sentences`)
+  min_sentence_chars: 25
+  min_en_share: 0.5
+  flesch_band: [50, 80]               # decay-phase subset: docs in the band get tag flesch_50_80 (score always in extra.flesch)
 
 max_hours: 8.0                        # host-enforced wall-clock budget for one invocation (Kaggle TPU 9 h / GPU 12 h session)

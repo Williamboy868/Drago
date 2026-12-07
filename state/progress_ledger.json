@@ -147,6 +147,39 @@
       "forward_progress": true,
       "next_agent": "human (finish group b; redo moe + reduce + build review kit; native scoring)",
       "notes": "284 tests pass (orchestrator verified). MoE holdout selection from prior run invalid -> redo required before statistician locks MoE eval. Silver kit untested on real audio rows. Uncommitted."
+    },
+    {
+      "ts": "2026-12-05T16:10:00",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "evaluation-statistician + systems-infra-engineer",
+      "prompt_summary": "Asante BECE eval set (540 items, dev/test, scoring spec, 50-item answer check, hashed blocklist); stage-2 decontamination (cut mode, multi-blocklist, hub _blocklists/, sha-tracked stage-2 restart)",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (push blocklist, rerun reduce; silver scoring; BECE answer check)",
+      "notes": "301 tests pass (orchestrator verified). Uncommitted."
+    },
+    {
+      "ts": "2026-12-06T12:00:00",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "research-director + systems-infra-engineer",
+      "prompt_summary": "Register control (human 2026-12-06): RFC-0002 amended (mixed cap 25%/10% decay, tags dropped on 15%, purity margin +2pp, KS6/KS7, H6 tags arm +3.7 TPU-h); pipeline en_word_share + register tags, silver segment-level split, survivors-only review kit; 36k-type FineWeb-Edu lexicon + frequency-ratio homographs",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (silver redo run with register + BECE blocklist; rescoring)",
+      "notes": "325 tests pass (orchestrator verified). False-English on MoE 0.64%; CS sentences median 0.25. Uncommitted."
+    },
+    {
+      "ts": "2026-12-07T09:40:00",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "systems-infra-engineer (resumed after session restart)",
+      "prompt_summary": "Reduce never ran (stage 1 used the whole session twice): session switches RUN_STAGE1/RUN_REDUCE/RUN_REDUCE_EN, 30% time reserve, alt transcripts loaded once, one cached hub listing instead of per-file HEAD+GET, 429 retry on reads, c_en removed from the MinHash reduce groups, light English stage 2",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (one Kaggle session: finish silver stage 1 + Akan reduce; then RUN_REDUCE_EN)",
+      "notes": "363 tests pass (orchestrator verified). Group c stage 1 done (~10.88B tokens). Silver stage-1 completeness unknown until the next run prints ALL STAGE-1 SHARDS DONE. Review kit of 200 clips delivered. Uncommitted."
     }
   ]
 }

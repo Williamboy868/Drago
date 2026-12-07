@@ -15,6 +15,7 @@ from pathlib import Path
 
 BUNDLE_NAME = "drago_data_bundle.zip"
 HUB_CODE_PATH = "code/" + BUNDLE_NAME
+COMPRESSED_SUFFIXES = (".gz", ".bz2", ".xz", ".zip", ".zst", ".tgz")
 
 
 def requirements_from_pyproject(root: Path, extras=("data", "lid")) -> list[str]:
@@ -58,6 +59,9 @@ def collect_files(root: Path) -> list[Path]:
     for base in (root / "src" / "drago_data", root / "configs" / "data"):
         files += [p for p in sorted(base.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.suffix not in (".pyc", ".tmp")]
     files += sorted((root / "state" / "data_sources").glob("*.tsv"))
+    packed = [str(p) for p in files if p.suffix.lower() in COMPRESSED_SUFFIXES]
+    if packed:   # Kaggle auto-decompresses nested archives in uploaded datasets, so shipped assets must be plain text
+        raise ValueError(f"compressed assets are not allowed in the bundle (ship them uncompressed): {packed}")
     return files
 
 

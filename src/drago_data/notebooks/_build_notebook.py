@@ -13,26 +13,38 @@ Runs the cleaning pipeline and keeps ALL durable state in a **private** Hugging 
 
 Before you run: upload `dist/drago_data_bundle.zip` as a private Kaggle Dataset (or push it to the HF repo with `push-bundle`), add the `HF_TOKEN` secret, turn **Internet on**, choose **CPU** (no accelerator). Details: `src/drago_data/DESIGN.md`, section "Running on Kaggle".
 
-Order of sessions: `RUN_GROUP="a"` (Akan small sources + gold speech) -> `"b"` (silver speech) -> `"c"` (English + maths, several sessions) -> reduce cell once speech groups are done.
+Order of sessions: `RUN_GROUP="a"` (Akan small sources + gold speech) -> `"b"` (silver speech) -> reduce cell once speech groups are done. English + maths (group c) has its OWN notebook, `kaggle_group_c.ipynb` (stage 1 only, parallel workers); do not use `RUN_GROUP="c"` here. The Akan reduce (MinHash) covers groups a + b ONLY and runs after both are done; English c_* sources are never part of it: they get their own light stage 2 (exact dedup + decontam, separate state) in the last reduce cell, `RUN_REDUCE_EN`.
+
+Session switches: `RUN_STAGE1` / `RUN_REDUCE` / `RUN_REDUCE_EN`. A reduce-only session (full budget for the reduce): `RUN_STAGE1 = False`, `RUN_REDUCE = True`, `SMOKE = False`. When one session runs both, stage 1 stops early enough to leave `RESERVE_FOR_LATER_SHARE` of `MAX_HOURS` for the later cells, and the reduce is skipped (with a message) if stage 1 did not finish all shards.
 """),
 CODE("""
 # ---- CONFIG: edit this cell only --------------------------------------------------------------------------
 HUB_REPO = "YOUR_HF_USER/drago-p1-data"   # private dataset repo; created PRIVATE if missing, refused if it is public
 BUNDLE_SOURCE = "kaggle_dataset"         # "kaggle_dataset" = /kaggle/input/<your dataset>;  "hub" = HUB_REPO/code/drago_data_bundle.zip
 MAX_HOURS = 11                           # whole-notebook wall-clock budget; every cell exits cleanly before Kaggle's 12 h limit
+RUN_STAGE1 = True                        # False = skip the stage-1 cell (reduce-only session: it then gets the whole MAX_HOURS)
+RUN_REDUCE = True                        # False = skip the Akan reduce (a stage-1-only session: stage 1 then gets the whole MAX_HOURS)
+RUN_REDUCE_EN = False                    # True = run the separate light English stage 2 (c_* sources: exact dedup + decontam); needs group c stage 1 done
+RESERVE_FOR_LATER_SHARE = 0.30           # share of MAX_HOURS stage 1 leaves for the later cells when RUN_REDUCE is on (stage 1 stops this early)
+REDUCE_EVEN_IF_STAGE1_INCOMPLETE = False # a reduce on partial stage 1 breaks the source-priority dedup order; leave False
 SMOKE = True                             # FIRST RUN: ON = 2 shards/source, MAX_DOCS docs/shard, local only, NOTHING pushed. Set False for the real run.
 MAX_DOCS = 50
-RUN_GROUP = "a"                          # "a" Akan small + gold speech | "b" silver speech | "c" English + maths (several sessions)
+RUN_GROUP = "a"                          # "a" Akan small + gold speech | "b" silver speech   (English + maths = kaggle_group_c.ipynb, not here)
 SOURCES = None                           # optional explicit list, overrides RUN_GROUP, e.g. ["moe_curriculum", "ia_akan"]
-BLOCKLIST = None                         # path to the n-gram hash blocklist from evaluation-statistician (None = UNDECONTAMINATED run)
+# Eval decontamination (applied in stage 1 for new shards, and ALWAYS in the reduce cell to every training doc before dedup).
+# Add the files as a small PRIVATE Kaggle Dataset input, e.g. ["/kaggle/input/drago-blocklists"] (a directory = all *.txt in it) or explicit files;
+# and/or fetch the private hub repo's _blocklists/ folder (uploaded with `push-blocklist`). More blocklists later => add them here and rerun REDUCE:
+# a changed set (names + sha256) restarts stage 2 from scratch automatically; stage 1 is not touched. Never remove one once stage 2 used it.
+BLOCKLISTS = []                          # e.g. ["/kaggle/input/drago-blocklists/blocklist_bece_asante.txt"]
+BLOCKLISTS_FROM_HUB = False              # True: also download HUB_REPO/_blocklists/*.txt (needs SMOKE = False)
 OUT = "/kaggle/working/drago_data"
 # Hub commit batching (HF allows 128 commits/hour/repo): shard artifacts are buffered and pushed together. ~12 commits/hour by default.
 COMMIT_INTERVAL_S = 300                  # commit when this long has passed since the last commit ...
 COMMIT_MAX_FILES = 400                   # ... or the buffer holds this many files ...
 COMMIT_MAX_BYTES = 2_000_000_000         # ... or this many bytes (protects Kaggle disk); never sooner than 180 s after the previous commit
 # REDO (after an extraction fix): delete the listed sources' stage-1 data from the hub and re-process only them. Leave [] normally.
-REDO_SOURCES = []                        # e.g. ["moe_curriculum"]. Run only when no other group is running against the same hub repo.
-REDO_TAG = "moe-toc-fix-1"               # a tag already completed on the hub is never executed twice (safe to rerun after a time-budget exit)
+REDO_SOURCES = []                        # e.g. ["moe_curriculum"]; for the register/segment-merge change (silver only): ["ghana_podcasts", "kumawood_stt", "twi_health_google"]. Run only when no other group is running against the same hub repo.
+REDO_TAG = "silver-register-1"               # a tag already completed on the hub is never executed twice (safe to rerun after a time-budget exit)
 CONFIRM_REDO = False                     # first run the REDO cell with False: it prints what WOULD be deleted and stops. Then set True.
 """),
 CODE("""
@@ -98,12 +110,14 @@ CODE("""
 # ---- Setup: clock, hub state (non-smoke runs), private-repo check ----
 from drago_data import kaggle_runner as kr
 from drago_data.hub import HubState, ensure_private
+kr.bundle_selfcheck(root)                # every config/lexicon the pipeline loads exists and parses; fails here, before any hub write
 clock = kr.RunClock(MAX_HOURS, start=T0)
 hub = None
 if not SMOKE:
     hub = HubState(HUB_REPO)
     ensure_private(hub.api, HUB_REPO)        # creates it private if missing; raises PublicRepoError if it is public
 sources = SOURCES or kr.RUN_GROUPS[RUN_GROUP]
+BLOCKLIST_FILES = kr.resolve_blocklists(BLOCKLISTS, hub, from_hub=BLOCKLISTS_FROM_HUB)   # validates headers; prints name, hash count, sha256
 lid = kr.self_test_lid(root)             # aborts here, before stage 1, with a clear message if language ID is broken
 print("SMOKE" if SMOKE else "REAL RUN", "| sources:", sources, "| hours left:", round(clock.remaining_hours(), 2))
 """),
@@ -117,19 +131,50 @@ if redone:
 """),
 CODE("""
 # ---- STAGE 1 (map): per shard -> buffered; batched commit of parquet + done markers -> delete local parquet. Resumes from _state/. ----
-pl = kr.build_pipeline(root, OUT, sources, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST, lid=lid,
-                       commit_interval_s=COMMIT_INTERVAL_S, commit_max_files=COMMIT_MAX_FILES, commit_max_bytes=COMMIT_MAX_BYTES)
-code = kr.run_stage1(pl, hub)
-print("stage 1 exit code:", code, "(0 = finished all pending shards, 3 = time budget reached: start a new session and rerun this cell)")
+# Stops RESERVE_FOR_LATER_SHARE x MAX_HOURS before the session end when RUN_REDUCE is on, so the reduce cell always gets its time.
+# The last lines say whether ALL stage-1 shards of the selected sources are done and how many remain per source.
+code, stage1_all_done = None, None
+if RUN_STAGE1:
+    reserve_h = kr.stage1_reserve_hours(MAX_HOURS, RESERVE_FOR_LATER_SHARE, RUN_REDUCE)
+    print(f"stage 1 budget: {max(0.0, clock.remaining_hours() - reserve_h):.2f} h (reserved for the later cells: {reserve_h:.2f} h)")
+    pl = kr.build_pipeline(root, OUT, sources, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST_FILES, lid=lid,
+                           commit_interval_s=COMMIT_INTERVAL_S, commit_max_files=COMMIT_MAX_FILES, commit_max_bytes=COMMIT_MAX_BYTES,
+                           reserve_hours=reserve_h)
+    code = kr.run_stage1(pl, hub)
+    stage1_all_done = pl.stage1_status()["all_done"]
+    print("stage 1 exit code:", code, "(0 = finished all pending shards, 3 = time budget reached: start a new session and rerun this cell)")
+    print("ALL STAGE-1 SHARDS DONE:", stage1_all_done)
+else:
+    print("RUN_STAGE1 = False: stage 1 skipped")
 """),
 CODE("""
-# ---- REDUCE (global dedup): separate step, works from the HF repo state alone; resumable. Run once speech groups a and b are done
-# (holdout clips must be registered before training docs are deduplicated), then again after group c. ----
-ALL_SOURCES = [s for g in "abc" for s in kr.RUN_GROUPS[g]]
-pl2 = kr.build_pipeline(root, OUT, sources if SMOKE else ALL_SOURCES, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST, lid=lid,
-                        commit_interval_s=COMMIT_INTERVAL_S, commit_max_files=COMMIT_MAX_FILES, commit_max_bytes=COMMIT_MAX_BYTES)
-code2 = kr.run_reduce(pl2, hub)
-print("reduce exit code:", code2)
+# ---- REDUCE (global dedup, groups a + b ONLY): separate step, works from the HF repo state alone; resumable (outputs + dedup state are
+# committed together about every 5 min, so a time-limited reduce continues next session). Run once speech groups a and b are done
+# (holdout clips must be registered before training docs are deduplicated). Applies the blocklists to every training doc (cutting matching
+# paragraphs of long docs, dropping short ones) and filters pairs/ into pairs_clean/ (use pairs_clean/ only). English c_* is NOT here. ----
+code2 = None
+if not RUN_REDUCE:
+    print("RUN_REDUCE = False: reduce skipped")
+elif stage1_all_done is False and not REDUCE_EVEN_IF_STAGE1_INCOMPLETE:
+    print("REDUCE SKIPPED: stage 1 is not finished in this session (see the list above). Start a new session, finish stage 1, then reduce "
+          "(or run a reduce-only session: RUN_STAGE1 = False). Override: REDUCE_EVEN_IF_STAGE1_INCOMPLETE = True.")
+else:
+    ALL_SOURCES = [s for g in kr.REDUCE_GROUPS for s in kr.RUN_GROUPS[g]]      # a + b ONLY (English c_* has its own light stage 2 below)
+    pl2 = kr.build_pipeline(root, OUT, sources if SMOKE else ALL_SOURCES, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST_FILES, lid=lid,
+                            commit_interval_s=COMMIT_INTERVAL_S, commit_max_files=COMMIT_MAX_FILES, commit_max_bytes=COMMIT_MAX_BYTES)
+    code2 = kr.run_reduce(pl2, hub, require_decontam=not SMOKE)    # refuses a real reduce without blocklists; restarts stage 2 if the set changed
+    print("reduce exit code:", code2)
+"""),
+CODE("""
+# ---- OPTIONAL light English stage 2 (RUN_REDUCE_EN): exact dedup + decontam only for the c_* sources; own state (state/light_state.pkl), no MinHash.
+# Run after kaggle_group_c.ipynb finished stage 1. Independent of the Akan reduce above (any order). ----
+if RUN_REDUCE_EN:
+    pl3 = kr.build_pipeline(root, OUT, [s for g in kr.LIGHT_GROUPS for s in kr.RUN_GROUPS[g]], clock, hub, smoke=SMOKE,
+                            max_docs=MAX_DOCS, blocklist=BLOCKLIST_FILES, lid=lid, commit_interval_s=COMMIT_INTERVAL_S,
+                            commit_max_files=COMMIT_MAX_FILES, commit_max_bytes=COMMIT_MAX_BYTES)
+    print("English reduce exit code:", kr.run_reduce_english(pl3, hub, require_decontam=not SMOKE))
+else:
+    print("RUN_REDUCE_EN = False: light English stage 2 skipped")
 """),
 CODE("""
 # ---- Final: per-source stats report + native-review samples ----
@@ -149,14 +194,15 @@ for f in dropped:
 CODE("""
 # ---- OPTIONAL, run only after group b has finished (RUN_GROUP = "b", stage 1 done): native-speaker scoring kit for the silver gate ----
 # Draws a seeded, stratified sample of REVIEW_N clips that SURVIVED the silver filters (proportional by source, >= REVIEW_MIN_PER_SOURCE
-# each, spread over filter-confidence bands), fetches ONLY those rows' audio, and writes /kaggle/working/silver_review/silver_review.zip
+# each, split over the registers present then over filter-confidence bands; drawn directly from the survivors), fetches ONLY those rows' audio, and writes /kaggle/working/silver_review/silver_review.zip
 # (audio/, scoring_sheet.xlsx + .csv, INSTRUCTIONS.md) plus manifest.json. Download both from the notebook's Output tab.
 BUILD_REVIEW_KIT = False                 # set True for this cell to do anything
 REVIEW_N = 200
 REVIEW_MIN_PER_SOURCE = 40               # RFC-0002 row 23
+REVIEW_OVERLAP = 0.145                   # share of clips scored in BOTH passes (W, then Y a day later): 0.145 x 200 = 29 intra-rater clips
 REVIEW_DIR = "/kaggle/working/silver_review"
 if BUILD_REVIEW_KIT:
-    manifest = kr.build_silver_review_kit(root, OUT, REVIEW_DIR, hub=hub, n=REVIEW_N, min_per_source=REVIEW_MIN_PER_SOURCE)
+    manifest = kr.build_silver_review_kit(root, OUT, REVIEW_DIR, hub=hub, n=REVIEW_N, min_per_source=REVIEW_MIN_PER_SOURCE, overlap=REVIEW_OVERLAP)
     print("clips:", manifest["n_clips"], "| double-rated:", manifest["n_double_rated"], "| skipped:", manifest["skipped"])
     print("DOWNLOAD:", manifest["zip"], "and", REVIEW_DIR + "/manifest.json")
 else:

@@ -1,4 +1,4 @@
-"""CLI: `python -m drago_data <run|stage1|stage2|report|push|pull|silver-review|silver-score> ...`  (see DESIGN.md)."""
+"""CLI: `python -m drago_data <run|stage1|stage2|report|push|pull|push-blocklist|silver-review|silver-score> ...`  (see DESIGN.md)."""
 from __future__ import annotations
 
 import argparse
@@ -13,13 +13,15 @@ EXIT_TIME_BUDGET = 3
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="drago_data")
-    ap.add_argument("cmd", choices=["run", "stage1", "stage2", "report", "push", "pull", "bundle", "push-recipe", "push-bundle",
+    ap.add_argument("cmd", choices=["run", "stage1", "stage2", "report", "push", "pull", "bundle", "push-recipe", "push-bundle", "push-blocklist",
                                     "silver-review", "silver-score"])
     ap.add_argument("--config", default="configs/data/pipeline.yaml")
     ap.add_argument("--out", default=None, help="output dir (e.g. /kaggle/working/drago_data); bundle: dist dir")
     ap.add_argument("--repo-root", default=".")
     ap.add_argument("--hub-repo", default=None, help="private HF dataset repo id; token from env HF_TOKEN only")
-    ap.add_argument("--blocklist", default=None, help="n-gram hash blocklist from evaluation-statistician")
+    ap.add_argument("--blocklist", action="append", default=None,
+                    help="n-gram hash blocklist from evaluation-statistician; repeat for several (merged; headers must agree). "
+                         "push-blocklist: the file(s) to upload to <hub-repo>/_blocklists/")
     ap.add_argument("--max-hours", type=float, default=None, help="wall-clock budget for this invocation")
     ap.add_argument("--sources", default=None, help="comma list restricting sources")
     ap.add_argument("--max-docs", type=int, default=None, help="smoke test: cap docs per shard (HF/local)")
@@ -46,6 +48,24 @@ def main(argv: list[str] | None = None) -> int:
         from .bundle import build_bundle
         p = build_bundle(a.repo_root, a.out)
         print(f"wrote {p} ({p.stat().st_size // 1024} KiB). Upload it as a PRIVATE Kaggle Dataset (see DESIGN.md, Running on Kaggle).")
+        return 0
+    if a.cmd == "push-blocklist":
+        if not a.hub_repo or not a.blocklist:
+            print("ERROR: --hub-repo and at least one --blocklist FILE required", file=sys.stderr)
+            return 2
+        hub.kaggle_secret_to_env()
+        if not hub.have_token():
+            print("ERROR: HF_TOKEN not in environment", file=sys.stderr)
+            return 2
+        from . import recipe
+        try:
+            print("pushed", recipe.push_blocklists(a.hub_repo, a.blocklist), "to private repo", a.hub_repo)
+        except hub.PublicRepoError as e:
+            print(f"REFUSED: {e}", file=sys.stderr)
+            return 4
+        except ValueError as e:
+            print(f"REFUSED: {e}", file=sys.stderr)
+            return 2
         return 0
     if a.cmd in ("push-recipe", "push-bundle"):
         if not a.hub_repo:
@@ -139,7 +159,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.hub_repo and not a.no_push:
         on_art = lambda rels: hub.push_files(out, rels, a.hub_repo)  # noqa: E731
     pl = Pipeline(cfg, out, repo_root=a.repo_root, blocklist=a.blocklist, max_hours=a.max_hours, on_artifacts=on_art)
-    if not pl.decontam.active:
+    if pl.decontam.active:
+        print("Decontamination: ACTIVE (" + pl.decontam.describe() + ")")
+    else:
         print("WARNING: no eval blocklist supplied; output is UNDECONTAMINATED and must not be used for training claims.")
     try:
         if a.cmd in ("run", "stage1"):
