@@ -145,7 +145,7 @@ def _check_path(rel: str) -> str:
 def to_repo_path(rel: str) -> str:
     """Local out-dir relative path -> repo path. Resume metadata goes under _state/, data at its natural path."""
     rel = _check_path(rel)
-    if (rel.endswith((".done.json", ".failed.json")) or rel in ("holdout_selection.json", "state/dedup_state.pkl", "state/decontam_state.json", "state/light_state.pkl")
+    if (rel.endswith((".done.json", ".failed.json")) or rel in ("holdout_selection.json", "state/dedup_state.pkl", "state/decontam_state.json", "state/stage2_rules.json", "state/light_state.pkl")
             or rel.startswith(("native_review/", "state/bible_ngrams/"))):
         return STATE_PREFIX + rel
     return rel
@@ -262,14 +262,15 @@ class HubState:
     # resume markers: content never changes once written, so a local copy is final (everything else under _state/ is always refreshed)
     _KEEP_IF_LOCAL = (".done.json", ".failed.json")
 
-    def pull_state(self, out_dir: str | Path, refresh: bool = True) -> int:
+    def pull_state(self, out_dir: str | Path, refresh: bool = True, exclude: tuple[str, ...] = ()) -> int:
         """Download everything under _state/ (done markers, dedup state, holdout selection, native-review samples). One tree listing; markers
-        already present locally are not fetched again. Returns the number of files actually downloaded."""
+        already present locally are not fetched again. `exclude` = repo paths not to download (the other reduce's state pickle).
+        Returns the number of files actually downloaded."""
         out = Path(out_dir)
         n = 0
         for f in self.list_files(STATE_PREFIX, refresh=refresh):
             dest = out / from_repo_path(f)
-            if f.endswith(self._KEEP_IF_LOCAL) and dest.exists():
+            if f in exclude or (f.endswith(self._KEEP_IF_LOCAL) and dest.exists()):
                 continue
             self.download(f, dest)
             n += 1

@@ -20,6 +20,23 @@ boilerplate_lines:
   max_line_chars: 200
   skip_provenance_tags: [bible, jw_nwt]
 
+# Cross-mirror holdout rule for speech docs (stage 2): a training doc is barred if it holds a clip id or a whole-segment transcript
+# (normalised hash) that occurs in ANY mirror's test/validation split.
+speech_cross_mirror:
+  clip_id_scope: group                # clip ids are qualified by film/episode (work_id): kumawood names clips by index inside a film ("00013.flac"),
+                                      # so bare ids collided across films and dropped ~every unit. `global` = old behaviour (bare ids).
+  # Default for every source: EXACT = any match drops the whole doc (right for read-prompt corpora such as KasaSpeech, where a repeated
+  # prompt across splits is a real leak). Per-source `segment` policy (movie dialogue: short generic lines recur everywhere):
+  sources:
+    kumawood_stt:
+      mode: segment
+      min_words: 6                    # measured on kumawood train vs test: segment match rate 2.3% at 3 words, 1.1% at 4, 0.7% at 5, then a flat ~0.3% floor
+                                      # from 6 words (those are re-uploads / repeated scenes, i.e. real overlap). Matches of < 6 words are generic lines: kept.
+      drop_unit_if_matched_frac: 0.5  # drop the whole unit if >= this share of its words matched held-out segments
+      drop_unit_if_matched_segments: 3   # or if >= this many held-out segments of >= min_words matched (re-uploaded film signal)
+      min_unit_chars: 400             # drop the unit if less than this remains after the cut (= silver merge.min_unit_chars)
+      max_span_words: 100             # longest word span searched for a held-out segment (silver max_words is 80)
+
 # Partial-duplicate removal (stage 2, after doc-level dedup). Documents are processed in source priority order, so the
 # higher-priority copy wins: human-edited books/curriculum > ia_akan > bible_web / web > silver speech.
 paragraph:                            # CCNet-style exact paragraph/line dedup across the whole Akan pool

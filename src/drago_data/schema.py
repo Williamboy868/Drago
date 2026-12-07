@@ -30,7 +30,7 @@ class Doc:
     en_share: float = 0.0
     code_switched: bool = False
     en_word_share: float = 0.0       # word-level English share of an Akan doc (register.py); stage 2
-    register: str = ""               # akan_pure | akan_light_mix | akan_mixed | en_dominant | na; stage 2
+    register: str = ""               # akan_pure | akan_light_mix | akan_mixed | en_dominant | bilingual_reference | na; stage 2
     split: str = "train"             # train | holdout_staging
     tags: list = field(default_factory=list)
     extra: dict = field(default_factory=dict)  # free metadata (section, orthography, ...)

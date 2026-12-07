@@ -15,6 +15,8 @@ Before you run: upload `dist/drago_data_bundle.zip` as a private Kaggle Dataset 
 
 Order of sessions: `RUN_GROUP="a"` (Akan small sources + gold speech) -> `"b"` (silver speech) -> reduce cell once speech groups are done. English + maths (group c) has its OWN notebook, `kaggle_group_c.ipynb` (stage 1 only, parallel workers); do not use `RUN_GROUP="c"` here. The Akan reduce (MinHash) covers groups a + b ONLY and runs after both are done; English c_* sources are never part of it: they get their own light stage 2 (exact dedup + decontam, separate state) in the last reduce cell, `RUN_REDUCE_EN`.
 
+Final decontamination: with `RUN_REDUCE` on, the reduce cell first copies any English rows an old bundle left in the shared index/stats files to the `_light` files, then (`BUILD_HOLDOUT_BLOCKLISTS`) builds `holdout_<source>` blocklists from `holdout_staging/` and applies them together with `bece_asante` (set `BLOCKLISTS_FROM_HUB = True` so the hub's `bece_asante` is used). The verdict cell ends with `DATA CLEANING: COMPLETE` or `NOT COMPLETE (<reason>)`.
+
 Session switches: `RUN_STAGE1` / `RUN_REDUCE` / `RUN_REDUCE_EN`. A reduce-only session (full budget for the reduce): `RUN_STAGE1 = False`, `RUN_REDUCE = True`, `SMOKE = False`. When one session runs both, stage 1 stops early enough to leave `RESERVE_FOR_LATER_SHARE` of `MAX_HOURS` for the later cells, and the reduce is skipped (with a message) if stage 1 did not finish all shards.
 """),
 CODE("""
@@ -37,6 +39,8 @@ SOURCES = None                           # optional explicit list, overrides RUN
 # a changed set (names + sha256) restarts stage 2 from scratch automatically; stage 1 is not touched. Never remove one once stage 2 used it.
 BLOCKLISTS = []                          # e.g. ["/kaggle/input/drago-blocklists/blocklist_bece_asante.txt"]
 BLOCKLISTS_FROM_HUB = False              # True: also download HUB_REPO/_blocklists/*.txt (needs SMOKE = False)
+BUILD_HOLDOUT_BLOCKLISTS = True         # True: before the reduce, make a blocklist from each holdout_staging source and upload it (skipped if unchanged)
+HOLDOUT_BLOCKLIST_SOURCES = ["moe_curriculum", "waxal_aka"]   # build blocklists only for these (human-written text). "all" or None = every source with holdout files. Others are not applied, even if on the hub
 OUT = "/kaggle/working/drago_data"
 # Hub commit batching (HF allows 128 commits/hour/repo): shard artifacts are buffered and pushed together. ~12 commits/hour by default.
 COMMIT_INTERVAL_S = 300                  # commit when this long has passed since the last commit ...
@@ -152,7 +156,7 @@ CODE("""
 # committed together about every 5 min, so a time-limited reduce continues next session). Run once speech groups a and b are done
 # (holdout clips must be registered before training docs are deduplicated). Applies the blocklists to every training doc (cutting matching
 # paragraphs of long docs, dropping short ones) and filters pairs/ into pairs_clean/ (use pairs_clean/ only). English c_* is NOT here. ----
-code2 = None
+code2, pl2, HOLDOUT_BUILT, HOLDOUT_SKIPPED = None, None, [], []
 if not RUN_REDUCE:
     print("RUN_REDUCE = False: reduce skipped")
 elif stage1_all_done is False and not REDUCE_EVEN_IF_STAGE1_INCOMPLETE:
@@ -160,10 +164,29 @@ elif stage1_all_done is False and not REDUCE_EVEN_IF_STAGE1_INCOMPLETE:
           "(or run a reduce-only session: RUN_STAGE1 = False). Override: REDUCE_EVEN_IF_STAGE1_INCOMPLETE = True.")
 else:
     ALL_SOURCES = [s for g in kr.REDUCE_GROUPS for s in kr.RUN_GROUPS[g]]      # a + b ONLY (English c_* has its own light stage 2 below)
-    pl2 = kr.build_pipeline(root, OUT, sources if SMOKE else ALL_SOURCES, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST_FILES, lid=lid,
+    red_sources = sources if SMOKE else ALL_SOURCES
+    if hub is not None:
+        hub.remaining_s = lambda: clock.remaining_hours() * 3600               # hub 429 back-off must fit in the remaining budget
+        kr.salvage_english_index(hub)       # BEFORE the reduce: English rows in the shared final/_index.jsonl + reports/stats.* are copied to the _light files
+    if BUILD_HOLDOUT_BLOCKLISTS:            # holdout_<source>.txt from holdout_staging/ -> _blocklists/ (one commit, skipped when identical); counts against MAX_HOURS
+        pl_h = kr.build_pipeline(root, OUT, red_sources, clock, None, smoke=SMOKE, max_docs=MAX_DOCS, lid=lid)
+        built = kr.build_holdout_blocklists(pl_h, hub, sources=HOLDOUT_BLOCKLIST_SOURCES)
+        HOLDOUT_SKIPPED = built["skipped"]
+        HOLDOUT_BUILT = [r["name"] for r in built["rows"] if r["hashes"]]
+        BLOCKLIST_FILES = kr.resolve_blocklists(list(BLOCKLISTS) + built["paths"], hub, from_hub=BLOCKLISTS_FROM_HUB,
+                                               exclude_names=built["exclude"])    # bece_asante + every holdout_*
+    pl2 = kr.build_pipeline(root, OUT, red_sources, clock, hub, smoke=SMOKE, max_docs=MAX_DOCS, blocklist=BLOCKLIST_FILES, lid=lid,
                             commit_interval_s=COMMIT_INTERVAL_S, commit_max_files=COMMIT_MAX_FILES, commit_max_bytes=COMMIT_MAX_BYTES)
-    code2 = kr.run_reduce(pl2, hub, require_decontam=not SMOKE)    # refuses a real reduce without blocklists; restarts stage 2 if the set changed
+    code2 = kr.run_reduce(pl2, hub, require_decontam=not SMOKE)    # refuses a real reduce without blocklists; restarts stage 2 from scratch if the blocklist set OR the dedup/register rules changed (rules fingerprint)
     print("reduce exit code:", code2)
+"""),
+CODE("""
+# ---- VERDICT of the Akan reduce: blocklists applied, per-source decontamination loss (WARNING above 10% of a source's chars), stage-2 completion ----
+# Last line: DATA CLEANING: COMPLETE or DATA CLEANING: NOT COMPLETE (<reason>). English c_* is decontaminated by its own light reduce (RUN_REDUCE_EN), not judged here.
+if pl2 is None:
+    print("DATA CLEANING: NOT COMPLETE (the reduce did not run in this session)")
+else:
+    verdict = kr.decontam_verdict(pl2, hub, code2, required=("bece_asante", *HOLDOUT_BUILT), skipped=HOLDOUT_SKIPPED)
 """),
 CODE("""
 # ---- OPTIONAL light English stage 2 (RUN_REDUCE_EN): exact dedup + decontam only for the c_* sources; own state (state/light_state.pkl), no MinHash.
@@ -180,10 +203,11 @@ CODE("""
 # ---- Final: per-source stats report + native-review samples ----
 from pathlib import Path
 rep = Path(OUT) / "reports"
-print((rep / "stats.md").read_text(encoding="utf-8") if (rep / "stats.md").exists() else "no report yet")
+# two reduces, two reports (never overwrite each other): reports/stats.md = Akan (a+b), reports/stats_light.md = English c_*; shown together:
+print(kr.combined_report(OUT, None if SMOKE else hub)["md"] or "no report yet")
 for f in sorted(rep.glob("native_review_*.jsonl")):
     print("native review sample:", f, "|", f"https://huggingface.co/datasets/{HUB_REPO}/blob/main/reports/{f.name}" if not SMOKE else "(smoke: local only)")
-print("stats:", f"https://huggingface.co/datasets/{HUB_REPO}/blob/main/reports/stats.md" if not SMOKE else "(smoke: local only)")
+print("stats:", f"https://huggingface.co/datasets/{HUB_REPO}/blob/main/reports/stats.md (Akan), .../stats_light.md (English)" if not SMOKE else "(smoke: local only)")
 # Dropped samples for native-speaker review: one file per source AND reason (stage1/<src>/samples/dropped_samples/<src>/<stage>-<reason>.<shard>.jsonl)
 dropped = sorted(Path(OUT).glob("stage*/*/samples/dropped_samples/*/*.jsonl"))
 print(len(dropped), "dropped-sample files (per source and reason):")

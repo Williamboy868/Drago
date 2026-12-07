@@ -180,6 +180,17 @@
       "forward_progress": true,
       "next_agent": "human (one Kaggle session: finish silver stage 1 + Akan reduce; then RUN_REDUCE_EN)",
       "notes": "363 tests pass (orchestrator verified). Group c stage 1 done (~10.88B tokens). Silver stage-1 completeness unknown until the next run prints ALL STAGE-1 SHARDS DONE. Review kit of 200 clips delivered. Uncommitted."
+    },
+    {
+      "ts": "2026-12-07T15:10:00",
+      "stage": "STAGE_2_HYPOTHESIS",
+      "agent": "systems-infra-engineer x2 + research-director",
+      "prompt_summary": "Kumawood cross-mirror over-drop fix (film-qualified clip ids, segment mode N=6); bilingual_reference register; RFC-0002 re-derived from the measured pool (pure tag <=5%); stage-2 wipes scoped by source so the Akan and English reduces cannot delete each other's output",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (Akan reduce on Kaggle with the new bundle; English light reduce running)",
+      "notes": "386 tests pass (orchestrator verified, offline). Human instruction 2026-12-07: nothing is run from the local machine against the hub; all pipeline runs stay on Kaggle. Uncommitted."
     }
   ]
 }

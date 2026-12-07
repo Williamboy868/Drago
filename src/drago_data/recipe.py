@@ -26,7 +26,7 @@ def build_card(sources_cfg: dict[str, Any]) -> str:
         "---", "license: other", "private: true", "---", "", "# Drago P1 pretraining data (recipe + shards)", "", PRIVATE_NOTE, "",
         "## Layout", "",
         "- `recipe/` : RFC-0002, source manifests, pipeline configs (this card is generated from `configs/data/sources.yaml`)",
-        "- `final/source=*/lang=*/variety=*/tag=*/register=*/` : cleaned, deduplicated training shards (register = akan_pure | akan_light_mix | akan_mixed | en_dominant | na, from the word-level English share); `final/_index.jsonl` has sha256 + counts",
+        "- `final/source=*/lang=*/variety=*/tag=*/register=*/` : cleaned, deduplicated training shards (register = akan_pure | akan_light_mix | akan_mixed | en_dominant | bilingual_reference | na, from the word-level English share; bilingual_reference = dictionaries / bilingual editions); `final/_index.jsonl` has sha256 + counts",
         "- `pairs/` : EN-Akan parallel pairs (separate from monolingual shards)",
         "- `stage1/` : per-shard intermediate output (input of the global dedup)",
         "- `holdout_staging/` : **NOT FOR TRAINING**. Held-out evaluation material, private path only",

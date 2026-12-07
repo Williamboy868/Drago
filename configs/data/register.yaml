@@ -23,3 +23,9 @@ band_edges: [0.05, 0.10, 0.20, 0.40, 0.60]
 silver:
   drop_registers: [en_dominant]           # add akan_mixed here for a hard 0.20 cap
   tag_registers: {akan_mixed: silver_mixed}   # mixer can cap docs tagged silver_mixed
+# Dictionary / bilingual-edition docs (ia_akan items listed in bilingual_reference.tsv) get their OWN register value, whatever their
+# English share, so they are never counted as akan_mixed (stage 2 only; en_word_share is still computed and stored).
+bilingual_reference:
+  register: bilingual_reference
+  source: ia_akan
+  file: bilingual_reference.tsv

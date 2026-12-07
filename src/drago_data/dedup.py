@@ -15,7 +15,8 @@ from .schema import Doc
 from .stats import StatsCollector
 
 _NONWORD = re.compile(r"[\W_]+", re.UNICODE)
-_VERSE_NUM = re.compile(r"(?<![^\W_])\d{1,3}(?!\d)")   # 1-3 digit run at a word start: a verse/footnote number, not part of a word or a year
+_TOKEN = re.compile(r"[^\W_]+", re.UNICODE)               # the word runs normalise_for_hash keeps
+_VERSE_NUM =re.compile(r"(?<![^\W_])\d{1,3}(?!\d)")   # 1-3 digit run at a word start: a verse/footnote number, not part of a word or a year
 
 
 def normalise_for_hash(text: str) -> str:
@@ -57,6 +58,9 @@ class Deduplicator:
         # Cross-mirror speech rule: clip ids / transcript hashes seen in ANY mirror's test/val split are barred from training.
         self.holdout_clip_ids: set[str] = set()
         self.holdout_seg_hashes: set[str] = set()
+        xm = self.cfg.get("speech_cross_mirror", {})
+        self.xm_clip_scope = str(xm.get("clip_id_scope", "group"))            # group: a clip id is only comparable inside its film/episode
+        self.xm_sources: dict[str, dict[str, Any]] = {k: dict(v) for k, v in (xm.get("sources") or {}).items()}
         # Paragraph-level exact dedup (CCNet style) and chapter-unit near-dup for Bible-domain docs.
         pc = self.cfg.get("paragraph", {})
         self.para_on = bool(pc.get("enabled", True))
@@ -116,18 +120,100 @@ class Deduplicator:
                 if did == doc_id:
                     per[k] = (did, True)
 
+    # -- cross-mirror speech rule ----------------------------------------------------------------
+    def _clip_keys(self, doc: Doc) -> set[str]:
+        """Clip ids of a speech doc, qualified by the doc's group (film / episode, third part of work_id `speech:<source>:<group>`).
+        Some corpora (kumawood) name clips by their index INSIDE a film (`00013.flac`), so a bare id collides across films; a group
+        qualifier makes the id comparable only within one film. Docs without a group (`all`) keep the bare id."""
+        grp = ""
+        if self.xm_clip_scope == "group" and doc.work_id.startswith("speech:"):
+            parts = doc.work_id.split(":", 2)
+            grp = parts[2] if len(parts) == 3 and parts[2] != "all" else ""
+        return {f"{grp}\x1f{i}" if grp else str(i) for i in doc.extra.get("clip_ids", [])}
+
+    def _cross_mirror(self, doc: Doc, stats: StatsCollector | None) -> bool:
+        """True if the speech doc may continue (possibly with held-out segments cut out of its text), False if it was dropped.
+        Default (every source without a `segment` policy) = exact: ANY clip-id or whole-segment transcript match with a held-out
+        split drops the whole doc. `segment` policy (movie dialogue, where short generic lines recur): only matches of >= min_words
+        words count; they are CUT out of the unit, and the unit is dropped if mostly matched / re-uploaded / too small after the cut."""
+        clip_hit = self._clip_keys(doc) & self.holdout_clip_ids
+        seg_hit = set(doc.extra["seg_hashes"]) & self.holdout_seg_hashes
+        if not clip_hit and not seg_hit:
+            return True
+        pol = self.xm_sources.get(doc.source)
+        if clip_hit or pol is None or pol.get("mode", "exact") != "segment":
+            if stats:
+                stats.drop(doc, "dedup", "speech_cross_mirror_holdout", str(sorted(clip_hit or seg_hit)[:3]))
+            return False
+        return self._cut_holdout_segments(doc, seg_hit, pol, stats)
+
+    def _cut_holdout_segments(self, doc: Doc, seg_hit: set[str], pol: dict[str, Any], stats: StatsCollector | None) -> bool:
+        n_min = int(pol.get("min_words", 6))
+        max_span = int(pol.get("max_span_words", 100))
+        frac_drop = float(pol.get("drop_unit_if_matched_frac", 0.5))
+        segs_drop = int(pol.get("drop_unit_if_matched_segments", 3))
+        min_chars = int(pol.get("min_unit_chars", 400))
+        text = unicodedata.normalize("NFC", doc.text)
+        toks = [(m.start(), m.end(), m.group().lower().encode("utf-8")) for m in _TOKEN.finditer(text)]
+        n = len(toks)
+        found: dict[str, list[tuple[int, int]]] = defaultdict(list)       # hit hash -> [(first token, n tokens)]
+        for i in range(n):                                                # every word span up to max_span; the segment boundaries are not stored
+            h = hashlib.blake2b(digest_size=12)
+            for L in range(1, min(max_span, n - i) + 1):
+                h.update(toks[i + L - 1][2] if L == 1 else b" " + toks[i + L - 1][2])
+                d = h.hexdigest()
+                if d in seg_hit:
+                    found[d].append((i, L))
+        lost = seg_hit - set(found)
+        if lost:                                                          # a hit we cannot locate in the text (text altered after stage 1): fail closed
+            if stats:
+                stats.drop(doc, "dedup", "speech_cross_mirror_holdout", f"unlocated:{sorted(lost)[:3]}")
+            return False
+        spans = sorted((i, L) for v in found.values() for (i, L) in v if L >= n_min)
+        short = sum(1 for v in found.values() for (_i, L) in v if L < n_min)
+        if not spans:                                                     # only short generic lines matched: not a leak, keep the unit
+            if short:
+                doc.add_tag("xmirror_short_match")
+                doc.extra["xmirror_short_matches"] = short
+            return True
+        cut_words = sum(L for _i, L in spans)
+        if cut_words / max(1, n) >= frac_drop or len(spans) >= segs_drop:
+            if stats:
+                stats.drop(doc, "dedup", "speech_cross_mirror_holdout", f"mostly_matched:{len(spans)} segs {cut_words}/{n} words")
+            return False
+        keep, pos = [], 0
+        for i, L in spans:                                                # cut = from the span's first word up to the next word after it
+            a = toks[i][0]
+            b = toks[i + L][0] if i + L < n else len(text)
+            if a >= pos:
+                keep.append(text[pos:a])
+                pos = max(pos, b)
+            elif b > pos:
+                pos = b
+        keep.append(text[pos:])
+        new = re.sub(r"[ \t]{2,}", " ", "".join(keep)).strip()
+        if len(new) < min_chars:
+            if stats:
+                stats.drop(doc, "dedup", "speech_cross_mirror_holdout", f"too_small_after_cut:{len(new)}")
+            return False
+        if stats:
+            stats.remove(doc.source, "speech_cross_mirror_cut", len(text) - len(new))
+        gone = {h for h, v in found.items() if any(L >= n_min for _i, L in v)}
+        doc.extra["seg_hashes"] = [h for h in doc.extra["seg_hashes"] if h not in gone]
+        doc.extra["xmirror_cut_segments"], doc.extra["xmirror_cut_words"] = len(spans), cut_words
+        doc.add_tag("xmirror_cut")
+        doc.text = new
+        return True
+
     # -- main API ------------------------------------------------------------------------------
     def process(self, doc: Doc, stats: StatsCollector | None = None, holdout: bool = False) -> bool:
         """Return True if kept. Registers the doc in the indices when kept (or when it is a holdout doc)."""
         g = self._group(doc)
         if holdout:
-            self.holdout_clip_ids.update(doc.extra.get("clip_ids", []))
+            self.holdout_clip_ids.update(self._clip_keys(doc))
             self.holdout_seg_hashes.update(doc.extra.get("seg_hashes", []))
         elif doc.extra.get("seg_hashes") is not None:
-            hit = (set(doc.extra.get("clip_ids", [])) & self.holdout_clip_ids) or (set(doc.extra["seg_hashes"]) & self.holdout_seg_hashes)
-            if hit:
-                if stats:
-                    stats.drop(doc, "dedup", "speech_cross_mirror_holdout", str(sorted(hit)[:3]))
+            if not self._cross_mirror(doc, stats):
                 return False
         ids = self._ids()
         if doc.doc_id in ids:

@@ -161,6 +161,13 @@ No architecture commitments before Stage 2 produces an approved RFC.
   - Silver 29.39M (pending native gate): ghana_podcasts 24.30M (pure 9.16 / light 11.10 / mixed 4.04), twi_health_google 5.08M (0.65 / 3.27 / 1.16), kumawood_stt 0.011M.
   - TOTAL 42.70M. By register: akan_pure ~15.0M, akan_light_mix ~18.6M, akan_mixed ~8.8M (20.6%; includes ia_akan 1.87M of bilingual reference), en_dominant ~0.23M (gold only).
   - OPEN: (a) kumawood_stt lost 3,710 docs to speech_cross_mirror_holdout after having 1.09M near-pure words at stage 1; suspected false positives on short generic dialogue lines; investigate. (b) Light mix (5-20% English; 9.1M podcast tokens in the 10-20% band) currently takes the pure <|twi|> tag: director to reconsider the tag boundary. (c) Light English stage 2 (RUN_REDUCE_EN) still to run.
+- (2026-12-07) Kumawood over-drop ROOT CAUSE: the cross-mirror rule also matched bare clip ids. Kumawood ids are per-film indices (00013.flac), so they collided across films and every unit was dropped (old rule kept 0/328 sample units).
+  - Fix: clip ids are qualified by film. Kumawood text matching is at segment level with N=6 words (measured collision floor ~0.3% at >=6 words); matching segments are cut out, and a unit is dropped only on heavy overlap. Other sources are unchanged.
+  - Expected recovery ~2.7M tokens. Needs a reduce re-run only.
+  - New register `bilingual_reference` (8 ia_akan items; RFC-0002 calls the class `bilingual_ref`: align the name).
+  - RFC-0002 updated: Akan share ~1.1% without silver, ~5.8% with; <|twi|> only on akan_pure (<=5%); light mix untagged.
+- (2026-12-07, human) Pipeline runs stay on Kaggle. The orchestrator and agents do NOT run the pipeline from the local machine against the HF hub or use the HF token locally; offline unit tests only.
+- (2026-12-07) Stage-2 wipes are now source-scoped (Stage2Scope): the Akan reduce touches only groups a+b, the English light reduce only c_en; separate reports (stats.* / stats_light.*) and indexes. The English reduce started earlier runs an OLD bundle that still writes the shared reports/stats.* and final/_index.jsonl: refresh the Akan report after it finishes.
 ## Derived Facts
 - RAG is the intended source of factual knowledge, so CAP-KNOW (abstain/retrieve) is a first-class target.
 - Twi fluency cannot be validated by automatic metrics alone, so native-speaker evaluation is required.
@@ -201,3 +208,20 @@ No architecture commitments before Stage 2 produces an approved RFC.
 
 ## Stall / Replan History
 - (none)
+
+## 2026-12-07 English light reduce finished (old bundle, Kaggle, ~5.3 h)
+- Decontamination ACTIVE (bece_asante sha256:7df3a1d6a32e). Est tokens final:
+  c_fineweb_edu_s3 7,973,244,770; c_fineweb_edu_s2 2,076,417,211; c_finemath_4plus 526,579,168;
+  c_cosmo_auto_math_text 56,725,578; c_cosmo_openstax 55,703,722; c_cosmo_khanacademy 18,193,788. Total ~10.707B.
+- Run used the OLD bundle: wrote the shared reports/stats.* and final/_index.jsonl, not stats_light / _index_light.jsonl.
+  Akan rows in that report are the pre-fix values (kumawood_stt 22 docs / 11,464 tokens; no bilingual_reference).
+- Open: after the new-bundle Akan reduce, the English index/report must be regenerated or salvaged (English shards themselves are protected by Stage2Scope).
+- Next: human runs the Akan reduce on Kaggle with the 529,737-byte bundle.
+
+## 2026-12-07 Final-decontamination step added to the main notebook (infra, offline only)
+- New: src/drago_data/holdout_blocklists.py; notebook settings BUILD_HOLDOUT_BLOCKLISTS=True, HOLDOUT_BLOCKLIST_SOURCES=["moe_curriculum","waxal_aka"].
+  Reduce cell order: salvage English index -> build holdout_<source>.txt on hub _blocklists/ -> resolve -> Akan reduce -> verdict (DATA CLEANING: COMPLETE / NOT COMPLETE).
+- Silver sources + kasaspeech holdouts deliberately NOT blocklisted (single-paragraph merged units: one 13-gram hit drops the unit; wipe risk unmeasured).
+- 403 tests pass offline; bundle dist/drago_data_bundle.zip 540,398 bytes. Not run against the live hub. Uncommitted.
+- Still without blocklists: eval-only sets never collected (tweets, AfriSenti, FLORES, MAFAND, AfriSwitch, AfriMMLU-Twi, Afri-MCQA) and all English/maths benchmarks. Plan: filter at tokenise/shard time, not another reduce.
+- Next: human uploads the bundle and runs the Akan reduce on Kaggle.

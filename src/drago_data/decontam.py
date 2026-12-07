@@ -262,6 +262,8 @@ class Decontaminator:
                 for nm, ch in by_name.items():
                     stats.remove(doc.source, f"decontam_cut_{nm}", ch)
                     stats.drop_n(doc.source, "decontam_cut", nm, 1)
+                for nm, k_paras in Counter(hit_paras.values()).items():       # paragraphs cut, for the end-of-run verdict
+                    stats.drop_n(doc.source, "decontam_paras", nm, k_paras)
                 doc.text = new
                 doc.add_tag("decontam_cut")
                 doc.extra["decontam_cut_paragraphs"] = len(hit_paras)

@@ -6,6 +6,7 @@ treated as disposable. Shard artifacts (parquet + done marker) are buffered and 
 """
 from __future__ import annotations
 
+import json
 import os
 import socket
 import time
@@ -219,15 +220,17 @@ def run_redo(hub: HubState | None, requested: list[str], tag: str, confirm: bool
         raise redo_mod.RedoError("REDO_SOURCES needs a real run (SMOKE=False): there is no hub in a smoke run")
     cfg = load_pipeline_config(Path(repo_root) / "configs" / "data" / "pipeline.yaml")
     types = {k: v.get("type") for k, v in cfg["sources_config"]["sources"].items()}
-    return redo_mod.run_redo(hub, requested, tag, confirm, types, out_dir=out_dir, log=log)
+    scope_of = lambda s: "light" if s in {x for g in LIGHT_GROUPS for x in RUN_GROUPS[g]} else "akan"      # noqa: E731 - which reduce a redone source belongs to
+    return redo_mod.run_redo(hub, requested, tag, confirm, types, out_dir=out_dir, log=log, scope_of=scope_of)
 
 
 def resolve_blocklists(paths: list[str] | None, hub: HubState | None = None, from_hub: bool = False,
-                       dest: str | Path = "/kaggle/working/blocklists", log=print) -> list[str]:
+                       dest: str | Path = "/kaggle/working/blocklists", log=print, exclude_names: list[str] | None = None) -> list[str]:
     """Notebook BLOCKLISTS cell. `paths` = files or directories (e.g. a private Kaggle dataset input; *.txt inside a directory);
     `from_hub` also downloads every `_blocklists/*.txt` of the private hub repo (see `push-blocklist`). Every file is header-validated.
+    `exclude_names`: hub files with these blocklist names are not downloaded or applied (printed; never deleted from the hub).
     Two different files with the same blocklist name must be byte-identical (else ValueError); returns local paths, name order."""
-    from .decontam import load_blocklist
+    from .decontam import blocklist_name, load_blocklist
     found: list[Path] = []
     for p in paths or []:
         pp = Path(p)
@@ -241,7 +244,9 @@ def resolve_blocklists(paths: list[str] | None, hub: HubState | None = None, fro
         if hub is None:
             raise RuntimeError("BLOCKLISTS_FROM_HUB needs a real run (SMOKE=False): there is no hub in a smoke run")
         for f in hub.list_files(BLOCKLIST_PREFIX):
-            if f.endswith(".txt"):
+            if f.endswith(".txt") and blocklist_name(f) in set(exclude_names or []):
+                log(f"[decontam] hub blocklist {blocklist_name(f)} ignored (excluded by this run's selection; left on the hub)")
+            elif f.endswith(".txt"):
                 found.append(hub.download(f, Path(dest) / Path(f).name))
     by_name: dict[str, Any] = {}
     for p in found:
@@ -255,6 +260,31 @@ def resolve_blocklists(paths: list[str] | None, hub: HubState | None = None, fro
     if not by_name:
         log("[decontam] WARNING: no blocklists supplied; output will be UNDECONTAMINATED")
     return [by_name[k].path for k in sorted(by_name)]
+
+
+def build_holdout_blocklists(pipe: Pipeline, hub: HubState | None, sources: list[str] | str | None = None, dest: str | Path | None = None,
+                             upload: bool = True, log=print) -> dict[str, Any]:
+    """Notebook BUILD_HOLDOUT_BLOCKLISTS step: `holdout_<source>.txt` from the parquet under holdout_staging/ (see holdout_blocklists.py).
+    Run BEFORE resolve_blocklists / build_pipeline of the reduce; returns {"paths": [...], "rows": [...], "uploaded": [...], "commits": n}.
+    Idempotent: an identical hub copy is not re-uploaded (a changed blocklist set restarts stage 2). Refused in a stage-1-only process."""
+    refuse_if_stage1_only("holdout blocklist build")
+    from .holdout_blocklists import build_holdout_blocklists as _build
+    return _build(pipe, hub, sources=sources, dest=dest, upload=upload, log=log)
+
+
+def salvage_english_index(hub: HubState | None, log=print) -> dict[str, Any]:
+    """Run BEFORE the Akan reduce: keep the English rows an old bundle wrote into the shared final/_index.jsonl + reports/stats.* (see holdout_blocklists.py)."""
+    from .holdout_blocklists import salvage_light_index
+    return salvage_light_index(hub, {s for g in LIGHT_GROUPS for s in RUN_GROUPS[g]}, log=log)
+
+
+def decontam_verdict(pl: Pipeline, hub: HubState | None, exit_code: int | None, required: tuple[str, ...] = ("bece_asante",),
+                     warn_share: float = 0.10, log=print, skipped: tuple[str, ...] | list[str] = ()) -> dict[str, Any]:
+    """End-of-run block after the Akan reduce: blocklists applied, per-source decontam loss, stage-2 completion, `DATA CLEANING: COMPLETE | NOT COMPLETE (...)`."""
+    from .holdout_blocklists import verdict_from
+    stems = {s: [Path(rel).stem for n, rel in pl._stage_files("stage1", hub) if n == s] for s in pl.priority}
+    return verdict_from(pl.out, list(pl.priority), stems, pl._own_recorded_decontam(), pl.decontam.state_record(), exit_code,
+                        required=required, warn_share=warn_share, log=log, skipped=skipped)
 
 
 def run_stage1(pl: Pipeline, hub: HubState | None) -> int:
@@ -288,12 +318,14 @@ def run_reduce(pl: Pipeline, hub: HubState | None, state_push_every: int = 5, re
     marker = None
     if require_decontam and not pl.decontam.active:
         raise RuntimeError("REDUCE refused: no blocklists supplied (BLOCKLISTS / BLOCKLISTS_FROM_HUB), so the output would be UNDECONTAMINATED.")
+    scope = redo_mod.akan_scope(pl.priority)       # the Akan reduce may only delete final/stage2/pairs_clean of ITS sources + its own state files
     if hub is not None:
-        redo_mod.invalidate_for_blocklists(hub, pl.decontam.state_record(), log=pl.log)    # journal only; prepare_reduce does the wipe
-        marker = redo_mod.prepare_reduce(hub, pl.out, log=pl.log)      # BEFORE pull_state: a redo invalidated stage 2 -> wipe it, restart from scratch
+        redo_mod.invalidate_for_blocklists(hub, pl.decontam.state_record(), log=pl.log, scope=scope)    # journal only; prepare_reduce does the wipe
+        redo_mod.invalidate_for_rules(hub, pl.rules_record(), log=pl.log, scope=scope)                   # same for changed dedup/register rules
+        marker = redo_mod.prepare_reduce(hub, pl.out, log=pl.log, scope=scope)      # BEFORE pull_state: a redo invalidated stage 2 -> wipe it, restart from scratch
     try:
         if hub is not None:
-            hub.pull_state(pl.out)
+            hub.pull_state(pl.out, exclude=scope.foreign_state_files)           # not the English reduce's state pickle
         try:
             pl.run_stage2(hub=hub, state_push_every=state_push_every)
         except TimeBudgetReached as e:
@@ -306,20 +338,25 @@ def run_reduce(pl: Pipeline, hub: HubState | None, state_push_every: int = 5, re
     finally:
         flushed = _final_flush(pl)
     if marker is not None and not (code or flushed):      # only a reduce that ran to completion resolves the invalidation
-        redo_mod.finish_reduce(hub, marker, log=pl.log)
+        redo_mod.finish_reduce(hub, marker, log=pl.log, scope=scope)
     return code or flushed
 
 
 def run_reduce_english(pl: Pipeline, hub: HubState | None, state_push_every: int = 5, require_decontam: bool = False) -> int:
     """Light English stage 2 (exact dedup + decontam only) for the `light_path` sources of `pl` (build the pipeline with LIGHT_GROUPS only).
-    Independent of the Akan reduce: own state file, no MinHash, no holdout index; resumable from _state/ like run_reduce."""
+    Independent of the Akan reduce: own state file, own invalidation journal, own report files, no MinHash, no holdout index; resumable from
+    _state/ like run_reduce. It only ever deletes (after a REDO of a light source) LIGHT_GROUPS stage-2 paths and `state/light_state.pkl`."""
     refuse_if_stage1_only("English reduce / stage 2")
     code = EXIT_OK
+    marker = None
     if require_decontam and not pl.decontam.active:
         raise RuntimeError("English REDUCE refused: no blocklists supplied (BLOCKLISTS / BLOCKLISTS_FROM_HUB), so the output would be UNDECONTAMINATED.")
+    scope = redo_mod.light_scope(pl.priority)
+    if hub is not None:
+        marker = redo_mod.prepare_reduce(hub, pl.out, log=pl.log, scope=scope)      # only a redo of a light source invalidates this reduce
     try:
         if hub is not None:
-            hub.pull_state(pl.out)
+            hub.pull_state(pl.out, exclude=scope.foreign_state_files)           # not the Akan reduce's dedup/decontam/rules state
         try:
             pl.run_stage2_light(hub=hub, state_push_every=state_push_every)
         except TimeBudgetReached as e:
@@ -331,7 +368,28 @@ def run_reduce_english(pl: Pipeline, hub: HubState | None, state_push_every: int
         code = EXIT_TIME_BUDGET
     finally:
         flushed = _final_flush(pl)
+    if marker is not None and not (code or flushed):
+        redo_mod.finish_reduce(hub, marker, log=pl.log, scope=scope)
     return code or flushed
+
+
+def combined_report(out_dir: str | Path, hub: HubState | None = None) -> dict[str, Any]:
+    """Merged view of the two per-reduce reports (reports/stats.json = Akan, reports/stats_light.json = English): per_source rows of both,
+    and the two markdown tables one after the other. A report that is not local is downloaded from the hub (if given)."""
+    out, merged, md = Path(out_dir), {"per_source": {}, "reports": []}, []
+    for sfx in ("", "_light"):
+        for ext in ("json", "md"):
+            rel = f"reports/stats{sfx}.{ext}"
+            if not (out / rel).exists() and hub is not None and hub.exists(rel):
+                hub.download(rel, out / rel)
+        if (out / f"reports/stats{sfx}.json").exists():
+            r = json.loads((out / f"reports/stats{sfx}.json").read_text(encoding="utf-8"))
+            merged["per_source"].update(r.get("per_source", {}))
+            merged["reports"].append(f"stats{sfx}.json")
+        if (out / f"reports/stats{sfx}.md").exists():
+            md.append((out / f"reports/stats{sfx}.md").read_text(encoding="utf-8"))
+    merged["md"] = chr(10).join(md)
+    return merged
 
 
 def build_silver_review_kit(repo_root: str | Path, out_dir: str | Path, review_dir: str | Path, hub: HubState | None = None,

@@ -6,6 +6,7 @@ may not finish (exit code handled by the CLI).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -377,7 +378,7 @@ class Pipeline:
         dd: Deduplicator
         done: set[str] = set()
         loaded = None
-        changed = self._decontam_changed()
+        changed = self._decontam_changed() or self._rules_changed()
         if changed:
             self.log(f"[stage2] {changed}; restarting stage 2 from scratch (stage 1 is untouched)")
             self._wipe_local_stage2()
@@ -398,6 +399,7 @@ class Pipeline:
             dd, done = Deduplicator(self.cfg["dedup_config"]), set()
             state_path.unlink(missing_ok=True)
         self._record_decontam_state()
+        self._record_rules_state()
         if self.decontam.active:
             self.log(f"[decontam] stage 2 ACTIVE: {self.decontam.describe()}; reduce_action={self.decontam.reduce_action}")
         else:
@@ -570,9 +572,25 @@ class Pipeline:
         p = self.out / self.DECONTAM_STATE
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"blocklists": []}   # absent == stage 2 ran without blocklists
 
+    def _own_stage2_markers(self) -> bool:
+        """True if local stage-2 done markers exist for THIS pipeline's sources (other reduce's markers pulled from the hub do not count)."""
+        return any(any((self.out / "stage2" / s).glob("*.done.json")) for s in self.priority)
+
+    def _own_recorded_decontam(self) -> dict[str, Any]:
+        """The decontam record THIS reduce's stage 2 was built with: the Akan reduce's decontam_state.json, or the English light reduce's record
+        stored inside its own state pickle."""
+        if self.report_suffix:
+            p = self.out / self.LIGHT_STATE
+            try:
+                with open(p, "rb") as f:
+                    return pickle.load(f)[2]
+            except Exception:  # noqa: BLE001 - no/unreadable light state: nothing recorded yet
+                return self.decontam.state_record()
+        return self._recorded_decontam()
+
     def _decontam_changed(self) -> str | None:
         """Reason string if the blocklist set / policy differs from what the existing stage-2 state was built with, else None."""
-        if not (self.out / "state" / "dedup_state.pkl").exists() and not any((self.out / "stage2").glob("*/*.done.json")):
+        if not (self.out / "state" / "dedup_state.pkl").exists() and not self._own_stage2_markers():
             return None
         rec, cur = self._recorded_decontam(), self.decontam.state_record()
         if rec == cur:
@@ -586,11 +604,42 @@ class Pipeline:
         return f"blocklist set or decontam policy changed (recorded {old or 'none'} -> now {new or 'none'})"
 
     def _wipe_local_stage2(self) -> None:
+        """Local copies of THIS pipeline's sources' stage-2 outputs and its own state only (the other reduce's files are never touched)."""
         import shutil
-        for d in ("final", "stage2", "pairs_clean"):
-            shutil.rmtree(self.out / d, ignore_errors=True)
+        for s in self.priority:
+            for d in (f"final/source={s}", f"stage2/{s}", f"stage2/_pairs/{s}", f"pairs_clean/{s}"):
+                shutil.rmtree(self.out / d, ignore_errors=True)
         (self.out / "state" / "dedup_state.pkl").unlink(missing_ok=True)
         (self.out / self.DECONTAM_STATE).unlink(missing_ok=True)
+        (self.out / self.RULES_STATE).unlink(missing_ok=True)
+
+    # ---- stage 2: rule fingerprint (dedup + register config and code version)
+    RULES_STATE = "state/stage2_rules.json"
+    STAGE2_RULES_VERSION = 2          # bump when a stage-2 code change alters outputs (v2: group-qualified clip ids, segment-level cross-mirror cut, bilingual_reference)
+
+    def rules_record(self) -> dict[str, Any]:
+        blob = json.dumps({"v": self.STAGE2_RULES_VERSION, "dedup": self.cfg["dedup_config"], "register": self.register.cfg,
+                           "bilingual": sorted(self.register.bilingual_works)}, sort_keys=True, default=str)
+        return {"version": self.STAGE2_RULES_VERSION, "sha256": hashlib.sha256(blob.encode("utf-8")).hexdigest()}
+
+    def _rules_changed(self) -> str | None:
+        """Reason string if the existing stage-2 state/outputs were built with other dedup/register rules (or before the fingerprint existed)."""
+        if not (self.out / "state" / "dedup_state.pkl").exists() and not self._own_stage2_markers():
+            return None
+        p = self.out / self.RULES_STATE
+        rec = json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+        cur = self.rules_record()
+        if rec == cur:
+            return None
+        return f"stage-2 rules (dedup/register config or code version) changed (recorded {(rec or {}).get('sha256', 'none')[:12]} -> now {cur['sha256'][:12]})"
+
+    def _record_rules_state(self) -> None:
+        p = self.out / self.RULES_STATE
+        cur = self.rules_record()
+        if p.exists() and json.loads(p.read_text(encoding="utf-8")) == cur:
+            return
+        _atomic_json(p, cur)
+        self.on_artifacts([self.RULES_STATE])
 
     def _record_decontam_state(self) -> None:
         p = self.out / self.DECONTAM_STATE
@@ -638,12 +687,13 @@ class Pipeline:
     def _stage2_state_problem(self, done: set[str], hub=None) -> str | None:
         """None if every shard in `done` has its marker and all its final/ parquet (locally or on the hub); else a description.
         Guards against a state pickle that is newer than the artifacts it claims to cover."""
-        remote = set(hub.list_files("final/")) if hub is not None else set()
+        remote = set(hub.list_files("final/", refresh=True)) if hub is not None else set()          # fresh listing: another machine may have deleted outputs
+        remote_markers = set(hub.list_files("_state/stage2/")) if hub is not None else set()
         for key in sorted(k for k in done if not k.startswith("__holdout__/")):
             name, fname = key.split("/", 1)
             marker = self.out / "stage2" / name / f"{Path(fname).stem}.done.json"
-            if not marker.exists():
-                return f"no stage-2 marker for {key}"
+            if not marker.exists() or (hub is not None and f"_state/stage2/{name}/{Path(fname).stem}.done.json" not in remote_markers):
+                return f"no stage-2 marker for {key}"       # a stale local copy of a marker deleted on the hub is not trusted
             for rel in json.loads(marker.read_text(encoding="utf-8")).get("files", []):
                 if not (self.out / rel).exists() and rel not in remote:
                     return f"{key}: output {rel} missing"
@@ -658,11 +708,24 @@ class Pipeline:
         os.replace(tmp, path)
 
     # ---------------------------------------------------------------- report
+    @property
+    def report_suffix(self) -> str:
+        """The Akan reduce writes reports/stats.{json,md} + final/_index.jsonl; the English light reduce (a pipeline built ONLY from light_path
+        sources) writes reports/stats_light.{json,md} + final/_index_light.jsonl. Separate files: two reduces on two machines never overwrite
+        each other's report (see kaggle_runner.combined_report for the merged view)."""
+        return "_light" if self.priority and all(s in self.light_path for s in self.priority) else ""
+
+    def _own_markers(self, pattern: str, base: str = "stage2"):
+        """Local done markers of THIS pipeline's sources only (the other reduce's markers pulled from the hub are not mixed into this report)."""
+        own = set(self.priority)
+        return [p for p in (self.out / base).glob(pattern) if p.parent.name in own]
+
     def write_report(self, hub=None) -> dict[str, Any]:
         agg1, agg2 = StatsCollector(), StatsCollector()
-        for p in (self.out / "stage1").glob("*/*.done.json"):
+        sfx = self.report_suffix
+        for p in self._own_markers("*/*.done.json", "stage1"):
             agg1.merge(StatsCollector.from_dict(json.loads(p.read_text(encoding="utf-8"))["stats"]))
-        for p in list((self.out / "stage2").glob("*/*.done.json")) + list((self.out / "stage2" / "_pairs").glob("*/*.done.json")):
+        for p in self._own_markers("*/*.done.json") + self._own_markers("_pairs/*/*.done.json"):
             agg2.merge(StatsCollector.from_dict(json.loads(p.read_text(encoding="utf-8"))["stats"]))
         r1, r2 = agg1.to_dict(), agg2.to_dict()
         per_source = {}
@@ -689,15 +752,15 @@ class Pipeline:
                                   "removed_by_matched_source": {kk: n for kk, n in rem.items() if ":" in kk},
                                   "share_duplicating_ia_akan": round(sum(n for kk, n in rem.items() if kk.endswith("_from:ia_akan")) / base_chars, 4)}
         failed = []
-        for fp in sorted((self.out / "stage1").glob("*/*.failed.json")):
+        for fp in sorted(self._own_markers("*/*.failed.json", "stage1")):
             if not fp.with_name(fp.name.replace(".failed.json", ".done.json")).exists():
                 failed.append(json.loads(fp.read_text(encoding="utf-8")))
-        for m in (self.out / "stage1").glob("*/*.done.json"):
+        for m in self._own_markers("*/*.done.json", "stage1"):
             meta = json.loads(m.read_text(encoding="utf-8"))
             if meta.get("failed"):
                 failed.append({"source": meta["source"], "shard": meta["shard"], "failed": "PARTIAL: " + meta["failed"]})
-        has_stage2 = any((self.out / "stage2").glob("*/*.done.json"))
-        rec = self._recorded_decontam() if has_stage2 else self.decontam.state_record()      # stage-2 output: what it was actually built with
+        has_stage2 = self._own_stage2_markers()
+        rec = self._own_recorded_decontam() if has_stage2 else self.decontam.state_record()      # stage-2 output: what it was actually built with
         bls = rec.get("blocklists", [])
         deco = (f"ACTIVE ({', '.join(b['name'] + ' sha256:' + b['sha256'][:12] for b in bls)})" if bls
                 else "UNDECONTAMINATED (no blocklist supplied)")
@@ -711,7 +774,7 @@ class Pipeline:
                   "holdout_staging_by_axis": {k: v for k, v in r1["by_split_lang_variety_tag"].items() if k.startswith("holdout")}}
         from .speech_silver import merge_samples
         n_rev = int(self.cfg.get("speech_silver_config", {}).get("native_review", {}).get("pool_per_register", 300))
-        for sdir in sorted((self.out / "native_review").glob("*")) if (self.out / "native_review").exists() else []:
+        for sdir in sorted(d for d in (self.out / "native_review").glob("*") if d.name in set(self.priority)) if (self.out / "native_review").exists() else []:
             recs = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(sdir.glob("*.json"))]
             sample = merge_samples(recs, n_rev)
             (self.out / "reports").mkdir(parents=True, exist_ok=True)
@@ -719,12 +782,13 @@ class Pipeline:
                 for r in sample:
                     fh.write(json.dumps(r, ensure_ascii=False) + chr(10))
         report["register"] = reg = self._register_report(agg2, agg1)
-        _atomic_json(self.out / "reports" / "stats.json", report)
+        _atomic_json(self.out / "reports" / f"stats{sfx}.json", report)
         lines = ["# Drago P1 data pipeline: per-source stats", "", f"Decontamination: {report['decontamination']}", "",
                  "| source | docs in | docs final | chars final | est tokens final | decontam (drop / cut / pairs) | top drop reasons |",
                  "|---|---|---|---|---|---|---|"]
         for s, v in sorted(per_source.items()):
-            top = ", ".join(f"{k}={n}" for k, n in sorted(v["drops"].items(), key=lambda kv: -kv[1])[:5])
+            top = ", ".join(f"{k}={n}" for k, n in sorted((kv for kv in v["drops"].items() if not kv[0].startswith("decontam_paras:")),
+                                                         key=lambda kv: -kv[1])[:5])
             lines.append(f"| {s} | {v['input'].get('docs', 0)} | {v['final'].get('docs', 0)} | {v['final'].get('chars', 0)} | "
                          f"{v['final'].get('est_tokens', 0)} | {self._decontam_cell(v['decontam'])} | {top} |")
         if bible_web:
@@ -738,10 +802,11 @@ class Pipeline:
                              f"{d['share_duplicating_ia_akan']:.1%} |")
         lines += self._register_md(reg)
         (self.out / "reports").mkdir(parents=True, exist_ok=True)
-        (self.out / "reports" / "stats.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (self.out / "reports" / f"stats{sfx}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
         self._write_index(hub)
-        self.on_artifacts(["reports/stats.json", "reports/stats.md", "final/_index.jsonl"]
-                          + [str(f.relative_to(self.out)).replace(chr(92), "/") for f in (self.out / "reports").glob("native_review_*.jsonl")])
+        self.on_artifacts([f"reports/stats{sfx}.json", f"reports/stats{sfx}.md", f"final/_index{sfx}.jsonl"]
+                          + [str(f.relative_to(self.out)).replace(chr(92), "/") for f in (self.out / "reports").glob("native_review_*.jsonl")
+                             if f.stem[len("native_review_"):] in set(self.priority)])
         return report
 
     def _register_report(self, agg2: StatsCollector, agg1: StatsCollector) -> dict[str, Any]:
@@ -792,7 +857,7 @@ class Pipeline:
         """Addressable data manifest from the stage-2 markers: one line per final shard with n_docs, sha256 (local file or
         the hub's LFS hash), and source/tag/lang/variety. Works when final shards were already pushed and deleted locally."""
         rows, shas = [], (hub.sha_map("final/") if hub is not None else {})
-        for m in sorted((self.out / "stage2").glob("*/*.done.json")):
+        for m in sorted(self._own_markers("*/*.done.json")):
             meta = json.loads(m.read_text(encoding="utf-8"))
             for rel in meta["files"]:
                 parts = dict(x.split("=", 1) for x in rel.split("/")[1:-1] if "=" in x)
@@ -802,6 +867,6 @@ class Pipeline:
         if not rows:
             return
         (self.out / "final").mkdir(parents=True, exist_ok=True)
-        with open(self.out / "final" / "_index.jsonl", "w", encoding="utf-8") as f:
+        with open(self.out / "final" / f"_index{self.report_suffix}.jsonl", "w", encoding="utf-8") as f:
             for r in sorted(rows, key=lambda r: r["path"]):
                 f.write(json.dumps(r) + chr(10))

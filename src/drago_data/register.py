@@ -61,6 +61,12 @@ def _read_homograph_file(path: Path) -> set[str]:
     return {l.split("\t")[0].strip().lower() for l in path.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
 
 
+def load_bilingual_ids(base: Path, rel: str) -> list[str]:
+    """Identifiers (first column) of the bilingual-reference list; '#' lines and the header row are skipped."""
+    rows = [l.split("\t") for l in (base / rel).read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
+    return [r[0].strip() for r in rows[1:] if r and r[0].strip()]
+
+
 def load_lexicon(cfg: dict[str, Any], base: Path | None = None) -> tuple[set[str], set[str]]:
     """(English lexicon minus homographs, homograph set). Lexicon = frequency lexicon words with count >= `en_freq_min_count` (config,
     default 30) + the compact hand list(s); homographs = hand-built seed list + auto-derived list (tools/build_homographs.py)."""
@@ -116,6 +122,10 @@ class RegisterClassifier:
         sil = self.cfg.get("silver", {})
         self.drop_registers = set(sil.get("drop_registers", ["en_dominant"]))
         self.tag_registers: dict[str, str] = dict(sil.get("tag_registers", {"akan_mixed": "silver_mixed"}))
+        br = self.cfg.get("bilingual_reference") or {}
+        self.bilingual_register: str | None = br.get("register") if br.get("file") else None
+        self.bilingual_source: str = br.get("source", "ia_akan")
+        self.bilingual_works: set[str] = ({f"ia:{i}" for i in load_bilingual_ids(base or CONFIG_DIR, br["file"])} if self.bilingual_register else set())
 
     _default: "RegisterClassifier | None" = None
 
@@ -184,7 +194,7 @@ class RegisterClassifier:
         return labels[-1]
 
     def bounds_names(self) -> list[str]:
-        return [n for n, _ in self.bounds] + ["en_dominant"]
+        return [n for n, _ in self.bounds] + ["en_dominant"] + ([self.bilingual_register] if self.bilingual_register else [])
 
     def bands(self) -> list[str]:
         return [self.band_of(e) for e in self.edges] + [self.band_of(1.0)]
@@ -201,7 +211,13 @@ class RegisterClassifier:
             return doc
         s = self.share(doc.text)
         doc.en_word_share, doc.register = round(s, 4), self.register_of(s)
+        if self.is_bilingual_reference(doc):
+            doc.register = self.bilingual_register
         return doc
+
+    def is_bilingual_reference(self, doc: Doc) -> bool:
+        """Dictionary / bilingual-edition doc, identified by the manifest list (bilingual_reference.tsv) via work_id `ia:<identifier>`."""
+        return bool(self.bilingual_register) and doc.source == self.bilingual_source and doc.work_id in self.bilingual_works
 
     def silver_action(self, register: str) -> tuple[bool, str | None]:
         """(drop?, tag or None) for a silver segment/doc of this register."""

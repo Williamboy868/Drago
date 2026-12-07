@@ -1,0 +1,13 @@
+# Dictionary and bilingual-edition items of the ia_akan manifest (state/data_sources/internet_archive_akan_pd.tsv).
+# Stage 2 gives their docs register=bilingual_reference (not akan_mixed): English glosses/translations are part of the document design,
+# not code-mixing. Matched on the doc's work_id `ia:<identifier>`. Selected by the manifest's domain column ("... (bilingual)"); the
+# test tests/test_data_register.py keeps this list and the manifest in sync (every manifest row whose domain says bilingual must be here).
+identifier	kind	manifest_domain
+dictionaryofasan00chriuoft	dictionary	dictionary (bilingual)
+adictionaryasan00chrigoog	dictionary	dictionary (bilingual)
+tshilessonsforbe00belliala	bilingual_edition	language teaching (bilingual)
+ashantiproverbst00rattuoft	bilingual_edition	proverbs (bilingual)
+akanashantifolkt0000ratt	bilingual_edition	folk tales (bilingual)
+prayer-jesus-taught-twi-Aku	bilingual_edition	religious (bilingual)
+prayer-jesus-taught-asante	bilingual_edition	religious (bilingual)
+prayer-jesus-taught-fante	bilingual_edition	religious (bilingual)
