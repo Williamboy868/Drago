@@ -1,0 +1,5 @@
+# Hash-tracked files: never convert line endings (the pipeline records their SHA-256)
+state/handoff/*.txt -text
+eval_vault/** -text
+configs/data/*.tsv -text
+configs/data/*.txt -text
