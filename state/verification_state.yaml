@@ -12,7 +12,7 @@ stall_counter: 0                     # >2 triggers worker context reset and oute
 # ---------------------------------------------------------------------------------------------
 program_brief:
   model: "Drago"
-  parameter_budget: "~500M unique parameters: FINAL (decided 2026-12-02; supersedes 1B; 270M staging considered and rejected)"
+  parameter_budget: "~140M unique parameters, looped (human decision 2026-12-08, Option B of rfcs/RFC-0001-AMEND-002.md: v0 shape at half width, d768, 4 / 9x{2,3} / 4, ~139.6M). Supersedes ~500M (2026-12-02), which does not fit free Kaggle 2xT4 within the 200 h cap. Edge inference is a goal"
   architecture_fixed_constraints:   # human decision 2026-12-02; agents must not change the FAMILY.
     # These are family-level requirements: any well-motivated variant within a family is allowed
     # (e.g. RoPE variants/scaling, byte-level or other BPE variants, SwiGLU variants, any looped design).
@@ -167,7 +167,7 @@ compute_envelope:
       "500M looped": { tpu_h: 165, tpu_weeks: 9.5, gpu_only_h: 712, gpu_only_weeks: 27.3 }
       "270M looped -> grown 500M looped": { tpu_h: 220, tpu_weeks: 12.6, note: "assumes unverified 1.5x growth speed-up (RQ11)" }
     note: "Estimates only. Replace with measured tokens/sec at Stage 3 (RQ7). Calendar time excludes data collection and human evaluation."
-  model_size_policy: "500M unique params, trained directly (no 270M stage). Default looped schedule: mean ~2 training loops, extra loops at inference only."
+  model_size_policy: "~140M unique params (Option B), trained directly on ~3.0B tokens. Default looped schedule: mean ~2 training loops, extra loops at inference only. Step-down rule fixed before S0 (measured 2xT4 throughput vs expected): >=95% run B; 75-95% run Option A (89M, 2.0B tokens); <75% stop and return to the human. Was: 500M (superseded 2026-12-08)."
   fallback_chain:   # human decision 2026-12-03 (RFC-0001 Q1)
     steps:
       - "1. Looped dense (CAND-001 sandwich), the primary hypothesis"
@@ -197,7 +197,7 @@ budget:
 active_hypotheses:
   - id: "H1"
     rfc_path: "rfcs/RFC-0001.md"
-    title: "Looped dense sandwich (4 / 9x{2,3} / 4, d1536, GQA 12q:4kv) beats dense fallback at matched compute"
+    title: "[WITHDRAWN BEFORE TEST 2026-12-08, not failed: 495M shape cannot run on 2xT4; to be re-registered at ~140M in RFC-0003] Looped dense sandwich (4 / 9x{2,3} / 4, d1536, GQA 12q:4kv) beats dense fallback at matched compute"
     elo_rating: 1277.88
     pre_registered_prediction: "See RFC-0001 s3: vs D-P-tok, >= +2.0 pts reasoning primitives OR >= 0.02 nats lower bits/byte (97.5% CI excl. 0), no Akan regression > 1%, <= 0.05 nats worse than D-F"
     status: "PROPOSED"
@@ -214,6 +214,10 @@ active_hypotheses:
 
 failed_hypotheses: []
 audit_log:
+  - { ts: "2026-12-08", event: "training_decision", by: "human", note: "P1 pretraining budget confirmed at ~3.0B tokens (Option B). Contingency: if the model is not good enough after P1, do a short CONTINUED PRETRAINING phase on unused data before post-training (P2/P3). To be pre-registered in RFC-0003 BEFORE P1 starts: the trigger (which metrics, which thresholds), the token budget and hours, the data it draws on (English seen 3.0B of 10.71B; all Akan already used), the LR schedule for the continuation, and the Akan share so Twi is not diluted. Not a licence to extend training after seeing test results" }
+  - { ts: "2026-12-08", event: "architecture_decision", by: "human", note: "Model size: Option B of rfcs/RFC-0001-AMEND-002.md chosen on the research-director's recommendation: ~139.6M looped (v0 shape at half width), ~3.0B pretraining tokens, PyTorch on free Kaggle 2xT4, est. 181 h whole programme (unmeasured). H1 at 495M is withdrawn before any test (not a failed hypothesis); a new hypothesis is to be pre-registered in RFC-0003 and RFC-0002 fully amended. Still open from the human: target edge device + RAM, real weekly Kaggle GPU quota, whether the 200 h cap is counted per 2xT4 session-hour, fallback chain (looped -> dense twin, dropping looped MoE), de-risk share above 25%" }
+  - { ts: "2026-12-08", event: "compute_decision", by: "human", note: "Hardware is FREE Kaggle 2xT4 only (PyTorch, fp16). No paid GPUs; TPU/TRC route dropped. Human also intends a SMALLER model than 500M so it can run inference on an edge device without a large GPU. Target size and target device NOT yet given. Consequence: RFC-0001 (500M looped, approved) must be amended or superseded by the research-director with re-costed size options; RFC-0002 budgets likewise. Data cleaning finished 2026-12-08 (see task_ledger)" }
+  - { ts: "2026-12-07", event: "compute_decision", by: "human", note: "Training stack is PyTorch (supersedes RFC-0001 row 47 JAX/Flax). OPEN consequences, not yet resolved: PyTorch/XLA is archived, so PyTorch means the GPU route (Kaggle 2xT4, fp16 + loss scaling), not Kaggle TPU or TRC; all RFC-0001/0002 budgets are in v5e-8 TPU-h and must be re-costed (lab estimate, unmeasured: 500M looped P1 at 10B tokens ~385 h on 2xT4 vs ~29 h v5e-8; gpu_hours_cap is 200). RFC-0001 needs a director amendment; RQ7 throughput measurement becomes a T4 measurement" }
   - { ts: "2026-12-06", event: "data_decision", by: "human", note: "Register control for Akan: the model must produce BOTH pure Twi and natural EN-Twi mixing on request. Implement all four levers: (1) per-doc English-word share, with silver kept mostly-Twi (strict cutoff; mixed silver capped); (2) decay phase uses human-written Akan only; (3) register tags (pure vs mixed) as controllable training conditioning, plus pure-Twi default in P3; (4) Twi-purity metric plus an H5 kill criterion if silver raises unwanted mixing. Lab picks the thresholds; human will not measure. Native silver scoring paused, to be redone on the filtered pool" }
   - { ts: "2026-12-02", event: "program_brief_set", by: "human", note: "Bilingual EN/Twi developmental-curriculum 1B model; phases P1-P3" }
   - { ts: "2026-12-04", event: "artifact_published", by: "human", note: "Recipe (RFC-0002 draft, manifests, configs, dataset card) pushed to PRIVATE HF dataset repo williamboy868/drago-p1-data; anonymous access returns 401 (verified)" }

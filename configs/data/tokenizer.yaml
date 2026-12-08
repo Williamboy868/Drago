@@ -1,0 +1,41 @@
+# Drago tokenizer v0 (byte-level BPE). Everything here is a SETTING, nothing is tuned on results. See src/drago_data/DESIGN.md "Tokenizer".
+# STATUS: v0, look-alike table not yet reviewed by the human (RFC-0001 Q6); retraining after the review is one notebook run.
+library: { name: tokenizers, pin: "0.23.3" }        # the notebook installs exactly this version if Kaggle ships another one
+vocab_sizes: [40960]                                # RFC-0001 row 30 default; alternatives 32768 and 49152
+vocab_alternatives: [32768, 49152]
+n_reserved_specials: 512                            # RFC-0001 row 34; ids 0..511, names fixed in tok/specials.py
+normalisation:
+  base_config: akan_normalisation.yaml              # the data pipeline's own file: single source of truth
+  extra_config: tokenizer_lookalikes_extra.yaml     # tokenizer-side additions (not read by the pipeline)
+  apostrophe: true                                  # follow the base file's apostrophe block (word-internal variants -> ')
+# Pre-tokenisation (RFC rows 32-33): single digits; letters(+marks) with one optional leading non-letter; whitespace/indent runs as units.
+sources:
+  english: [c_fineweb_edu_s3, c_fineweb_edu_s2, c_finemath_4plus, c_cosmo_khanacademy, c_cosmo_openstax, c_cosmo_auto_math_text]
+  akan_gold: [fineweb2_twi, ia_akan, moe_curriculum, waxal_aka, fineweb2_fat]
+  akan_silver: [ghana_podcasts, twi_health_google, kumawood_stt]
+sample:
+  english_bytes: 1500000000        # fixed-size English sample (UTF-8 bytes); ~0.35B tokens at ~4.3 B/token. See DESIGN.md for the RAM/time reasoning
+  include_silver: true             # switch (notebook INCLUDE_SILVER)
+  silver_max_bytes: 100000000      # cap on silver Akan bytes (0 = no cap); gold is always taken in full
+  include_registers: [akan_pure, akan_light_mix, akan_mixed, en_dominant, bilingual_reference]   # all registers by default (see DESIGN.md)
+  temperature: 3.3                 # tau: group share proportional to natural_tokens^(1/tau) (RFC row 35; tau=3.3 is the value in the lab's one source, tk_foroutan2025parity)
+  temperature_level: variety       # variety (en + asante/akuapem/fante/unknown) | language (en vs akan)
+  max_repeat: 6.0                  # an Akan group is never repeated more than this many times
+  english_file_spread: 8           # English: read ~1/8 of the shards of each source (chosen by hash), keep docs by hash until the byte budget
+  eval_fraction: 0.02              # English eval slice (hash-selected, never used for merges)
+  eval_fraction_akan: 0.05
+  seed: "drago-tok-v0"
+  bible_provenance: [bible, jw_nwt, bible_web]
+  bible_domains: [bible, religious]
+decontam:
+  # Refuse to train unless these are on the hub under _blocklists/ (names = file stem without `blocklist_`). The nine benchmark lists
+  # are uploaded by the human with `push-blocklist`; bece_asante is already there.
+  required_blocklists: [afrimgsm_twi, afrimmlu_twi, afrisenti_twi, arc_easy, asantetwisenti, blimp, gsm8k, mafand_en_twi,
+                        reasoning_primitives, bece_asante]
+eval:
+  split_pieces_n: 3                # report the share of Akan words with e-open/o-open split into MORE than this many pieces
+  usage_train_bytes: 300000000     # extra slice of the training sample encoded to count unused tokens
+  top_akan_only: 100
+  max_foreign_chars: 300
+store:
+  prefix: "tokenizer/"             # the ONLY hub prefix this code may write

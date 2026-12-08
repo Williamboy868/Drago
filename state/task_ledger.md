@@ -225,3 +225,48 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 403 tests pass offline; bundle dist/drago_data_bundle.zip 540,398 bytes. Not run against the live hub. Uncommitted.
 - Still without blocklists: eval-only sets never collected (tweets, AfriSenti, FLORES, MAFAND, AfriSwitch, AfriMMLU-Twi, Afri-MCQA) and all English/maths benchmarks. Plan: filter at tokenise/shard time, not another reduce.
 - Next: human uploads the bundle and runs the Akan reduce on Kaggle.
+
+## 2026-12-08 Final Akan reduce finished on Kaggle: DATA CLEANING: COMPLETE (bundle 540,398 bytes, ~3.1 h)
+- Blocklists applied: bece_asante 7df3a1d6a32e (24,830), holdout_moe_curriculum 41ba54cbb20d (37,340), holdout_waxal_aka f7b3008d8e8b (60,186). No blocklist: kasaspeech, kumawood_stt held-out splits (exact / cross-mirror rules only). ghana_podcasts and twi_health_google have no holdout parquet.
+- Est tokens final: fineweb2_twi 6,901,701; ia_akan 3,615,619; moe_curriculum 1,214,514; waxal_aka 867,137; fineweb2_fat 559,337; kasaspeech 1,881 (gold 13.16M).
+  ghana_podcasts 24,299,685; twi_health_google 5,080,030; kumawood_stt 1,450,836 (silver 30.83M). Akan total 43.99M.
+- Register (est tokens): akan_pure 16.19M, akan_light_mix 18.78M, akan_mixed 6.92M, bilingual_reference 2.03M (all ia_akan), en_dominant 0.07M.
+- Kumawood fix confirmed: 22 -> 3,595 docs (cross-mirror drops gone). Earlier "~2.7M tokens" expectation was wrong; 2.63M is the char count.
+- moe_curriculum lost 10.86% of chars to its own holdout blocklist (17 docs dropped, 83 docs cut, 264 paragraphs): above the 10% warning. Not inspected; size is consistent with 19 of 224 sections held out and teacher-guide copies. Open: confirm it is copies, not boilerplate.
+- English index/report salvaged to final/_index_light.jsonl and reports/stats_light.* (English total ~10.707B, bece_asante only).
+- Stage 2 markers complete for all 9 Akan sources. No further cleaning run planned; later blocklists are applied at tokenise/shard time.
+
+## 2026-12-08 Director proposal rfcs/RFC-0001-AMEND-002.md (NOT approved; awaiting human size decision)
+- Current 495M looped plan does not fit 2xT4 / 200 h (P1 alone ~385-411 h est., whole programme ~712 h). All figures unmeasured arithmetic (30% MFU, ctx 2048, 30 h/week assumed).
+- Options (whole programme charged): A looped 89M @2.0B tok 164 h; B looped 140M @3.0B tok 181 h (director's pick); C looped 191M @3.0B 182 h; D dense 138M @3.0B 130 h. Only D still fits at 20% MFU.
+- Director ruling: H1 (495M) is withdrawn before test, not failed; new hypothesis in RFC-0003 at the chosen size; RFC-0002 needs a full amendment (stale pool counts, TPU budgets).
+- State fields to update once the human decides: program_brief.parameter_budget, model_size_policy, fallback_chain, platform rows, RQ7/8/9/12 wording, H1 entry; ledger items B3 (JAX stack), B4, D3 (TRC).
+- Human questions open: target device + RAM; weekly Kaggle GPU quota; looping stays headline?; 200 h counted per 2xT4 session-hour?
+
+## 2026-12-08 Stage 3 evaluation suite assembled (evaluation-statistician); nothing scored
+- eval_vault/SUITE.md, NOISE_FLOOR_PLAN.md, CONTAMINATION_PLAN.md, eval_spec.yaml, specs/heldout_loss.md, specs/register_control.md, graders/register_metric.py; MANIFEST 239 entries. eval_vault/ stays uncommitted.
+- Ready: bece_asante (keys provisional), blimp, arc_easy, gsm8k, afrimgsm_twi, afrimmlu_twi (monitor only), mafand_en_twi, afrisenti_twi, asantetwisenti, reasoning_primitives (lab-built E2; director to confirm).
+- Spec only (data on private hub): held-out loss sets (E1 + all loss guardrails; NO held-out carve-out exists for English, maths, web Akan, IA books), speech test transcripts, native ratings.
+- Gated (needs human): FLORES-200/FLORES+, AfriSwitch. Rejected: Afri-MCQA Twi (image-grounded). 
+- Blocklists: 10 files, 2,608,415 hashes merged; handoff copies in state/handoff/blocklist_<name>.txt. To be applied at tokenise/shard time. 8-gram scan lists for short items are scan-only.
+- Findings: r_cs = 0.507 (AsanteTwiSenti dev English-word rate; M-CS band 0.254-0.761); Cyrillic U+0511/U+0510 used for Akan letters in AfriMMLU/AfriMGSM Twi and NOT mapped in configs/data/akan_normalisation.yaml; KS2/KS7 rules fire ~50% of the time under no effect (60 pairs, threshold 0.50).
+- Noise floor proposal: 5 seeds x 0.75B tokens + LR grid = 4.5B training tokens at the 48M baseline; exceeds the 8 GPU-hour approval limit; no Stage 3 budget line. Needs human approval after S0 throughput.
+- Infra to do: held-out carve-out per specs/heldout_loss.md, blocklists at shard time + verification scan, arithmetic generator hold-out rule, map U+0511/U+0510.
+
+## 2026-12-08 RFC-0003 (DRAFT) written; RFC-0002 amended (DRAFT); awaiting human approval
+- RFC-0003: model v1 139,624,448 params (d768, 6q:2kv, FFN 2048, 4 / 9x{2,3} / 4), PyTorch fp16, 3.0B tokens; hypothesis H7 (proposed id) replaces H1 (withdrawn before test). Thresholds unchanged. Test at 48M/0.4B tokens x 10 seeds, 89M scale check, one full run. S0 throughput first (expected 78.2k / 114.1k / 25.4k tok/s) with step-down rule.
+- Budget (2xT4 session-hours, charged x1.15): 182.2 of 200, 17.8 unallocated; de-risk needs 85.3 h vs 50 h allocation (needs human). Fails at 25% MFU (219 h). All est., unmeasured.
+- RFC-0002: arms kept C1, SV (after silver gate), E1; register control tested on tagged C1 runs; NT arm does not fit (KR2 not tested); H3/H4 arms, screens, Tier B/C cut as "not tested". Silver capped at 10% (0.30B): pure first.
+- Continuation contingency (RFC-0003 s13): dev-only trigger, +0.5B (6.3 h) or +1.0B (12.6 h), gold Akan only, P1 decay ends at 10% of peak LR.
+- Director did NOT read eval_vault (role file forbids); rulings 1-9 on the suite rest on orchestrator summaries -> statistician must confirm each (E2 task list, noise floor 10 x 0.4B + grid = 4.3B tokens, M-CS band [0.254, 0.60], KS2/KS7 exact binomial, P1-exit thresholds, reuse of noise-floor runs as D-P control).
+- Human sign-offs open: five assumptions (quota, cap unit, fallback, de-risk share, device), context 2,048 vs 4,096 (+6.6 h), D-F 3 seeds, 3-point LR grid, 10% LR floor, second data arm E1 vs NT, C3/RQ1 and H4 not run, silver-first rule, 60 vs 100 rating pairs, per-block go-ahead over 8 h.
+- State fields still stale (to update on approval): fallback_chain, TPU platform rows, TRC, 500M checkpoint line, RQ7/8/9/12 wording, phase allocations, active_hypotheses.
+- RFC-0001 row 18 slip noted by director (effective depth at T=3 is 35, not 31).
+
+## 2026-12-08 Tokenizer v0 code + Kaggle notebook written (infra, offline only; not run on real data; uncommitted)
+- src/drago_data/tok/ (byte-level BPE via tokenizers==0.23.3), configs/data/tokenizer.yaml, tokenizer_lookalikes_extra.yaml (U+0511, U+0510, U+A7AB), notebooks/kaggle_tokenizer.ipynb. 435 tests pass. Bundle 582,653 bytes. Pipeline fingerprints untouched.
+- Specials ids 0-511 fixed: 0 <|pad|>, 1 <|bos|>, 2 <|eos|> (human decision), 3 <|twi|>, 4 <|twi-en|>; 5-23 named reserved (lang, variety, chat, tool, think, retrieval, abstain); 24-511 <|reserved_NNN|>. Shared layout helper tok.build.assemble_document.
+- Defaults: vocab 40,960 (optional 32,768 / 49,152); English sample 1.5 GB; silver on, 100 MB cap; temperature tau 3.3, Akan repeat cap 6; bilingual_reference + en_dominant included; 2% EN / 5% Akan held back for the report.
+- Held-out exclusion in the sample: document rule + ia_akan book-block rule applied; Bible-chapter rule NOT applied (final docs carry no book/chapter ids) -> sharder must settle this and the work-global block numbering.
+- Deviation to review: look-alike normalisation applies to every string (not only Akan context), e.g. curly apostrophe -> straight in English.
+- Human to do: push nine benchmark blocklists (state/handoff/blocklist_*.txt), upload bundle, run notebook SMOKE=True then SMOKE=False.

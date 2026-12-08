@@ -1,0 +1,13 @@
+# Tokenizer-side look-alike additions (tokenizer v0). STATUS: PENDING HUMAN REVIEW (RFC-0001 Q6), like akan_normalisation.yaml.
+# These entries are NOT read by the data pipeline (its stage-1/2 fingerprints are unaffected): the cleaned data on the hub keeps
+# these characters, and the saved tokenizer maps them at encode time. Same format and same word-level rule as akan_normalisation.yaml
+# (a character is replaced only inside a word that also contains an ASCII Latin letter). A char already in the base table must have
+# the SAME target here (a conflict raises), so the two files cannot drift apart silently.
+# Evidence for this table: tokenizer evaluation report, section "characters outside Latin + Akan letters".
+status: "PENDING HUMAN REVIEW (RFC-0001 Q6)"
+lookalikes:
+  # Found by the statistician: two Twi benchmarks type Akan letters with these Cyrillic letters.
+  - { char: "ԑ", name: "CYRILLIC SMALL LETTER REVERSED ZE",    to: "ɛ", enabled: true }   # U+0511
+  - { char: "Ԑ", name: "CYRILLIC CAPITAL LETTER REVERSED ZE",  to: "Ɛ", enabled: true }   # U+0510
+  # Capital counterpart of the already-mapped small reversed open e (U+025C).
+  - { char: "Ɜ", name: "LATIN CAPITAL LETTER REVERSED OPEN E", to: "Ɛ", enabled: true }   # U+A7AB
