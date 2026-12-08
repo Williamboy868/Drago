@@ -194,5 +194,5 @@ permit. Each source's provenance is tracked so the release can be filtered.
 
 ## Team
 
-- **Williams**, co-founder of Niena Labs: project lead and native Akan speaker
+- **Williams**, co-founder of Niena Labs: project lead 
 - **Yaw Adomako**, co-founder of Niena Labs: collaborator
