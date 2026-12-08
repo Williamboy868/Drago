@@ -1,15 +1,17 @@
 # Drago
 
-Drago is a bilingual **English + Akan** language model of about 500M parameters, built by Niena Labs (Ghana).
-It covers the three major Akan varieties: Asante Twi, Akuapem Twi and Fante. It also handles the
-English–Twi code-switching that Ghanaians use every day.
+Drago is a small bilingual **English + Akan** language model of about 140M parameters, built by Niena Labs
+(Ghana). It covers the three major Akan varieties: Asante Twi, Akuapem Twi and Fante. It is meant to write
+pure Twi when asked, and the English–Twi mix that Ghanaians use every day when asked for that. It is sized
+to run on an edge device without a large GPU.
 
 Most multilingual models see only a few million Akan tokens, mostly religious text. Drago treats Akan as a
 first-class language: the data is curated from books, school curriculum, Bible translations, web text and
 speech transcripts, and a native speaker evaluates the model.
 
-> **Status:** research in progress. Stage 2: the architecture is approved and the data recipe is in draft.
-> The data pipeline is running. **No model weights exist yet.**
+> **Status:** research in progress. Data cleaning is finished and the evaluation suite is assembled. The
+> tokenizer is being trained. The model plan (RFC-0003) and the data recipe (RFC-0002) are drafts awaiting
+> approval. **No model weights exist yet.**
 
 ## Goals
 
@@ -24,19 +26,57 @@ Training follows a "developmental" curriculum in three phases:
 Drago is meant to be capable within its domains, to get facts from retrieval (RAG) rather than memory, and to
 say when it doesn't know. It is not a leaderboard model.
 
-## Architecture (RFC-0001, approved)
+## Architecture (RFC-0003, draft)
 
 The leading hypothesis is a **looped (recurrent-depth) transformer**: a prelude, a weight-shared core run
-several times, and a coda. This is tested against a standard transformer at matched compute. If the looped
-model loses, the lab falls back to a looped MoE, then to a standard dense transformer.
+several times, and a coda. Looping keeps the weight file small, because the core's parameters are reused on
+every pass. It is tested against a standard transformer at matched compute, with the success and kill
+criteria fixed before any run. If the looped model loses, the full run trains a plain dense transformer of
+the same size and cost.
 
-See [rfcs/RFC-0001.md](rfcs/RFC-0001.md) for the full design and the pre-registered kill criteria.
+| | Planned value |
+|---|---|
+| Parameters | about 139.6M unique |
+| Shape | width 768; 4 prelude layers, 9 shared core layers run 2 or 3 times, 4 coda layers |
+| Pretraining | about 3.0B tokens, context 2,048 |
+| Framework | PyTorch, fp16 |
+| Hardware | free Kaggle 2×T4 GPUs, within a 200 GPU-hour budget for the whole programme |
+| Weight file | roughly 70 MB at 4-bit quantisation |
+
+The first plan (RFC-0001) was a 500M model trained in JAX on TPUs. It was withdrawn before any run: on free
+T4 GPUs its pretraining run alone was estimated at nearly twice the whole budget. The hour figures in the
+new plan are estimates until a throughput test on a real T4 session confirms them.
+
+See [rfcs/RFC-0003.md](rfcs/RFC-0003.md) for the design, the test plan and the budget,
+[rfcs/RFC-0001-AMEND-002.md](rfcs/RFC-0001-AMEND-002.md) for the size options that were considered, and
+[rfcs/RFC-0001.md](rfcs/RFC-0001.md) for the original design.
+
+### Tokenizer
+
+A byte-level BPE tokenizer with a 40,960-token vocabulary, so Akan letters such as ɛ and ɔ never become
+unknown tokens. The first 512 ids are special tokens with fixed positions: `<|pad|>`, `<|bos|>`, `<|eos|>`,
+the register tags `<|twi|>` (pure Twi) and `<|twi-en|>` (mixed Twi–English), and reserved slots for chat,
+tools, reasoning and retrieval in the later phases. The code is in `src/drago_data/tok/` and trains from
+[kaggle_tokenizer.ipynb](src/drago_data/notebooks/kaggle_tokenizer.ipynb).
 
 ## Data (RFC-0002, draft)
 
-The P1 mix is English-dominant, with Akan and maths deliberately up-weighted. The draft gives English about
-90% (FineWeb-Edu), maths about 6% (FineMath) and Akan about 4%, rising in the final training phase. Code is
-0% in P1; scripting comes in P2.
+The P1 mix is English-dominant, with Akan and maths deliberately up-weighted. Code is 0% in P1; scripting
+comes in P2.
+
+The cleaned pool, as estimated token counts:
+
+| | Tokens | Sources |
+|---|---|---|
+| English and maths | about 10.7B | FineWeb-Edu, FineMath, Cosmopedia |
+| Akan, human-written ("gold") | about 13.2M | web text, books, school curriculum, human-transcribed speech |
+| Akan, machine-transcribed ("silver") | about 30.8M | podcasts, health TV, Kumawood films |
+
+Pretraining uses about 3.0B tokens of this. All the Akan text is used and repeated; the English is a subset.
+Akan is about 4% of what the model sees with gold only, and about 14% if the silver tier is included.
+
+Every Akan document is labelled by how much English it contains (pure, lightly mixed, mixed), which is what
+lets the model be trained to produce pure Twi or mixed Twi on request.
 
 Akan sources:
 - Ministry of Education SHS curriculum materials (Asante, Akuapem, Fante).
@@ -44,7 +84,8 @@ Akan sources:
 - Bible translations for every variety, capped at 10% of Akan tokens.
 - FineWeb2 Twi and Fante web text.
 - Human-transcribed speech corpora.
-- Machine-transcribed speech, which is filtered and included only if it passes native-speaker scoring.
+- Machine-transcribed speech, which is filtered and included only if it passes native-speaker scoring
+  (scoring is in progress).
 
 Twi tweet corpora are **evaluation only**.
 
@@ -56,12 +97,14 @@ See [rfcs/RFC-0002.md](rfcs/RFC-0002.md) for the mix, the repetition caps and th
 ingest → extract text (PDF) → Unicode NFC + Akan look-alike normalisation
 → language ID (GlotLID) → foreign-script line stripping → per-language quality filters
 → machine-translation-junk and PII filters → Bible-domain tagging + verse-number stripping
-→ exact, MinHash, chapter- and paragraph-level dedup → eval decontamination → holdout routing
-→ parquet shards with provenance tags
+→ holdout routing → eval decontamination → exact, MinHash, chapter- and paragraph-level dedup
+→ register tagging (share of English words) → parquet shards with provenance tags
 ```
 
 Every document keeps its source, variety, licence and provenance tag, so any source can be removed later.
-Dataset test splits are routed to holdout, and a leak guard checks that this happens.
+Dataset test splits are routed to holdout, and a leak guard checks that this happens. Text that overlaps an
+evaluation set is removed with hashed n-gram blocklists, built from the benchmarks and from the held-out
+splits.
 
 The pipeline is CPU-only. It runs as a **Kaggle notebook**
 ([src/drago_data/notebooks/kaggle_data_pipeline.ipynb](src/drago_data/notebooks/kaggle_data_pipeline.ipynb))
@@ -74,17 +117,32 @@ stored on the Hub.
 | `b` | Machine-transcribed ("silver") speech |
 | `c` | English and maths |
 
+## Evaluation
+
+The suite is built before any model code, with locked dev and test splits:
+
+- **English:** BLiMP (grammar), ARC-Easy (school science), GSM8K (maths word problems).
+- **Akan:** a new benchmark built from BECE Asante Twi exam papers, plus AfriMGSM, AfriMMLU, MAFAND news
+  text, and the AfriSenti and AsanteTwiSenti tweet sets for informal and code-switched Twi.
+- **Register control:** an automatic measure of how much English the model produces when asked for pure Twi
+  and when asked for a mix.
+- **Held-out loss** on English, maths and each Akan variety, with religious and non-religious text scored
+  separately.
+- **Native-speaker ratings** for fluency and purity.
+
+Test items are kept out of this repository.
+
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `src/drago_data/` | Data pipeline (see [DESIGN.md](src/drago_data/DESIGN.md)) |
-| `configs/data/` | Pipeline, filter, dedup, normalisation and source configs |
+| `src/drago_data/` | Data pipeline and tokenizer (see [DESIGN.md](src/drago_data/DESIGN.md)) |
+| `configs/data/` | Pipeline, filter, dedup, normalisation, tokenizer and source configs |
 | `tests/` | Unit tests |
 | `rfcs/` | Design documents (RFCs) and hypothesis tournament results |
 | `literature/` | Systematic literature reviews, gap matrices and verified references |
 | `state/` | Lab state: decisions, task ledger, progress ledger, data-source manifests |
-| `eval_vault/`, `audits/` | Evaluation results and integrity audits (access-restricted roles) |
+| `eval_vault/`, `audits/` | Evaluation suite, results and integrity audits (access-restricted roles; test items are not committed) |
 | `paper/` | Technical report (later stages) |
 | `scripts/` | Lab tooling: state validation, gate signing, citation verification |
 | `docs/` | Applications and archived plans |
