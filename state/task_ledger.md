@@ -270,3 +270,48 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - Held-out exclusion in the sample: document rule + ia_akan book-block rule applied; Bible-chapter rule NOT applied (final docs carry no book/chapter ids) -> sharder must settle this and the work-global block numbering.
 - Deviation to review: look-alike normalisation applies to every string (not only Akan context), e.g. curly apostrophe -> straight in English.
 - Human to do: push nine benchmark blocklists (state/handoff/blocklist_*.txt), upload bundle, run notebook SMOKE=True then SMOKE=False.
+
+## 2026-12-08 RFC-0003 and RFC-0002 APPROVED by the human; lab in STAGE_3_EVAL_CALIBRATION
+- State: H7 registered (H1 under withdrawn_hypotheses), fallback looped -> dense twin, phase allocations 10/45/40/5 (20/90/80/10 h), pause points 16/72/64/8 h.
+- Director marked both RFCs approved. KS2/KS7 now 100 untied pairs + 20 repeats (120 judgements); provisional kill at <=41 wins [E], exact threshold owed by the statistician.
+- Tight spots noted by director: phase headrooms 5.7/4.7/4.3/3.1 h, so an ablation promotion, the 89M transfer checks or a continuation each need a cross-phase move approved by the human; discovery pause fires if dense throughput < ~88% of expected.
+- Running: statistician (rulings check, noise-floor plan, exact KS thresholds, revised held-out rule); infra (PyTorch dense baseline + training stack + S0 dense throughput notebook; NO looped code per Invariant 1).
+- Open with human: waiver to write the looped forward pass for S0 speed measurement only; target device + RAM; real weekly Kaggle quota; RFC-0002 hypotheses H2/H5/H6 not yet registered in state (orchestrator to do); README status edit uncommitted.
+
+## 2026-12-08 Statistician: rulings check done (eval_vault/RULINGS_CHECK.md); suite re-pointed at RFC-0003 / H7
+- All nine director rulings confirmed (2 with conditions; objection: embedding check for GSM8K not runnable -> number-masked 13-gram scan list built instead).
+- KS2/KS7 exact: n=100 untied, kill at W <= 41; false-kill 4.43% each (joint 4.43-8.86%); power 0.62 / 0.91 / 0.99 at true win rate 0.40 / 0.35 / 0.30. Tie-reduced thresholds: 90:36, 80:32, 70:27, 60:23, 50:18, 40:14, 30:10.
+- Noise floor v2.0.0: 10 seeds (1101-1110) x 0.4B + 3 x 0.1B LR grid at 48M dense; charged hours = 1,374,000 / v; reuse as D-P control OK under listed conditions (fp16 mitigation ladder applied later would void it -> D-P re-run 11.2 h). Ten-point pass rule for stage_3_eval_noise_calibrated written.
+- Held-out spec v1.1.0 (handoff copy updated): Bible-chapter rule removed (religious docs = separate report-only stratum); book rule per final document keyed by text_hash; fineweb2_fat hold-out raised 5% -> 15% for KD6 (needs human accept).
+- P1-exit thresholds: procedure only, sealed after S89 and before P1-LR.
+- For the director: put exact KS numbers in RFC-0002; RFC-0003 s6.4 prints 30 h discovery (state: 20 h); no rule for data-arm results if looping is killed (arms are trained on the looped model); masked-scan substitute; 0.5 factor in P1-exit rule unsourced.
+- For the human: 15% Fante hold-out; go-ahead for the noise-floor block (> 8 GPU-h) when ready; optional product-level P1-exit bar; native tasks (100-pair rating, detector check, prompt labels, 50-item benchmark checks).
+
+## 2026-12-08 Post-approval amendments written into RFC-0003 (PA-1..PA-11) and RFC-0002 (director)
+- PA-1 no S0 / no Invariant-1 waiver; PA-2 model stays 139.6M, step-down not in force, 200 h = planning figure (projection: 192 h at 95% speed, 243 h at 75%, 364 h at 50%; v1 speed first known at P1-LR, ~109 h in); PA-3 edge targets; exact KS2/KS7 rule; noise-floor reuse conditions; K7 kill-only caveat; GSM8K masked scan accepted (+ auditor paraphrase review if H2 met on maths alone); held-out spec v1.1.0.
+- RFC-0002 s0.7a: rule if looping is killed. Case A (kill before data arms): arms run on dense 48M vs the D-P runs, 12.0 h each. Case B (kill at K7): results "tested on the looped model only", adoption needs a one-seed dense 89M check (5.7 h per arm, replaces the looped transfer check).
+- Without S0: discovery 12.0 h, total 179.9 h, headroom 20.1 h (state still carries 14.3 / 182.2 / 17.8 in older entries).
+- Open with human: Fante 15% hold-out; 20-pair tie reserve (max 140 judgements); which NPU / phone and what speed is usable; K6 (looped much slower than predicted -> stop and re-plan) and K7 stay as written?; real weekly quota.
+- Director moved the fp16-vs-fp32 check and looped resume test to the first job of H-LR (after gates). Statistician to confirm: dense adoption check method, tie-reserve validity, non-religious reading of E1.
+
+## 2026-12-08 PyTorch dense baseline + training stack built (infra; CPU-tested only; uncommitted; no looped code)
+- src/drago_model/ (blocks + dense transformer; export-friendly; ONNX export test passes when onnx installed), configs/model/{p48,s89_dense,twin138_dense,tiny}.yaml; src/drago_train/ (shard format spec, loader, AdamW + WSD schedule ending at 10% of peak, fp16 GradScaler, DDP via torchrun, exact resume, 30-min atomic checkpoints, background hub upload under train/<run>/, stability detectors, per-byte held-out loss hook, throughput summary per run); src/infra/ENVIRONMENT.md.
+- Parameter counts reproduce RFC-0003 exactly: P48 47,525,632; dense S89 88,097,280; twin 138,443,264.
+- 482 tests pass, 1 skipped (ONNX, optional extra). torch==2.15.0, safetensors==0.8.0 in a `train` extra. Separate bundle dist/drago_train_bundle.zip (~40 KiB).
+- Never run on CUDA: fp16 scaler, fused AdamW, NCCL DDP, peak-memory logging, real hub upload untested. Micro-batch per T4 at ctx 2,048 / vocab 40,960 unmeasured (logits ~0.8 GB per sequence).
+- Choices where the RFCs were silent (residual init, QK-norm form, z-loss 1e-4, eps values, decay rules, warmup form, packing without cross-doc mask): listed in src/drago_train/DESIGN.md; director to confirm.
+- Deferred to Stage 4 (looping only): injection adapter, loop-count sampling, state-norm alarm, per-loop KV caches, depth-28.25 init.
+- Next: sharder (tokenise + blocklists + held-out carve-out per spec v1.1.0) once tokenizer v0 report is in; first short GPU smoke of the dense stack on Kaggle.
+
+## 2026-12-08 Tokenizer v0 trained on Kaggle (real run); report for vocab 49,152 received (other sizes' numbers not yet seen)
+- vocab 49,152: sha256 4c9177b155ed..., sample manifest e1c714202b6b...; train 11.8 min; session ~1.95 h.
+- Bytes/token on the held-back slice: English 4.519, Akan 4.373 (pure 4.34, light mix 4.47, mixed 4.30); gold written Akan lower (fineweb2_twi 3.70, ia_akan 3.66, moe 3.69, fineweb2_fat 3.58, Bible 3.35) vs silver speech (podcasts 4.67, health 4.70, kumawood 4.61).
+- e-open/o-open words: 91% one token, 0.36% split into > 3 pieces. 460 of 48,640 ordinary tokens unused in 300 MB.
+- Look-alike evidence: no mapped look-alike survives normalisation; U+0511/U+0510 not seen in the sample. Unmapped characters are foreign scripts and maths symbols in English text; in Akan text only trace counts (modifier apostrophes U+02BC/U+02B9 ~70, CJK ~150, Cyrillic u 22).
+- FINDING: variety labels. 3,992 of 4,013 Akan eval-slice docs have variety "unknown" (not asante/akuapem/fante); only 20 fante + 1 akuapem labelled. Temperature up-sampling by variety therefore acted on one "unknown" group, and the per-variety held-out loss in E1 / G-b / K5 / KD6 may have almost no labelled data. Needs statistician + director + infra (what the variety field actually holds per source).
+
+## 2026-12-08 Tokenizer v0 uploaded to hub (tokenizer/v0/vocab={32768,40960,49152}); 40,960 taken as the registered size
+- bytes/token EN / Akan: 32,768 -> 4.383 / 4.251; 40,960 -> 4.462 / 4.321; 49,152 -> 4.519 / 4.373. e/o-open words split > 3 pieces: 0.59% / 0.43% / 0.36%. Session 1.96 h.
+- 40,960: vocab sha256 aeba3fe9590fabf61b9954ab985bb4e56ed97aa07e51264c4684aef108876960; sample manifest e1c714202b6b.... RFC-0003's parameter count assumes 40,960; differences between sizes are ~1.5% in tokens, so no reason to change (orchestrator recommendation; human has not objected yet).
+- Sample exclusions: 563 held-out docs, 1,212 book-block paragraphs in 6 docs, 6 blocklist hits (afrisenti_twi 2, arc_easy 2, mafand_en_twi 1, afrimmlu_twi 1).
+- Dispatched infra: tokenise-and-shard step (carve-out per spec v1.1.0, per-stratum shards, recipe applied by the loader, verification scan, variety-label investigation).

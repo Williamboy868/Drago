@@ -1,0 +1,11 @@
+# D-P twin, RFC-0003 section 4.3: 17 plain layers at d768, no adapter (the pre-authorised fallback of section 5.2).
+name: twin138_dense
+d_model: 768
+n_layers: 17
+n_heads: 6
+n_kv_heads: 2
+head_dim: 128
+ffn_hidden: 2048
+vocab_size: 40960
+max_seq_len: 2048
+rfc_expected_params: 138443264

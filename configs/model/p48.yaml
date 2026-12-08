@@ -1,0 +1,13 @@
+# D-P at the 48M decision tier ("P48"), RFC-0003 section 4.1: 9 plain layers, d512, 4 query : 2 KV heads x 128, FFN 1408.
+# Unique parameters in RFC-0003 section 4.1: 47,525,632 (layers 26,553,600 + embedding 20,971,520 + one final norm 512; the
+# RFC prints 47,525,632 for D-P and L-48's 48,050,944 minus adapter 524,288 and 3 extra norms 1,536 plus the one head norm).
+name: p48
+d_model: 512
+n_layers: 9
+n_heads: 4
+n_kv_heads: 2
+head_dim: 128
+ffn_hidden: 1408
+vocab_size: 40960
+max_seq_len: 2048
+rfc_expected_params: 47525632

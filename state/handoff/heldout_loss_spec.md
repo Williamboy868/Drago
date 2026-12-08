@@ -1,62 +1,94 @@
-# Spec: held-out loss sets built from the private hub (SPEC ONLY, v1.0.0, 2026-12-08)
+# Spec: held-out loss sets built from the private hub (SPEC ONLY, v1.1.0, 2026-12-08)
 
-Owner: evaluation-statistician. Audience: the infra role, who implements this in a Kaggle notebook next to the data pipeline. The statistician did not and may not access the private hub; nothing below was checked against the data. Every count marked "to report" is unknown until infra reports it.
+Owner: evaluation-statistician. Audience: infra, who implements this at tokenise/shard time (`src/drago_data/tok/heldout.py` is the shared module). The statistician has no access to the private hub; nothing below was checked against the data. Every count marked "to report" is unknown until infra reports it. A copy of this file is at `state/handoff/heldout_loss_spec.md`.
 
-## 0. Finding that makes this spec necessary
-RFC-0001 endpoint E1 and RFC-0002 section 4.4 need held-out sets for English, maths and each Akan variety, non-religious and religious separately ("MoE held-out sections, web and IA held-out"). The pipeline as read on 2026-12-08 (`src/drago_data/holdout.py`, `splits.py`, `configs/data/holdout.yaml`, `sources.yaml`) holds out only (a) one MoE learner section per year x variety and (b) the official test/validation splits of speech corpora. **No held-out split exists for FineWeb-Edu, FineMath, Cosmopedia, FineWeb2 Twi/Fante or the Internet Archive books.** Without them E1 cannot be computed. They must be carved out before tokenising and sharding.
+**Changes from v1.0.0** (all made before any model was trained or scored):
+1. The Bible-chapter rule is **removed**. Final documents carry no book or chapter ids, so it cannot be applied. Religious text now follows the document rule of its source (section 1.3).
+2. The book rule no longer needs a work-wide paragraph offset. Blocks are numbered **inside each final document** and keyed by that document's `text_hash` (section 1.2).
+3. `fineweb2_fat` fraction raised from 0.05 to **0.15** (section 1.1), because 5% of the measured 0.56M-token pool cannot reach 20K tokens per split.
+4. KD6 is stated per split and per variety (section 3).
+5. Sizes, tiers and the token layout follow RFC-0003 and the amended RFC-0002: 48M proxies at 0.4B tokens, the 89M check, 139.6M v1 at 3.0B tokens, context 2,048, layout `<|bos|>`, optional tag, text (`specs/document_layout.md`).
 
-## 1. Selection rule (deterministic, document level, applied to the post-dedup `final/` pool)
-- A final training doc becomes held-out when `u = int(sha256("drago-heldout-v1|" + content_hash)[:16], 16) / 2**64 < f(source)`.
-- Within the held-out docs, `v = int(sha256("drago-heldout-split-v1|" + content_hash)[:16], 16) / 2**64`: `v < 0.5` is **val** (dev: LR tuning, checkpoint selection, noise floor), otherwise **test** (locked, Stage 6 only). RFC-0001 section 3.5 requires the tuning split to be disjoint from the test split; this rule gives that.
-- Fractions `f` and targets:
+Anything already selected under v1.0.0 with the document rule stays selected: the document rule, its prefix strings and its other fractions are unchanged. Raising the Fante fraction only adds documents.
 
-| Stratum (source) | f | Target size | Notes |
-|---|---|---|---|
-| `c_fineweb_edu_s3` | 0.0005 | about 4M tokens (2M val, 2M test) | English, primary EN loss |
-| `c_fineweb_edu_s2` | 0.0010 | about 2M tokens | English score-2 band; reported separately and pooled by training share |
-| `c_finemath_4plus` | 0.0040 | about 2M tokens | "maths loss/byte" (RFC-0001 secondary) |
-| `c_cosmo_*` | 0.0100 | about 1.3M tokens | synthetic maths; reported separately |
-| `fineweb2_twi`, `fineweb2_fat` | 0.05 | about 0.35M + 0.03M tokens | by `domain` (bible_web vs other) and `variety` |
-| `ia_akan` (not `bilingual_reference`) | section rule below | about 5% of each work | books: hold out sections, not whole works |
-| `moe_curriculum` | existing 9 sections | to report | already held out; teacher counterparts already removed |
-| silver sources | none | | silver never enters a held-out loss endpoint (RFC-0002 section 4.10) |
+## 0. Why this spec exists
+RFC-0003 endpoint E1, guardrails G-a, G-b, G-c, kills K1, K5, K7, and RFC-0002's H2, H5, KD2, KD3, KS1, KS3, KS4 all need held-out sets for English, maths and each Akan variety. The pipeline holds out only one MoE learner section per year and variety and the official test/validation splits of speech corpora. RFC-0003 section 6.3 item 7 therefore blocks every run from S3-LR onward until this carve-out exists and the statistician has confirmed infra's report.
 
-- **Books (`ia_akan`).** 17 docs cannot be split by document. Each work is cut into consecutive blocks of 40 paragraphs; block `b` of work `w` is held out when `sha256("drago-heldout-v1|" + work_id + "|" + str(b))` gives `u < 0.05`. The paragraph before and after a held-out block are dropped from training (no 13-gram may straddle the boundary). `bilingual_reference` works are excluded from held-out sets (RFC-0002 row 31).
-- **Bible text (all sources with a verse or chapter id).** Held out by chapter across every version: chapter `(book, chapter)` is held out when `sha256("drago-heldout-bible-v1|" + book + "|" + str(chapter))` gives `u < 0.03`, and that chapter is then removed from training in **every** translation and variety. Otherwise the same chapter in another translation stays in training and the religious held-out loss measures memorised content. Web Bible text without ids (`bible_web`) falls under the document rule and is reported as `religious_web`.
-- English fractions are tiny on purpose: the loss is the cheapest metric to make precise and English is plentiful. Akan fractions are 5% because the pool is small; 5% of non-religious gold is the price of a measurable per-variety guardrail.
+## 1. Selection rules (deterministic; inputs are only fields that exist: `source`, `variety`, provenance/risk tags, `register`, `text_hash`, `text`)
+
+Notation: `u(prefix, key) = int(sha256(prefix + "|" + key).hexdigest()[:16], 16) / 2**64`.
+
+### 1.1 Document rule
+A final training document is held out when `u("drago-heldout-v1", text_hash) < f(source)`.
+Within held-out documents, `u("drago-heldout-split-v1", text_hash) < 0.5` is **val** (tuning, checkpoint selection, noise floor, P1-exit thresholds); otherwise **test** (locked, Stage 6 only).
+
+| Source | f | Pool (measured, `state/task_ledger.md`) | Expected held-out (estimate) | Notes |
+|---|---|---|---|---|
+| `c_fineweb_edu_s3` | 0.0005 | 7.97B tokens | about 4.0M tokens | English, primary |
+| `c_fineweb_edu_s2` | 0.0010 | 2.08B | about 2.1M | English score-2 band |
+| `c_finemath_4plus` | 0.0040 | 0.527B | about 2.1M | maths loss |
+| `c_cosmo_*` | 0.0100 | 0.131B | about 1.3M | synthetic maths, reported separately |
+| `fineweb2_twi` | 0.05 | 6.90M | about 0.35M, of which non-religious about 0.12M | 64% of characters are `bible_web` |
+| `fineweb2_fat` | **0.15** | 0.56M | about 84K, religious share unknown | see section 3 |
+| `ia_akan` | section 1.2 | 3.62M, of which `bilingual_reference` 2.03M | about 80K | |
+| `moe_curriculum` | existing rule | 1.21M | to report | one learner section per year x variety; teacher counterparts removed |
+| `waxal_aka`, `kasaspeech`, silver sources | none | | | speech text never enters a held-out loss endpoint; official test splits are used as in section 5 |
+
+Cost stated plainly: the Fante fraction removes about 15% of the Fante web text from training. That is the price of a Fante guardrail that can be computed. The alternative is no Fante number at all (KD6).
+
+### 1.2 Book rule (`ia_akan`), per document
+Applies to each `ia_akan` final document that is not `register = bilingual_reference` (those are never held out, RFC-0002 row 31).
+1. Split the document's `text` into paragraphs: maximal runs of non-empty lines separated by one or more blank lines. If the text has no blank line, each non-empty line is a paragraph. Infra reports which case each document used.
+2. If the document has **fewer than 120 paragraphs**, the document rule applies with `f = 0.05` and the whole document is held out or kept.
+3. Otherwise number the paragraphs from 0 inside the document. Block `b` holds paragraphs `40b .. 40b + 39`. Block `b` is held out when `u("drago-heldout-v1", text_hash + "|" + str(b)) < 0.05`, where `text_hash` is the hash of the **whole original document**.
+4. Each held-out block becomes one held-out document (paragraphs joined by a blank line). Its split is `u("drago-heldout-split-v1", text_hash + "|" + str(b)) < 0.5` for val.
+5. The paragraph directly before and the paragraph directly after a held-out block are dropped from training. The training text is cut at each removed stretch into separate training documents, so no training n-gram spans a held-out block.
+6. A work that the pipeline stores as several final documents is handled document by document. No work-wide numbering is needed.
+
+In code this is `book_block_heldout(text_hash, block)` with `offset = 0`: the key changes from `work_id` to `text_hash`.
+
+### 1.3 Religious text (replaces the Bible-chapter rule)
+- A document is **religious** when it carries a religious provenance tag (`bible_web` and the other religious tags of `configs/data/`; infra lists the tag set in its report). No other signal is used.
+- Religious documents follow the rule of their source: the document rule in `fineweb2_twi` / `fineweb2_fat`, the book rule in `ia_akan`. They form the stratum `religious`. They are **never** part of the primary Akan loss, of any per-variety guardrail or of the H5 endpoint, which are non-religious by definition.
+- **What this cannot do.** The same Bible passage in a different translation, version or variety stays in training, because nothing in the data links the two. The religious held-out loss therefore measures the religious register on content the model has partly seen in other wording. It is reported as `religious_loss (content partly seen)` and supports no claim. No endpoint, guardrail or kill criterion in RFC-0003 or the amended RFC-0002 uses it, so nothing decisive is lost.
+- What still protects it: section 2 removes exact copies, near-duplicates and any 13-gram overlap of the held-out religious documents from training, so a verbatim copy of the same translation cannot remain.
+- RFC-0002 PR-6(b) (verse-ID matching against a Bible-domain eval) has no eval to serve: no Bible-domain benchmark is in the suite and Nsanku was not found. If one is added later, a verse-ID field has to be added to the pipeline first.
 
 ## 2. Leak protection (all required before any training shard is written)
-1. Held-out docs move to `holdout_staging/<source>/` and never enter `final/`.
-2. Near-duplicates of held-out docs are removed from training with the existing holdout-first dedup (the same mechanism as for the MoE sections).
-3. `holdout_blocklists.py` builds `holdout_<source>.txt` for every new held-out source (13-gram, same header) and the tokenise/shard filter applies them.
-4. The contamination scan of `CONTAMINATION_PLAN.md` includes these lists: 0 hits required.
-5. Proxy runs subsample training data (RFC-0002 row 19); held-out sets are never subsampled.
+1. Held-out documents and blocks go to `holdout_staging/<source>/` and never enter `final/` or a training shard.
+2. Near-duplicates of held-out documents are removed from training by the existing holdout-first dedup (the mechanism already used for the MoE sections), across all sources.
+3. `holdout_blocklists.py` builds `holdout_<source>.txt` (13-gram, same header) for every held-out source, including the English and maths sources, and the tokenise/shard filter applies them.
+4. The verification scan of `CONTAMINATION_PLAN.md` includes these lists: 0 hits required.
+5. Proxy runs subsample the Akan training pool (ratio 0.133 at 48M, 0.25 at 89M; RFC-0002 section 0.3). **Held-out sets are never subsampled** and are identical at every tier.
+6. The continuation phase of RFC-0003 section 13 draws unseen English and maths documents: the document rule is applied to the whole 10.71B-token pool now, so those documents are already clean of held-out text.
 
-## 3. Strata and reporting (aggregate tables only leave the notebook)
-For every held-out doc keep: `source`, `variety` (asante / akuapem / fante / unknown, with classifier confidence), `domain` (religious / non-religious), `tier` (gold only), `register`, `en_word_share`, byte length. Infra reports per stratum and split: docs, bytes, tokens (tokenizer v0). The statistician needs these counts to (a) confirm **KD6** (Mfantse non-religious held-out >= 20K tokens) and (b) fix the weights below.
+## 3. Strata, report and the size checks
+For every held-out document keep: `source`, `variety` (asante / akuapem / fante / unknown, with the classifier confidence), religious or not, `register`, `en_word_share`, UTF-8 bytes, `text_hash`. Infra reports per stratum and split: documents, bytes, tokens (tokenizer v0). Only this aggregate table and the hashes leave the hub.
 
-## 4. Metrics (framework-neutral)
-- **Loss per byte.** For a stratum S: `L(S) = sum over docs of the document's summed token negative log-likelihood (nats) / sum over docs of UTF-8 bytes`. Documents are scored untagged (no register token), each from its document-start token, in windows of the training context length (2,048 at proxy scale) with a stride of half the window; only the second half of each later window is scored, so every token is scored once with at least half a window of context.
-- **EN loss** = `L(c_fineweb_edu_s3 ∪ c_fineweb_edu_s2)` weighted by their training-token shares (about 0.8 : 0.2, RFC-0002 section 2.3).
-- **Akan loss per variety** (asante, akuapem, fante) = `L` over that variety's **non-religious, gold, human-written** held-out docs: web + IA + MoE, pooled by bytes. Docs with variety `unknown` or classifier confidence below the pipeline's threshold are reported as a fourth stratum and are not in any per-variety number.
-- **Akan aggregate** = unweighted mean of the three variety losses. **E1 primary aggregate** = `0.5 * EN + 0.5 * Akan aggregate` (RFC-0001 section 3.2; identical in RFC-0002 section 4.4).
-- **H5 endpoint** (RFC-0002 section 4.10) = the same Akan aggregate; speech-derived and silver-like text is excluded by construction.
-- **Secondary, reported:** religious Akan loss (verse-held-out chapters; `religious_web`); maths loss (FineMath; Cosmopedia); per-source losses; tagged-condition losses (correct tag and wrong tag, RFC-0002 section 4.11a) on docs that are tag-eligible.
-- **KD3** (Akan held-out loss rising over the last 25% of the stable phase): the Akan aggregate on **val**, at every checkpoint (at least every 5% of tokens), compared across the last 25% of the stable phase; "rises" = the least-squares slope over those checkpoints is positive with its 95% CI (across seeds) excluding 0.
-- **RQ8 curve:** the E1 aggregate on val at every 10% of tokens.
-- Relative guardrails ("no worse than X by more than 1%"): `(L_arm - L_ref) / L_ref` per seed pair, then IQM and CI across seeds.
+**KD6, made operational.** For each of asante, akuapem and fante: the non-religious, gold, human-written held-out text (web + IA + MoE) must hold **at least 20,000 tokens in val and at least 20,000 in test**. RFC-0002 names the check for Mfantse; the same count is reported for the other two varieties, because the variety classifier decides how much web text each receives and that split is unknown. **Status: unverified for all three.** If a variety fails, it is escalated under KD6; its term is not dropped from the Akan mean silently.
 
-## 5. Speech test splits (already in `holdout_staging/`; spec for their use)
+## 4. Metrics (framework-neutral; token layout in `specs/document_layout.md`)
+- **Loss per byte.** For a stratum S: `L(S) = total negative log-likelihood of the scored tokens (nats) / total UTF-8 bytes of the documents`. Documents are scored untagged, each from `<|bos|>`, in windows of 2,048 tokens with stride 1,024 (layout rule 6).
+- **EN loss** = losses of `c_fineweb_edu_s3` and `c_fineweb_edu_s2` weighted 0.8 : 0.2 (their C1 training shares, 72.2% and 18.1%).
+- **Akan loss per variety** = `L` over that variety's non-religious, gold, human-written held-out documents, pooled by bytes. Documents with variety `unknown` or low classifier confidence form a fourth stratum, reported, in no per-variety number.
+- **Akan aggregate** = unweighted mean of the three variety losses. **E1 aggregate** = `0.5 x EN + 0.5 x Akan aggregate` (RFC-0003 section 3.3; RFC-0002 section 4.4).
+- **H5 endpoint** = the Akan aggregate (human-written, non-religious).
+- **Secondary, reported:** maths loss (FineMath; Cosmopedia); `religious_loss (content partly seen)`; per-source losses; losses under the correct and the wrong register tag on Akan documents.
+- **KD3:** Akan aggregate on **val** at the 50, 60, 70 and 80% checkpoints of a run (the last quarter of the constant-rate phase is 60-80% of tokens); "rises" = the least-squares slope over 60, 70, 80% is positive with its 95% interval across the 10 seeds excluding 0.
+- **Continuation trigger S** (RFC-0003 section 13.1): the val loss at the 60% and 80% checkpoints of P1.
+- **RQ8 curve:** E1 aggregate on val at every 10% of tokens.
+- **Relative guardrails** (1% rules): `(L_arm - L_ref) / L_ref` per seed pair with the same seed, then IQM and interval across seeds.
+- **K5:** per seed pair, the ratio `L(L-48) / L(D-P-tok)` for each variety and for English; IQM over the 10 pairs; K5 fires if a variety's IQM ratio divided by English's IQM ratio exceeds 1.03 (point estimate; the interval is reported).
+
+## 5. Speech test splits (already in `holdout_staging/`)
 | Set | Split | Unit | Metric | Role |
 |---|---|---|---|---|
-| WAXAL `aka` ASR | validation = dev, test = test (speaker-disjoint upstream) | unique transcript (exact-duplicate transcripts collapsed; a transcript that also occurs in any training doc is dropped and counted) | loss per byte, untagged | "spoken Akan" loss; reported; **not** in E1 or the H5 endpoint |
-| KasaSpeech | validation = dev, test = test | unique transcript; drop every transcript whose text occurs in the train split (read-prompt corpus: 32,951 train rows share text with held-out rows per the task ledger) | loss per byte untagged and under `<|twi-en|>`; English-word rate with the lab detector | second code-switch loss beside AsanteTwiSenti; report how many unique transcripts survive; if fewer than 300, report only |
-| ghana_podcasts, twi_health_google, kumawood_stt | official validation/test | merged unit | loss per byte | machine transcripts: "silver-like" loss, reported only inside H5 as a diagnostic (a silver win here is expected and proves nothing) |
+| WAXAL `aka` ASR | validation = dev, test = test | unique transcript; a transcript that also occurs in any training document is dropped and counted | loss per byte, untagged | spoken Akan loss; reported; not in E1 or the H5 endpoint |
+| KasaSpeech | validation = dev, test = test | unique transcript absent from the train split (read-prompt corpus) | loss per byte untagged and under `<|twi-en|>`; English-word rate | second code-switch loss; if fewer than 300 unique transcripts survive, reported only |
+| ghana_podcasts, twi_health_google, kumawood_stt | official validation/test where they exist | merged unit | loss per byte | silver-like loss; diagnostic inside H5 only |
 
-Sampling: all units of the split are scored (no subsampling); sizes to report.
+## 6. Precision rule
+For each stratum the document-bootstrap 95% half-width of `L(S)` is computed on the baseline (10,000 reps). Required: at most 0.005 nats/byte for EN and for each Akan variety. A stratum that misses it has its fraction raised before the first evaluated run, never after results, or is escalated (KD6).
 
-## 6. Size check and precision rule
-For each stratum, compute the document-bootstrap 95% half-width of `L(S)` on the baseline (10,000 reps). Requirement: half-width <= 0.005 nats/byte for EN and for each Akan variety. If a stratum misses it, its fraction `f` is raised before the first proxy run (never after results), or the stratum is declared not measurable and escalated (this is KD6 for Fante). Model-to-model comparisons use the same docs, so most of this sampling error cancels; the rule guards against a held-out set too small to be stable.
-
-## 7. What the statistician receives
-Aggregate tables per stratum and checkpoint (bytes, nats, docs), the selection manifest as content hashes (no text), the sha256 of every held-out parquet file (to record in `MANIFEST.json`), and the holdout blocklist hashes. Held-out text itself stays on the hub under `holdout_staging/`; scoring runs there.
+## 7. What the statistician receives, and the confirmation step
+The stratum table (documents, bytes, tokens per source x variety x religious x split), the selection manifest as hashes, the sha256 of every held-out parquet file, the holdout blocklist hashes and the list of religious tags used. The statistician checks the table against sections 1, 3 and 6 and writes the result to `eval_vault/heldout_confirmation.json`. Until that file says `confirmed`, no run from S3-LR onward may start (RFC-0003 section 6.3 item 7).
