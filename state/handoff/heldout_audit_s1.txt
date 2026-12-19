@@ -1,0 +1,68 @@
+# Held-out duplicate audit, shard set s1 (Kaggle, AUDIT_ONLY run, received from human 2026-12-10). Verbatim block.
+HELD-OUT AUDIT: 2717 files, 10,573 documents
+[audit] DROPPED 4 of 10,573 duplicate held-out document(s): 27,565 tokens, 98,261 bytes; by reason {"file_sha256": 4}
+[audit]   per source: moe_curriculum 4 docs / 27,565 tokens
+[audit]   per split: test 2 docs / 18,080 tokens; val 2 docs / 9,485 tokens
+[audit]   drop val/moe_curriculum/stg_3bbae4c75e_84a9a0d649_Akuapem-Twi-LM_Year-2-TV.pdf.u16@0 = val/moe_curriculum/stg_3a3bb298a0_c561aebff_Akuapem-Twi-LM_Year-2-TV-1.pdf.u16@0 (3,679 tokens, file_sha256)
+[audit]   drop val/moe_curriculum/stg_94956d3394_c9d4b24032_MFANTSE-LM_Year-2-TV-1.pdf.u16@0 = val/moe_curriculum/stg_42cc49f837_e404f0bd27_MFANTSE-LM_Year-2-TV.pdf.u16@0 (5,806 tokens, file_sha256)
+[audit]   drop test/moe_curriculum/stg_8e86c29c0a_bb53a8df48_Asante-Twi-LM-Year-2-TV-1.pdf.u16@0 = test/moe_curriculum/stg_57bb6e61ad_2c6f800ec7_Asante-Twi-LM-Year-2-TV.pdf.u16@0 (3,805 tokens, file_sha256)
+[audit]   drop test/moe_curriculum/stg_9af120b38f_ce0ff17800_Mfantse-LM-book-3.pdf.u16@0 = test/moe_curriculum/stg_1f04f15724_8ae93f4e79_Mfantse-LM-book-3-1.pdf.u16@0 (14,275 tokens, file_sha256)
+DUPLICATES FOUND: 4 documents, 27,565 tokens; cross-split (val == test): 0; files identical to another file: 4
+HELD-OUT strata AFTER de-duplication (split|source|variety|domain|tier|register: docs / KB / tokens):
+  test|c_cosmo_auto_math_text|unknown|non_religious|na|na                            522     1461.1    347,150
+  test|c_cosmo_khanacademy|unknown|non_religious|na|na                               118      460.6    103,580
+  test|c_cosmo_openstax|unknown|non_religious|na|na                                  417     1698.4    343,514
+  test|c_finemath_4plus|unknown|non_religious|na|na                                  921     4550.7  1,357,903
+  test|c_fineweb_edu_s2|unknown|non_religious|na|na                                1,169     4740.0  1,052,046
+  test|c_fineweb_edu_s3|unknown|non_religious|na|na                                1,958     9561.8  2,120,245
+  test|fineweb2_fat|fante|non_religious|gold|akan_light_mix                           12       29.1      8,484
+  test|fineweb2_fat|fante|non_religious|gold|akan_mixed                                1        0.5        152
+  test|fineweb2_fat|fante|non_religious|gold|akan_pure                                11       74.7     21,114
+  test|fineweb2_twi|unknown|non_religious|gold|akan_light_mix                         14       27.1      7,492
+  test|fineweb2_twi|unknown|non_religious|gold|akan_mixed                              6        7.4      1,973
+  test|fineweb2_twi|unknown|non_religious|gold|akan_pure                              43      117.4     31,296
+  test|fineweb2_twi|unknown|religious|gold|akan_light_mix                             13       60.1     20,108
+  test|fineweb2_twi|unknown|religious|gold|akan_mixed                                 17       63.8     20,800
+  test|fineweb2_twi|unknown|religious|gold|akan_pure                                  15       49.3     12,730
+  test|fineweb2_twi|unknown|religious|gold|en_dominant                                 1        1.9        443
+  test|ia_akan|asante|non_religious|gold|akan_light_mix                                1        4.0      1,387
+  test|ia_akan|unknown|non_religious|gold|akan_light_mix                               6       12.8      4,988
+  test|moe_curriculum|akuapem|non_religious|gold|na                                    3       76.7     19,765
+  test|moe_curriculum|asante|non_religious|gold|na                                     3       61.4     15,545
+  test|moe_curriculum|fante|non_religious|gold|na                                      3       91.9     26,919
+  val|c_cosmo_auto_math_text|unknown|non_religious|na|na                             471     1317.5    312,323
+  val|c_cosmo_khanacademy|unknown|non_religious|na|na                                120      413.0     94,784
+  val|c_cosmo_openstax|unknown|non_religious|na|na                                   396     1514.4    305,873
+  val|c_finemath_4plus|unknown|non_religious|na|na                                   940     4577.6  1,418,740
+  val|c_fineweb_edu_s2|unknown|non_religious|na|na                                 1,218     5018.3  1,112,439
+  val|c_fineweb_edu_s3|unknown|non_religious|na|na                                 2,017     9851.1  2,198,061
+  val|fineweb2_fat|fante|non_religious|gold|akan_light_mix                            12       24.4      6,942
+  val|fineweb2_fat|fante|non_religious|gold|akan_mixed                                 1        2.0        447
+  val|fineweb2_fat|fante|non_religious|gold|akan_pure                                 13       52.4     14,560
+  val|fineweb2_twi|unknown|non_religious|gold|akan_light_mix                          19       52.3     13,982
+  val|fineweb2_twi|unknown|non_religious|gold|akan_mixed                               5       19.1      5,968
+  val|fineweb2_twi|unknown|non_religious|gold|akan_pure                               44      121.3     31,543
+  val|fineweb2_twi|unknown|religious|gold|akan_light_mix                              10       63.1     19,553
+  val|fineweb2_twi|unknown|religious|gold|akan_mixed                                  16       67.6     22,094
+  val|fineweb2_twi|unknown|religious|gold|akan_pure                                   16       62.2     16,392
+  val|ia_akan|akuapem|religious|gold|akan_light_mix                                    1       14.3      4,587
+  val|ia_akan|unknown|non_religious|gold|akan_light_mix                               10       24.7     10,235
+  val|moe_curriculum|akuapem|non_religious|gold|na                                     2       24.9      6,535
+  val|moe_curriculum|asante|non_religious|gold|na                                      2       39.9     10,150
+  val|moe_curriculum|fante|non_religious|gold|na                                       2       47.9     13,991
+  TOTAL                                                                           10,569    46458.7 11,136,833
+(BEFORE-dedupe table differs only in the four moe_curriculum rows: test asante 4/19,350, test fante 4/41,194, val akuapem 3/10,214, val fante 3/19,797; TOTAL 10,573 / 11,164,398.)
+KD6 BEFORE de-duplication:
+  asante   val    10,150  test    20,737  FAIL
+  akuapem  val    10,214  test    19,765  FAIL
+  fante    val    41,746  test    70,944  OK
+  unknown  val    61,728  test    45,749  (reported, in no per-variety number)
+  block F: val 41,746 tokens / 29 docs, test 70,944 tokens / 28 docs  MEASURABLE
+  block T: val 82,092 tokens / 83 docs, test 86,251 tokens / 77 docs  MEASURABLE
+KD6 AFTER de-duplication (need >= 20,000 tokens and >= 20 docs per split per block):
+  asante   val    10,150  test    16,932  FAIL
+  akuapem  val     6,535  test    19,765  FAIL
+  fante    val    35,940  test    56,669  OK
+  unknown  val    61,728  test    45,749  (reported, in no per-variety number)
+  block F (source-labelled Fante): val 35,940 tokens / 28 docs, test 56,669 tokens / 27 docs  MEASURABLE
+  block T (all other non-religious gold Akan): val 78,413 tokens / 82 docs, test 82,446 tokens / 76 docs  MEASURABLE

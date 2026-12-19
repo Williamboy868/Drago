@@ -1,6 +1,6 @@
 """Code bundle for the training stack: a second, separate zip (the data bundle `drago_data_bundle.zip` is untouched).
 
-Only src/drago_model, src/drago_train, configs/model, configs/train are ever included, plus a manifest with the sha256 of every file.
+Only src/drago_model, src/drago_train, configs/model, configs/train, configs/heldout are ever included, plus a manifest with the sha256 of every file.
 torch is NOT in the bundle and not installed from it: Kaggle ships torch (see DESIGN.md, Versions).
 Build: `uv run python -m drago_train bundle [--out dist]`.
 """
@@ -16,7 +16,8 @@ import zipfile
 from pathlib import Path
 
 BUNDLE_NAME = "drago_train_bundle.zip"
-TREES = ("src/drago_model", "src/drago_train", "configs/model", "configs/train")
+TREES = ("src/drago_model", "src/drago_train", "configs/model", "configs/train", "configs/heldout")
+ROOT_FILES = ("uv.lock", "pyproject.toml")          # recorded by hash in every run manifest (package lock hash)
 REQUIREMENTS_KAGGLE = ["safetensors==0.8.0   # only if the image lacks it; installed with --no-deps. torch/numpy/pyyaml: use the image's"]
 
 
@@ -24,6 +25,7 @@ def collect_files(root: Path) -> list[Path]:
     out = []
     for t in TREES:
         out += [p for p in sorted((root / t).rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.suffix not in (".pyc", ".tmp")]
+    out += [root / f for f in ROOT_FILES if (root / f).is_file()]
     bad = [str(p) for p in out if p.suffix.lower() in (".gz", ".zip", ".bz2", ".xz", ".zst", ".pt", ".safetensors", ".bin", ".u16")]
     if bad:
         raise ValueError(f"data or archives may not enter the code bundle: {bad}")

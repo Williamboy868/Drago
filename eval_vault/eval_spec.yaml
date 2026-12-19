@@ -1,0 +1,34 @@
+# Frozen index of the Stage 3 evaluation suite (v1.1.0, 2026-12-08). Hypotheses: H7 (rfcs/RFC-0003.md), H2/H5/H6 (rfcs/RFC-0002.md section 0). Owner: evaluation-statistician.
+# The binding text for prompts, few-shot exemplars, decoding and tie rules is each benchmark's SCORING.md; this file only indexes them.
+suite_version: "1.2.0"
+frozen: "2026-12-08"
+detector_version: "30bb56b7c6aac270"     # eval_vault/graders/register_detector.lock.json
+r_cs: 0.507                               # AsanteTwiSenti multilingual dev, pooled English-word rate
+r_ref: null                               # private hold-out; to be reported by infra before any proxy run
+benchmarks:
+  bece_asante:          { version: "1.0.0", source: "wisemaneducationsite.blogspot.com", dev: 220, test: 320, primary: "acc_norm (option log-likelihood)", status: ready }
+  blimp:                { version: "1.0.0", source: "nyu-mll/blimp@877fba0801ffb7cbd8c39c1ff314a46f053f6036", dev: 6700, test: 60300, primary: blimp_acc, status: ready }
+  arc_easy:             { version: "1.0.0", source: "allenai/ai2_arc ARC-Easy@210d026faf9955653af8916fad021475a3f00453", dev: 570, test: 2375, primary: "acc_norm zero-shot", fewshot_seed: 20261208, status: ready }
+  gsm8k:                { version: "1.0.0", source: "openai/gsm8k main@740312add88f781978c0658806c59bc2815b9866", dev: 500, test: 1319, primary: "gsm8k_solution_loss (H2 maths endpoint, conditional); gsm8k_acc 8-shot", split_seed: "drago-gsm8k-v1", status: ready }
+  afrimgsm_twi:         { version: "1.0.0", source: "masakhane/afrimgsm twi@8e4268d2b94941f18f63f694cf48e4ae26fbec65", dev: 50, test: 200, primary: "reported only; question loss is not a maths measure", split_seed: "drago-afrimgsm-twi-v1", status: "ready; native check outstanding" }
+  afrimmlu_twi:         { version: "1.0.0", source: "masakhane/afrimmlu twi@96f247619673906ae4c321a3232afc67b98ea57e", dev: 81, test: 497, primary: "acc_norm zero-shot", status: "monitor; native check outstanding" }
+  mafand_en_twi:        { version: "1.0.0", source: "masakhane-io/lafand-mt@c1a423500753a28b2fae8f5d5e1634de768cd89b", dev: 1254, test: 1495, primary: mafand_twi_loss, status: "ready; native check outstanding" }
+  afrisenti_twi:        { version: "1.0.0", source: "masakhane/afrisenti twi@eb42667d2e83d0081864767b47681fbaf00144fb", dev: 361, test: 949, primary: afrisenti_twi_loss, status: ready }
+  asantetwisenti:       { version: "1.0.0", source: "zenodo.org/records/14506733", dev: 1047, test: 1047, primary: "cs_loss; r_cs", split_seed: "drago-asantetwisenti-v1", status: ready }
+  reasoning_primitives: { version: "1.0.0", source: "lab-built, seed 20261208", dev: 1600, test: 4000, primary: "E2 of RFC-0003: IQM over 8 tasks, 5-shot exact match, T = 2", chance_iqm_dev: 11.1, status: ready }
+specs: { heldout_loss: "1.4.0 (selection = v1.1.0, unchanged)", register_control: "1.3.0", document_layout: "1.0.0", p1_exit_thresholds: "1.1.0" }
+gated_needs_human: ["facebook/flores", "openlanguagedata/flores_plus", "intronhealth/AfriSwitch"]
+register_conditions: { loss_endpoints: untagged, pure_twi_tasks: "<|twi|>", code_switch_tasks: "<|twi-en|>" }   # RFC-0002 section 4.11d; all three reported
+statistics: "rliable IQM + stratified bootstrap CI, 50,000 reps: 97.5% for H7 (E1, E2); 98.75% for H2; 95% for H5, H6 and guardrails"
+plans: ["NOISE_FLOOR_PLAN.md", "CONTAMINATION_PLAN.md"]
+model_tiers: { claims: "48M (L-48 48,050,944; D-P 47,525,632), 0.4B tokens, 10 seeds", scale_check: "89M, 0.75B tokens, seed 1101", full: "139.6M v1, 3.0B tokens, one run" }
+context: 2048
+tokenizer_v0: { pad: 0, bos: 1, eos: 2, twi: 3, twi_en: 4, layout: "<|bos|>, optional register tag, text, <|eos|>; eos, bos and tags are never scored" }
+seeds: { lr_grid: 1100, claim: [1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110], d_f: [1101, 1102, 1103], s89: 1101 }
+register: { m_cs_band: [0.254, 0.60], m_ctrl: "same-prompt tag effect, mean over 200 prompts", h6_threshold: "0.5 x (0.507 - r_ref)", names_in_denominator: true }
+native_rating: { pairs: 100, repeats: 20, kill_if_wins_le: 41, false_kill_one_rule: 0.0443, joint_false_kill: [0.0443, 0.0886], power: { "0.40": 0.6225, "0.35": 0.9123, "0.30": 0.9928 }, self_agreement_kill_if_le: 13 }
+noise_floor: { campaign: "S3-LR 3 x 0.1B + S3-NF 10 x 0.4B = 4.3B tokens, D-P 48M", hours: "1,194,000 / v", reused_as: "D-P control, conditions in NOISE_FLOOR_PLAN.md section 4" }
+scan_only_lists: ["blocklists/scan_n8/*.n8.txt", "blocklists/scan_masked/gsm8k.m13.txt"]
+rulings_check: "RULINGS_CHECK.md"
+akan_loss: { block_T: "eligible held-out docs with source-assigned variety asante, akuapem or unknown", block_F: "eligible held-out docs with source-assigned variety fante", T_clean: "block_T minus specs/heldout_religious_sites.json", A: "L(T_clean); L_F reported, one-way guardrail only", E1: "0.5 x EN + 0.5 x A", guardrail_units: [EN, T_clean, "block_F (full, can only reject)"], measurable_min: { tokens: 20000, documents: 20, per: split }, per_variety_claims: "none (no variety labels in the data)" }
+tokenizer_v0_measured_by_infra: { vocab: 40960, bytes_per_token_en: 4.46, bytes_per_token_akan: 4.32 }

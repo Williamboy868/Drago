@@ -1,0 +1,8 @@
+s1a checks notebook, Kaggle CPU, 2026-12-19, transcribed from the human's paste (raw log stays in the Kaggle notebook output).
+SCAN STEP SUMMARY: S7_S8 verify_scan verdict PASS for wikipedia_tw, ghananlp_parallel_twi, glot_storybook. S6 verdict NEAR_DUPLICATES_FOUND for all three.
+S6 detail: heldout_docs 306; 13 flagged held-out pairs (5 cross-split, 8 within-split), exact-pair control 4: the same counts as state/handoff/neardup_s1 (2026-12-10, already resolved). Held-out vs train:
+  ghananlp_parallel_twi: flagged_vs_train 0 (292 train docs; highest c5 0.0135)
+  glot_storybook: flagged_vs_train 0 (5 train docs; highest c5 0.0154)
+  wikipedia_tw: detail line NOT in the paste
+S7/S8 detail: glot_storybook 0 positions on all 21 plain 13-gram lists and all 10 scan-only lists. wikipedia_tw and ghananlp: 13-gram verdict PASS only; scan-only counts NOT in the paste.
+Tools: verify_scan 1.0.0 (75c5f8e0...), heldout_neardup_scan 1.0.0 (f66e2b4e...). Tokenizer aeba3fe9.

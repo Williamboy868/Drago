@@ -21,6 +21,7 @@ from typing import Callable, Protocol
 import torch
 from safetensors.torch import load_file, save_file
 
+from .hubretry import HubDeadline, HubPermanentError, is_permanent, is_temporary, wait_for
 from .shards import sha256_file
 
 CKPT_RE = re.compile(r"^ckpt-(\d{8})$")
@@ -48,7 +49,7 @@ class CheckpointManager:
             shutil.rmtree(p, ignore_errors=True)
 
     # ---- save ---------------------------------------------------------------------------------------------------------------
-    def save(self, step: int, weights: dict[str, torch.Tensor], train_state: dict, meta: dict | None = None) -> Path:
+    def save(self, step: int, weights: dict[str, torch.Tensor], train_state: dict, meta: dict | None = None, upload: bool = True) -> Path:
         t0 = time.time()
         final = self.root / f"ckpt-{step:08d}"
         tmp = self.root / f".tmp-ckpt-{step:08d}-{os.getpid()}"
@@ -65,17 +66,19 @@ class CheckpointManager:
             shutil.rmtree(final)
         os.replace(tmp, final)
         self.log({"event": "checkpoint_saved", "step": step, "seconds": round(time.time() - t0, 2), "path": final.name})
-        if self.uploader is not None:
+        if self.uploader is not None and upload:
             self.uploader.submit(final, [final / "model.safetensors", final / "train_state.pt", final / "meta.json"], f"ckpt-{step:08d}")
         self._retire()
         return final
 
-    def save_milestone(self, step: int, weights: dict[str, torch.Tensor], info: dict) -> Path:
+    def save_milestone(self, step: int, weights: dict[str, torch.Tensor], info: dict, dtype: str = "fp16") -> Path:
+        """Weights-only checkpoint kept for the whole run (never retired). dtype "fp16" (legacy) or "fp32" (full-precision weights)."""
         p = self.root / "milestones" / f"step-{step:08d}.safetensors"
         tmp = p.with_suffix(".tmp")
-        save_file({k: v.detach().to("cpu").half().contiguous() for k, v in weights.items()}, str(tmp))
+        cast = (lambda v: v.float()) if dtype == "fp32" else (lambda v: v.half())
+        save_file({k: cast(v.detach().to("cpu")).contiguous() for k, v in weights.items()}, str(tmp))
         os.replace(tmp, p)
-        (p.with_suffix(".json")).write_text(json.dumps({"step": step, "sha256": sha256_file(p), **info}), encoding="utf-8")
+        (p.with_suffix(".json")).write_text(json.dumps({"step": step, "sha256": sha256_file(p), "dtype": dtype, **info}), encoding="utf-8")
         self.log({"event": "milestone_saved", "step": step, "path": p.name})
         if self.uploader is not None:
             self.uploader.submit(None, [p, p.with_suffix(".json")], "milestones")
@@ -139,14 +142,20 @@ def check_repo_path(path: str, prefix: str) -> str:
 class BackgroundUploader:
     """Uploads on a daemon thread. submit() never blocks and never raises into training: if a job is still running, the new one waits
     in a queue of length 1 (newer replaces older); failures are logged. After each file the remote sha256 is compared; mismatches are
-    retried (3 attempts) and reported as `upload_failed`."""
+    retried (3 attempts) and reported as `upload_failed`.
+    Rate limits and network drops (429, 5xx, connection, timeout: `hubretry`) are retried up to `retries` times with waits growing from `backoff_s` to 16 x `backoff_s`
+    (the server's Retry-After is honoured); a 401 / 403 / 404 fails at once. No wait runs past `deadline` (epoch s, the session's MAX_HOURS). A job that still failed is
+    KEPT (its local checkpoint stays pinned, so retention cannot delete it) and is retried at the next submit() and by retry_failed() at session end."""
 
-    def __init__(self, backend: HubBackend, prefix: str, log: Callable[[dict], None] | None = None, retries: int = 3, backoff_s: float = 2.0):
+    def __init__(self, backend: HubBackend, prefix: str, log: Callable[[dict], None] | None = None, retries: int = 8, backoff_s: float = 15.0,
+                 deadline: float | None = None, sleep: Callable[[float], None] = time.sleep):
         if not PREFIX_RE.match(prefix):
             raise ValueError(f"upload prefix must look like 'train/<run>/' (own prefix only), got {prefix!r}")
         self.backend, self.prefix, self.retries, self.backoff = backend, prefix, retries, backoff_s
+        self.deadline, self._sleep = deadline, sleep
+        self._failed: list[tuple] = []
         self.log = log or (lambda e: None)
-        self._q: queue.Queue = queue.Queue(maxsize=1)
+        self._q: queue.Queue = queue.Queue()
         self._pins: set[Path] = set()
         self._lock = threading.Lock()
         self._idle = threading.Event()
@@ -159,43 +168,89 @@ class BackgroundUploader:
 
     def submit(self, pin: Path | None, files: list[Path], subdir: str) -> None:
         job = (pin, files, subdir)
+        self._requeue_failed(superseding_resume=pin is not None)
         with self._lock:
             if pin is not None:
                 self._pins.add(pin)
             self._idle.clear()
-        try:
-            self._q.put_nowait(job)
-        except queue.Full:
-            try:
-                old = self._q.get_nowait()                    # drop the older waiting job, keep the newer
-                self._unpin(old[0])
-                self.log({"event": "upload_skipped", "reason": "superseded", "subdir": old[2]})
-            except queue.Empty:
-                pass
-            self._q.put_nowait(job)
+        if pin is not None:                                   # a newer resume checkpoint supersedes an OLDER WAITING one; milestones and manifests (pin None) are never dropped
+            with self._q.mutex:
+                old = [j for j in self._q.queue if j[0] is not None]
+                for j in old:
+                    self._q.queue.remove(j)
+            for j in old:
+                self._unpin(j[0])
+                self.log({"event": "upload_skipped", "reason": "superseded", "subdir": j[2]})
+        self._q.put(job)
 
     def _unpin(self, p):
         with self._lock:
             self._pins.discard(p)
 
+    def _remember_failed(self, job: tuple) -> None:
+        pin, files, subdir = job
+        with self._lock:
+            keep = []
+            for j in self._failed:
+                if j[2] == subdir and [Path(x).name for x in j[1]] == [Path(x).name for x in files] or (pin is not None and j[0] is not None):
+                    if j[0] is not None and j[0] != pin:
+                        self._pins.discard(j[0])                    # an older failed resume checkpoint is covered by the newer one
+                else:
+                    keep.append(j)
+            self._failed = keep + [job]
+
+    def failed_jobs(self) -> int:
+        with self._lock:
+            return len(self._failed)
+
+    def _requeue_failed(self, superseding_resume: bool = False) -> int:
+        """Put failed jobs back in the queue. A failed resume checkpoint is dropped (unpinned) when a newer resume checkpoint is being submitted."""
+        with self._lock:
+            jobs, self._failed = self._failed, []
+        n = 0
+        for j in jobs:
+            if j[0] is not None and superseding_resume:
+                self._unpin(j[0])
+                self.log({"event": "upload_skipped", "reason": "superseded", "subdir": j[2]})
+                continue
+            with self._lock:
+                self._idle.clear()
+            self._q.put(j)
+            n += 1
+            self.log({"event": "upload_requeued", "subdir": j[2]})
+        return n
+
+    def retry_failed(self) -> int:
+        """Session end: queue every failed upload again (call drain() afterwards)."""
+        return self._requeue_failed(False)
+
     def _run(self) -> None:
         while True:
-            pin, files, subdir = self._q.get()
+            job = self._q.get()
+            pin, files, subdir = job
+            ok, perm = True, False
             try:
                 for f in files:
-                    self._upload_one(Path(f), f"{self.prefix}{subdir}/{Path(f).name}")
+                    self._upload_one(Path(f), f"{self.prefix}{subdir}/{Path(f).name}" if subdir else f"{self.prefix}{Path(f).name}")
             except Exception as e:  # noqa: BLE001
-                self.log({"event": "upload_failed", "subdir": subdir, "error": f"{type(e).__name__}: {e}"})
+                ok, perm = False, isinstance(e, HubPermanentError)
+                self.log({"event": "upload_failed", "subdir": subdir, "error": f"{type(e).__name__}: {e}", "kept_for_retry": not isinstance(e, HubPermanentError)})
             finally:
-                self._unpin(pin)
+                if ok or perm:
+                    self._unpin(pin)
+                else:
+                    self._remember_failed(job)
                 if self._q.empty():
                     self._idle.set()
 
     def _upload_one(self, local: Path, repo_path: str) -> None:
         repo_path = check_repo_path(repo_path, self.prefix)
         want = sha256_file(local)
-        last = None
-        for attempt in range(1, self.retries + 1):
+        last, soft, attempt = None, 0, 0
+        soft_max = min(3, self.retries)
+        while attempt < self.retries:
+            attempt += 1
+            exc: Exception | None = None
             try:
                 self.backend.put_file(local, repo_path)
                 got = self.backend.remote_sha256(repo_path)
@@ -204,9 +259,23 @@ class BackgroundUploader:
                     return
                 last = f"hash mismatch (local {want[:12]}, remote {str(got)[:12]})"
             except Exception as e:  # noqa: BLE001
-                last = f"{type(e).__name__}: {e}"
-            time.sleep(self.backoff * attempt)
-        raise RuntimeError(f"{repo_path}: {last} after {self.retries} attempts")
+                exc, last = e, f"{type(e).__name__}: {e}"
+                if is_permanent(e):
+                    raise HubPermanentError(f"{repo_path}: permanent Hub error, not retried: {last[:300]}") from e
+            if exc is not None and is_temporary(exc):
+                w = wait_for(attempt, exc, self.backoff, self.backoff * 16)
+            else:                                           # hash mismatch or an unclassified error: a few quick retries
+                soft += 1
+                if soft >= soft_max:
+                    break
+                w = self.backoff * soft
+            if attempt >= self.retries:
+                break
+            if self.deadline is not None and time.time() + w > self.deadline:
+                raise HubDeadline(f"{repo_path}: {last[:200]}; the {w:.0f} s wait would pass the session deadline (kept for retry)")
+            self.log({"event": "upload_retry", "path": repo_path, "attempt": attempt, "wait_s": round(w, 1), "error": last[:200]})
+            self._sleep(w)
+        raise RuntimeError(f"{repo_path}: {last} after {attempt} attempts")
 
     def drain(self, timeout_s: float = 300.0) -> bool:
         return self._idle.wait(timeout_s)

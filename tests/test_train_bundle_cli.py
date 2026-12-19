@@ -9,7 +9,7 @@ from pathlib import Path
 from drago_train.bundle import BUNDLE_NAME, build_bundle, selfcheck_zip
 
 REPO = Path(__file__).resolve().parents[1]
-ALLOWED_TREES = ("src/drago_model/", "src/drago_train/", "configs/model/", "configs/train/")
+ALLOWED_TREES = ("src/drago_model/", "src/drago_train/", "configs/model/", "configs/train/", "configs/heldout/")
 
 
 def test_bundle_contents_and_selfcheck_on_extracted_copy(tmp_path):
@@ -18,7 +18,7 @@ def test_bundle_contents_and_selfcheck_on_extracted_copy(tmp_path):
     names = zipfile.ZipFile(z).namelist()
     assert "BUNDLE_MANIFEST.json" in names and "configs/model/p48.yaml" in names and "src/drago_train/trainer.py" in names
     # positive allowlist: nothing but the four code/config trees and the two generated files can enter the bundle
-    assert all(n.startswith(ALLOWED_TREES) or n in ("BUNDLE_MANIFEST.json", "requirements-kaggle.txt") for n in names)
+    assert all(n.startswith(ALLOWED_TREES) or n in ("BUNDLE_MANIFEST.json", "requirements-kaggle.txt", "uv.lock", "pyproject.toml") for n in names)
     assert not [n for n in names if n.endswith((".pt", ".safetensors", ".u16", ".zip"))]
     assert "self-check ok" in selfcheck_zip(z)
     print(f"bundle size {z.stat().st_size} bytes")

@@ -1,0 +1,5 @@
+nf1101 (dp-s3nf-nf1101), 48M D-P on s1, Kaggle 2xT4, 2026-12-19. From the human's pasted status block; hub files and run_manifest.json confirmed by the orchestrator.
+complete 3051/3051 steps, 399,900,672 tokens, seed 1101, peak LR 0.001, 6/6 milestones, compiled, no fallback, 67,136 tok/s, 2.52 session-h (1.88 h training process).
+skipped_steps 0, spike_count 0, N1/N2/N4 0. Skip list 8bee05bb active (87). Manifest 50959f34, heldout f6dbce77, bundle c6eb179962e654cb, torch 2.11.0+cu130.
+val at 1.0: EN 0.79335, T 1.25380, F 1.31127, E1 (old definition) 1.03315. T and F are the full blocks, about half or more religious.
+Permitted uses only (RFC-0002-AMENDMENT-KD5.md): contamination check, W2/W3 comparison, private safety net.

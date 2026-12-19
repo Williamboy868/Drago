@@ -1,0 +1,70 @@
+# Top-level P1 data pipeline config. Keys ending in _config are loaded from the sibling file.
+# s1a (Akan-only increment, 2026-12-17): the s1 pipeline config with ONLY the source registry and priority swapped. Every other file is the s1 file (pinned below).
+sources_config: sources_s1a.yaml
+normalisation_config: akan_normalisation.yaml
+old_orthography_config: old_orthography.yaml
+filters_akan_config: filters_akan.yaml
+filters_en_config: filters_en.yaml
+filters_en_light_config: filters_en_light.yaml
+mt_junk_config: mt_junk.yaml
+pii_config: pii.yaml
+dedup_config: dedup.yaml
+holdout_config: holdout.yaml
+decontam_config: decontam.yaml
+pairs_config: pairs.yaml
+speech_silver_config: speech_silver.yaml
+register_config: register.yaml
+filters_akan_speech_config: filters_akan_speech.yaml
+text_cleanup_config: text_cleanup.yaml
+
+# Order matters for dedup: the FIRST seen copy wins, so put the most authoritative / highest-quality sources first.
+# Gold speech sits before web/silver so human transcripts win exact/near dedup; silver last among Akan.
+source_priority: [wikipedia_tw, glot_storybook, ghananlp_parallel_twi, madlad_ak, glotsparse_twi, glotsparse_fat, polynews_twi,
+                  glot500_twi, glot500_aka, goldfish_twi]      # curated / smaller first; the pools that contain copies of others (Goldfish: Wikipedia, Glot500) last
+
+lid:
+  backend: glotlid                    # glotlid | heuristic (heuristic is for tests / emergencies only)
+  fallback_to_heuristic: false
+  model_path: null                    # null => hf_hub_download('cis-lmu/glotlid', 'model.bin') at runtime
+  max_sentences: 200                  # initial, to calibrate
+  akan_share_threshold: 0.80          # initial, to calibrate
+  en_share_threshold: 0.80            # initial, to calibrate
+  code_switch_min_share: 0.15         # both languages >= this share of sentences => code_switched tag
+  code_switch_mixed_sentence_share: 0.15   # share of intra-sentence mixed sentences (function words of both languages)
+
+# Light English path (sources with `light_path: true`; see src/drago_data/english_light.py). Initial values, to calibrate.
+light_english:
+  lid_sentences: 8                    # sampled sentences for the language check (full path: up to `lid.max_sentences`)
+  min_sentence_chars: 25
+  min_en_share: 0.5
+  flesch_band: [50, 80]               # decay-phase subset: docs in the band get tag flesch_50_80 (score always in extra.flesch)
+
+max_hours: 8.0                        # host-enforced wall-clock budget for one invocation (Kaggle TPU 9 h / GPU 12 h session)
+
+s1a:
+  hub_repo: williamboy868/drago-p1-data
+  shard_set: s1a                      # hub prefix shards/s1a/ ; markers under _state/shard_markers/s1a/
+  base_shard_set: s1                  # read-only reference (never written)
+  tokenizer_sha256: aeba3fe9590fabf61b9954ab985bb4e56ed97aa07e51264c4684aef108876960
+  pinned_config_sha256:
+    akan_en_homographs.auto.tsv: 9eebef4c3a874cd69812e5bf0761c4fada134e0faac1d6c00d324b3122469e7b
+    akan_en_homographs.txt: 6e06f0e159e80f3611a962af61d6df183cab06c090415f0d58c8fcae354249c3
+    akan_normalisation.yaml: 3c5e83698230048097b9b87e3426a40967efe81fd946052de8bd116e49edf832
+    bilingual_reference.tsv: 4b994ab92c03f42daffd518d34881fcf9b94ab2459eb6f01e4895a3155a2e953
+    decontam.yaml: 7155b3d78c0bd1c34adb706b77a49e5ca97e0108003875d15f51c2386edb8acb
+    dedup.yaml: 88336bc1be842e8026b2bec0e71e091e95b7fe45fed93c80ef70cd80951cf700
+    en_common_words.txt: fc6d229dfb32da324aa0cc23702e9d097d9d9f2be57104f69153f6f4ee6f99d2
+    en_freq.tsv: e8c36c312d73b9fbfaaaf20f57abd87d77638dbe5b037038feca0ea95774a1d9
+    filters_akan.yaml: 1dfceb0ef567fba405eb152e680255f61de555d3cc201a8d6231fb92cec9b0b4
+    filters_akan_speech.yaml: 05c623d92950067ca1d6d27f85062917785b52d94b90bbd95c23b78e66c1cc96
+    filters_en.yaml: 38e6c2f40755c7f6915b48d0f4236e5142aeb3b52dfcfd981656931c8e2e6d03
+    filters_en_light.yaml: 155eadf73da0f5a7b8762c423dec3aa2da2b274de23c197f80b10f1761376499
+    holdout.yaml: ff02dde23306ab7386c9a7ce3043629e1718871314ff312551122da3a43e8dd2
+    mt_junk.yaml: 06b0ea0bf5c9c19a958e61e44fdb1afd23958efdb31aa99e6d65bc45e72a1eb0
+    old_orthography.yaml: 068a3cd58d5296b491e77beea9f44fcb9f383d0a381998ee39bcc2c444b9e9bc
+    pairs.yaml: 56a0a6dfcffe178fda431ad629192436412a4febe2e0e48ff1b75f96aa554a19
+    pii.yaml: 61e999d6a50fa46e1a5df13e3ef5d712b0ab0ebf713940fc6ee777eacfc6d511
+    pipeline:lid: 266f9071d342129cde1bf6c000e573b0fcab02c22de80904e2ce75d3c204b123
+    register.yaml: 5570e160217ac28f8ae2708994141cd6c297b59f7cf1b0301c6cd9dfbbb7f41c
+    speech_silver.yaml: e18d957512c38f1584bb46c7f62bd5fffcd47d4e92975bbf3cca59832295894b
+    text_cleanup.yaml: 9dcb87d5f780621d712b3c35bb19e8be065ac50a4879717c7abf544955cc14b5

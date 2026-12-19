@@ -1,0 +1,254 @@
+{
+ "source": "shards/s1/train/manifest.json",
+ "manifest_sha256_note": "token and doc counts per stratum only, no text",
+ "strata": {
+  "akan.fineweb2_fat.akan_light_mix.fante.gold.nonrel": {
+   "n_tokens": 109625,
+   "n_docs": 112
+  },
+  "akan.fineweb2_fat.akan_mixed.fante.gold.nonrel": {
+   "n_tokens": 11133,
+   "n_docs": 14
+  },
+  "akan.fineweb2_fat.akan_mixed.fante.gold.rel": {
+   "n_tokens": 1863,
+   "n_docs": 1
+  },
+  "akan.fineweb2_fat.akan_pure.fante.gold.nonrel": {
+   "n_tokens": 169820,
+   "n_docs": 142
+  },
+  "akan.fineweb2_fat.en_dominant.fante.gold.nonrel": {
+   "n_tokens": 388,
+   "n_docs": 3
+  },
+  "akan.fineweb2_twi.akan_light_mix.unknown.gold.nonrel": {
+   "n_tokens": 487320,
+   "n_docs": 602
+  },
+  "akan.fineweb2_twi.akan_light_mix.unknown.gold.rel": {
+   "n_tokens": 634925,
+   "n_docs": 431
+  },
+  "akan.fineweb2_twi.akan_mixed.unknown.gold.nonrel": {
+   "n_tokens": 124133,
+   "n_docs": 210
+  },
+  "akan.fineweb2_twi.akan_mixed.unknown.gold.rel": {
+   "n_tokens": 806329,
+   "n_docs": 638
+  },
+  "akan.fineweb2_twi.akan_pure.unknown.gold.nonrel": {
+   "n_tokens": 1170938,
+   "n_docs": 1291
+  },
+  "akan.fineweb2_twi.akan_pure.unknown.gold.rel": {
+   "n_tokens": 434827,
+   "n_docs": 473
+  },
+  "akan.fineweb2_twi.en_dominant.unknown.gold.nonrel": {
+   "n_tokens": 940,
+   "n_docs": 5
+  },
+  "akan.fineweb2_twi.en_dominant.unknown.gold.rel": {
+   "n_tokens": 12897,
+   "n_docs": 22
+  },
+  "akan.ghana_podcasts.akan_light_mix.unknown.silver.nonrel": {
+   "n_tokens": 4944226,
+   "n_docs": 27814
+  },
+  "akan.ghana_podcasts.akan_mixed.unknown.silver.nonrel": {
+   "n_tokens": 1826687,
+   "n_docs": 12294
+  },
+  "akan.ghana_podcasts.akan_pure.unknown.silver.nonrel": {
+   "n_tokens": 4028120,
+   "n_docs": 17293
+  },
+  "akan.ia_akan.akan_light_mix.akuapem.gold.rel": {
+   "n_tokens": 417802,
+   "n_docs": 3
+  },
+  "akan.ia_akan.akan_light_mix.asante.gold.nonrel": {
+   "n_tokens": 16296,
+   "n_docs": 2
+  },
+  "akan.ia_akan.akan_light_mix.asante.gold.rel": {
+   "n_tokens": 349765,
+   "n_docs": 1
+  },
+  "akan.ia_akan.akan_light_mix.unknown.gold.nonrel": {
+   "n_tokens": 387522,
+   "n_docs": 20
+  },
+  "akan.ia_akan.bilingual_reference.akuapem.gold.rel": {
+   "n_tokens": 213,
+   "n_docs": 1
+  },
+  "akan.ia_akan.bilingual_reference.asante.gold.nonrel": {
+   "n_tokens": 344214,
+   "n_docs": 3
+  },
+  "akan.ia_akan.bilingual_reference.asante.gold.rel": {
+   "n_tokens": 285,
+   "n_docs": 1
+  },
+  "akan.ia_akan.bilingual_reference.fante.gold.rel": {
+   "n_tokens": 241,
+   "n_docs": 1
+  },
+  "akan.ia_akan.bilingual_reference.unknown.gold.nonrel": {
+   "n_tokens": 1470139,
+   "n_docs": 2
+  },
+  "akan.ia_akan.en_dominant.unknown.gold.nonrel": {
+   "n_tokens": 13973,
+   "n_docs": 1
+  },
+  "akan.kasaspeech.akan_light_mix.unknown.gold.nonrel": {
+   "n_tokens": 20,
+   "n_docs": 2
+  },
+  "akan.kasaspeech.akan_mixed.unknown.gold.nonrel": {
+   "n_tokens": 794,
+   "n_docs": 53
+  },
+  "akan.kasaspeech.en_dominant.unknown.gold.nonrel": {
+   "n_tokens": 939,
+   "n_docs": 61
+  },
+  "akan.kumawood_stt.akan_light_mix.unknown.silver.nonrel": {
+   "n_tokens": 95911,
+   "n_docs": 719
+  },
+  "akan.kumawood_stt.akan_mixed.unknown.silver.nonrel": {
+   "n_tokens": 469,
+   "n_docs": 4
+  },
+  "akan.kumawood_stt.akan_pure.unknown.silver.nonrel": {
+   "n_tokens": 538904,
+   "n_docs": 2872
+  },
+  "akan.moe_curriculum.akan_light_mix.akuapem.gold.nonrel": {
+   "n_tokens": 98975,
+   "n_docs": 5
+  },
+  "akan.moe_curriculum.akan_light_mix.asante.gold.nonrel": {
+   "n_tokens": 103197,
+   "n_docs": 6
+  },
+  "akan.moe_curriculum.akan_light_mix.fante.gold.nonrel": {
+   "n_tokens": 76306,
+   "n_docs": 2
+  },
+  "akan.moe_curriculum.akan_mixed.akuapem.gold.nonrel": {
+   "n_tokens": 87379,
+   "n_docs": 3
+  },
+  "akan.moe_curriculum.akan_mixed.asante.gold.nonrel": {
+   "n_tokens": 68228,
+   "n_docs": 4
+  },
+  "akan.moe_curriculum.akan_mixed.fante.gold.nonrel": {
+   "n_tokens": 96181,
+   "n_docs": 5
+  },
+  "akan.moe_curriculum.akan_pure.akuapem.gold.nonrel": {
+   "n_tokens": 91860,
+   "n_docs": 21
+  },
+  "akan.moe_curriculum.akan_pure.asante.gold.nonrel": {
+   "n_tokens": 77369,
+   "n_docs": 15
+  },
+  "akan.moe_curriculum.akan_pure.fante.gold.nonrel": {
+   "n_tokens": 95173,
+   "n_docs": 21
+  },
+  "akan.moe_curriculum.en_dominant.akuapem.gold.nonrel": {
+   "n_tokens": 5017,
+   "n_docs": 1
+  },
+  "akan.moe_curriculum.en_dominant.asante.gold.nonrel": {
+   "n_tokens": 15130,
+   "n_docs": 3
+  },
+  "akan.moe_curriculum.en_dominant.fante.gold.nonrel": {
+   "n_tokens": 718,
+   "n_docs": 2
+  },
+  "akan.twi_health_google.akan_light_mix.unknown.silver.nonrel": {
+   "n_tokens": 1426302,
+   "n_docs": 2771
+  },
+  "akan.twi_health_google.akan_mixed.unknown.silver.nonrel": {
+   "n_tokens": 514870,
+   "n_docs": 1682
+  },
+  "akan.twi_health_google.akan_pure.unknown.silver.nonrel": {
+   "n_tokens": 283132,
+   "n_docs": 1068
+  },
+  "akan.waxal_aka.akan_light_mix.unknown.gold.nonrel": {
+   "n_tokens": 89099,
+   "n_docs": 1895
+  },
+  "akan.waxal_aka.akan_mixed.unknown.gold.nonrel": {
+   "n_tokens": 4055,
+   "n_docs": 94
+  },
+  "akan.waxal_aka.akan_pure.unknown.gold.nonrel": {
+   "n_tokens": 397219,
+   "n_docs": 8103
+  },
+  "en.c_cosmo_auto_math_text.na.unknown.na.nonrel": {
+   "n_tokens": 25673995,
+   "n_docs": 39386
+  },
+  "en.c_cosmo_khanacademy.na.unknown.na.nonrel": {
+   "n_tokens": 6782359,
+   "n_docs": 7825
+  },
+  "en.c_cosmo_openstax.na.unknown.na.nonrel": {
+   "n_tokens": 24202423,
+   "n_docs": 31614
+  },
+  "en.c_finemath_4plus.na.unknown.na.nonrel": {
+   "n_tokens": 254554605,
+   "n_docs": 172959
+  },
+  "en.c_fineweb_edu_s2.na.unknown.na.nonrel": {
+   "n_tokens": 493427261,
+   "n_docs": 539199
+  },
+  "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl": {
+   "n_tokens": 358605509,
+   "n_docs": 390228
+  },
+  "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl.gh": {
+   "n_tokens": 6388,
+   "n_docs": 8
+  },
+  "en.c_fineweb_edu_s2.na.unknown.na.nonrel.gh": {
+   "n_tokens": 45515,
+   "n_docs": 77
+  },
+  "en.c_fineweb_edu_s3.na.unknown.na.nonrel": {
+   "n_tokens": 2608794453,
+   "n_docs": 2365681
+  },
+  "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl": {
+   "n_tokens": 1224855914,
+   "n_docs": 1299579
+  },
+  "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl.gh": {
+   "n_tokens": 21580,
+   "n_docs": 24
+  },
+  "en.c_fineweb_edu_s3.na.unknown.na.nonrel.gh": {
+   "n_tokens": 120876,
+   "n_docs": 143
+  }
+ }
+}

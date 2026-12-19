@@ -1,0 +1,58 @@
+# Continuation after P1 (RFC-0003 13.3, RFC-0002 0.8): +0.5B: Akan 3.7% (RFC-0002 0.8), at most 4 further epochs per stratum.
+# Build the loader with start_counts = P1's final loader counts, the SAME seed and manifest: English windows then continue where P1 stopped (unseen).
+# UNSPECIFIED IN RFC-0002: maths share in the continuation (C1's value used); 'cumulative epochs' assumes P1 reached exactly 16 (cap) on every stratum; religious cap per stratum 4.
+name: cont_plus0p5b
+phases:
+- name: cont
+  end: 1.0
+akan:
+  mode: share
+  share: 0.037
+  epoch_cap: 4
+  religious_cap: 0.1
+  religious_epoch_cap: 4
+  mixed_cap:
+    stable: 0.25
+    decay: 0.25
+  bilingual_decay_cap: 0.1
+  decay_rebalance: false
+  decay_placement: {}
+  pool_ratio: 1.0
+  pool_ratio_reference_tokens: 3.0e9
+  subsample_seed: 0
+silver:
+  enabled: false
+  epoch_cap: 16
+  run_share_ceiling: 0.1
+  phases:
+  - stable
+maths_share:
+  cont: 0.055
+maths_generated_share:
+  cont: 0.005
+fold_generated_maths: true
+maths_split:
+  c_finemath_4plus: 4.5
+  c_cosmo_*: 1.0
+english_split:
+  c_fineweb_edu_s3: 72.2
+  c_fineweb_edu_s2: 18.1
+english_stratum_multiplier:
+- source: c_fineweb_edu_s2
+  gh: true
+  factor: 2.0
+english_phase_filter: []
+english_max_epochs: 1.0
+tags:
+  enabled: true
+  dropout: 0.15
+  map:
+    akan_pure:
+      tag: <|twi|>
+    akan_mixed:
+      tag: <|twi-en|>
+    en_dominant:
+      tag: <|twi-en|>
+      tiers:
+      - gold
+  loss_mask: true

@@ -59,3 +59,13 @@ def dump(path: Path, obj: dict) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(obj, indent=1, default=str), encoding="utf-8")
     tmp.replace(path)
+
+
+def file_sha256(path: Path) -> str | None:
+    p = Path(path)
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+
+
+def lock_sha256() -> str | None:
+    """sha256 of the lab's uv.lock (shipped in the code bundle next to src/)."""
+    return file_sha256(ROOT / "uv.lock")

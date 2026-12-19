@@ -1,0 +1,62 @@
+# Tokenise-and-shard step (src/drago_shard). Every number here is a SETTING. The run prints the held-out fractions and the plan at the top.
+shard_set: s1                        # hub prefix shards/<shard_set>/ ; markers under _state/shard_markers/<shard_set>/
+tokenizer:
+  path: tokenizer/v0/vocab=40960/tokenizer.json
+  vocab_sha256: aeba3fe9590fabf61b9954ab985bb4e56ed97aa07e51264c4684aef108876960   # the sharder refuses to run on any other tokenizer
+  vocab_size: 40960
+sources:                             # the sources of final/ that the step reads (same lists as tokenizer.yaml)
+  english: [c_fineweb_edu_s3, c_fineweb_edu_s2, c_finemath_4plus, c_cosmo_khanacademy, c_cosmo_openstax, c_cosmo_auto_math_text]
+  akan_gold: [fineweb2_twi, ia_akan, moe_curriculum, waxal_aka, fineweb2_fat, kasaspeech]
+  akan_silver: [ghana_podcasts, twi_health_google, kumawood_stt]
+index: {akan: final/_index.jsonl, english: final/_index_light.jsonl, english_stats: reports/stats_light.json}
+heldout:                             # spec state/handoff/heldout_loss_spec.md v1.2.0, selection rule v1.1.0 unchanged (src/drago_data/tok/heldout.py is the one implementation)
+  fractions:                         # [source pattern, f]; the Fante web fraction 0.15 is APPROVED by the human (2026-12-08)
+    - [c_fineweb_edu_s3, 0.0005]
+    - [c_fineweb_edu_s2, 0.0010]
+    - [c_finemath_4plus, 0.0040]
+    - ["c_cosmo_*", 0.0100]
+    - [fineweb2_twi, 0.05]
+    - [fineweb2_fat, 0.15]
+  book_fraction: 0.05                # ia_akan: per 40-paragraph block
+  book_small_doc_fraction: 0.05      # ia_akan documents with < min_paragraphs paragraphs
+  block_paragraphs: 40
+  min_paragraphs: 120
+  staging_sources: [moe_curriculum]  # holdout_staging/<source>/*.parquet are tokenised as held-out as they are (all documents; split by the spec's split hash)
+  religious_provenance_tags: [bible, jw_nwt, bible_web]   # same as tokenizer.yaml; a document is also religious when its domain contains "bible" or "religio"
+  kd6_sources: [fineweb2_twi, fineweb2_fat, ia_akan, moe_curriculum]   # spec 3: non-religious gold human-written held-out text (web + IA + MoE)
+  kd6_min_tokens: 20000
+english:
+  # English + maths needed, tokens (ESTIMATE basis: stats_light kept.est_tokens). P1 3.0B minus Akan 0.11B minus generated 0.015B = 2.875B;
+  # continuation +1.0B unseen (x 0.9725 English/maths share) = 0.97B; proxies draw from the same shards. 3.85B x margin 1.25 = 4.8B.
+  need_tokens_unseen: 3.85e9
+  margin: 1.25
+  shares:                            # RFC-0002 0.3 C1 table, tokens 2.17 / 0.54 / 0.135 / 0.03 B
+    c_fineweb_edu_s3: 0.7548
+    c_fineweb_edu_s2: 0.1878
+    c_finemath_4plus: 0.0470
+    "c_cosmo_*": 0.0104               # one fraction p for the three Cosmopedia subsets (pool-proportional between them)
+  tokens_per_est_token: 1.0          # calibration of stats est_tokens to tokenizer v0 tokens; ESTIMATE until the first run reports the real ratio
+  select_prefix: drago-shard-select-v1
+  tranches:                          # sharding more later = append a tranche with a larger `total_tokens`; existing shards stay valid (files with rank below the previous cut are never re-sharded)
+    - {id: t0, total_tokens: 4.8e9}
+shards:
+  batch_tokens: 250e6                # one commit per batch per worker (about 0.5 GB): well under the 128 commits/hour/repo limit
+  shard_tokens: 64e6                 # a stratum's tokens in a batch are split into shards of at most this many tokens
+  procs: 4                           # processes for filtering + hashing (Kaggle CPU: about 4 cores)
+workers:
+  commit_min_gap_s: 180
+  commit_interval_s: 300
+  other_commits_per_hour: 10         # other writers of the same repo
+decontam:
+  config: decontam.yaml              # reduce_action cut | drop and its thresholds: the pipeline's own file (configs/data/)
+  blocklist_prefix: _blocklists/
+  scan_only_prefix: _handoff/scan_only/      # SETTING: where the statistician's scan-only lists are on the hub; skipped with a printed note if absent
+  scan_only_local: null              # or a local directory (e.g. a Kaggle input) with *.txt scan-only lists
+limits:
+  hub_total_bytes: 100e9
+  hub_safety_share: 0.95
+  min_free_disk_bytes: 4e9
+write_prefixes:                      # the ONLY hub prefixes this step may write (checked in code, tested)
+  - "shards/{set}/"
+  - "_state/shard_markers/{set}/"
+  - "_blocklists/holdout_"

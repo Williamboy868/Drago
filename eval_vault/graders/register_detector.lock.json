@@ -1,0 +1,12 @@
+{
+ "detector_version": "30bb56b7c6aac270",
+ "files": {
+  "configs/data/akan_en_homographs.auto.tsv": "9eebef4c3a874cd69812e5bf0761c4fada134e0faac1d6c00d324b3122469e7b",
+  "configs/data/akan_en_homographs.txt": "6e06f0e159e80f3611a962af61d6df183cab06c090415f0d58c8fcae354249c3",
+  "configs/data/bilingual_reference.tsv": "4b994ab92c03f42daffd518d34881fcf9b94ab2459eb6f01e4895a3155a2e953",
+  "configs/data/en_common_words.txt": "fc6d229dfb32da324aa0cc23702e9d097d9d9f2be57104f69153f6f4ee6f99d2",
+  "configs/data/en_freq.tsv": "e8c36c312d73b9fbfaaaf20f57abd87d77638dbe5b037038feca0ea95774a1d9",
+  "configs/data/register.yaml": "173b865ff7889e9130f3ca6f929fc52590e0cbea3161e07c1c1047124b88a7d2",
+  "src/drago_data/register.py": "a0983dd60149f72c4fe50f3636587f85af3177eb09689cb7649ac99bb6178472"
+ }
+}

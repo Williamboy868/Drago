@@ -1,0 +1,1038 @@
+{
+ "evidence": {
+  "evidence": {
+   "blocklists": {
+    "aggregate_sha256": "579bc828509e9ee8d943926bf5fedbc24ced75dc233aac0b7ebbb663a34c6114",
+    "holdout_built": [
+     {
+      "n_hashes": 448390,
+      "name": "holdout_c_cosmo_auto_math_text",
+      "sha256": "c5fe9f76344e0243007987de327ce0770f86350fb9e3427bc0f33df59afab99c",
+      "source": "c_cosmo_auto_math_text"
+     },
+     {
+      "n_hashes": 139506,
+      "name": "holdout_c_cosmo_khanacademy",
+      "sha256": "1742a6a71802fceae1d8332fd0fdad14d102e1fb05f84fef16f32337f1a20aca",
+      "source": "c_cosmo_khanacademy"
+     },
+     {
+      "n_hashes": 453244,
+      "name": "holdout_c_cosmo_openstax",
+      "sha256": "9d39fd5bd6b3bcff198f1eaccc874744d4c78b568868eee412a797a179c2014e",
+      "source": "c_cosmo_openstax"
+     },
+     {
+      "n_hashes": 1506635,
+      "name": "holdout_c_finemath_4plus",
+      "sha256": "f2a8d8f20ce1439e0f42e97b922bda8c335ddabc23668d06f504bb52ce856d92",
+      "source": "c_finemath_4plus"
+     },
+     {
+      "n_hashes": 1611104,
+      "name": "holdout_c_fineweb_edu_s2",
+      "sha256": "87154e1f702b3d463be5190b903f22b23c5500a6ab7f240bc298c20b9d77beb0",
+      "source": "c_fineweb_edu_s2"
+     },
+     {
+      "n_hashes": 3144683,
+      "name": "holdout_c_fineweb_edu_s3",
+      "sha256": "ffe33c41af539497b7928b14895322c5b69190738abde8693c8cfb3bc1f3997e",
+      "source": "c_fineweb_edu_s3"
+     },
+     {
+      "n_hashes": 33363,
+      "name": "holdout_fineweb2_fat",
+      "sha256": "8301b51fcbe37f899c052c21056557a532acfec39dac8cae81e3ecea559e8458",
+      "source": "fineweb2_fat"
+     },
+     {
+      "n_hashes": 128140,
+      "name": "holdout_fineweb2_twi",
+      "sha256": "10e2e488e5d92a110a021992f7239a16f10255adcf9efc2766253512f9c6157d",
+      "source": "fineweb2_twi"
+     },
+     {
+      "n_hashes": 10158,
+      "name": "holdout_ia_akan",
+      "sha256": "f30f59e5c9265f0fb61809ba4b11ce3714d64935ae5ca7107a435422b6564a4c",
+      "source": "ia_akan"
+     }
+    ],
+    "lists": [
+     {
+      "n_hashes": 23055,
+      "name": "afrimgsm_twi",
+      "sha256": "81defdbf99a2af78d4f96d5eb26ea606a2d3406c9327c8a001131f712466ac9b"
+     },
+     {
+      "n_hashes": 83941,
+      "name": "afrimmlu_twi",
+      "sha256": "cfbc7906d79ee4de3021866bb75983a58a48b21272a48608e889a41f7ba3ecfc"
+     },
+     {
+      "n_hashes": 43442,
+      "name": "afrisenti_twi",
+      "sha256": "6a0186ba1ee06eaff2397b30b42f78e78a4b88be8ab8d0153c96f4c4f05a0230"
+     },
+     {
+      "n_hashes": 124930,
+      "name": "arc_easy",
+      "sha256": "a84041fd8718228c29d2a7f0c52b6c12d35af9d75b825b78b2f307eb2ea368a6"
+     },
+     {
+      "n_hashes": 128075,
+      "name": "asantetwisenti",
+      "sha256": "cebd0d48b39062ef21a20fec3865fa4f8ea3116d55d70fd6673f8f2c3c10cb94"
+     },
+     {
+      "n_hashes": 24830,
+      "name": "bece_asante",
+      "sha256": "7df3a1d6a32e066f4c14dce55dbab415fac38e05390cf4be841f0e8c744f65a2"
+     },
+     {
+      "n_hashes": 1730717,
+      "name": "blimp",
+      "sha256": "6304cf86dafbdb563a1f953bf9f516ca15f6bfded9d4a22fb4bb6519ff32f37d"
+     },
+     {
+      "n_hashes": 226501,
+      "name": "gsm8k",
+      "sha256": "f00b40d8c11f84ec816a2e63e09fe0386ba342455bb10f587cb83a86a80a48d5"
+     },
+     {
+      "n_hashes": 448390,
+      "name": "holdout_c_cosmo_auto_math_text",
+      "sha256": "c5fe9f76344e0243007987de327ce0770f86350fb9e3427bc0f33df59afab99c"
+     },
+     {
+      "n_hashes": 139506,
+      "name": "holdout_c_cosmo_khanacademy",
+      "sha256": "1742a6a71802fceae1d8332fd0fdad14d102e1fb05f84fef16f32337f1a20aca"
+     },
+     {
+      "n_hashes": 453244,
+      "name": "holdout_c_cosmo_openstax",
+      "sha256": "9d39fd5bd6b3bcff198f1eaccc874744d4c78b568868eee412a797a179c2014e"
+     },
+     {
+      "n_hashes": 1506635,
+      "name": "holdout_c_finemath_4plus",
+      "sha256": "f2a8d8f20ce1439e0f42e97b922bda8c335ddabc23668d06f504bb52ce856d92"
+     },
+     {
+      "n_hashes": 1611104,
+      "name": "holdout_c_fineweb_edu_s2",
+      "sha256": "87154e1f702b3d463be5190b903f22b23c5500a6ab7f240bc298c20b9d77beb0"
+     },
+     {
+      "n_hashes": 3144683,
+      "name": "holdout_c_fineweb_edu_s3",
+      "sha256": "ffe33c41af539497b7928b14895322c5b69190738abde8693c8cfb3bc1f3997e"
+     },
+     {
+      "n_hashes": 33363,
+      "name": "holdout_fineweb2_fat",
+      "sha256": "8301b51fcbe37f899c052c21056557a532acfec39dac8cae81e3ecea559e8458"
+     },
+     {
+      "n_hashes": 128140,
+      "name": "holdout_fineweb2_twi",
+      "sha256": "10e2e488e5d92a110a021992f7239a16f10255adcf9efc2766253512f9c6157d"
+     },
+     {
+      "n_hashes": 10158,
+      "name": "holdout_ia_akan",
+      "sha256": "f30f59e5c9265f0fb61809ba4b11ce3714d64935ae5ca7107a435422b6564a4c"
+     },
+     {
+      "n_hashes": 37340,
+      "name": "holdout_moe_curriculum",
+      "sha256": "41ba54cbb20d97a7d36540aa7ce33a089809de3c36161b6de3840460d0af550b"
+     },
+     {
+      "n_hashes": 60186,
+      "name": "holdout_waxal_aka",
+      "sha256": "f7b3008d8e8baaf31bc713570c142f27d144a4f754d994cb0c2d5770d64c95db"
+     },
+     {
+      "n_hashes": 149710,
+      "name": "mafand_en_twi",
+      "sha256": "0a29ab06471ea2966813e80383d5fabe0b5229bbb74056777beda3b29cca3f4a"
+     },
+     {
+      "n_hashes": 82000,
+      "name": "reasoning_primitives",
+      "sha256": "20cda5e4b6fc4d559a514f8e2c2dd91b4a047d4f22855bd57ec915d05bb1cfba"
+     }
+    ],
+    "source": "blocklists_ready.json"
+   },
+   "heldout_files": {
+    "aggregate_sha256": "b15f257e00222afdc14d985e4fe9eefa1d7b6e3878f6214a3990aec96c05c0f3",
+    "count": 2717,
+    "list_file": "D:\\drago_work\\audit_s1b\\heldout_audit\\heldout_files_sha256.txt",
+    "sidecar_digest_sha256": "b4cfbc43b0c336226eaa665711bb4487677ee55a5abcb1304e523ecae328e288",
+    "tokens": 11164398
+   },
+   "religious_tags": {
+    "also_religious_when": "the domain field contains 'bible' or 'religio' (drago_shard.work.is_religious)",
+    "provenance_tags": [
+     "bible",
+     "jw_nwt",
+     "bible_web"
+    ]
+   },
+   "selection": {
+    "aggregates_json_present": true,
+    "akan_files_sha256": "a83a9092cc5365e8eae01eea12677224ebfdbd95041ed4336a74e801bb6552a2",
+    "heldout_manifest_sha256": "f6dbce776f1f32dc357e837cc695cce5852710e608999192e3975fde632e3312",
+    "heldout_rules": {
+     "block_paragraphs": 40,
+     "book_fraction": 0.05,
+     "book_small_doc_fraction": 0.05,
+     "fractions": [
+      [
+       "c_fineweb_edu_s3",
+       0.0005
+      ],
+      [
+       "c_fineweb_edu_s2",
+       0.001
+      ],
+      [
+       "c_finemath_4plus",
+       0.004
+      ],
+      [
+       "c_cosmo_*",
+       0.01
+      ],
+      [
+       "fineweb2_twi",
+       0.05
+      ],
+      [
+       "fineweb2_fat",
+       0.15
+      ]
+     ],
+     "min_paragraphs": 120,
+     "spec": "heldout_loss_spec v1.1.0"
+    },
+    "heldout_rules_sha256": "a3b8b2c4d9635c80ad3ed16e20876592b3e1fdc11cf408731773e178d5b7f67d",
+    "n_plan_files": 5658,
+    "n_selected_files": 4796,
+    "pool_basis": "UNMEASURED: index n_docs x 1000 (stats_light.json missing/incomplete)",
+    "selection_sha256": "77fff7aa8610c8add0f07bff9b29153b7ef219fb15ace1cf98033402ec314e42",
+    "train_manifest_sha256": "50959f341f8216dd7a7bb60bc441074c84f772fae3ec28672a48ed75c58295bf",
+    "tranche_selection": {
+     "t0": "e81a4dc7469c245783e6ad0ffbef5014164ccd30c88ce656159ab8e98d14a9e7"
+    }
+   }
+  },
+  "ia_akan": {
+   "books": 17,
+   "by_mode": {
+    "bilingual_reference": 8,
+    "blocks": 7,
+    "whole_doc": 2
+   },
+   "consistent": true,
+   "expected_held_bytes": 160108.40000000002,
+   "final_files": 17,
+   "held_books": 4,
+   "held_bytes": 55826,
+   "held_tokens": 21197,
+   "held_units": 18,
+   "observed_held_bytes": 55826,
+   "tokens_per_byte": 0.3796976319277756,
+   "tsv": "D:\\drago_work\\audit_s1b\\heldout_audit\\ia_akan_books.tsv"
+  },
+  "share_table": [
+   {
+    "bytes_share": null,
+    "doc_share": 0.009933576087391462,
+    "expected_docs": 999.64,
+    "f": 0.01,
+    "held_bytes": 2778665,
+    "held_docs": 993,
+    "held_tokens": 659473,
+    "pool_docs": 99964,
+    "rule": "document rule",
+    "source": "c_cosmo_auto_math_text",
+    "train_bytes": 108218971,
+    "z": -0.2110710492951971
+   },
+   {
+    "bytes_share": null,
+    "doc_share": 0.0099361249112846,
+    "expected_docs": 239.53,
+    "f": 0.01,
+    "held_bytes": 873669,
+    "held_docs": 238,
+    "held_tokens": 198364,
+    "pool_docs": 23953,
+    "rule": "document rule",
+    "source": "c_cosmo_khanacademy",
+    "train_bytes": 27211568,
+    "z": -0.09935594909039365
+   },
+   {
+    "bytes_share": null,
+    "doc_share": 0.010280468374598518,
+    "expected_docs": 790.82,
+    "f": 0.01,
+    "held_bytes": 3212806,
+    "held_docs": 813,
+    "held_tokens": 649387,
+    "pool_docs": 79082,
+    "rule": "document rule",
+    "source": "c_cosmo_openstax",
+    "train_bytes": 120427579,
+    "z": 0.7926931812852125
+   },
+   {
+    "bytes_share": null,
+    "doc_share": 0.004029734721762083,
+    "expected_docs": 1847.268,
+    "f": 0.004,
+    "held_bytes": 9128260,
+    "held_docs": 1861,
+    "held_tokens": 2776643,
+    "pool_docs": 461817,
+    "rule": "document rule",
+    "source": "c_finemath_4plus",
+    "train_bytes": 854655398,
+    "z": 0.3201394334295256
+   },
+   {
+    "bytes_share": null,
+    "doc_share": 0.0010159867883410515,
+    "expected_docs": 2349.44,
+    "f": 0.001,
+    "held_bytes": 9758287,
+    "held_docs": 2387,
+    "held_tokens": 2164485,
+    "pool_docs": 2349440,
+    "rule": "document rule",
+    "source": "c_fineweb_edu_s2",
+    "train_bytes": 3836366207,
+    "z": 0.7752837125367829
+   },
+   {
+    "bytes_share": null,
+    "doc_share": 0.0004983522406292854,
+    "expected_docs": 3988.143,
+    "f": 0.0005,
+    "held_bytes": 19412967,
+    "held_docs": 3975,
+    "held_tokens": 4318306,
+    "pool_docs": 7976286,
+    "rule": "document rule",
+    "source": "c_fineweb_edu_s3",
+    "train_bytes": 17409459944,
+    "z": -0.20816981086046574
+   },
+   {
+    "bytes_share": 0.14792054303353222,
+    "doc_share": 0.15527950310559005,
+    "expected_docs": 48.3,
+    "f": 0.15,
+    "held_bytes": 183007,
+    "held_docs": 50,
+    "held_tokens": 51699,
+    "pool_docs": 322,
+    "rule": "document rule",
+    "source": "fineweb2_fat",
+    "train_bytes": 1054191,
+    "z": 0.26531749799287846
+   },
+   {
+    "bytes_share": 0.0523875318390397,
+    "doc_share": 0.0502524093620927,
+    "expected_docs": 217.9,
+    "f": 0.05,
+    "held_bytes": 712473,
+    "held_docs": 219,
+    "held_tokens": 204374,
+    "pool_docs": 4358,
+    "rule": "document rule",
+    "source": "fineweb2_twi",
+    "train_bytes": 12887576,
+    "z": 0.07645436179797868
+   },
+   {
+    "bytes_share": 0.0,
+    "doc_share": null,
+    "expected_docs": null,
+    "f": null,
+    "held_bytes": 0,
+    "held_docs": 0,
+    "held_tokens": 0,
+    "pool_docs": 57401,
+    "rule": "none",
+    "source": "ghana_podcasts",
+    "train_bytes": 49607222,
+    "z": null
+   },
+   {
+    "bytes_share": null,
+    "doc_share": null,
+    "expected_docs": null,
+    "f": null,
+    "held_bytes": 55826,
+    "held_docs": 18,
+    "held_tokens": 21197,
+    "pool_docs": 17,
+    "rule": "book rule",
+    "source": "ia_akan",
+    "train_bytes": 8090566,
+    "z": null
+   },
+   {
+    "bytes_share": 0.0,
+    "doc_share": null,
+    "expected_docs": null,
+    "f": null,
+    "held_bytes": 0,
+    "held_docs": 0,
+    "held_tokens": 0,
+    "pool_docs": 116,
+    "rule": "none",
+    "source": "kasaspeech",
+    "train_bytes": 5760,
+    "z": null
+   },
+   {
+    "bytes_share": 0.0,
+    "doc_share": null,
+    "expected_docs": null,
+    "f": null,
+    "held_bytes": 0,
+    "held_docs": 0,
+    "held_tokens": 0,
+    "pool_docs": 3595,
+    "rule": "none",
+    "source": "kumawood_stt",
+    "train_bytes": 2864744,
+    "z": null
+   },
+   {
+    "bytes_share": 0.1275151580345101,
+    "doc_share": null,
+    "expected_docs": null,
+    "f": null,
+    "held_bytes": 440977,
+    "held_docs": 19,
+    "held_tokens": 120470,
+    "pool_docs": 88,
+    "rule": "staging (taken as held out)",
+    "source": "moe_curriculum",
+    "train_bytes": 3017255,
+    "z": null
+   },
+   {
+    "bytes_share": 0.0,
+    "doc_share": null,
+    "expected_docs": null,
+    "f": null,
+    "held_bytes": 0,
+    "held_docs": 0,
+    "held_tokens": 0,
+    "pool_docs": 5522,
+    "rule": "none",
+    "source": "twi_health_google",
+    "train_bytes": 10294504,
+    "z": null
+   },
+   {
+    "bytes_share": 0.0,
+    "doc_share": null,
+    "expected_docs": null,
+    "f": null,
+    "held_bytes": 0,
+    "held_docs": 0,
+    "held_tokens": 0,
+    "pool_docs": 10092,
+    "rule": "none",
+    "source": "waxal_aka",
+    "train_bytes": 1871513,
+    "z": null
+   }
+  ]
+ },
+ "kd6_after": {
+  "all_ok": false,
+  "blocks": {
+   "F": {
+    "ok": true,
+    "test": 56669,
+    "test_docs": 27,
+    "val": 35940,
+    "val_docs": 28
+   },
+   "T": {
+    "ok": true,
+    "test": 82446,
+    "test_docs": 76,
+    "val": 78413,
+    "val_docs": 82
+   }
+  },
+  "blocks_ok": true,
+  "need_docs_per_split": 20,
+  "need_tokens_per_split": 20000,
+  "rows": {
+   "akuapem": {
+    "ok": false,
+    "test": 19765,
+    "val": 6535
+   },
+   "asante": {
+    "ok": false,
+    "test": 16932,
+    "val": 10150
+   },
+   "fante": {
+    "ok": true,
+    "test": 56669,
+    "val": 35940
+   },
+   "unknown": {
+    "ok": false,
+    "test": 45749,
+    "val": 61728
+   }
+  }
+ },
+ "kd6_before": {
+  "all_ok": false,
+  "blocks": {
+   "F": {
+    "ok": true,
+    "test": 70944,
+    "test_docs": 28,
+    "val": 41746,
+    "val_docs": 29
+   },
+   "T": {
+    "ok": true,
+    "test": 86251,
+    "test_docs": 77,
+    "val": 82092,
+    "val_docs": 83
+   }
+  },
+  "blocks_ok": true,
+  "need_docs_per_split": 20,
+  "need_tokens_per_split": 20000,
+  "rows": {
+   "akuapem": {
+    "ok": false,
+    "test": 19765,
+    "val": 10214
+   },
+   "asante": {
+    "ok": false,
+    "test": 20737,
+    "val": 10150
+   },
+   "fante": {
+    "ok": true,
+    "test": 70944,
+    "val": 41746
+   },
+   "unknown": {
+    "ok": false,
+    "test": 45749,
+    "val": 61728
+   }
+  }
+ },
+ "n_files": 2717,
+ "notes": [],
+ "summary": {
+  "by_reason": {
+   "file_sha256": 4
+  },
+  "by_source": {
+   "moe_curriculum": {
+    "bytes": 98261,
+    "docs": 4,
+    "tokens": 27565
+   }
+  },
+  "by_split": {
+   "test": {
+    "bytes": 64658,
+    "docs": 2,
+    "tokens": 18080
+   },
+   "val": {
+    "bytes": 33603,
+    "docs": 2,
+    "tokens": 9485
+   }
+  },
+  "bytes_dropped": 98261,
+  "cross_split": [],
+  "docs_before": 10573,
+  "docs_dropped": 4,
+  "files_fully_dropped": {
+   "test/moe_curriculum/stg_8e86c29c0a_bb53a8df48_Asante-Twi-LM-Year-2-TV-1.pdf.u16": "test/moe_curriculum/stg_57bb6e61ad_2c6f800ec7_Asante-Twi-LM-Year-2-TV.pdf.u16",
+   "test/moe_curriculum/stg_9af120b38f_ce0ff17800_Mfantse-LM-book-3.pdf.u16": "test/moe_curriculum/stg_1f04f15724_8ae93f4e79_Mfantse-LM-book-3-1.pdf.u16",
+   "val/moe_curriculum/stg_3bbae4c75e_84a9a0d649_Akuapem-Twi-LM_Year-2-TV.pdf.u16": "val/moe_curriculum/stg_3a3bb298a0_c561aebff_Akuapem-Twi-LM_Year-2-TV-1.pdf.u16",
+   "val/moe_curriculum/stg_94956d3394_c9d4b24032_MFANTSE-LM_Year-2-TV-1.pdf.u16": "val/moe_curriculum/stg_42cc49f837_e404f0bd27_MFANTSE-LM_Year-2-TV.pdf.u16"
+  },
+  "pairs": [
+   {
+    "dropped": "val/moe_curriculum/stg_3bbae4c75e_84a9a0d649_Akuapem-Twi-LM_Year-2-TV.pdf.u16",
+    "kept": "val/moe_curriculum/stg_3a3bb298a0_c561aebff_Akuapem-Twi-LM_Year-2-TV-1.pdf.u16",
+    "kept_offset": 0,
+    "offset": 0,
+    "reason": "file_sha256",
+    "tokens": 3679
+   },
+   {
+    "dropped": "val/moe_curriculum/stg_94956d3394_c9d4b24032_MFANTSE-LM_Year-2-TV-1.pdf.u16",
+    "kept": "val/moe_curriculum/stg_42cc49f837_e404f0bd27_MFANTSE-LM_Year-2-TV.pdf.u16",
+    "kept_offset": 0,
+    "offset": 0,
+    "reason": "file_sha256",
+    "tokens": 5806
+   },
+   {
+    "dropped": "test/moe_curriculum/stg_8e86c29c0a_bb53a8df48_Asante-Twi-LM-Year-2-TV-1.pdf.u16",
+    "kept": "test/moe_curriculum/stg_57bb6e61ad_2c6f800ec7_Asante-Twi-LM-Year-2-TV.pdf.u16",
+    "kept_offset": 0,
+    "offset": 0,
+    "reason": "file_sha256",
+    "tokens": 3805
+   },
+   {
+    "dropped": "test/moe_curriculum/stg_9af120b38f_ce0ff17800_Mfantse-LM-book-3.pdf.u16",
+    "kept": "test/moe_curriculum/stg_1f04f15724_8ae93f4e79_Mfantse-LM-book-3-1.pdf.u16",
+    "kept_offset": 0,
+    "offset": 0,
+    "reason": "file_sha256",
+    "tokens": 14275
+   }
+  ],
+  "tokens_dropped": 27565
+ },
+ "table_after": {
+  "test|c_cosmo_auto_math_text|unknown|non_religious|na|na": {
+   "bytes": 1461145,
+   "docs": 522,
+   "tokens": 347150
+  },
+  "test|c_cosmo_khanacademy|unknown|non_religious|na|na": {
+   "bytes": 460629,
+   "docs": 118,
+   "tokens": 103580
+  },
+  "test|c_cosmo_openstax|unknown|non_religious|na|na": {
+   "bytes": 1698359,
+   "docs": 417,
+   "tokens": 343514
+  },
+  "test|c_finemath_4plus|unknown|non_religious|na|na": {
+   "bytes": 4550681,
+   "docs": 921,
+   "tokens": 1357903
+  },
+  "test|c_fineweb_edu_s2|unknown|non_religious|na|na": {
+   "bytes": 4740011,
+   "docs": 1169,
+   "tokens": 1052046
+  },
+  "test|c_fineweb_edu_s3|unknown|non_religious|na|na": {
+   "bytes": 9561827,
+   "docs": 1958,
+   "tokens": 2120245
+  },
+  "test|fineweb2_fat|fante|non_religious|gold|akan_light_mix": {
+   "bytes": 29125,
+   "docs": 12,
+   "tokens": 8484
+  },
+  "test|fineweb2_fat|fante|non_religious|gold|akan_mixed": {
+   "bytes": 492,
+   "docs": 1,
+   "tokens": 152
+  },
+  "test|fineweb2_fat|fante|non_religious|gold|akan_pure": {
+   "bytes": 74669,
+   "docs": 11,
+   "tokens": 21114
+  },
+  "test|fineweb2_twi|unknown|non_religious|gold|akan_light_mix": {
+   "bytes": 27075,
+   "docs": 14,
+   "tokens": 7492
+  },
+  "test|fineweb2_twi|unknown|non_religious|gold|akan_mixed": {
+   "bytes": 7375,
+   "docs": 6,
+   "tokens": 1973
+  },
+  "test|fineweb2_twi|unknown|non_religious|gold|akan_pure": {
+   "bytes": 117399,
+   "docs": 43,
+   "tokens": 31296
+  },
+  "test|fineweb2_twi|unknown|religious|gold|akan_light_mix": {
+   "bytes": 60149,
+   "docs": 13,
+   "tokens": 20108
+  },
+  "test|fineweb2_twi|unknown|religious|gold|akan_mixed": {
+   "bytes": 63798,
+   "docs": 17,
+   "tokens": 20800
+  },
+  "test|fineweb2_twi|unknown|religious|gold|akan_pure": {
+   "bytes": 49258,
+   "docs": 15,
+   "tokens": 12730
+  },
+  "test|fineweb2_twi|unknown|religious|gold|en_dominant": {
+   "bytes": 1867,
+   "docs": 1,
+   "tokens": 443
+  },
+  "test|ia_akan|asante|non_religious|gold|akan_light_mix": {
+   "bytes": 3982,
+   "docs": 1,
+   "tokens": 1387
+  },
+  "test|ia_akan|unknown|non_religious|gold|akan_light_mix": {
+   "bytes": 12815,
+   "docs": 6,
+   "tokens": 4988
+  },
+  "test|moe_curriculum|akuapem|non_religious|gold|na": {
+   "bytes": 76710,
+   "docs": 3,
+   "tokens": 19765
+  },
+  "test|moe_curriculum|asante|non_religious|gold|na": {
+   "bytes": 61351,
+   "docs": 3,
+   "tokens": 15545
+  },
+  "test|moe_curriculum|fante|non_religious|gold|na": {
+   "bytes": 91920,
+   "docs": 3,
+   "tokens": 26919
+  },
+  "val|c_cosmo_auto_math_text|unknown|non_religious|na|na": {
+   "bytes": 1317520,
+   "docs": 471,
+   "tokens": 312323
+  },
+  "val|c_cosmo_khanacademy|unknown|non_religious|na|na": {
+   "bytes": 413040,
+   "docs": 120,
+   "tokens": 94784
+  },
+  "val|c_cosmo_openstax|unknown|non_religious|na|na": {
+   "bytes": 1514447,
+   "docs": 396,
+   "tokens": 305873
+  },
+  "val|c_finemath_4plus|unknown|non_religious|na|na": {
+   "bytes": 4577579,
+   "docs": 940,
+   "tokens": 1418740
+  },
+  "val|c_fineweb_edu_s2|unknown|non_religious|na|na": {
+   "bytes": 5018276,
+   "docs": 1218,
+   "tokens": 1112439
+  },
+  "val|c_fineweb_edu_s3|unknown|non_religious|na|na": {
+   "bytes": 9851140,
+   "docs": 2017,
+   "tokens": 2198061
+  },
+  "val|fineweb2_fat|fante|non_religious|gold|akan_light_mix": {
+   "bytes": 24364,
+   "docs": 12,
+   "tokens": 6942
+  },
+  "val|fineweb2_fat|fante|non_religious|gold|akan_mixed": {
+   "bytes": 1953,
+   "docs": 1,
+   "tokens": 447
+  },
+  "val|fineweb2_fat|fante|non_religious|gold|akan_pure": {
+   "bytes": 52404,
+   "docs": 13,
+   "tokens": 14560
+  },
+  "val|fineweb2_twi|unknown|non_religious|gold|akan_light_mix": {
+   "bytes": 52259,
+   "docs": 19,
+   "tokens": 13982
+  },
+  "val|fineweb2_twi|unknown|non_religious|gold|akan_mixed": {
+   "bytes": 19085,
+   "docs": 5,
+   "tokens": 5968
+  },
+  "val|fineweb2_twi|unknown|non_religious|gold|akan_pure": {
+   "bytes": 121350,
+   "docs": 44,
+   "tokens": 31543
+  },
+  "val|fineweb2_twi|unknown|religious|gold|akan_light_mix": {
+   "bytes": 63093,
+   "docs": 10,
+   "tokens": 19553
+  },
+  "val|fineweb2_twi|unknown|religious|gold|akan_mixed": {
+   "bytes": 67566,
+   "docs": 16,
+   "tokens": 22094
+  },
+  "val|fineweb2_twi|unknown|religious|gold|akan_pure": {
+   "bytes": 62199,
+   "docs": 16,
+   "tokens": 16392
+  },
+  "val|ia_akan|akuapem|religious|gold|akan_light_mix": {
+   "bytes": 14346,
+   "docs": 1,
+   "tokens": 4587
+  },
+  "val|ia_akan|unknown|non_religious|gold|akan_light_mix": {
+   "bytes": 24683,
+   "docs": 10,
+   "tokens": 10235
+  },
+  "val|moe_curriculum|akuapem|non_religious|gold|na": {
+   "bytes": 24921,
+   "docs": 2,
+   "tokens": 6535
+  },
+  "val|moe_curriculum|asante|non_religious|gold|na": {
+   "bytes": 39900,
+   "docs": 2,
+   "tokens": 10150
+  },
+  "val|moe_curriculum|fante|non_religious|gold|na": {
+   "bytes": 47914,
+   "docs": 2,
+   "tokens": 13991
+  }
+ },
+ "table_before": {
+  "test|c_cosmo_auto_math_text|unknown|non_religious|na|na": {
+   "bytes": 1461145,
+   "docs": 522,
+   "tokens": 347150
+  },
+  "test|c_cosmo_khanacademy|unknown|non_religious|na|na": {
+   "bytes": 460629,
+   "docs": 118,
+   "tokens": 103580
+  },
+  "test|c_cosmo_openstax|unknown|non_religious|na|na": {
+   "bytes": 1698359,
+   "docs": 417,
+   "tokens": 343514
+  },
+  "test|c_finemath_4plus|unknown|non_religious|na|na": {
+   "bytes": 4550681,
+   "docs": 921,
+   "tokens": 1357903
+  },
+  "test|c_fineweb_edu_s2|unknown|non_religious|na|na": {
+   "bytes": 4740011,
+   "docs": 1169,
+   "tokens": 1052046
+  },
+  "test|c_fineweb_edu_s3|unknown|non_religious|na|na": {
+   "bytes": 9561827,
+   "docs": 1958,
+   "tokens": 2120245
+  },
+  "test|fineweb2_fat|fante|non_religious|gold|akan_light_mix": {
+   "bytes": 29125,
+   "docs": 12,
+   "tokens": 8484
+  },
+  "test|fineweb2_fat|fante|non_religious|gold|akan_mixed": {
+   "bytes": 492,
+   "docs": 1,
+   "tokens": 152
+  },
+  "test|fineweb2_fat|fante|non_religious|gold|akan_pure": {
+   "bytes": 74669,
+   "docs": 11,
+   "tokens": 21114
+  },
+  "test|fineweb2_twi|unknown|non_religious|gold|akan_light_mix": {
+   "bytes": 27075,
+   "docs": 14,
+   "tokens": 7492
+  },
+  "test|fineweb2_twi|unknown|non_religious|gold|akan_mixed": {
+   "bytes": 7375,
+   "docs": 6,
+   "tokens": 1973
+  },
+  "test|fineweb2_twi|unknown|non_religious|gold|akan_pure": {
+   "bytes": 117399,
+   "docs": 43,
+   "tokens": 31296
+  },
+  "test|fineweb2_twi|unknown|religious|gold|akan_light_mix": {
+   "bytes": 60149,
+   "docs": 13,
+   "tokens": 20108
+  },
+  "test|fineweb2_twi|unknown|religious|gold|akan_mixed": {
+   "bytes": 63798,
+   "docs": 17,
+   "tokens": 20800
+  },
+  "test|fineweb2_twi|unknown|religious|gold|akan_pure": {
+   "bytes": 49258,
+   "docs": 15,
+   "tokens": 12730
+  },
+  "test|fineweb2_twi|unknown|religious|gold|en_dominant": {
+   "bytes": 1867,
+   "docs": 1,
+   "tokens": 443
+  },
+  "test|ia_akan|asante|non_religious|gold|akan_light_mix": {
+   "bytes": 3982,
+   "docs": 1,
+   "tokens": 1387
+  },
+  "test|ia_akan|unknown|non_religious|gold|akan_light_mix": {
+   "bytes": 12815,
+   "docs": 6,
+   "tokens": 4988
+  },
+  "test|moe_curriculum|akuapem|non_religious|gold|na": {
+   "bytes": 76710,
+   "docs": 3,
+   "tokens": 19765
+  },
+  "test|moe_curriculum|asante|non_religious|gold|na": {
+   "bytes": 76584,
+   "docs": 4,
+   "tokens": 19350
+  },
+  "test|moe_curriculum|fante|non_religious|gold|na": {
+   "bytes": 141345,
+   "docs": 4,
+   "tokens": 41194
+  },
+  "val|c_cosmo_auto_math_text|unknown|non_religious|na|na": {
+   "bytes": 1317520,
+   "docs": 471,
+   "tokens": 312323
+  },
+  "val|c_cosmo_khanacademy|unknown|non_religious|na|na": {
+   "bytes": 413040,
+   "docs": 120,
+   "tokens": 94784
+  },
+  "val|c_cosmo_openstax|unknown|non_religious|na|na": {
+   "bytes": 1514447,
+   "docs": 396,
+   "tokens": 305873
+  },
+  "val|c_finemath_4plus|unknown|non_religious|na|na": {
+   "bytes": 4577579,
+   "docs": 940,
+   "tokens": 1418740
+  },
+  "val|c_fineweb_edu_s2|unknown|non_religious|na|na": {
+   "bytes": 5018276,
+   "docs": 1218,
+   "tokens": 1112439
+  },
+  "val|c_fineweb_edu_s3|unknown|non_religious|na|na": {
+   "bytes": 9851140,
+   "docs": 2017,
+   "tokens": 2198061
+  },
+  "val|fineweb2_fat|fante|non_religious|gold|akan_light_mix": {
+   "bytes": 24364,
+   "docs": 12,
+   "tokens": 6942
+  },
+  "val|fineweb2_fat|fante|non_religious|gold|akan_mixed": {
+   "bytes": 1953,
+   "docs": 1,
+   "tokens": 447
+  },
+  "val|fineweb2_fat|fante|non_religious|gold|akan_pure": {
+   "bytes": 52404,
+   "docs": 13,
+   "tokens": 14560
+  },
+  "val|fineweb2_twi|unknown|non_religious|gold|akan_light_mix": {
+   "bytes": 52259,
+   "docs": 19,
+   "tokens": 13982
+  },
+  "val|fineweb2_twi|unknown|non_religious|gold|akan_mixed": {
+   "bytes": 19085,
+   "docs": 5,
+   "tokens": 5968
+  },
+  "val|fineweb2_twi|unknown|non_religious|gold|akan_pure": {
+   "bytes": 121350,
+   "docs": 44,
+   "tokens": 31543
+  },
+  "val|fineweb2_twi|unknown|religious|gold|akan_light_mix": {
+   "bytes": 63093,
+   "docs": 10,
+   "tokens": 19553
+  },
+  "val|fineweb2_twi|unknown|religious|gold|akan_mixed": {
+   "bytes": 67566,
+   "docs": 16,
+   "tokens": 22094
+  },
+  "val|fineweb2_twi|unknown|religious|gold|akan_pure": {
+   "bytes": 62199,
+   "docs": 16,
+   "tokens": 16392
+  },
+  "val|ia_akan|akuapem|religious|gold|akan_light_mix": {
+   "bytes": 14346,
+   "docs": 1,
+   "tokens": 4587
+  },
+  "val|ia_akan|unknown|non_religious|gold|akan_light_mix": {
+   "bytes": 24683,
+   "docs": 10,
+   "tokens": 10235
+  },
+  "val|moe_curriculum|akuapem|non_religious|gold|na": {
+   "bytes": 39250,
+   "docs": 3,
+   "tokens": 10214
+  },
+  "val|moe_curriculum|asante|non_religious|gold|na": {
+   "bytes": 39900,
+   "docs": 2,
+   "tokens": 10150
+  },
+  "val|moe_curriculum|fante|non_religious|gold|na": {
+   "bytes": 67188,
+   "docs": 3,
+   "tokens": 19797
+  }
+ }
+}

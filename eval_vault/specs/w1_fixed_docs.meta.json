@@ -1,0 +1,201 @@
+{
+ "file": "w1_fixed_docs.json",
+ "sha256": "4a347fbf208bedb427083edd64d42c22386dbaa3ee49a6f29255ce2e65523641",
+ "heldout_manifest_sha256": "f6dbce776f1f32dc357e837cc695cce5852710e608999192e3975fde632e3312",
+ "split": "val",
+ "tokenizer": "v0 vocab 40960",
+ "max_ids": 1024,
+ "selection": [
+  "Selection (fixed 2026-12-18, before any model was scored):",
+  "- Only val documents of held-out manifest f6dbce77...; pinned near-dup drops and repeated text_hash excluded;",
+  "  religious documents excluded; n_tokens >= 128.",
+  "- 10 English (c_fineweb_edu_s3 6, c_fineweb_edu_s2 4), 6 block T (fineweb2_twi 2, ia_akan 2, moe_curriculum",
+  "  asante/akuapem 2), 4 block F (fineweb2_fat 3, moe_curriculum fante 1: only 1 unique).",
+  "- Within each cell: lowest sha256(\"drago-w1-v1|\" + text_hash).",
+  "- Token ids taken as stored (bos ... eos), truncated to the first 1,024 ids (laptop-CPU budget)."
+ ],
+ "docs": [
+  {
+   "locator": "val/c_fineweb_edu_s3/c79b19c621_5439f80e78_004_00000.parquet_400-408.u16@502",
+   "source": "c_fineweb_edu_s3",
+   "block": "en",
+   "variety": "unknown",
+   "n_tokens_full": 408,
+   "n_ids_kept": 408,
+   "text_hash": "411cd4b563b48229cdb9b627e1140ab629775797"
+  },
+  {
+   "locator": "val/c_fineweb_edu_s3/c25cc8bb71_9c5b3bab2b_002_00000.parquet_232-240.u16@0",
+   "source": "c_fineweb_edu_s3",
+   "block": "en",
+   "variety": "unknown",
+   "n_tokens_full": 260,
+   "n_ids_kept": 260,
+   "text_hash": "17aeb5d34e9c3443865ee762e730d479f29276e7"
+  },
+  {
+   "locator": "val/c_fineweb_edu_s3/9749de63da_7df1e24fb4_008_00000.parquet_288-296.u16@0",
+   "source": "c_fineweb_edu_s3",
+   "block": "en",
+   "variety": "unknown",
+   "n_tokens_full": 716,
+   "n_ids_kept": 716,
+   "text_hash": "ffe95c474d8110d2575d3d9b42731a3be83f3c5d"
+  },
+  {
+   "locator": "val/c_fineweb_edu_s3/5b41712ed7_9ee914d424_009_00000.parquet_40-48.u16@0",
+   "source": "c_fineweb_edu_s3",
+   "block": "en",
+   "variety": "unknown",
+   "n_tokens_full": 547,
+   "n_ids_kept": 547,
+   "text_hash": "ccc69991d40d6f68ad3e0d0666cdf7f819624c84"
+  },
+  {
+   "locator": "val/c_fineweb_edu_s3/201606ddcf_361d5867b9_004_00000.parquet_136-144.u16@0",
+   "source": "c_fineweb_edu_s3",
+   "block": "en",
+   "variety": "unknown",
+   "n_tokens_full": 441,
+   "n_ids_kept": 441,
+   "text_hash": "acddf85b99d415c3cd40fe707e2e5993d4051167"
+  },
+  {
+   "locator": "val/c_fineweb_edu_s3/355a04b675_641907bf90_009_00000.parquet_224-232.u16@0",
+   "source": "c_fineweb_edu_s3",
+   "block": "en",
+   "variety": "unknown",
+   "n_tokens_full": 354,
+   "n_ids_kept": 354,
+   "text_hash": "35d50625203bbc9c68d6581724a608a2ff8c1992"
+  },
+  {
+   "locator": "val/c_fineweb_edu_s2/668160dcbb_dcd_train-00053-of-00058.parquet_888-896.u16@0",
+   "source": "c_fineweb_edu_s2",
+   "block": "en",
+   "variety": "unknown",
+   "n_tokens_full": 887,
+   "n_ids_kept": 887,
+   "text_hash": "fb710e334425507bc24e04119d54d270688d9d02"
+  },
+  {
+   "locator": "val/c_fineweb_edu_s2/f985e1a8e3_30f_train-00041-of-00063.parquet_608-616.u16@774",
+   "source": "c_fineweb_edu_s2",
+   "block": "en",
+   "variety": "unknown",
+   "n_tokens_full": 2158,
+   "n_ids_kept": 1024,
+   "text_hash": "966f82f805231bf3e7c2ec0ed0e6c6ddd8dfb206"
+  },
+  {
+   "locator": "val/c_fineweb_edu_s2/14c92fd634_c9d_train-00038-of-00044.parquet_528-536.u16@657",
+   "source": "c_fineweb_edu_s2",
+   "block": "en",
+   "variety": "unknown",
+   "n_tokens_full": 986,
+   "n_ids_kept": 986,
+   "text_hash": "c94f0cd95424f139c98fdaf945b4caec60259e87"
+  },
+  {
+   "locator": "val/c_fineweb_edu_s2/7f54367649_fdb_train-00067-of-00087.parquet_856-864.u16@936",
+   "source": "c_fineweb_edu_s2",
+   "block": "en",
+   "variety": "unknown",
+   "n_tokens_full": 856,
+   "n_ids_kept": 856,
+   "text_hash": "e0aeeb0b739a0065b2a8e0d29f7b2e3811db7cb3"
+  },
+  {
+   "locator": "val/fineweb2_twi/9bb8d2d8d1_82210bb63c_000_00000.parquet_4-7.u16@0",
+   "source": "fineweb2_twi",
+   "block": "T",
+   "variety": "unknown",
+   "n_tokens_full": 993,
+   "n_ids_kept": 993,
+   "text_hash": "c56a21ff18895e3d74157fdbc94240e2d30e9fbb"
+  },
+  {
+   "locator": "val/fineweb2_twi/1d956d8c7f_82210bb63c_000_00000.parquet_4-7.u16@3221",
+   "source": "fineweb2_twi",
+   "block": "T",
+   "variety": "unknown",
+   "n_tokens_full": 299,
+   "n_ids_kept": 299,
+   "text_hash": "8d5494c0980160aaf55b30649425970bae4cca27"
+  },
+  {
+   "locator": "val/ia_akan/b9c92722b3_c5f40b57bf_akan-nsemfuasekyere.u16@4925",
+   "source": "ia_akan",
+   "block": "T",
+   "variety": "unknown",
+   "n_tokens_full": 1037,
+   "n_ids_kept": 1024,
+   "text_hash": "71f6d6618e53c4785bd08a37db3f977409c0d86f"
+  },
+  {
+   "locator": "val/ia_akan/b9c92722b3_c5f40b57bf_akan-nsemfuasekyere.u16@0",
+   "source": "ia_akan",
+   "block": "T",
+   "variety": "unknown",
+   "n_tokens_full": 1895,
+   "n_ids_kept": 1024,
+   "text_hash": "c1db819993e5e053121dadf673247ac3075dabf8"
+  },
+  {
+   "locator": "val/moe_curriculum/stg_072f2787ac_209f3c_Asanti-Twi-book-3-LM-TVersion.pdf.u16@0",
+   "source": "moe_curriculum",
+   "block": "T",
+   "variety": "asante",
+   "n_tokens_full": 5661,
+   "n_ids_kept": 1024,
+   "text_hash": "b69c012b9cf9567b36b1f02e99eb7874cad3c289"
+  },
+  {
+   "locator": "val/moe_curriculum/stg_fc46944602_c35_LM-Asante-Twi-section-5-LVersion.pdf.u16@0",
+   "source": "moe_curriculum",
+   "block": "T",
+   "variety": "asante",
+   "n_tokens_full": 4489,
+   "n_ids_kept": 1024,
+   "text_hash": "266618023a22c76707e30174010291b6ddc2d784"
+  },
+  {
+   "locator": "val/fineweb2_fat/39ec2b9225_25ae84a63c_000_00000.parquet_0-1.u16@6008",
+   "source": "fineweb2_fat",
+   "block": "F",
+   "variety": "fante",
+   "n_tokens_full": 934,
+   "n_ids_kept": 934,
+   "text_hash": "447052fe70c49b30daf9e4838ed01be1fbf20d70"
+  },
+  {
+   "locator": "val/fineweb2_fat/7e60b84274_25ae84a63c_000_00000.parquet_0-1.u16@6383",
+   "source": "fineweb2_fat",
+   "block": "F",
+   "variety": "fante",
+   "n_tokens_full": 222,
+   "n_ids_kept": 222,
+   "text_hash": "6f8d5f52f0b933e9e1bfc3e1bf06a79cfef7543d"
+  },
+  {
+   "locator": "val/fineweb2_fat/7e60b84274_25ae84a63c_000_00000.parquet_0-1.u16@14181",
+   "source": "fineweb2_fat",
+   "block": "F",
+   "variety": "fante",
+   "n_tokens_full": 379,
+   "n_ids_kept": 379,
+   "text_hash": "4109d0efdb0ff690615f5ed38cefefcb5a32df47"
+  },
+  {
+   "locator": "val/moe_curriculum/stg_acb6dafef3_72bec6b2b0_LM_Mfantse-book-3LVersion.pdf.u16@0",
+   "source": "moe_curriculum",
+   "block": "F",
+   "variety": "fante",
+   "n_tokens_full": 8185,
+   "n_ids_kept": 1024,
+   "text_hash": "7f89d54d2dc8847e3c709ac8e3c0bd73d3b11c9f"
+  }
+ ],
+ "signed_by": "evaluation-statistician",
+ "generated_at": "2026-12-18"
+}

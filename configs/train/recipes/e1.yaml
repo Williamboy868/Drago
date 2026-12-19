@@ -1,0 +1,66 @@
+# Recipe E1 (H2, mix-then-anneal): maths 4% stable -> 14% decay; MoE + IA books 60% of their epochs in the decay (akan_pure/akan_light_mix first);
+# decay English from FineWeb-Edu >=3 restricted to the Flesch 50-80 band (row 7). Akan shares per phase follow from the placement (about 3.1% -> 6.1%).
+# UNSPECIFIED IN RFC-0002: E1's 4%/14% are read as INCLUDING the generated lab arithmetic and Twi templates (so no separate generated share); the split FineMath:Cosmopedia stays 4.5:1.
+name: e1
+phases:
+- name: stable
+  end: 0.8
+- name: decay
+  end: 1.0
+akan:
+  mode: caps
+  share: null
+  epoch_cap: 16
+  religious_cap: 0.1
+  religious_epoch_cap: 8
+  mixed_cap:
+    stable: 0.25
+    decay: 0.1
+  bilingual_decay_cap: 0.1
+  decay_rebalance: true
+  decay_placement:
+    moe_curriculum: 0.6
+    ia_akan: 0.6
+  pool_ratio: auto
+  pool_ratio_reference_tokens: 3.0e9
+  subsample_seed: 0
+silver:
+  enabled: false
+  epoch_cap: 16
+  run_share_ceiling: 0.1
+  phases:
+  - stable
+maths_share:
+  stable: 0.04
+  decay: 0.14
+maths_generated_share: {}
+fold_generated_maths: true
+maths_split:
+  c_finemath_4plus: 4.5
+  c_cosmo_*: 1.0
+english_split:
+  c_fineweb_edu_s3: 72.2
+  c_fineweb_edu_s2: 18.1
+english_stratum_multiplier:
+- source: c_fineweb_edu_s2
+  gh: true
+  factor: 2.0
+english_phase_filter:
+- source: c_fineweb_edu_s3
+  phases:
+  - decay
+  require_flesch_50_80: true
+english_max_epochs: 1.0
+tags:
+  enabled: true
+  dropout: 0.15
+  map:
+    akan_pure:
+      tag: <|twi|>
+    akan_mixed:
+      tag: <|twi-en|>
+    en_dominant:
+      tag: <|twi-en|>
+      tiers:
+      - gold
+  loss_mask: true

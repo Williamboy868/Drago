@@ -12,11 +12,14 @@ from .blocks import Block, RMSNorm, rope_tables
 from .config import ModelConfig, count_unique_parameters
 
 
-def _nll_z(h: Tensor, weight: Tensor, targets: Tensor) -> tuple[Tensor, Tensor]:
-    """Summed next-token NLL and summed squared log-partition (z-loss numerator) of a chunk of hidden states. fp32 math."""
+def _nll_z(h: Tensor, weight: Tensor, targets: Tensor, keep: Tensor | None = None) -> tuple[Tensor, Tensor]:
+    """Summed next-token NLL and summed squared log-partition (z-loss numerator) of a chunk of hidden states. fp32 math.
+    keep: optional float 0/1 weights per token (loss mask); masked tokens contribute to neither sum."""
     logits = F.linear(h, weight).float()
     lse = torch.logsumexp(logits, dim=-1)
     nll = lse - logits.gather(-1, targets[:, None]).squeeze(-1)
+    if keep is not None:
+        return (nll * keep).sum(), (lse * lse * keep).sum()
     return nll.sum(), (lse * lse).sum()
 
 
@@ -70,23 +73,28 @@ class DenseLM(nn.Module):
         return self.final_norm(x), torch.stack(nks), torch.stack(nvs)
 
     def forward(self, ids: Tensor, targets: Tensor | None = None, positions: Tensor | None = None,
-                past: tuple[Tensor, Tensor] | None = None, mask: Tensor | None = None, loss_chunk: int = 0):
+                past: tuple[Tensor, Tensor] | None = None, mask: Tensor | None = None, loss_chunk: int = 0, loss_mask: Tensor | None = None):
         """targets None: returns (logits (B,T,V), new_k, new_v). targets given: returns (loss, ce, z) where
         loss = ce + z_loss * z, ce = mean next-token NLL (nats/token), z = mean(logsumexp^2). loss_chunk > 0 computes the head in
-        checkpointed chunks of that many tokens (less memory, one extra head matmul in backward)."""
+        checkpointed chunks of that many tokens (less memory, one extra head matmul in backward).
+        loss_mask (B,T) bool, True = this target counts (RFC-0002 row 29: register-tag targets are masked): ce and z are means over the True
+        targets only (denominator clamped to 1, so an all-masked batch gives 0, not NaN). None = every target counts (unchanged path)."""
         h, nk, nv = self.hidden(ids, positions, past, mask)
         w = self.embed.weight
         if targets is None:
             return F.linear(h, w), nk, nv
         hf, tf = h.reshape(-1, h.shape[-1]), targets.reshape(-1)
         n = tf.numel()
+        kf = None if loss_mask is None else loss_mask.reshape(-1).to(torch.float32)
         if loss_chunk and loss_chunk < n and self.training:
             nll = z = hf.new_zeros((), dtype=torch.float32)
             for i in range(0, n, loss_chunk):
-                a, b = checkpoint(_nll_z, hf[i:i + loss_chunk], w, tf[i:i + loss_chunk], use_reentrant=False)
+                a, b = checkpoint(_nll_z, hf[i:i + loss_chunk], w, tf[i:i + loss_chunk], None if kf is None else kf[i:i + loss_chunk], use_reentrant=False)
                 nll, z = nll + a, z + b
         else:
-            nll, z = _nll_z(hf, w, tf)
+            nll, z = _nll_z(hf, w, tf, kf)
+        if kf is not None:
+            n = kf.sum().clamp(min=1.0)
         ce, zm = nll / n, z / n
         return ce + self.cfg.z_loss * zm, ce, zm
 

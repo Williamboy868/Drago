@@ -1,8 +1,12 @@
-# Spec: held-out loss sets built from the private hub (SPEC ONLY, v1.1.0, 2026-12-08)
+# Spec: held-out loss sets built from the private hub (SPEC ONLY, v1.2.0, 2026-12-08)
+
+> **For infra: the v1.1.0 SELECTION IS UNCHANGED. Do not rebuild the carve-out.** Sections 1 and 2 (document rule, book rule, religious rule, fractions, prefixes, leak protection) are word for word those of v1.1.0. v1.2.0 changes only how the held-out documents are grouped when losses are computed (sections 3, 4, 6, 7), because the data has no per-document variety label. The shard report already planned (documents, bytes and tokens per source, source-assigned variety, religious or not, and split) is all that v1.2.0 needs.
 
 Owner: evaluation-statistician. Audience: infra, who implements this at tokenise/shard time (`src/drago_data/tok/heldout.py` is the shared module). The statistician has no access to the private hub; nothing below was checked against the data. Every count marked "to report" is unknown until infra reports it. A copy of this file is at `state/handoff/heldout_loss_spec.md`.
 
-**Changes from v1.0.0** (all made before any model was trained or scored):
+**Change from v1.1.0** (made before any model was trained or scored; reason and audit note in `RULINGS_CHECK.md` section G): the Akan loss is no longer split into Asante, Akuapem and Fante. The pipeline has no variety classifier; variety exists only as a source-level label. The Akan term is now built from two blocks that the labels can support: **T** (Twi and unlabelled Akan) and **F** (source-labelled Fante), weighted 2/3 and 1/3.
+
+**Changes from v1.0.0 to v1.1.0** (all made before any model was trained or scored):
 1. The Bible-chapter rule is **removed**. Final documents carry no book or chapter ids, so it cannot be applied. Religious text now follows the document rule of its source (section 1.3).
 2. The book rule no longer needs a work-wide paragraph offset. Blocks are numbered **inside each final document** and keyed by that document's `text_hash` (section 1.2).
 3. `fineweb2_fat` fraction raised from 0.05 to **0.15** (section 1.1), because 5% of the measured 0.56M-token pool cannot reach 20K tokens per split.
@@ -62,23 +66,44 @@ In code this is `book_block_heldout(text_hash, block)` with `offset = 0`: the ke
 5. Proxy runs subsample the Akan training pool (ratio 0.133 at 48M, 0.25 at 89M; RFC-0002 section 0.3). **Held-out sets are never subsampled** and are identical at every tier.
 6. The continuation phase of RFC-0003 section 13 draws unseen English and maths documents: the document rule is applied to the whole 10.71B-token pool now, so those documents are already clean of held-out text.
 
-## 3. Strata, report and the size checks
-For every held-out document keep: `source`, `variety` (asante / akuapem / fante / unknown, with the classifier confidence), religious or not, `register`, `en_word_share`, UTF-8 bytes, `text_hash`. Infra reports per stratum and split: documents, bytes, tokens (tokenizer v0). Only this aggregate table and the hashes leave the hub.
+## 3. Strata, blocks and the size check (KD6)
 
-**KD6, made operational.** For each of asante, akuapem and fante: the non-religious, gold, human-written held-out text (web + IA + MoE) must hold **at least 20,000 tokens in val and at least 20,000 in test**. RFC-0002 names the check for Mfantse; the same count is reported for the other two varieties, because the variety classifier decides how much web text each receives and that split is unknown. **Status: unverified for all three.** If a variety fails, it is escalated under KD6; its term is not dropped from the Akan mean silently.
+**Fields used.** For every held-out document: `source`, `variety` as assigned by the source configuration (asante / akuapem / fante / unknown; there is no classifier and no confidence score), religious or not (provenance tag), `register`, UTF-8 bytes, tokens (tokenizer v0), `text_hash`, split.
+
+**Eligible text.** Gold, human-written, non-religious held-out documents from the document rule, the book rule and the MoE rule. Speech transcripts, silver text, `bilingual_reference` and religious documents are never eligible.
+
+**Blocks, by a rule that needs only the reported table:**
+| Block | Membership | Sources expected |
+|---|---|---|
+| **F** (source-labelled Fante) | eligible documents whose source-assigned variety is `fante` | `fineweb2_fat`; MoE Mfantse sections |
+| **T** (Twi and unlabelled Akan) | every other eligible document: variety `asante`, `akuapem` or `unknown` | `fineweb2_twi`; `ia_akan`; MoE Asante and Akuapem sections |
+
+Sub-strata, reported only: each (source, source-assigned variety) cell, for example `moe_curriculum / akuapem`.
+
+**A block or sub-stratum is "measurable" in a split when it holds at least 20,000 tokens and at least 20 documents in that split.** Otherwise it is "not measurable" in that split and no number for it is reported as a result.
+
+**KD6 (operational).** Block F must be measurable in val and in test. Block T must be measurable in val and in test. Infra's shard report decides this mechanically: sum tokens and documents over the cells of each block, per split. **Status: unverified until the shard report arrives.** If a block fails, the Akan term of section 4 cannot be computed as registered; the case is escalated under KD6 and no evaluated run starts until the director has ruled. The block is never dropped silently.
 
 ## 4. Metrics (framework-neutral; token layout in `specs/document_layout.md`)
-- **Loss per byte.** For a stratum S: `L(S) = total negative log-likelihood of the scored tokens (nats) / total UTF-8 bytes of the documents`. Documents are scored untagged, each from `<|bos|>`, in windows of 2,048 tokens with stride 1,024 (layout rule 6).
-- **EN loss** = losses of `c_fineweb_edu_s3` and `c_fineweb_edu_s2` weighted 0.8 : 0.2 (their C1 training shares, 72.2% and 18.1%).
-- **Akan loss per variety** = `L` over that variety's non-religious, gold, human-written held-out documents, pooled by bytes. Documents with variety `unknown` or low classifier confidence form a fourth stratum, reported, in no per-variety number.
-- **Akan aggregate** = unweighted mean of the three variety losses. **E1 aggregate** = `0.5 x EN + 0.5 x Akan aggregate` (RFC-0003 section 3.3; RFC-0002 section 4.4).
-- **H5 endpoint** = the Akan aggregate (human-written, non-religious).
-- **Secondary, reported:** maths loss (FineMath; Cosmopedia); `religious_loss (content partly seen)`; per-source losses; losses under the correct and the wrong register tag on Akan documents.
-- **KD3:** Akan aggregate on **val** at the 50, 60, 70 and 80% checkpoints of a run (the last quarter of the constant-rate phase is 60-80% of tokens); "rises" = the least-squares slope over 60, 70, 80% is positive with its 95% interval across the 10 seeds excluding 0.
-- **Continuation trigger S** (RFC-0003 section 13.1): the val loss at the 60% and 80% checkpoints of P1.
+- **Loss per byte.** For a set S of documents: `L(S) = total negative log-likelihood of the scored tokens (nats) / total UTF-8 bytes of the documents`. Documents are scored untagged, each from `<|bos|>`, in windows of 2,048 tokens with stride 1,024 (layout rule 6).
+- **EN loss** = losses of `c_fineweb_edu_s3` and `c_fineweb_edu_s2` weighted 0.8 : 0.2.
+- **Block losses.** `L_T = L(block T)` and `L_F = L(block F)`: all documents of the block in the split, pooled by bytes.
+- **Akan term** `A = (2/3) x L_T + (1/3) x L_F`.
+  The weights are fixed and do not depend on how many documents each block holds. They keep Fante at the one third it had in the registered mean of three varieties; the two thirds that belonged to Asante and Akuapem go to the one block that contains them.
+- **E1 aggregate** = `0.5 x EN + 0.5 x A` (RFC-0003 section 3.3; RFC-0002 section 4.4).
+- **H5 endpoint** = `A`.
+- **Guardrail units.** Wherever an RFC says "each Akan variety", the units are **block T and block F**. Wherever it says "Akan aggregate", it is `A`.
+- **Relative guardrails** (1% rules: G-b, KD2, KS3): `(L_arm - L_ref) / L_ref` per seed pair with the same seed, for `A`, `L_T`, `L_F` and EN; then IQM and interval across seeds.
+- **K5:** per seed pair, the ratio `L(L-48) / L(D-P-tok)` for block T, for block F and for English; IQM over the 10 pairs. K5 fires if the IQM ratio of T or of F, divided by English's IQM ratio, exceeds 1.03 (point estimate; the interval is reported).
+- **KD3:** `A` on **val** at the 50, 60, 70 and 80% checkpoints; "rises" = the least-squares slope over 60, 70, 80% is positive with its 95% interval across the 10 seeds excluding 0.
+- **Continuation trigger** (RFC-0003 section 13.1, measure d): `A`, `L_T` and `L_F` on val.
 - **RQ8 curve:** E1 aggregate on val at every 10% of tokens.
-- **Relative guardrails** (1% rules): `(L_arm - L_ref) / L_ref` per seed pair with the same seed, then IQM and interval across seeds.
-- **K5:** per seed pair, the ratio `L(L-48) / L(D-P-tok)` for each variety and for English; IQM over the 10 pairs; K5 fires if a variety's IQM ratio divided by English's IQM ratio exceeds 1.03 (point estimate; the interval is reported).
+- **Reported only, never a guardrail or an endpoint:** the loss of every measurable sub-stratum (per source and source-assigned variety); maths loss (FineMath; Cosmopedia); `religious_loss (content partly seen)`; losses under the correct and the wrong register tag.
+
+**What the labels do and do not mean.**
+- Block T is not "Asante" and not "Akuapem". It holds web text and books with no variety label, plus school text in both varieties. It may contain some Fante books from `ia_akan`.
+- Block F is Fante **by source label**. The language identification behind `fineweb2_fat` has not been checked.
+- `moe_curriculum / asante` and `moe_curriculum / akuapem` are the only text with a known Twi variety. Each is a few sections of one school textbook series. A difference there cannot be separated from a difference on textbook prose, so these cells are reported and carry no rule.
 
 ## 5. Speech test splits (already in `holdout_staging/`)
 | Set | Split | Unit | Metric | Role |
@@ -88,7 +113,7 @@ For every held-out document keep: `source`, `variety` (asante / akuapem / fante 
 | ghana_podcasts, twi_health_google, kumawood_stt | official validation/test where they exist | merged unit | loss per byte | silver-like loss; diagnostic inside H5 only |
 
 ## 6. Precision rule
-For each stratum the document-bootstrap 95% half-width of `L(S)` is computed on the baseline (10,000 reps). Required: at most 0.005 nats/byte for EN and for each Akan variety. A stratum that misses it has its fraction raised before the first evaluated run, never after results, or is escalated (KD6).
+For each stratum the document-bootstrap 95% half-width of `L(S)` is computed on the baseline (10,000 reps). Required: at most 0.005 nats/byte for EN, for block T and for block F. The selection is frozen at v1.1.0 and fractions are not raised again; a block that misses the precision is escalated under KD6 before any looped run.
 
 ## 7. What the statistician receives, and the confirmation step
-The stratum table (documents, bytes, tokens per source x variety x religious x split), the selection manifest as hashes, the sha256 of every held-out parquet file, the holdout blocklist hashes and the list of religious tags used. The statistician checks the table against sections 1, 3 and 6 and writes the result to `eval_vault/heldout_confirmation.json`. Until that file says `confirmed`, no run from S3-LR onward may start (RFC-0003 section 6.3 item 7).
+The stratum table (documents, bytes, tokens per source x source-assigned variety x religious x split), the selection manifest as hashes, the sha256 of every held-out parquet file, the holdout blocklist hashes and the list of religious tags used. The statistician forms blocks T and F from the table, applies the 20,000-token and 20-document rule of section 3, checks sections 1 and 6, and writes the result to `eval_vault/heldout_confirmation.json`. Until that file says `confirmed`, no run from S3-LR onward may start (RFC-0003 section 6.3 item 7).

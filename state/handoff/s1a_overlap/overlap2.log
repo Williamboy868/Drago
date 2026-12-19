@@ -1,0 +1,14 @@
+book files 17
+ia religious docs 6 [('2b4a696ec9_prayer-jesus-taught-asante.pa', 1), ('2ec5238966_AKANTB_DBS_HS.parquet', 1), ('349caf14e1_anyamesemmunsem00bart.parquet', 1), ('70fdbcafa5_AKA1905_DBS_HS.parquet', 1), ('abbf672ceb_prayer-jesus-taught-fante.par', 1), ('bb21ae4eb6_prayer-jesus-taught-twi-Aku.p', 1)]
+index files 28 ia 17
+index 384205
+CONTROL_fineweb2_twi control docs 299 found 299
+CONTROL_ia_akan control docs 1 found 1
+max share kept sources 0.009615384615384616
+MARKER {"text_hash": "9b91b70d2b49532e61db5394b443c62d0bcb4cae", "source": "wikipedia_tw", "tokens": 1535, "markers": ["yehowa"], "tagged_religious": false, "bible_overlap_share": 0.0}
+MARKER {"text_hash": "2a022bbaa7d8283e97707e71bd3648e06cf048fc", "source": "wikipedia_tw", "tokens": 42, "markers": ["jw.org"], "tagged_religious": false, "bible_overlap_share": 0.0}
+MARKER {"text_hash": "7e89a849838f01b9a3c11ed9cacce369ecc66ea9", "source": "wikipedia_tw", "tokens": 695, "markers": ["yehowa"], "tagged_religious": false, "bible_overlap_share": 0.0}
+MARKER {"text_hash": "e9b10e7db718551f9c3244e6bd49bc99e25559dc", "source": "wikipedia_tw", "tokens": 40, "markers": ["yehowa"], "tagged_religious": false, "bible_overlap_share": 0.0}
+ghananlp_parallel_twi {"docs": 292, "tokens": 126060, "overlap_docs": 0, "overlap_tokens": 0, "tagged_docs": 0, "tagged_tokens": 0, "overlap_untagged_docs": 0, "overlap_untagged_tokens": 0, "marker_docs": 0, "marker_tokens": 0, "marker_jw.org_docs": 0, "marker_yehowa_docs": 0, "overlap_share_of_source": 0.0, "tagged_share_of_source": 0.0, "overlap_untagged_share_of_source": 0.0, "marker_share_of_source": 0.0, "decision": "keep (not forced)"}
+glot_storybook {"docs": 5, "tokens": 3635, "overlap_docs": 0, "overlap_tokens": 0, "tagged_docs": 0, "tagged_tokens": 0, "overlap_untagged_docs": 0, "overlap_untagged_tokens": 0, "marker_docs": 0, "marker_tokens": 0, "marker_jw.org_docs": 0, "marker_yehowa_docs": 0, "overlap_share_of_source": 0.0, "tagged_share_of_source": 0.0, "overlap_untagged_share_of_source": 0.0, "marker_share_of_source": 0.0, "decision": "keep (not forced)"}
+wikipedia_tw {"docs": 3743, "tokens": 1891647, "overlap_docs": 0, "overlap_tokens": 0, "tagged_docs": 0, "tagged_tokens": 0, "overlap_untagged_docs": 0, "overlap_untagged_tokens": 0, "marker_docs": 4, "marker_tokens": 2312, "marker_jw.org_docs": 1, "marker_yehowa_docs": 3, "overlap_share_of_source": 0.0, "tagged_share_of_source": 0.0, "overlap_untagged_share_of_source": 0.0, "marker_share_of_source": 0.0012222153499040784, "decision": "keep (not forced)"}

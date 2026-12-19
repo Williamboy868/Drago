@@ -1,0 +1,8 @@
+S3-LR (48M D-P, s1, 48M frozen bundle 55c0cef8 / git bundle:c6eb179962e654cb), Kaggle 2xT4, 1.99 session-h. All complete 762/762 steps, 99,876,864 tokens, 6/6 milestones, compiled mode, no fallback, skip list 8bee05bb active (87), manifest 50959f34, seed 1100.
+run  peak_lr  E1@1.0   EN       T        F        tok/s
+lr0  3e-4     1.27858  0.99561  1.51495  1.65477  67,448
+lr1  1e-3     1.17978  0.92261  1.40584  1.49918  67,783
+lr2  3e-3     1.38224  1.11372  1.60674  1.73883  67,914
+Events printed by the notebook (stability, skipped steps, upload problems): only exec_setup, excluded_strata, skip_list for all three.
+The hub run_manifest.json holds no skipped-step count, spike info or per-step loss; log.jsonl exists only in the Kaggle notebook output.
+2026-12-19 orchestrator read the final train_state.pt record of all three runs from the hub (pickle opcodes only): skipped 0, monitor.skips [], spike_count 0, spike_step None, N1/N2/N4 0 for lr0, lr1 and lr2.

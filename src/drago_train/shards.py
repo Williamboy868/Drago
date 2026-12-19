@@ -13,6 +13,15 @@ FORMAT
   L inputs and the L shifted targets). Samples overlap by exactly one token and cross document boundaries (documents are packed, no
   cross-document attention mask: the RFCs do not specify one, so the most common choice is used).
 - Sampling order: see loader.py (deterministic from the run seed, restorable exactly).
+
+ADDITIONS (still format_version 1, all optional, old readers ignore them; written by the real sharder `drago_shard`):
+- Per-shard document table `<shard>.docs` (see `write_docs_index`): for every document its token count (uint32) and a uniform 64-bit key
+  (uint64, = first 8 bytes of sha256("drago-tagdrop-v1|" + text_hash)). The recipe loader uses it to insert register tags and to apply the
+  15% tag dropout deterministically per document. Manifest shard fields: "docs_file", "docs_sha256".
+- Shards are written PER STRATUM and are neither pre-mixed nor pre-tagged: the mixture, Akan repetition, silver ceiling, tags and the gold-only
+  decay phase are applied by `recipe_loader.RecipeLoader` from a recipe config (`recipe.py`, `configs/train/recipes/`).
+- Manifest field "strata": {label: {"group", "source", "register", "variety", "tier", "domain", "flesch_50_80", "gh"}}; the label is
+  `<group>.<source>.<register>.<variety>.<tier>.<rel|nonrel>[.fl][.gh]`.
 """
 from __future__ import annotations
 
@@ -26,6 +35,8 @@ FORMAT_VERSION = 1
 DTYPE = np.dtype("<u2")
 PAD_ID, BOS_ID, EOS_ID = 0, 1, 2          # = drago_data.tok.specials ids (asserted in tests/test_train_shards.py)
 N_RESERVED = 512
+TAG_IDS = {"<|twi|>": 3, "<|twi-en|>": 4}   # = drago_data.tok.specials ids (asserted in tests)
+DOCS_DTYPE = np.dtype([("n", "<u4"), ("key", "<u8")])
 
 
 def sha256_file(path: str | Path, chunk: int = 1 << 24) -> str:
@@ -47,6 +58,23 @@ def write_shard(path: str | Path, tokens: np.ndarray) -> tuple[str, int]:
     return sha256_file(path), int(arr.size)
 
 
+def doc_key(text_hash: str) -> int:
+    """Uniform 64-bit key of a document (tag dropout is `key / 2**64 < dropout`); fixed across epochs and resumes."""
+    return int.from_bytes(hashlib.sha256(("drago-tagdrop-v1|" + text_hash).encode("utf-8")).digest()[:8], "big")
+
+
+def write_docs_index(path: str | Path, lens, keys) -> tuple[str, int]:
+    a = np.zeros(len(lens), dtype=DOCS_DTYPE)
+    a["n"], a["key"] = np.asarray(lens, dtype=np.uint32), np.asarray(keys, dtype=np.uint64)
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_bytes(a.tobytes())
+    return sha256_file(path), int(len(a))
+
+
+def read_docs_index(path: str | Path) -> np.ndarray:
+    return np.frombuffer(Path(path).read_bytes(), dtype=DOCS_DTYPE)
+
+
 def read_manifest(root: str | Path) -> dict:
     m = json.loads((Path(root) / "manifest.json").read_text(encoding="utf-8"))
     if m.get("format_version") != FORMAT_VERSION or m.get("dtype") != "uint16":
@@ -54,9 +82,14 @@ def read_manifest(root: str | Path) -> dict:
     return m
 
 
-def write_manifest(root: str | Path, shards: list[dict], vocab_size: int, tokenizer_sha256: str | None = None) -> dict:
+def write_manifest(root: str | Path, shards: list[dict], vocab_size: int, tokenizer_sha256: str | None = None,
+                   strata: dict | None = None, extra: dict | None = None) -> dict:
     m = {"format_version": FORMAT_VERSION, "dtype": "uint16", "vocab_size": vocab_size, "tokenizer_sha256": tokenizer_sha256,
          "special_ids": {"pad": PAD_ID, "bos": BOS_ID, "eos": EOS_ID}, "shards": shards}
+    if strata:
+        m["strata"] = strata
+    if extra:
+        m.update(extra)
     (Path(root) / "manifest.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
     return m
 
@@ -73,6 +106,12 @@ def verify_manifest(root: str | Path, check_hashes: bool = True) -> dict:
             raise ValueError(f"shard {s['file']}: size {p.stat().st_size} != 2 * n_tokens {s['n_tokens']}")
         if check_hashes and sha256_file(p) != s["sha256"]:
             raise ValueError(f"shard {s['file']}: sha256 mismatch")
+        if s.get("docs_file"):
+            d = root / s["docs_file"]
+            if not d.is_file():
+                raise FileNotFoundError(f"docs index missing: {s['docs_file']}")
+            if d.stat().st_size != DOCS_DTYPE.itemsize * s["n_docs"] or (check_hashes and sha256_file(d) != s.get("docs_sha256")):
+                raise ValueError(f"docs index {s['docs_file']}: wrong size or sha256")
     return m
 
 

@@ -1,0 +1,8 @@
+s1a build on Kaggle CPU 2026-12-18 (1.07 h), uploaded to shards/s1a/. Train manifest shards/s1a/train/manifest.json sha256 ef178b3ae618a88fec8a9513de1fb284f36e1438bc04e4b6224683f8c4d48d22 (computed by orchestrator from the hub).
+S4 exact dups vs s1 0, within s1a 2; S9 s1 IDENTICAL (tree 8533a39abd49851e, skip list 8bee05bb); S6/S7/S8 PENDING (scan notebook not yet run).
+S10 net new 28,782,008 tokens (religious detected 979,553 = 3.4%): goldfish_twi 20,390,453; madlad_ak 5,771,045; wikipedia_tw 1,891,647; glot500_aka 433,677; glot500_twi 165,491; ghananlp_parallel_twi 126,060; glot_storybook 3,635. glotsparse_twi/fat: records read (196/277) but 0 docs in (likely column mismatch, ~1.4 MB raw; not pursued). polynews_twi 0 (as expected).
+Orchestrator spot check (a few small final/ parquet files read from the hub):
+- goldfish_twi: NOT usable prose. Each "doc" is ~50 unrelated shuffled lines (identifier = line ranges): web menus, titles, Japanese/Spanish/Portuguese fragments, JW Watchtower sentences (e.g. "Ɔwɛn-Aban ... March 15, 2014"), adult-spam fragments. 29,210 of 36,890 docs > 0.20 English-word share.
+- glot500_aka / glot500_twi: single well-formed Twi sentences, several look like FLORES-200 sentences (Wikinews/Wikivoyage: "Stephen Harper ... Clean Air Act ... Jack Layton", "Albert Heijn", light-bulb socket, safari). FLORES is excluded by the statistician ruling.
+- madlad_ak: real Twi but much is jw.org pages (language-menu lists "KENKAN WƆ Afrikaans Albanian ...", "Mmabun Bisa Sɛ") not tagged religious, Biblica Bible chapters (tagged), and Wikipedia-like bios.
+- wikipedia_tw: genuine Twi articles (Ghanaian politicians etc.).

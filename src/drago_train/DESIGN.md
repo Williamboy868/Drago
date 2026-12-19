@@ -69,6 +69,33 @@ also holds the seed, model/train config hashes, git commit (or bundle hash) and 
 Held-out loss (`evalhook.py`): nats per UTF-8 byte, window = context, stride = half, later windows score their second half; unit-tested
 against a brute-force per-token computation. It scores documents it is handed; it chooses no data.
 
+## Shard format additions and recipe loader
+Shard format v1 is unchanged (uint16 LE tokens, manifest with sha256, n_tokens, stratum, split). Additive: a `.docs` table per shard (document length +
+64-bit key from `doc_key`) and `strata` attrs in the manifest (group, source, register, variety, tier, domain, flesch_50_80, gh). Old loaders ignore both.
+
+`recipe.py` plans a run from a recipe YAML (`configs/train/recipes/`): caps, religious/mixed/bilingual limits, pure-first rule, silver dose, decay
+placement, maths ramp, proxy pool ratio. Arms (C1 default, E1, SV, NT, continuations) are configs only; no arm is named in code. Values the RFC leaves
+open are config keys marked UNSPECIFIED IN RFC-0002 and are listed in the shard report. `recipe_loader.py` draws windows per stratum by phase weights
+(phase decided by tokens consumed), inserts the register tag after bos with 15% dropout decided by the stored document key, returns a loss mask that
+hides the tag target, subsamples the Akan pool for proxies (fixed across seeds), resumes exactly from `state_dict`, and can start from a previous
+run's counts (`start_counts`). It refuses strata whose shards are all held out and never reads the held-out split.
+
+Loss mask (done): the trainer calls `take_masked` when the loader has it (the recipe loader) and passes the mask to `DenseLM.forward(loss_mask=...)`: ce and z-loss are means over
+scored targets. Accumulation weights each micro-batch by its scored count over the scored count of the whole global batch (times world), so the gradient is the exact
+per-scored-token mean however the masked targets fall across micro-batches and ranks; with an all-True mask the weights are 1/accum (the old path, unchanged). Tested:
+gradient equality against one full-batch masked forward for several micro sizes, tag targets hidden end to end through the recipe loader, 2-process gloo run with a lopsided mask.
+The plain `ShardLoader` has no mask (every target counts). Not done: no GPU run.
+
+## Held-out reader, hub read paths, Kaggle notebook
+`heldout.py`: the one place held-out files are enumerated. Exact duplicates are dropped at read time over the WHOLE held-out set (val and test together; representative = lowest
+(split rank, path, offset), val before test, so a val/test duplicate keeps the val copy and is reported as leakage between splits). Fingerprints: file sha256 (manifest) and
+per-document `text_hash` (the `.docs.jsonl` sidecar; the manifest itself carries none). `load_heldout(root)` returns kept documents with tokens and bytes in the form
+`evalhook.heldout_nats_per_byte` takes; every rank gets the same list. `drago_shard.heldout_audit` prints the audit offline.
+`hubio.py`: `fetch_train_shards` (manifest + chosen shards, sha256-verified, idempotent, per-group shard caps for a smoke) and `restore_latest_checkpoint` (newest checkpoint whose
+meta.json hashes verify, else the previous one). `HfReader` is the real reader, untested against the real hub. CLI: `fetch-shards`, `restore`, `train --recipe <name> --set k=v
+--hub-repo --upload-prefix`. Checkpoint upload happens every `upload_every`-th interval checkpoint and always at the end of a session.
+`notebooks/kaggle_train.ipynb` (built by `_build_notebook.py`): fetch, restore, `torch.distributed.run` as a subprocess, report block. Never run so far; the notebook process never imports torch.
+
 ## Versions
 Dev/test: torch 2.15.0 (CPU wheel), safetensors 0.8.0, Python 3.12 (`pyproject.toml`, `uv.lock`). Kaggle: torch is not installed from the
 bundle. The notebook (when one exists) must use the image's torch, print `drago_train fingerprint` (torch, CUDA, cuDNN, NCCL, driver, GPUs) and the
@@ -77,3 +104,32 @@ run only on 2.15 CPU. Whether Kaggle's CUDA build supports the fused AdamW and S
 
 ## Not done
 No GPU run of any kind; no real hub upload; no tokenizer-backed sharder; no torch.compile; no Docker spec; no Hydra (plain YAML dataclasses).
+
+## Stage 3 campaign (D-P noise floor), added 2026-12-11
+`campaign.py` (pure) + `configs/train/stage3_dp.yaml` define the runs: S3-LR `lr0..lr2` (seed 1100, 0.1B, grid 3e-4, 1e-3, 3e-3 confirmed by the statistician; re-centre values fixed in the config; pool ratio = recipe default so the Akan share per token equals S3-NF's) and S3-NF `nf1101..nf1110` (0.4B, one LR set by the human from the statistician's ruling). `notebooks/kaggle_stage3.ipynb`
+(SMOKE / LR / NF, `RUN_QUEUE`, resumes from the hub, stops `MAX_HOURS` after start). Trainer additions: explicit `milestone_fracs` (fp32 full weights, uploaded, queued behind resume checkpoints, never superseded), `eval_fracs` + `eval_fn`
+(val-only E1 curve: `val_eval.ValEvaluator`, logs EN / T / F / A / E1), and `train/<run>/run_manifest.json` (status, milestones with sha256, shard-manifest / tokenizer / held-out-manifest / uv.lock hashes, GPU type, precision policy, tokens/s, git, sessions).
+The training process forbids the test split (`heldout.forbid_split`); `fetch-heldout-val` and `load_heldout(splits=("val",))` never request or open a test file or sidecar. Data order is a function of (seed, shard manifest, recipe, total tokens) only: independent of model, micro-batch and world size (tested).
+Unmeasured: tokens/s, memory at micro-batch 4, upload time of the 6 fp32 milestones (190 MB each) plus 570 MB resume checkpoints per run (hub storage about 1.2 GB + resume files per run, never pruned).
+
+## Subset fetches, the skip list and the offline rehearsal, added 2026-12-12
+SMOKE fetches 2 English shards per stratum, so most of the 87 pinned skip-list entries name shards that are not there (15 active, 72 inactive on the real s1 manifest). `skiplist.load_skip_list` validates
+EVERY entry against the hub's full manifest (`manifest.full.json`, its sha256 pinned) and applies those whose shard was fetched; totals are printed, logged (event `skip_list`) and stored in `run_manifest.json`
+(`data.skip_list`). Without a `subset` field in manifest.json nothing may be missing. `campaign.require_full_shards`, called by the train command in every rank, refuses S3-LR / S3-NF on a subset.
+Before every Kaggle attempt run `uv run --no-sync python tests/stage3_rehearsal.py --phase LR --bundle dist/drago_train_bundle.zip` (and `--real <local shards/s1>`): it executes the notebook's cells against a fake hub with
+2 gloo processes. Its docstring and `NOT_COVERED` list what it cannot show (fp16, CUDA memory, NCCL, torchrun's launcher on Windows, the real hub). The suite runs its synthetic mode.
+
+## Speed flags and the SPEED benchmark (2026-12-12)
+SMOKE c ran at 37,438 tokens/s (33% of the RFC-0003 7.1 figure). The cause is NOT established; `speedbench` (notebooks/kaggle_speed.ipynb) measures it.
+- Flags (all OFF by default, not in `TrainConfig.hash()`, same model / batch / token stream; kernels only, so floating-point noise): `sdpa_backend` (auto|flash|efficient|math|cudnn),
+  `compile` (+ `compile_backend`; `model.compile()` in place, state_dict keys and DDP hooks unchanged, val scoring stays eager), existing `loss_chunk`.
+- Measured locally (CPU, one core): `RecipeLoader.take_masked(64)` = 3.5 ms for a 131,072-token batch (real stratum shapes, tags, skip list); both ranks build the whole batch: about 7 ms of a
+  3.5 s step. So batch prefetch was NOT implemented. Kaggle's CPU/disk is untested; the benchmark times the loader code path there too only through the `data` column (synthetic shards).
+- `Trainer.timing` (None by default) records CUDA-event marks inside `_optimizer_step`: loop_start, fwd0, hid (forward hook on final_norm, eager only), fwd1, bwd1 per micro-batch, loop_end, clip1, opt1.
+
+## Main run on s1 + s1a (data-order fingerprint version 2)
+`RecipeLoader(..., s1a_root=, s1a_manifest_sha256=)` merges the s1a train manifest (Akan-only, same tokenizer, no subset, strata labels disjoint from s1) into the plan. Every s1a source is its own
+stratum (ordinary gold Akan strata: 16-epoch cap, 8 for religious, tiny-stratum exclusion, tags by register). s1 shards keep the pinned skip list (`8bee05bb`); s1a shards are never touched by it
+(`skip_list` field of the s1a part = `"none"`). `data_order_fingerprint()` gains `version: 2` and `s1a: {manifest_sha256, sources, strata, skip_list_sha256: "none", stratum_weights}` ONLY when s1a is
+present; without it the fingerprint, loader state and batches are byte-identical to the s1-only loader (golden values in `tests/test_main138_s1a.py`). The 48M phases refuse `--s1a-root`.
+`--print-data-plan` prints the realised Akan share and per-stratum epochs. Optional `PHASE = "LR138"` of `kaggle_main138.ipynb`: 3 x 0.03B proposal grid (`configs/train/main_d138.yaml`, block `lr138`).
