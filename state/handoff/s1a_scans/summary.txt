@@ -6,3 +6,4 @@ S6 detail: heldout_docs 306; 13 flagged held-out pairs (5 cross-split, 8 within-
   wikipedia_tw: detail line NOT in the paste
 S7/S8 detail: glot_storybook 0 positions on all 21 plain 13-gram lists and all 10 scan-only lists. wikipedia_tw and ghananlp: 13-gram verdict PASS only; scan-only counts NOT in the paste.
 Tools: verify_scan 1.0.0 (75c5f8e0...), heldout_neardup_scan 1.0.0 (f66e2b4e...). Tokenizer aeba3fe9.
+LOCAL RUN by the orchestrator, same tools and shards, 2026-12-19 (logs in the per-source folders): S6 flagged_vs_train 0 for all three sources, including wikipedia_tw (3,743 docs). S8 scan-only lists: wikipedia_tw mafand_en_twi.n8 174 positions, 81 docs, 44 distinct; afrimgsm_twi.n8 4 positions, 3 docs, 2 distinct; all other lists 0. Its 13-gram verdict reads INCOMPLETE only because the plain 13-gram lists were not supplied locally; the Kaggle run had them and gave PASS.

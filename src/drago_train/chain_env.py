@@ -14,8 +14,10 @@ from pathlib import Path
 
 from .chain import Halt
 
-FROZEN_ZIP, MAIN_ZIP = "drago_train_bundle.zip", "drago_train_bundle_main138.zip"
-FROZEN_SHA256 = "55c0cef8769864ad97a02797f9e321628389341f41591a9e6b0093a6176e6589"
+from . import bundle_verify
+from .bundle_verify import FROZEN_ZIP, MAIN_ZIP  # noqa: F401
+
+FROZEN_SHA256 = bundle_verify.FROZEN_ZIP_SHA256        # 55c0cef8...
 
 _ARGS_SCRIPT = r'''
 import json, sys
@@ -71,30 +73,35 @@ def train_cmd(nproc: int, args: list[str]) -> list[str]:
 
 class KaggleEnv:
     def __init__(self, hub_repo: str, work: str | Path, input_dir: str | Path, deadline: float, nproc: int, cfg48: dict, cfgmain: dict, main_sha_expected: str | None = None,
-                 print_fn=print):
+                 print_fn=print, main_manifest_sha256: str | None = None, bundles: dict | None = None):
         self.hub, self.work, self.deadline, self.nproc = hub_repo, Path(work), deadline, nproc
         self.cfg48, self.cfgm, self.pf = cfg48, cfgmain, print_fn
         self.runs_dir = self.work / "runs"
-        self.zips = {n: self._find(Path(input_dir), z) for n, z in (("frozen", FROZEN_ZIP), ("main", MAIN_ZIP))}
-        got = sha256_file(self.zips["frozen"])
-        if got != FROZEN_SHA256:
-            raise Halt(f"the 48M frozen bundle has sha256 {got}, expected {FROZEN_SHA256}", "fail")
-        self.sha = {n: sha256_file(z) for n, z in self.zips.items()}
-        if main_sha_expected and self.sha["main"] != main_sha_expected:
-            raise Halt(f"the main bundle has sha256 {self.sha['main']}, expected {main_sha_expected}", "fail")
-        self.root = {}
-        for n, z in self.zips.items():
-            self.root[n] = self.work / f"bundle_{n}"
-            if not (self.root[n] / "src" / "drago_train" / "__init__.py").is_file():
-                zipfile.ZipFile(z).extractall(self.root[n])
+        if bundles is None:
+            bundles = self.resolve_bundles(Path(input_dir), self.work, main_sha_expected, main_manifest_sha256)
+        self.bundles = bundles
+        self.root = {n: Path(b["root"]) for n, b in bundles.items()}
+        self.sha = {n: b["zip_sha256"] for n, b in bundles.items()}                  # the bundle id recorded in run manifests: the zip's sha256, whichever route delivered it
         self._ready: set[str] = set()
 
     @staticmethod
-    def _find(inp: Path, name: str) -> Path:
-        hits = sorted(inp.rglob(name)) if inp.exists() else []
-        if not hits:
-            raise Halt(f"{name} not found under {inp}: add BOTH Kaggle datasets (48M frozen bundle and the main-run bundle) as inputs", "fail")
-        return hits[0]
+    def resolve_bundles(inp: Path, work: Path, main_sha: str | None, main_manifest_sha: str | None) -> dict:
+        """Both bundles, each as its zip OR the folder Kaggle extracted from it, verified by content (bundle_verify) and copied to `work`."""
+        try:
+            if main_sha is None:                                        # unpinned (development): take the pins from the main zip itself
+                zs = sorted(inp.rglob(MAIN_ZIP)) if inp.exists() else []
+                if not zs:
+                    raise bundle_verify.BundleError(f"{MAIN_ZIP} not found under {inp}: add BOTH Kaggle datasets (48M frozen bundle and the main-run bundle) as inputs")
+                main_sha = sha256_file(zs[0])
+                try:
+                    main_manifest_sha = bundle_verify.sha256_bytes(zipfile.ZipFile(zs[0]).read(bundle_verify.MANIFEST))
+                except (zipfile.BadZipFile, KeyError):
+                    main_manifest_sha = "0" * 64                         # not a bundle: reported by resolve() after the frozen bundle was checked
+            elif not main_manifest_sha:
+                raise bundle_verify.BundleError("the main bundle's manifest sha256 is not pinned: rebuild the notebook")
+            return bundle_verify.resolve(inp, work, main_sha, main_manifest_sha)
+        except (bundle_verify.BundleError, zipfile.BadZipFile, KeyError) as e:
+            raise Halt(str(e), "fail")
 
     # --- Env API
     def print(self, *a):

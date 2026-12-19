@@ -2,7 +2,7 @@
  "files": {
   "eval_vault/CONTAMINATION_PLAN.md": {
    "dataset": "suite",
-   "sha256": "638fa73c4934e42fb47f602788b76f8c1fc9addc9ab268e1682949316cf581a1",
+   "sha256": "7455cf578943ef8ba68293e18df5d704924ed689ffced6864c353faa9e672fcb",
    "version": "1.3.0",
    "previous": {
     "version": "1.2.0",
@@ -1263,8 +1263,8 @@
   },
   "eval_vault/contamination/kaggle_private/kaggle_contam_nf1101.ipynb": {
    "dataset": "suite",
-   "sha256": "ac17eef10496450ec69bdc60be0f0e1b22a6975375c3afbb205cf33a8fbd03fe",
-   "version": "1.0.0"
+   "sha256": "3e9403b2725e9673431474fc36a17be4a7af5741546a30fec877a5e95c399d3d",
+   "version": "1.1.0"
   }
  },
  "schema": "eval_vault manifest v1"
