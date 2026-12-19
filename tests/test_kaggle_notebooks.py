@@ -112,7 +112,10 @@ def run_nb(nb: Path, tmp: Path, hub: Path, inputs: list[Path], hooks=None, extra
     for d in (kin, kw, ktmp):
         d.mkdir(exist_ok=True)
     for f in inputs:
-        shutil.copyfile(f, kin / f.name)
+        if f.is_dir():
+            shutil.copytree(f, kin / f.name)
+        else:
+            shutil.copyfile(f, kin / f.name)
     cfg = {"nb": str(nb), "forbid_src": str(ROOT / "src"), "fake_dir": str(ROOT / "tests" / "fake_hf"), "hub": str(hub),
            "paths": {"/kaggle/input": kin.as_posix(), "/kaggle/working": kw.as_posix(), "/tmp": ktmp.as_posix(), **(extra_paths or {})}, "hooks": hooks or []}
     (tmp / "runner.json").write_text(json.dumps(cfg), encoding="utf-8")
@@ -156,14 +159,26 @@ def test_a_crashing_scan_tool_is_a_failed_step_not_a_verdict(tools, tmp_path):
     assert "STEP RAN" not in out.split("SOURCE wikipedia_tw")[1].split("SCAN STEP SUMMARY")[0]
 
 
-def test_chain_notebook_runs_like_kaggle_with_both_bundles_from_dist(tmp_path):
+@pytest.mark.parametrize("route", ["zip", "folders", "mixed"])
+def test_chain_notebook_runs_like_kaggle_with_both_bundles_from_dist(tmp_path, route):
     hub = tmp_path / "hub"
     for n, lr in (("lr0", 3e-4), ("lr1", 1e-3), ("lr2", 3e-3)):
         p = hub / f"train/dp-s3lr-{n}/run_manifest.json"
         p.parent.mkdir(parents=True)
         p.write_text(json.dumps({"status": "complete", "tokens_seen": 99876864, "final_step": 762, "total_steps": 762, "peak_lr": lr}), encoding="utf-8")
     hooks = [{"after_contains": "from drago_train import campaign, chain, chain_env", "patch": "chain_env"}]
-    r = run_nb(DIST / "kaggle_drago_chain.ipynb", tmp_path, hub, [DIST / "drago_train_bundle.zip", DIST / "drago_train_bundle_main138.zip"], hooks)
+    import zipfile
+    ins = tmp_path / "ins"
+    ins.mkdir()
+    if route == "zip":
+        inputs = [DIST / "drago_train_bundle.zip", DIST / "drago_train_bundle_main138.zip"]
+    else:                                                                       # what Kaggle does with an uploaded zip: an extracted folder (names that lie about the content)
+        zipfile.ZipFile(DIST / "drago_train_bundle_main138.zip").extractall(ins / "a-frozen-bundle" / "x")
+        inputs = [ins / "a-frozen-bundle"] + ([DIST / "drago_train_bundle.zip"] if route == "mixed" else [])
+        if route == "folders":
+            zipfile.ZipFile(DIST / "drago_train_bundle.zip").extractall(ins / "b-main-bundle")
+            inputs.append(ins / "b-main-bundle")
+    r = run_nb(DIST / "kaggle_drago_chain.ipynb", tmp_path, hub, inputs, hooks)
     out = r.stdout + r.stderr
     assert r.returncode == 0 and "ALL CELLS RAN" in out, out[-6000:]
     assert "48M frozen bundle sha256: 55c0cef8769864ad97a02797f9e321628389341f41591a9e6b0093a6176e6589" in out

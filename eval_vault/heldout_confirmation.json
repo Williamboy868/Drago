@@ -90,5 +90,18 @@
       }
     },
     "kd6_size_F_clean": "FAIL, escalated to the director"
+  },
+  "s1a_extension_2026_12_19": {
+    "scope": "s1 + s1a, sources wikipedia_tw, ghananlp_parallel_twi, glot_storybook only",
+    "s1a_manifest_sha256": "ef178b3ae618a88fec8a9513de1fb284f36e1438bc04e4b6224683f8c4d48d22",
+    "heldout_sets_changed": false,
+    "checks": {
+      "S4": "0 matches against s1 train and held-out",
+      "S6": "0 held-out documents flagged",
+      "S7": "PASS, 21 lists, verify_scan 1.0.0 accepted",
+      "S9": "PASS"
+    },
+    "evidence": "eval_vault/S3LR_AUDIT_S1A_ACCEPTANCE.md section 6; state/handoff/s1a_scans/",
+    "signed_by": "evaluation-statistician"
   }
 }

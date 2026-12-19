@@ -55,3 +55,18 @@ Documents with `yehowa` 3 or more times and no marker above are counted as relig
 ## 4. Corrections to my earlier rulings
 - `S1A_RELIGIOUS_TAG_RULING.md` says flagged documents are removed before release of "data or weights". **A list cannot remove text from trained weights.** If jw.org text must be out of public weights, it has to be out before the main run. s1 may also hold untagged jw.org web pages, and s1 is frozen.
 - `S1A_INCREMENT_RULING.md` section 2 gave "about 5 h" for a separate ten-seed noise floor on s1 + s1a. **The right figure is about 18.5 h charged** (4.0B tokens at 68,964 tokens/s = 16.1 h, x 1.15). The decision to run on s1 stands, and the case for it is stronger.
+
+## 6. s1a ACCEPTED for wikipedia_tw, ghananlp_parallel_twi and glot_storybook (2026-12-19)
+This replaces "NOT accepted yet" in section 2. It covers these three sources of manifest ef178b3a only; the others stay excluded at load time.
+
+| Check | Result |
+|---|---|
+| S1 FLORES | PASS. Both FLORES counts (1,791 and 1,695 rows) are in Glot500, which is excluded |
+| S6 | PASS. 0 held-out documents flagged against 4,040 training documents; control 4 exact pairs. `NEAR_DUPLICATES_FOUND` refers to the 13 known held-out pairs, already resolved |
+| S7 | PASS on Kaggle, 21 lists. **v1.0.0 accepted instead of v1.1.0:** I compared the two files, and 1.1.0 only adds `--locate`. The tool gives PASS only with full coverage, matching hashes and no list missing. For Wikipedia and GhanaNLP the PASS line was transcribed, not the per-list counts |
+| S8 | PASS. `judge_scan_only.py`: **0 contaminated items**, so nothing is removed. Wikipedia touches 19 of 2,749 MAFAND items and 1 of 250 AfriMGSM; GhanaNLP 1 and 1 (one position each); storybooks none. No item has half of its 8-grams found, also when the s1 hits are added (0 of 2,749 and 0 of 250) |
+| Bible overlap, markers | PASS: `S1A_RELIGIOUS_TAG_RULING.md`, last section |
+| Wikipedia stub filter | PASS. No first 8-gram is shared by 20 or more articles (largest group 5), so the share is 0% against a limit of 30%. Wikipedia stays in the curated class |
+
+- **No s1a skip list is needed.** The fingerprint field stays "none". If a removal is ever needed, a load-time list pinned by sha256 is accepted in place of a rebuild, under the same rules as the s1 list, and the fingerprint then carries its hash.
+- Acceptance of s1a does not open the main run: that needs `stage_3_contamination_clear`, which needs the behavioural check on nf1101.

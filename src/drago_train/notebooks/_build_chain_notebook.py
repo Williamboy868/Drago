@@ -19,6 +19,10 @@ def code(s):
 def main():
     z = ROOT / "dist" / "drago_train_bundle_main138.zip"
     main_sha = hashlib.sha256(z.read_bytes()).hexdigest() if z.is_file() else None
+    import zipfile
+    main_manifest_sha = hashlib.sha256(zipfile.ZipFile(z).read('BUNDLE_MANIFEST.json')).hexdigest() if z.is_file() else None
+    verify_src = (ROOT / 'src' / 'drago_train' / 'bundle_verify.py').read_text(encoding='utf-8')
+    verify_sha = hashlib.sha256(verify_src.encode('utf-8')).hexdigest()
     cells = [md("""
 # Drago training chain: all remaining runs in ONE queue (Kaggle 2 x T4)
 
@@ -50,6 +54,7 @@ N_GPUS = None
 WORK = "/kaggle/working"
 INPUT = "/kaggle/input"
 MAIN_BUNDLE_SHA256 = {main_sha!r}        # sha256 of drago_train_bundle_main138.zip this notebook was built for (None = not checked)
+MAIN_MANIFEST_SHA256 = {main_manifest_sha!r}   # sha256 of that bundle's BUNDLE_MANIFEST.json (per-file hash list), used for the extracted-folder route
 '''),
         code('''
 import json, os, shutil, socket, subprocess, sys, time
@@ -83,19 +88,26 @@ print("environment ok:", NPROC, "process(es); this session ends by itself at", t
 '''),
         code('''
 # ---- bundles: verify, extract, load. Only the MAIN bundle's code runs in this process (chain logic); the 48M frozen bundle runs only in its own subprocesses ----
-import zipfile, hashlib, yaml
-mains = sorted(Path(INPUT).rglob("drago_train_bundle_main138.zip")) if Path(INPUT).exists() else []
-assert mains, "add the main-run bundle dataset (drago_train_bundle_main138.zip)"
-main_root = Path(WORK) / "bundle_main"
-if not (main_root / "src" / "drago_train" / "__init__.py").is_file():
-    zipfile.ZipFile(mains[0]).extractall(main_root)
+# Each bundle is accepted as its zip (sha256) OR as the folder Kaggle extracts from an uploaded zip (every file's sha256 against the bundle's pinned BUNDLE_MANIFEST.json).
+# Folders are identified by content, not by name or order; /kaggle/input is read-only, so the verified bundle is copied to WORK first.
+import zipfile, hashlib, yaml, importlib
+BUNDLE_VERIFY_SOURCE = __VERIFY_SRC__
+assert hashlib.sha256(BUNDLE_VERIFY_SOURCE.encode("utf-8")).hexdigest() == __VERIFY_SHA__, "embedded bundle_verify source was edited"
+_bv_dir = Path(WORK) / "embedded_mods"; _bv_dir.mkdir(parents=True, exist_ok=True)
+(_bv_dir / "bundle_verify_embedded.py").write_text(BUNDLE_VERIFY_SOURCE, encoding="utf-8")
+sys.path.insert(0, str(_bv_dir))
+bundle_verify = importlib.import_module("bundle_verify_embedded")
+assert MAIN_BUNDLE_SHA256 and MAIN_MANIFEST_SHA256, "this notebook was built without the main bundle"
+try:
+    BUNDLES = bundle_verify.resolve(INPUT, WORK, MAIN_BUNDLE_SHA256, MAIN_MANIFEST_SHA256)
+except bundle_verify.BundleError as e:
+    raise SystemExit("BUNDLE CHECK FAILED, nothing was started: " + str(e))
+for _n, _b in BUNDLES.items():
+    print(f"{_n} bundle: {_b['route']} {_b['source']} -> {_b['root']} (bundle id {_b['zip_sha256'][:12]})")
+main_root, froz_root = BUNDLES["main"]["root"], BUNDLES["frozen"]["root"]
 sys.path.insert(0, str(main_root / "src"))
 from drago_train import campaign, chain, chain_env
-frozen_zip = sorted(Path(INPUT).rglob("drago_train_bundle.zip"))
-assert frozen_zip, "add the 48M frozen bundle dataset (drago_train_bundle.zip)"
-froz_root = Path(WORK) / "bundle_frozen"
-if not (froz_root / "src" / "drago_train" / "__init__.py").is_file():
-    zipfile.ZipFile(frozen_zip[0]).extractall(froz_root)
+assert hashlib.sha256((main_root / "src" / "drago_train" / "bundle_verify.py").read_bytes()).hexdigest() == __VERIFY_SHA__, "bundle_verify differs between the notebook and the main bundle"
 CFG48 = yaml.safe_load((froz_root / "configs" / "train" / "stage3_dp.yaml").read_text(encoding="utf-8"))
 CFGM = campaign.load(campaign.MAIN)
 CFGM["skip_list"] = {"path": SKIP_LIST_PATH, "sha256": SKIP_LIST_SHA256}
@@ -104,10 +116,10 @@ CFGM["lr138"]["metric"] = LR138_METRIC
 if SKIP_LIST_PATH and SKIP_LIST_PATH in ("merged_skip_A_jw_skipped.tsv", "merged_skip_B_jw_kept.tsv"):
     CFGM["skip_list"]["path"] = "configs/train/main_lists/" + SKIP_LIST_PATH
 CFGM["s1a"] = {"manifest_path": str(Path(WORK) / "shards" / "s1a" / "manifest.json"), "manifest_sha256": CFGM["s1a"]["manifest_sha256"]}
-env = chain_env.KaggleEnv(HUB_REPO, WORK, INPUT, DEADLINE, NPROC, CFG48, CFGM, MAIN_BUNDLE_SHA256)
+env = chain_env.KaggleEnv(HUB_REPO, WORK, INPUT, DEADLINE, NPROC, CFG48, CFGM, MAIN_BUNDLE_SHA256, main_manifest_sha256=MAIN_MANIFEST_SHA256, bundles=BUNDLES)
 print("48M frozen bundle sha256:", env.sha["frozen"])
 print("main bundle sha256     :", env.sha["main"])
-'''),
+'''.replace('__VERIFY_SRC__', repr(verify_src)).replace('__VERIFY_SHA__', repr(verify_sha))),
         code('''
 # ---- the chain ----
 ch = chain.Chain(env, CFG48, CFGM, campaign, go_main=GO_MAIN, gate_record=GATE_RECORD, prelaunch_override=PRELAUNCH_OVERRIDE)

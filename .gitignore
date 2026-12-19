@@ -19,3 +19,13 @@ literature/*.report.json
 hf_token*
 dist/
 *.egg-info/
+
+# Evaluation vault: rulings and specs are public; test items, splits, blocklists, raw data and tools are not
+eval_vault/*/
+!eval_vault/specs/
+!eval_vault/graders/
+!eval_vault/splits/
+eval_vault/splits/*
+!eval_vault/splits/.gitkeep
+state/handoff/blocklist_*.txt
+state/handoff/jw_check/out.txt

@@ -1,0 +1,22 @@
+==== 2026-12-12 Stage 3 SMOKE, Kaggle attempt b (second consecutive crash at loader init) ====
+SYMPTOM   ERROR: skip list: skip list names a shard or docs index that does not exist: en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-001.u16
+ROOT CAUSE skiplist.load_skip_list required every pinned entry (87 documents, 52 shards) to be in the LOCAL manifest.json and on disk. The notebook's SMOKE fetches a declared
+          subset (LIMIT_EN_SHARDS = 2 per English stratum: 129 of 253 shards) and all phases pass --skip-list pinned, so the SMOKE could never start. On the real manifest
+          only 15 of the 87 entries (7 shards) are inside that subset. No test combined a subset fetch with the pinned list.
+REPRO     tests/test_skip_list.py::test_subset_fetch_keeps_unfetched_entries_inactive (synthetic) and ::test_the_pinned_list_on_the_real_manifest_with_the_smoke_limit (real manifest bytes,
+          pins on): before the fix both raised the message above, the second with the same shard name as Kaggle. The whole-notebook rehearsal run against the bundle built
+          before the fix stopped in cell 4 with the same message and the same shard name (exit code 2 from both ranks).
+FIX       skiplist.py: on a manifest with `subset`, every entry is checked against manifest.full.json (shard listed, document index in range; fetched entries must equal the hub's), then
+          entries of unfetched shards are inactive. Without `subset`: unchanged, any missing shard or index refuses. Pinned sha256 checks unchanged in both cases.
+          trainer.py: event `skip_list`, a printed line and run_manifest data.skip_list (entries total / active / inactive, inactive shards); skipped_documents now counts active entries.
+          campaign.require_full_shards, called by the train command in every rank: stage S3-LR / S3-NF (tag or hub prefix) refuses a subset. No such guard existed.
+NOT CHANGED configs/train/skip_list_s1.tsv, recipe_loader.py (data order of full runs), the notebook.
+TEST NOTE my first version of the regression test compared the drawn batches of two corpora; that is not an invariant (the plan reads manifest token counts, which differ when documents
+          are absent), so it now compares every window of every stratum, the method the existing full-corpus test uses.
+REHEARSAL tests/stage3_rehearsal.py (suite: tests/test_stage3_rehearsal.py). Synthetic corpus, fixed tree, 13 steps: SMOKE PASS (87 / 15 / 72, resume at step 6), then S3-LR lr0 on all shards
+          (87 / 87 / 0), complete. 5.3 min.
+REHEARSAL --real (real Akan shards, real val files and near-duplicate list, vocabulary 40,960, micro-batch 1, loss_chunk 1024, eval_batch 1, 5 steps) on the dist/drago_train_bundle.zip
+          built after the fix: SMOKE PASS, 41.1 min, nearly all of it the two val evaluations.
+NOTES     11 strata are excluded on the subset (10 on a full fetch): the two fetched shards of en.c_fineweb_edu_s3...fl.gh hold 717 tokens. Expected, recorded in the run manifest.
+          One suite run failed tests/test_train_bundle_cli.py::test_cli_train_requires_peak_lr_and_bench_runs (steady_tokens_per_s None) while the real-data rehearsal was loading the CPU:
+          its 3-second bench needs more than 10 warm-up steps. It passed alone and in the full suite on an idle machine; test not changed.
