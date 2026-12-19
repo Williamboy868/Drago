@@ -103,3 +103,19 @@ def assemble_document(tk: Tokenizer, pieces: list[str] | str, tag: str | None = 
             ids = ids + [v["<|eos|>"]]
         out.append(ids)
     return out
+
+
+def special_lookup(tk: Tokenizer) -> dict[str, int]:
+    v = tk.get_vocab()
+    return {n: v[n] for n in ("<|bos|>", "<|eos|>", *REGISTER_TAGS)}
+
+
+def assemble_documents(tk: Tokenizer, texts: list[str], tag: str | None = None, ids: dict[str, int] | None = None) -> list[list[int]]:
+    """Batch form of `assemble_document` for single-piece documents (the sharder's hot path): same layout `<|bos|> [tag] text <|eos|>`,
+    one `encode_batch` call (Rust threads) instead of one call per document. Identical output to `assemble_document(tk, text, tag)[0]` (tested)."""
+    if tag is not None and tag not in REGISTER_TAGS:
+        raise ValueError(f"unknown register tag {tag!r}; expected one of {REGISTER_TAGS} or None")
+    ids = ids or special_lookup(tk)
+    head = [ids["<|bos|>"]] + ([ids[tag]] if tag else [])
+    eos = ids["<|eos|>"]
+    return [head + e.ids + [eos] for e in tk.encode_batch(list(texts), add_special_tokens=False)]

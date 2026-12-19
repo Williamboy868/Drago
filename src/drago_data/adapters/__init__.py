@@ -14,6 +14,9 @@ def build_adapter(name: str, cfg: dict, fetcher=None, repo_root=None, silver_cfg
         return LocalAdapter(name, cfg)
     if t == "hf_parquet":
         return HFParquetAdapter(name, cfg)
+    if t == "hf_files":
+        from .hf_files import HFFilesAdapter
+        return HFFilesAdapter(name, cfg)
     if t in ("speech_hf", "speech_local"):
         from .speech import SpeechHFAdapter, SpeechLocalAdapter
         return (SpeechHFAdapter if t == "speech_hf" else SpeechLocalAdapter)(name, cfg, silver_cfg=silver_cfg)

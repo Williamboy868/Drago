@@ -1,0 +1,156 @@
+# s1a: Akan-only text increment (human decision 2026-12-17; RFC-0002 sources that were approved but not fetched into s1).
+# Licence is RECORDED only (standing human policy: licence risk accepted). Every repo id, file, licence and size below was read from the Hub / site
+# metadata on 2026-12-17 (no data downloaded on the laptop). EXCLUDED by human decision and statistician ruling: machine-generated sets (ghanaopenai Gemini sets,
+# synthetic parallel sets), MAFAND-MT in any form (its train articles are the eval split's articles), FLORES dev/devtest.
+# Names are NEW (no clash with s1 source names). Loaded by configs/data/pipeline_s1a.yaml; the s1 sources.yaml is untouched.
+sources:
+  wikipedia_tw:                        # Twi Wikipedia (tw), HF snapshot 20231101 (4.1 MB parquet; the live wiki has 4,783 articles / 2.5M words, the snapshot is older)
+    type: hf_files
+    repo: wikimedia/wikipedia
+    path: 20231101.tw/train-00000-of-00001.parquet
+    format: parquet
+    text_column: text
+    identifier_column: url
+    meta_columns: [title]
+    unit: row
+    lang_hint: akan
+    provenance_tag: wikipedia
+    domain: encyclopedic
+    licence: "CC BY-SA 3.0 + GFDL (dataset card of wikimedia/wikipedia)"
+  glot_storybook:                      # African Storybook (publisher asp) Twi / Fante rows of cis-lmu/GlotStoryBook; story = rows of one file, ordered
+    type: hf_files
+    repo: cis-lmu/GlotStoryBook
+    path: GlotStoryBook.csv
+    format: csv
+    text_column: Text
+    row_filter: { column: ISO639-3, values: [twi, aka, fat] }
+    unit: group
+    group_by: [Source, File Name, ISO639-3]
+    order_column: Text Number
+    licence_column: License            # per row: CC BY, CC BY-NC, CC BY-NC-SA, Public Domain
+    variety_column: ISO639-3
+    variety_map: { fat: fante }        # source metadata only (no classifier exists); twi stays "unknown"
+    meta_columns: [Source, Story Category, Parallel ID, Text By, Translation By]
+    lang_hint: akan
+    provenance_tag: storybook
+    domain: children_stories
+    licence: "cc0-1.0 packaging (card); per-story CC licence in the row; text rights are the African Storybook authors'"
+  ghananlp_parallel_twi:               # Akan side ONLY of GhanaNLP Twi-English pairs (column `text`); the English column `label` is never read
+    type: hf_files
+    repo: Ghana-NLP/TWI_ENGLISH_PARALLEL_TEXT
+    path: "Public - Twi[Twi-En]_70.csv"
+    format: csv
+    text_column: text
+    identifier_column: id
+    parallel_side: akan
+    unit: chunk
+    chunk_chars: 1500
+    lang_hint: akan
+    provenance_tag: ghananlp
+    domain: parallel_sentences
+    licence: "card metadata blank; README HTML links CC BY 4.0 for Twi_to_English (publisher Google LLC); recorded only"
+  madlad_ak:                           # MADLAD-400 'ak' clean split (Twi/Akan, includes Fante): 9.5 MB gz, 4.8K docs (card: 24.8M chars)
+    type: hf_files
+    repo: allenai/MADLAD-400
+    path: data/ak/ak_clean_0000.jsonl.gz
+    format: jsonl_gz
+    text_column: text
+    unit: row
+    lang_hint: akan
+    provenance_tag: madlad
+    domain: web
+    licence: "ODC-By (card metadata); README text says CC-BY-4.0; Common Crawl terms of use"
+  glotsparse_twi:                      # akannews.com/asante-twi news; GATED (auto approval): the HF_TOKEN account must have accepted the conditions once
+    type: hf_files
+    repo: cis-lmu/GlotSparse
+    path: twi_Latn/twi_Latn.csv
+    format: csv
+    text_column: [text, Text, content, sentence]    # columns are not documented in the card (gated file not read on the laptop): first present wins
+    unit: chunk
+    chunk_chars: 1500
+    variety: asante                    # source metadata: the Asante-Twi section of the news site
+    lang_hint: akan
+    provenance_tag: glotsparse
+    domain: news
+    licence: "cc0-1.0 packaging only; 'we do not own any of the text'; site terms not read"
+  glotsparse_fat:                      # akannews.com/fante news (Fante); gated like glotsparse_twi
+    type: hf_files
+    repo: cis-lmu/GlotSparse
+    path: fat_Latn/fat_Latn.csv
+    format: csv
+    text_column: [text, Text, content, sentence]
+    unit: chunk
+    chunk_chars: 1500
+    variety: fante
+    lang_hint: akan
+    provenance_tag: glotsparse
+    domain: news
+    licence: "cc0-1.0 packaging only; 'we do not own any of the text'; site terms not read"
+  polynews_twi:                        # news titles; rows whose provenance names MAFAND or FLORES are removed (PolyNews is built from MAFAND train among others)
+    type: hf_files
+    repo: aiana94/polynews
+    path: data/twi_Latn/train.parquet.gzip
+    format: parquet
+    text_column: text
+    meta_columns: [provenance]
+    exclude_contains: { column: provenance, substrings: [mafand, flores] }
+    unit: chunk
+    chunk_key: provenance
+    chunk_chars: 1500
+    lang_hint: akan
+    provenance_tag: polynews
+    domain: news_titles
+    licence: "CC BY-NC 4.0 (card)"
+  glot500_twi:                         # Glot500-c twi_Latn (4.2 MB, sentence rows; `dataset` names the upstream corpus); chunked per upstream dataset
+    type: hf_files
+    repo: cis-lmu/Glot500
+    path: twi_Latn/train/data-00000-of-00001.arrow
+    format: arrow
+    text_column: text
+    chunk_key: dataset
+    meta_columns: [dataset, script]
+    unit: chunk
+    chunk_chars: 1500
+    lang_hint: akan
+    provenance_tag: glot500
+    domain: web_mixed
+    licence: "cc0-1.0 packaging only; text rights stay with the upstream datasets named in the `dataset` column (LICENSE file of the repo)"
+  glot500_aka:                         # Glot500-c aka_Latn (3.0 MB)
+    type: hf_files
+    repo: cis-lmu/Glot500
+    path: aka_Latn/train/data-00000-of-00001.arrow
+    format: arrow
+    text_column: text
+    chunk_key: dataset
+    meta_columns: [dataset, script]
+    unit: chunk
+    chunk_chars: 1500
+    lang_hint: akan
+    provenance_tag: glot500
+    domain: web_mixed
+    licence: "cc0-1.0 packaging only; text rights stay with the upstream datasets named in the `dataset` column (LICENSE file of the repo)"
+  goldfish_twi:                        # Goldfish training pool twi_latn (66.5 MB lines): NLLB-mined 77%, eBible 10%, Wikipedia 7.6%, Glot500 4.7% (Goldfish card, per the literature notes)
+    type: hf_files
+    repo: goldfish-models/fish-food
+    path: twi_latn.txt
+    format: txt
+    text_column: text
+    unit: chunk
+    chunk_chars: 1500
+    rows_per_shard: 100000
+    lang_hint: akan
+    provenance_tag: goldfish
+    domain: web_mixed
+    licence: "CC BY-NC-SA 4.0 (card metadata); mixed upstream, JW-derived text possible inside the NLLB share (unverified)"
+
+# Documentation only (not read by the pipeline): what the human asked for and what was NOT built, with the reason.
+dropped_sources:
+  wikipedia_ak: "Akan Wikipedia (ak): the live site reports 0 articles / 17 words (siteinfo, 2026-12-17) and wikimedia/wikipedia has no ak configuration. Nothing to fetch."
+  mafand_en_twi_train: "EXCLUDED by the statistician ruling: MAFAND-MT train shares its articles with the eval split."
+  azunre_english_twi: "NOT BUILT: no verifiable public copy found (arXiv 2103.15625 page carries no data link; GitHub/Hub searches found no copy of the 25,421-pair corpus). Add a source entry when a URL is given."
+  storyweaver_asante_akuapem_fante: "NOT BUILT: the book list exists (Fante 18, Akuapem 11, Asante 19 books by the site API) but story text is rendered by JavaScript (static HTML holds title and blurb only) and no documented text endpoint was found; scraping needs a headless browser. African Storybook rows come through glot_storybook."
+  storybooks_ghana: "NOT BUILT: storybooksghana.com does not resolve (DNS) and no repo of that name was found."
+  goldfish_aka_latn: "NOT BUILT: aka_latn.txt (83.8 MB) is dominated by Russian / English / garbled text in its first lines; the Twi pool twi_latn.txt is the one the human named."
+  glotstorybook_nalibali: "NOT REQUESTED (Nal'ibali subset; South African publisher, not African Storybook)."
+forbidden_repo_substrings: [mafand, lafand, flores, ghanaopenai, ghananlpcommunity, synthetic, gemini]
+forbidden_row_substrings: [mafand, flores]

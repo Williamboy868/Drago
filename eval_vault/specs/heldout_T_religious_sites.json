@@ -1,0 +1,598 @@
+{
+ "heldout_manifest_sha256": "f6dbce776f1f32dc357e837cc695cce5852710e608999192e3975fde632e3312",
+ "sites": [
+  "jw.org",
+  "biblica.com",
+  "biblegateway.com",
+  "waters-of-life.net",
+  "4jehovah.org",
+  "jamiatulmubashireen.org",
+  "jamiatulmubashireen.webs.com",
+  "twerekronkron.com",
+  "fatheroflove-ghana.com",
+  "4mormon.org",
+  "4witness.org",
+  "gotquestions.org",
+  "avoidjw.org"
+ ],
+ "totals": {
+  "val": {
+   "T": {
+    "docs": 82,
+    "tokens": 78413
+   },
+   "T_religious_site": {
+    "docs": 47,
+    "tokens": 41342
+   },
+   "T_clean": {
+    "docs": 35,
+    "tokens": 37071
+   }
+  },
+  "test": {
+   "T": {
+    "docs": 71,
+    "tokens": 58823
+   },
+   "T_religious_site": {
+    "docs": 44,
+    "tokens": 32196
+   },
+   "T_clean": {
+    "docs": 27,
+    "tokens": 26627
+   }
+  }
+ },
+ "docs": [
+  {
+   "locator": "val/fineweb2_twi/1d956d8c7f_82210bb63c_000_00000.parquet_4-7.u16@0",
+   "text_hash": "e69ccd5fcb36f0ac71e210159c632639abeede15",
+   "n_tokens": 3221,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/1d956d8c7f_82210bb63c_000_00000.parquet_4-7.u16@3221",
+   "text_hash": "8d5494c0980160aaf55b30649425970bae4cca27",
+   "n_tokens": 299,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/1d956d8c7f_82210bb63c_000_00000.parquet_4-7.u16@4028",
+   "text_hash": "3000f37e9d15b61c58f9eac3e004b8b5b3156797",
+   "n_tokens": 389,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@0",
+   "text_hash": "d5e97f603ed465f9db47c7edf2521fad0f55f497",
+   "n_tokens": 351,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@351",
+   "text_hash": "66847f2d708624f62af93034e9e146e1f3e5433d",
+   "n_tokens": 186,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@537",
+   "text_hash": "210750c406dad02375ec5c662eea70e9a4c72608",
+   "n_tokens": 682,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@1219",
+   "text_hash": "515f0a7fdfd16c5b744337bccbf4bea22fdd004c",
+   "n_tokens": 1019,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@2238",
+   "text_hash": "a668b42e686a65651c1a22f9e696205a99870372",
+   "n_tokens": 594,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@2832",
+   "text_hash": "54121471ffbfbddda15d3680df53cb0ac7ef00a9",
+   "n_tokens": 144,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@2976",
+   "text_hash": "c6e22eafbb714707c065817403f68c42c3f159b8",
+   "n_tokens": 135,
+   "site": "fatheroflove-ghana.com"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@3111",
+   "text_hash": "c319e2d7ca363490cba2ddd1ab1574599f0e8d9e",
+   "n_tokens": 292,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@3403",
+   "text_hash": "923f7b9670bc0bcd27b3f4d219543156144d7626",
+   "n_tokens": 273,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@3676",
+   "text_hash": "6a5f98e51dc2c55c9181fe8c9c1ceaee7adf4cb1",
+   "n_tokens": 248,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@4526",
+   "text_hash": "bd32b2820ca0a0debbe087dbe7bece89bb1a322c",
+   "n_tokens": 1122,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@5648",
+   "text_hash": "cacc47e56f9f084a9188cb350f0f70f14d0c3718",
+   "n_tokens": 2931,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@8579",
+   "text_hash": "53edc513dc9c8d6e3e62cb65feb41e1aaf5955ae",
+   "n_tokens": 973,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@9552",
+   "text_hash": "ac1d9617a9a7c324596b0395b18329b915470270",
+   "n_tokens": 1970,
+   "site": "waters-of-life.net"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@11522",
+   "text_hash": "38e0363b4cc3dc3eb0b5bdeba0fdb5f8287f3559",
+   "n_tokens": 1933,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@13455",
+   "text_hash": "bf1f500d2fe3b3f5dbda9383735f48b3344334d7",
+   "n_tokens": 418,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@13997",
+   "text_hash": "adfecd5d6b87dc46f3e3160a50d5ec0b53ec8f33",
+   "n_tokens": 306,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/8d263a2160_f28f53a31f_000_00000.parquet_0-4.u16@1311",
+   "text_hash": "b1db0e2e990979a976aad596c2fc591e1b19d727",
+   "n_tokens": 3508,
+   "site": "biblica.com"
+  },
+  {
+   "locator": "val/fineweb2_twi/9945847a40_82210bb63c_000_00000.parquet_4-7.u16@0",
+   "text_hash": "1211087270915a8decd4bf2cfee4284b52f118a7",
+   "n_tokens": 156,
+   "site": "twerekronkron.com"
+  },
+  {
+   "locator": "val/fineweb2_twi/b0bec63392_f28f53a31f_000_00000.parquet_0-4.u16@931",
+   "text_hash": "b169f4f5fe190cde5e997c00e0630bbb6f4690d1",
+   "n_tokens": 647,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b0bec63392_f28f53a31f_000_00000.parquet_0-4.u16@1578",
+   "text_hash": "e6b85c6e12d463ac51344006e34c3d95042d04d3",
+   "n_tokens": 1498,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b0bec63392_f28f53a31f_000_00000.parquet_0-4.u16@3076",
+   "text_hash": "abc2d0a004d257f517ad71b63a4ee5e7e6c96a82",
+   "n_tokens": 106,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b0bec63392_f28f53a31f_000_00000.parquet_0-4.u16@3182",
+   "text_hash": "47c471e9fc04edb8c8e706369feede00dd86ab35",
+   "n_tokens": 1900,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b0bec63392_f28f53a31f_000_00000.parquet_0-4.u16@6621",
+   "text_hash": "c989561187bd221366433e53a1683447f730a066",
+   "n_tokens": 282,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@0",
+   "text_hash": "0481d768be23ebae934277e604e301b2735e646b",
+   "n_tokens": 637,
+   "site": "biblegateway.com"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@637",
+   "text_hash": "76bb2f52a5f6d0d0b581b9201965b3d59d954ee2",
+   "n_tokens": 357,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@994",
+   "text_hash": "45c222b5a7314c1e685e3b0ca8f441ea037ce660",
+   "n_tokens": 508,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@2066",
+   "text_hash": "2e0f98f5909fc2371f21e8f3d6dcfa559ef5094f",
+   "n_tokens": 243,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@2309",
+   "text_hash": "cb95d0ac1a8807c1aa8c88b4b93af7256f88e29f",
+   "n_tokens": 338,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@2839",
+   "text_hash": "494fa975a2c7d4a63f342b72c5b5bec5a40f7882",
+   "n_tokens": 1951,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@5019",
+   "text_hash": "07b212795cd8bb5ab7b4e54dc4ab0152ef078cef",
+   "n_tokens": 76,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@5095",
+   "text_hash": "9b383524eb3ee7ec8c5b5d1137dfa37e707a582c",
+   "n_tokens": 190,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@5622",
+   "text_hash": "502f44631ac98e219016d07af3a6adff367d76dd",
+   "n_tokens": 1147,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@6769",
+   "text_hash": "36a5ccfd80d546636a275ae2b81dd381610565bc",
+   "n_tokens": 898,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@7667",
+   "text_hash": "f3a9f9921a4ae413c4d8762999a6df241a483270",
+   "n_tokens": 1131,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@8798",
+   "text_hash": "91f0ca7b4fe81841c21049f4d9926a512d7c83fe",
+   "n_tokens": 488,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@9445",
+   "text_hash": "7753e458a8f6b2d58f71964cdd6e5441016791f9",
+   "n_tokens": 1358,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@10803",
+   "text_hash": "7392c186b42d6b0caa481e21b6eb03138da0540f",
+   "n_tokens": 2661,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@13464",
+   "text_hash": "e89a2bcd82c6b2662e3ec5d135a6ffed96b76453",
+   "n_tokens": 286,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@13750",
+   "text_hash": "dc997ac1ea41f08ff4a5bf7dfdfd8468077bfc75",
+   "n_tokens": 148,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@13898",
+   "text_hash": "2ef9c87cd757e1ce6d670d6315ae1a5e3a2104ba",
+   "n_tokens": 930,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@14828",
+   "text_hash": "a5e00eba5288793afd745296d57fde4692696c46",
+   "n_tokens": 617,
+   "site": "biblica.com"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@15445",
+   "text_hash": "0103e0f21e81b19f0e94628149ec28a897e288a6",
+   "n_tokens": 729,
+   "site": "jw.org"
+  },
+  {
+   "locator": "val/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@16174",
+   "text_hash": "39d3d7c7f142171e94bcbb275c366c2dd53a071d",
+   "n_tokens": 1066,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/1d956d8c7f_82210bb63c_000_00000.parquet_4-7.u16@0",
+   "text_hash": "31134305de6b4ad30a65cf5b2f46a917bb02dc0a",
+   "n_tokens": 442,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/1d956d8c7f_82210bb63c_000_00000.parquet_4-7.u16@442",
+   "text_hash": "10c03e4881d61f13402d0a08b436f427b97a191f",
+   "n_tokens": 354,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/1d956d8c7f_82210bb63c_000_00000.parquet_4-7.u16@796",
+   "text_hash": "e5f712c97944b420431ec3e41d66243c0f4cc0b4",
+   "n_tokens": 1076,
+   "site": "biblica.com"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@0",
+   "text_hash": "88ad45263b0d4eea41e0fee945d007a3b3c126a1",
+   "n_tokens": 316,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@316",
+   "text_hash": "f674377b073102c9edfb5d4cc62629f3fa8698b6",
+   "n_tokens": 390,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@706",
+   "text_hash": "066cbde07771e78c6d1c46d1861d7129ca139f9a",
+   "n_tokens": 727,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@1433",
+   "text_hash": "d7842fa263000a82a76154332d15c344ef5e9efc",
+   "n_tokens": 304,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@1737",
+   "text_hash": "b3bf48f3f2acab12a2467a89278844b2f385f01f",
+   "n_tokens": 541,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@2278",
+   "text_hash": "6a2248d56112c1c0028d15fa587cea8d71959c4c",
+   "n_tokens": 935,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@3213",
+   "text_hash": "7185f5bea5cb00b4da94a178b36ad7d111b19f4e",
+   "n_tokens": 485,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@3891",
+   "text_hash": "7ffee1732b4455fa2849b787a4a66af6575f157c",
+   "n_tokens": 291,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@4182",
+   "text_hash": "d12ac696ef6627c3a5a5edb1ae771741241a1cb1",
+   "n_tokens": 2662,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@6844",
+   "text_hash": "5e0a7015d7b053e647e20ef5fe46c30e136b7b0d",
+   "n_tokens": 270,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@7114",
+   "text_hash": "94fc1c0777a26132bf62c6e1e26d97a9d906e4f9",
+   "n_tokens": 82,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@7196",
+   "text_hash": "232c26599ccd92017114c04651a14dc10cb3713c",
+   "n_tokens": 1053,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/4ba696bfef_82210bb63c_000_00000.parquet_4-7.u16@8249",
+   "text_hash": "1d3ee949ff2af4041091cf5efb5eb5ad25410b40",
+   "n_tokens": 1076,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/8d263a2160_f28f53a31f_000_00000.parquet_0-4.u16@0",
+   "text_hash": "5687083eab2e90e536f6c901496fce74d5e8dcc4",
+   "n_tokens": 143,
+   "site": "twerekronkron.com"
+  },
+  {
+   "locator": "test/fineweb2_twi/9945847a40_82210bb63c_000_00000.parquet_4-7.u16@436",
+   "text_hash": "1b3c3ba8d9058af6376d76c780ddc278196eca54",
+   "n_tokens": 139,
+   "site": "twerekronkron.com"
+  },
+  {
+   "locator": "test/fineweb2_twi/b0bec63392_f28f53a31f_000_00000.parquet_0-4.u16@760",
+   "text_hash": "77062ba199c4ac93fee23c397d9e463ad261dec7",
+   "n_tokens": 150,
+   "site": "4jehovah.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b0bec63392_f28f53a31f_000_00000.parquet_0-4.u16@910",
+   "text_hash": "93545d337ebe414715a1cb8559bb1bdbe3e5c75b",
+   "n_tokens": 1534,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b0bec63392_f28f53a31f_000_00000.parquet_0-4.u16@3075",
+   "text_hash": "4b9e544814db89a16835acc6522b89580e7591b9",
+   "n_tokens": 147,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b0bec63392_f28f53a31f_000_00000.parquet_0-4.u16@4470",
+   "text_hash": "0766da2333c657f34bb6ce49cdf862ddd5abfa2c",
+   "n_tokens": 66,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@792",
+   "text_hash": "6f56c7287a2362ff22fd1940a2d3edafbd7113df",
+   "n_tokens": 403,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@1195",
+   "text_hash": "845e6bc3d5f158d65969855295da34ebad16c7e2",
+   "n_tokens": 1379,
+   "site": "avoidjw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@2574",
+   "text_hash": "6c06c28729752d196037073fc4fb0375b4768e64",
+   "n_tokens": 1173,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@3747",
+   "text_hash": "6cccb1afdd72fe8fff9b80306e23cb2c2a728671",
+   "n_tokens": 259,
+   "site": "4jehovah.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@4006",
+   "text_hash": "645dbf99611a155aa075b95e15bb299c312558dd",
+   "n_tokens": 781,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@5185",
+   "text_hash": "c37f475d8a760b3869440ea9ec7c42ede8747b7c",
+   "n_tokens": 1220,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@6405",
+   "text_hash": "3baac06c8efb6c3786a5cdf3a944676b986d2f30",
+   "n_tokens": 1000,
+   "site": "biblegateway.com"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@7405",
+   "text_hash": "9bfd21049860d2ad71c798b3863530bdfc02246b",
+   "n_tokens": 692,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@8449",
+   "text_hash": "4eb88bf3a3478adbb8d206ce97de0e1d247ba227",
+   "n_tokens": 221,
+   "site": "4jehovah.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@8670",
+   "text_hash": "fd5239f6ca67aba3d7571af0dcc30f8a57baa5a5",
+   "n_tokens": 1194,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@11102",
+   "text_hash": "bc5513404ff8299feaf8a528693cb42894a3eb26",
+   "n_tokens": 235,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@11337",
+   "text_hash": "4caaa53d23a1aab0a984b732df046f43eb808201",
+   "n_tokens": 1240,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@12577",
+   "text_hash": "7cad61bf6efc8d9c16c3b3eea7df1dde638d6e6b",
+   "n_tokens": 1246,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@13823",
+   "text_hash": "e936ba16199edb288db677fc153be638b64dde69",
+   "n_tokens": 951,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@14774",
+   "text_hash": "b1b281944fd8cc8b0153a27541046bd34fb2c136",
+   "n_tokens": 859,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@15633",
+   "text_hash": "5522559a26bce443e40127aa2d1ecb0a328d6621",
+   "n_tokens": 1761,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@17394",
+   "text_hash": "bebecea18720a46097b1907e3f26ac949605d22c",
+   "n_tokens": 542,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@17936",
+   "text_hash": "01e8b17f348c448b022abe76e51ace5d2def0b17",
+   "n_tokens": 83,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@18019",
+   "text_hash": "333c3dc146a91b7182becdeeac9e96e2b5d5df77",
+   "n_tokens": 1099,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@19118",
+   "text_hash": "f91193abbb87f0a76148cac642fb0c0a3b294679",
+   "n_tokens": 1202,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@20320",
+   "text_hash": "a0974319d9f3cf4d936f308ba44ca4db570b269c",
+   "n_tokens": 1296,
+   "site": "jw.org"
+  },
+  {
+   "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@21794",
+   "text_hash": "96628335c69251c12113444678c7269ba9b85af1",
+   "n_tokens": 177,
+   "site": "jw.org"
+  }
+ ],
+ "signed_by": "evaluation-statistician",
+ "generated_at": "2026-12-19"
+}

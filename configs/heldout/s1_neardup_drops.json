@@ -1,0 +1,14 @@
+{
+  "note": "Pinned near-duplicate drops of held-out shard set s1 (statistician ruling 2026-12-10). Applied by drago_train.heldout.apply_pinned AFTER the exact dedupe, ONLY when the held-out manifest sha256 equals manifest_sha256; any other manifest raises. A new shard set needs a new scan and a new list. Rule behind the list (not recomputed here): exact duplicate, or Jaccard of 5-word shingles >= 0.5, or >= 20% of the smaller document's 13-grams in the other; documents visited in key order (val before test, then path, then offset); a document linked to an already kept one is dropped.",
+  "manifest_sha256": "f6dbce776f1f32dc357e837cc695cce5852710e608999192e3975fde632e3312",
+  "drops": [
+    {"id": "N1", "locator": "test/moe_curriculum/stg_178cb61c9b_8c559e4_LM_Asanti-Twi-book-3Lversion.pdf.u16@0", "n_tokens": 5340},
+    {"id": "N2", "locator": "test/moe_curriculum/stg_1f04f15724_8ae93f4e79_Mfantse-LM-book-3-1.pdf.u16@0", "n_tokens": 14275},
+    {"id": "N3", "locator": "test/moe_curriculum/stg_9eda45c835_5c_LM-Akuapem-Twi-section-7-TVersion.pdf.u16@0", "n_tokens": 3216},
+    {"id": "N4", "locator": "test/moe_curriculum/stg_c567ce7c62_9d1_LM-Asante-Twi-section-5-TVersion.pdf.u16@0", "n_tokens": 6400},
+    {"id": "N5", "locator": "test/moe_curriculum/stg_7707814bd4_4954c27e7d_Akuapem-Twi-LM_Year-3-LV.pdf.u16@0", "n_tokens": 7500},
+    {"id": "N6", "locator": "test/moe_curriculum/stg_9f9def5795_32ffc2_LM-Mfantse-section-8-TVersion.pdf.u16@0", "n_tokens": 6852},
+    {"id": "N7", "locator": "val/fineweb2_fat/7e60b84274_25ae84a63c_000_00000.parquet_0-1.u16@0", "n_tokens": 546},
+    {"id": "N8", "locator": "test/fineweb2_twi/b6d14cca4a_f28f53a31f_000_00000.parquet_0-4.u16@9864", "n_tokens": 1167}
+  ]
+}

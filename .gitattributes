@@ -1,5 +1,5 @@
-# Hash-tracked files: never convert line endings (the pipeline records their SHA-256)
-state/handoff/*.txt -text
+# Files pinned by sha256: never convert their line endings on checkout.
+configs/train/** -text
+configs/heldout/** -text
 eval_vault/** -text
-configs/data/*.tsv -text
-configs/data/*.txt -text
+state/handoff/** -text

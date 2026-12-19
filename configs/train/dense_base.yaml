@@ -1,0 +1,18 @@
+# Recipe shared by every plain dense run (RFC-0003 sections 2.4, 4.4, 4.5). peak_lr is a nuisance hyperparameter: it has NO default;
+# pass it per run (3-point log-spaced grid per arm, section 4.4). Everything below is "Fixed": identical in every run.
+seq_len: 2048
+betas: [0.9, 0.95]
+eps: 1.0e-8
+weight_decay: 0.1          # not applied to norm weights or the tied embedding
+grad_clip: 1.0
+warmup_frac: 0.02
+stable_frac: 0.80
+final_lr_frac: 0.10        # decay ends at 10% of peak (section 13.4, human-accepted S-8)
+global_batch_tokens: 131072   # proxies; P1 uses 262144
+precision: fp16            # autocast fp16, fp32 master weights/moments, GradScaler (section 7.2)
+ckpt_interval_s: 1500
+ckpt_keep: 2
+milestone_frac: 0.10
+max_wall_s: 41400          # 11.5 h
+stop_margin_s: 600
+log_every: 10

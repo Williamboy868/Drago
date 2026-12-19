@@ -10,8 +10,9 @@ first-class language: the data is curated from books, school curriculum, Bible t
 speech transcripts, and a native speaker evaluates the model.
 
 > **Status:** research in progress. Data cleaning is finished and the evaluation suite is assembled. The
-> tokenizer is being trained. The model plan (RFC-0003) and the data recipe (RFC-0002) are drafts awaiting
-> approval. **No model weights exist yet.**
+> tokenizer is being trained. The model plan (RFC-0003) and the data recipe (RFC-0002) are approved. The lab
+> is in Stage 3 (evaluation calibration); no model code is written until that stage's gates pass.
+> **No model weights exist yet.**
 
 ## Goals
 
@@ -26,7 +27,7 @@ Training follows a "developmental" curriculum in three phases:
 Drago is meant to be capable within its domains, to get facts from retrieval (RAG) rather than memory, and to
 say when it doesn't know. It is not a leaderboard model.
 
-## Architecture (RFC-0003, draft)
+## Architecture (RFC-0003, approved)
 
 The leading hypothesis is a **looped (recurrent-depth) transformer**: a prelude, a weight-shared core run
 several times, and a coda. Looping keeps the weight file small, because the core's parameters are reused on
@@ -59,7 +60,7 @@ the register tags `<|twi|>` (pure Twi) and `<|twi-en|>` (mixed Twi–English), a
 tools, reasoning and retrieval in the later phases. The code is in `src/drago_data/tok/` and trains from
 [kaggle_tokenizer.ipynb](src/drago_data/notebooks/kaggle_tokenizer.ipynb).
 
-## Data (RFC-0002, draft)
+## Data (RFC-0002, approved)
 
 The P1 mix is English-dominant, with Akan and maths deliberately up-weighted. Code is 0% in P1; scripting
 comes in P2.

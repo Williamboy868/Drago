@@ -1,0 +1,41 @@
+# Recipe C1 (default): shuffled, tags on, gold Akan only. RFC-0002 section 0 (authoritative), rows 11, 12, 19, 26, 28, 29, 31.
+# Every number is a value here. "UNSPECIFIED IN RFC-0002" marks a number the loader needs that the RFC does not give.
+name: c1
+phases:                              # RFC-0002 row 2: stable 0-80%, decay 80-100% of tokens (WSD, identical in every arm)
+  - {name: stable, end: 0.80}
+  - {name: decay,  end: 1.00}
+akan:
+  mode: caps                         # caps: every gold stratum at epoch_cap x pool (C1: gold Akan ~3.7% of 3.0B); share: fixed share + UniMax
+  share: null
+  epoch_cap: 16                      # row 11
+  religious_cap: 0.10                # row 12: religious <= 10% of Akan tokens in every phase
+  religious_epoch_cap: 8             # row 12 says "<= 8 epochs per Bible version". UNSPECIFIED IN RFC-0002: data carries no Bible-version id, so it is applied per religious STRATUM (source x register x variety x tier)
+  mixed_cap: {stable: 0.25, decay: 0.10}     # row 26
+  bilingual_decay_cap: 0.10          # rows 28, 31
+  decay_rebalance: true              # row 28: C1 moves excess mixed / bilingual epochs to the stable phase, replaced in the decay by pure then light-mix
+  decay_placement: {}                # C1: uniform in time
+  pool_ratio: auto                   # row 19: run tokens / 3.0e9 (P48 0.133, P1 1.0). RFC-0002 0.3 says 0.25 for the 89M check at 0.75B; RFC-0003 13.3 says 1.13B tokens at 89M (ratio 0.377): pass pool_ratio explicitly for that run. UNSPECIFIED IN RFC-0002: which of the two
+  pool_ratio_reference_tokens: 3.0e9
+  subsample_seed: 0                  # UNSPECIFIED IN RFC-0002: whether the subsampled pool is the same for the 10 seeds (0 = same subset for every run seed)
+silver:
+  enabled: false
+  epoch_cap: 16                      # 0.4 rule 1
+  run_share_ceiling: 0.10            # 0.4 rule 1
+  phases: [stable]                   # silver is stable-only (row 22, 28)
+maths_share: {stable: 0.055, decay: 0.055}          # C1: FineMath 4.5% + Cosmopedia 1.0% of every phase (0.3 table)
+maths_generated_share: {stable: 0.005, decay: 0.005}  # lab arithmetic 0.4% + Twi maths templates 0.1%: generated, NOT in the shards
+fold_generated_maths: true           # UNSPECIFIED IN RFC-0002: the generators do not exist yet, so their 0.5% is folded into the sharded maths split below (set false to give it to English)
+maths_split: {c_finemath_4plus: 4.5, "c_cosmo_*": 1.0}
+english_split: {c_fineweb_edu_s3: 72.2, c_fineweb_edu_s2: 18.1}
+english_stratum_multiplier:          # row 6: .gh domains of the score-2 band up-weighted x2 (applied to the sampling rate of the gh strata). UNSPECIFIED IN RFC-0002: rate vs token-budget reading; rate used
+  - {source: c_fineweb_edu_s2, gh: true, factor: 2.0}
+english_phase_filter: []             # C1 has no readability filter
+english_max_epochs: 1.0              # English is meant to be unseen; the report flags any stratum the recipe would repeat
+tags:                                # row 29
+  enabled: true
+  dropout: 0.15                      # tag dropped on 15% of eligible docs, by hash of the content hash
+  map:
+    akan_pure: {tag: "<|twi|>"}
+    akan_mixed: {tag: "<|twi-en|>"}
+    en_dominant: {tag: "<|twi-en|>", tiers: [gold]}
+  loss_mask: true                    # tag positions masked from the loss (returned by RecipeLoader.take_masked)

@@ -1,0 +1,167 @@
+==== SEND THIS BACK (held-out duplicate audit) ====
+HELD-OUT AUDIT: 2717 files, 10,573 documents
+[audit] DROPPED 4 of 10,573 duplicate held-out document(s): 27,565 tokens, 98,261 bytes; by reason {"file_sha256": 4}
+[audit]   per source: moe_curriculum 4 docs / 27,565 tokens
+[audit]   per split: test 2 docs / 18,080 tokens; val 2 docs / 9,485 tokens
+[audit]   drop val/moe_curriculum/stg_3bbae4c75e_84a9a0d649_Akuapem-Twi-LM_Year-2-TV.pdf.u16@0 = val/moe_curriculum/stg_3a3bb298a0_c561aebff_Akuapem-Twi-LM_Year-2-TV-1.pdf.u16@0 (3,679 tokens, file_sha256)
+[audit]   drop val/moe_curriculum/stg_94956d3394_c9d4b24032_MFANTSE-LM_Year-2-TV-1.pdf.u16@0 = val/moe_curriculum/stg_42cc49f837_e404f0bd27_MFANTSE-LM_Year-2-TV.pdf.u16@0 (5,806 tokens, file_sha256)
+[audit]   drop test/moe_curriculum/stg_8e86c29c0a_bb53a8df48_Asante-Twi-LM-Year-2-TV-1.pdf.u16@0 = test/moe_curriculum/stg_57bb6e61ad_2c6f800ec7_Asante-Twi-LM-Year-2-TV.pdf.u16@0 (3,805 tokens, file_sha256)
+[audit]   drop test/moe_curriculum/stg_9af120b38f_ce0ff17800_Mfantse-LM-book-3.pdf.u16@0 = test/moe_curriculum/stg_1f04f15724_8ae93f4e79_Mfantse-LM-book-3-1.pdf.u16@0 (14,275 tokens, file_sha256)
+DUPLICATES FOUND: 4 documents, 27,565 tokens; cross-split (val == test): 0; files identical to another file: 4
+HELD-OUT strata BEFORE de-duplication (split|source|variety|domain|tier|register: docs / KB / tokens):
+  test|c_cosmo_auto_math_text|unknown|non_religious|na|na                            522     1461.1    347,150
+  test|c_cosmo_khanacademy|unknown|non_religious|na|na                               118      460.6    103,580
+  test|c_cosmo_openstax|unknown|non_religious|na|na                                  417     1698.4    343,514
+  test|c_finemath_4plus|unknown|non_religious|na|na                                  921     4550.7  1,357,903
+  test|c_fineweb_edu_s2|unknown|non_religious|na|na                                1,169     4740.0  1,052,046
+  test|c_fineweb_edu_s3|unknown|non_religious|na|na                                1,958     9561.8  2,120,245
+  test|fineweb2_fat|fante|non_religious|gold|akan_light_mix                           12       29.1      8,484
+  test|fineweb2_fat|fante|non_religious|gold|akan_mixed                                1        0.5        152
+  test|fineweb2_fat|fante|non_religious|gold|akan_pure                                11       74.7     21,114
+  test|fineweb2_twi|unknown|non_religious|gold|akan_light_mix                         14       27.1      7,492
+  test|fineweb2_twi|unknown|non_religious|gold|akan_mixed                              6        7.4      1,973
+  test|fineweb2_twi|unknown|non_religious|gold|akan_pure                              43      117.4     31,296
+  test|fineweb2_twi|unknown|religious|gold|akan_light_mix                             13       60.1     20,108
+  test|fineweb2_twi|unknown|religious|gold|akan_mixed                                 17       63.8     20,800
+  test|fineweb2_twi|unknown|religious|gold|akan_pure                                  15       49.3     12,730
+  test|fineweb2_twi|unknown|religious|gold|en_dominant                                 1        1.9        443
+  test|ia_akan|asante|non_religious|gold|akan_light_mix                                1        4.0      1,387
+  test|ia_akan|unknown|non_religious|gold|akan_light_mix                               6       12.8      4,988
+  test|moe_curriculum|akuapem|non_religious|gold|na                                    3       76.7     19,765
+  test|moe_curriculum|asante|non_religious|gold|na                                     4       76.6     19,350
+  test|moe_curriculum|fante|non_religious|gold|na                                      4      141.3     41,194
+  val|c_cosmo_auto_math_text|unknown|non_religious|na|na                             471     1317.5    312,323
+  val|c_cosmo_khanacademy|unknown|non_religious|na|na                                120      413.0     94,784
+  val|c_cosmo_openstax|unknown|non_religious|na|na                                   396     1514.4    305,873
+  val|c_finemath_4plus|unknown|non_religious|na|na                                   940     4577.6  1,418,740
+  val|c_fineweb_edu_s2|unknown|non_religious|na|na                                 1,218     5018.3  1,112,439
+  val|c_fineweb_edu_s3|unknown|non_religious|na|na                                 2,017     9851.1  2,198,061
+  val|fineweb2_fat|fante|non_religious|gold|akan_light_mix                            12       24.4      6,942
+  val|fineweb2_fat|fante|non_religious|gold|akan_mixed                                 1        2.0        447
+  val|fineweb2_fat|fante|non_religious|gold|akan_pure                                 13       52.4     14,560
+  val|fineweb2_twi|unknown|non_religious|gold|akan_light_mix                          19       52.3     13,982
+  val|fineweb2_twi|unknown|non_religious|gold|akan_mixed                               5       19.1      5,968
+  val|fineweb2_twi|unknown|non_religious|gold|akan_pure                               44      121.3     31,543
+  val|fineweb2_twi|unknown|religious|gold|akan_light_mix                              10       63.1     19,553
+  val|fineweb2_twi|unknown|religious|gold|akan_mixed                                  16       67.6     22,094
+  val|fineweb2_twi|unknown|religious|gold|akan_pure                                   16       62.2     16,392
+  val|ia_akan|akuapem|religious|gold|akan_light_mix                                    1       14.3      4,587
+  val|ia_akan|unknown|non_religious|gold|akan_light_mix                               10       24.7     10,235
+  val|moe_curriculum|akuapem|non_religious|gold|na                                     3       39.2     10,214
+  val|moe_curriculum|asante|non_religious|gold|na                                      2       39.9     10,150
+  val|moe_curriculum|fante|non_religious|gold|na                                       3       67.2     19,797
+  TOTAL                                                                           10,573    46556.9 11,164,398
+HELD-OUT strata AFTER de-duplication:
+  test|c_cosmo_auto_math_text|unknown|non_religious|na|na                            522     1461.1    347,150
+  test|c_cosmo_khanacademy|unknown|non_religious|na|na                               118      460.6    103,580
+  test|c_cosmo_openstax|unknown|non_religious|na|na                                  417     1698.4    343,514
+  test|c_finemath_4plus|unknown|non_religious|na|na                                  921     4550.7  1,357,903
+  test|c_fineweb_edu_s2|unknown|non_religious|na|na                                1,169     4740.0  1,052,046
+  test|c_fineweb_edu_s3|unknown|non_religious|na|na                                1,958     9561.8  2,120,245
+  test|fineweb2_fat|fante|non_religious|gold|akan_light_mix                           12       29.1      8,484
+  test|fineweb2_fat|fante|non_religious|gold|akan_mixed                                1        0.5        152
+  test|fineweb2_fat|fante|non_religious|gold|akan_pure                                11       74.7     21,114
+  test|fineweb2_twi|unknown|non_religious|gold|akan_light_mix                         14       27.1      7,492
+  test|fineweb2_twi|unknown|non_religious|gold|akan_mixed                              6        7.4      1,973
+  test|fineweb2_twi|unknown|non_religious|gold|akan_pure                              43      117.4     31,296
+  test|fineweb2_twi|unknown|religious|gold|akan_light_mix                             13       60.1     20,108
+  test|fineweb2_twi|unknown|religious|gold|akan_mixed                                 17       63.8     20,800
+  test|fineweb2_twi|unknown|religious|gold|akan_pure                                  15       49.3     12,730
+  test|fineweb2_twi|unknown|religious|gold|en_dominant                                 1        1.9        443
+  test|ia_akan|asante|non_religious|gold|akan_light_mix                                1        4.0      1,387
+  test|ia_akan|unknown|non_religious|gold|akan_light_mix                               6       12.8      4,988
+  test|moe_curriculum|akuapem|non_religious|gold|na                                    3       76.7     19,765
+  test|moe_curriculum|asante|non_religious|gold|na                                     3       61.4     15,545
+  test|moe_curriculum|fante|non_religious|gold|na                                      3       91.9     26,919
+  val|c_cosmo_auto_math_text|unknown|non_religious|na|na                             471     1317.5    312,323
+  val|c_cosmo_khanacademy|unknown|non_religious|na|na                                120      413.0     94,784
+  val|c_cosmo_openstax|unknown|non_religious|na|na                                   396     1514.4    305,873
+  val|c_finemath_4plus|unknown|non_religious|na|na                                   940     4577.6  1,418,740
+  val|c_fineweb_edu_s2|unknown|non_religious|na|na                                 1,218     5018.3  1,112,439
+  val|c_fineweb_edu_s3|unknown|non_religious|na|na                                 2,017     9851.1  2,198,061
+  val|fineweb2_fat|fante|non_religious|gold|akan_light_mix                            12       24.4      6,942
+  val|fineweb2_fat|fante|non_religious|gold|akan_mixed                                 1        2.0        447
+  val|fineweb2_fat|fante|non_religious|gold|akan_pure                                 13       52.4     14,560
+  val|fineweb2_twi|unknown|non_religious|gold|akan_light_mix                          19       52.3     13,982
+  val|fineweb2_twi|unknown|non_religious|gold|akan_mixed                               5       19.1      5,968
+  val|fineweb2_twi|unknown|non_religious|gold|akan_pure                               44      121.3     31,543
+  val|fineweb2_twi|unknown|religious|gold|akan_light_mix                              10       63.1     19,553
+  val|fineweb2_twi|unknown|religious|gold|akan_mixed                                  16       67.6     22,094
+  val|fineweb2_twi|unknown|religious|gold|akan_pure                                   16       62.2     16,392
+  val|ia_akan|akuapem|religious|gold|akan_light_mix                                    1       14.3      4,587
+  val|ia_akan|unknown|non_religious|gold|akan_light_mix                               10       24.7     10,235
+  val|moe_curriculum|akuapem|non_religious|gold|na                                     2       24.9      6,535
+  val|moe_curriculum|asante|non_religious|gold|na                                      2       39.9     10,150
+  val|moe_curriculum|fante|non_religious|gold|na                                       2       47.9     13,991
+  TOTAL                                                                           10,569    46458.7 11,136,833
+KD6 BEFORE de-duplication (non-religious gold human-written held-out tokens, need >= 20,000 in val AND test):
+  asante   val    10,150  test    20,737  FAIL
+  akuapem  val    10,214  test    19,765  FAIL
+  fante    val    41,746  test    70,944  OK
+  unknown  val    61,728  test    45,749  (reported, in no per-variety number)
+  block F (source-labelled Fante): val 41,746 tokens / 29 docs, test 70,944 tokens / 28 docs  MEASURABLE (need >= 20,000 tokens and >= 20 docs per split)
+  block T (all other non-religious gold Akan): val 82,092 tokens / 83 docs, test 86,251 tokens / 77 docs  MEASURABLE (need >= 20,000 tokens and >= 20 docs per split)
+KD6 AFTER de-duplication:
+  asante   val    10,150  test    16,932  FAIL
+  akuapem  val     6,535  test    19,765  FAIL
+  fante    val    35,940  test    56,669  OK
+  unknown  val    61,728  test    45,749  (reported, in no per-variety number)
+  block F (source-labelled Fante): val 35,940 tokens / 28 docs, test 56,669 tokens / 27 docs  MEASURABLE (need >= 20,000 tokens and >= 20 docs per split)
+  block T (all other non-religious gold Akan): val 78,413 tokens / 82 docs, test 82,446 tokens / 76 docs  MEASURABLE (need >= 20,000 tokens and >= 20 docs per split)
+EVIDENCE FOR THE STATISTICIAN (spec 7)
+  selection manifest: selection_sha256 77fff7aa8610c8add0f07bff9b29153b7ef219fb15ace1cf98033402ec314e42; akan/staging files sha256 a83a9092cc5365e8eae01eea12677224ebfdbd95041ed4336a74e801bb6552a2; 4796 selected English+Akan files of 5658 plan files
+  tranche selection sha256: {"t0": "e81a4dc7469c245783e6ad0ffbef5014164ccd30c88ce656159ab8e98d14a9e7"}
+  train manifest sha256 50959f341f8216dd7a7bb60bc441074c84f772fae3ec28672a48ed75c58295bf; held-out manifest sha256 f6dbce776f1f32dc357e837cc695cce5852710e608999192e3975fde632e3312
+  held-out rules in force (sha256 a3b8b2c4d9635c80...): {"block_paragraphs": 40, "book_fraction": 0.05, "book_small_doc_fraction": 0.05, "fractions": [["c_fineweb_edu_s3", 0.0005], ["c_fineweb_edu_s2", 0.001], ["c_finemath_4plus", 0.004], ["c_cosmo_*", 0.01], ["fineweb2_twi", 0.05], ["fineweb2_fat", 0.15]], "min_paragraphs": 120, "spec": "heldout_loss_spec v1.1.0"}
+  HELD-OUT FILES: 2,717 files, 11,164,398 tokens, aggregate sha256 b15f257e00222afdc14d985e4fe9eefa1d7b6e3878f6214a3990aec96c05c0f3 (sidecar digest b4cfbc43b0c336226eaa665711bb4487677ee55a5abcb1304e523ecae328e288); full list: D:\drago_work\audit_s1b\heldout_audit\heldout_files_sha256.txt  <- attach this file
+  BLOCKLISTS: 21 applied, aggregate sha256 579bc828509e9ee8d943926bf5fedbc24ced75dc233aac0b7ebbb663a34c6114; holdout lists built: [{"n_hashes": 448390, "name": "holdout_c_cosmo_auto_math_text", "sha256": "c5fe9f76344e0243007987de327ce0770f86350fb9e3427bc0f33df59afab99c", "source": "c_cosmo_auto_math_text"}, {"n_hashes": 139506, "name": "holdout_c_cosmo_khanacademy", "sha256": "1742a6a71802fceae1d8332fd0fdad14d102e1fb05f84fef16f32337f1a20aca", "source": "c_cosmo_khanacademy"}, {"n_hashes": 453244, "name": "holdout_c_cosmo_openstax", "sha256": "9d39fd5bd6b3bcff198f1eaccc874744d4c78b568868eee412a797a179c2014e", "source": "c_cosmo_openstax"}, {"n_hashes": 1506635, "name": "holdout_c_finemath_4plus", "sha256": "f2a8d8f20ce1439e0f42e97b922bda8c335ddabc23668d06f504bb52ce856d92", "source": "c_finemath_4plus"}, {"n_hashes": 1611104, "name": "holdout_c_fineweb_edu_s2", "sha256": "87154e1f702b3d463be5190b903f22b23c5500a6ab7f240bc298c20b9d77beb0", "source": "c_fineweb_edu_s2"}, {"n_hashes": 3144683, "name": "holdout_c_fineweb_edu_s3", "sha256": "ffe33c41af539497b7928b14895322c5b69190738abde8693c8cfb3bc1f3997e", "source": "c_fineweb_edu_s3"}, {"n_hashes": 33363, "name": "holdout_fineweb2_fat", "sha256": "8301b51fcbe37f899c052c21056557a532acfec39dac8cae81e3ecea559e8458", "source": "fineweb2_fat"}, {"n_hashes": 128140, "name": "holdout_fineweb2_twi", "sha256": "10e2e488e5d92a110a021992f7239a16f10255adcf9efc2766253512f9c6157d", "source": "fineweb2_twi"}, {"n_hashes": 10158, "name": "holdout_ia_akan", "sha256": "f30f59e5c9265f0fb61809ba4b11ce3714d64935ae5ca7107a435422b6564a4c", "source": "ia_akan"}]
+    holdout_c_cosmo_auto_math_text  sha256 c5fe9f76344e0243007987de327ce0770f86350fb9e3427bc0f33df59afab99c  n_hashes 448390
+    holdout_c_cosmo_khanacademy  sha256 1742a6a71802fceae1d8332fd0fdad14d102e1fb05f84fef16f32337f1a20aca  n_hashes 139506
+    holdout_c_cosmo_openstax  sha256 9d39fd5bd6b3bcff198f1eaccc874744d4c78b568868eee412a797a179c2014e  n_hashes 453244
+    holdout_c_finemath_4plus  sha256 f2a8d8f20ce1439e0f42e97b922bda8c335ddabc23668d06f504bb52ce856d92  n_hashes 1506635
+    holdout_c_fineweb_edu_s2  sha256 87154e1f702b3d463be5190b903f22b23c5500a6ab7f240bc298c20b9d77beb0  n_hashes 1611104
+    holdout_c_fineweb_edu_s3  sha256 ffe33c41af539497b7928b14895322c5b69190738abde8693c8cfb3bc1f3997e  n_hashes 3144683
+    holdout_fineweb2_fat  sha256 8301b51fcbe37f899c052c21056557a532acfec39dac8cae81e3ecea559e8458  n_hashes 33363
+    holdout_fineweb2_twi  sha256 10e2e488e5d92a110a021992f7239a16f10255adcf9efc2766253512f9c6157d  n_hashes 128140
+    holdout_ia_akan  sha256 f30f59e5c9265f0fb61809ba4b11ce3714d64935ae5ca7107a435422b6564a4c  n_hashes 10158
+    holdout_moe_curriculum  sha256 41ba54cbb20d97a7d36540aa7ce33a089809de3c36161b6de3840460d0af550b  n_hashes 37340
+    holdout_waxal_aka  sha256 f7b3008d8e8baaf31bc713570c142f27d144a4f754d994cb0c2d5770d64c95db  n_hashes 60186
+    other lists: [('afrimgsm_twi', '81defdbf99a2'), ('afrimmlu_twi', 'cfbc7906d79e'), ('afrisenti_twi', '6a0186ba1ee0'), ('arc_easy', 'a84041fd8718'), ('asantetwisenti', 'cebd0d48b390'), ('bece_asante', '7df3a1d6a32e'), ('blimp', '6304cf86dafb'), ('gsm8k', 'f00b40d8c11f'), ('mafand_en_twi', '0a29ab06471e'), ('reasoning_primitives', '20cda5e4b6fc')]
+  RELIGIOUS TAGS: provenance tags ['bible', 'jw_nwt', 'bible_web']; also religious when the domain contains 'bible' or 'religio'
+FU-7 SELECTED HELD-OUT SHARE PER SOURCE (raw selection, before de-duplication; pool docs = n_docs of the final/ index; z = (held - N f) / sqrt(N f (1-f)))
+  source                  rule                               f   pool docs held docs  expected     z doc share   held bytes bytes share
+  c_cosmo_auto_math_text  document rule                   0.01      99,964       993     1,000  -0.2    0.0099    2,778,665         n/a
+  c_cosmo_khanacademy     document rule                   0.01      23,953       238       240  -0.1    0.0099      873,669         n/a
+  c_cosmo_openstax        document rule                   0.01      79,082       813       791   0.8    0.0103    3,212,806         n/a
+  c_finemath_4plus        document rule                  0.004     461,817     1,861     1,847   0.3    0.0040    9,128,260         n/a
+  c_fineweb_edu_s2        document rule                  0.001   2,349,440     2,387     2,349   0.8    0.0010    9,758,287         n/a
+  c_fineweb_edu_s3        document rule                 0.0005   7,976,286     3,975     3,988  -0.2    0.0005   19,412,967         n/a
+  fineweb2_fat            document rule                   0.15         322        50        48   0.3    0.1553      183,007      0.1479
+  fineweb2_twi            document rule                   0.05       4,358       219       218   0.1    0.0503      712,473      0.0524
+  ghana_podcasts          none                                      57,401         0                                      0      0.0000
+  ia_akan                 book rule                                     17        18                                 55,826         n/a
+  kasaspeech              none                                         116         0                                      0      0.0000
+  kumawood_stt            none                                       3,595         0                                      0      0.0000
+  moe_curriculum          staging (taken as held out)                   88        19                                440,977      0.1275
+  twi_health_google       none                                       5,522         0                                      0      0.0000
+  waxal_aka               none                                      10,092         0                                      0      0.0000
+  bytes share = held / (held + trained) bytes, Akan sources only (trained bytes from aggregates.json, after blocklist cuts and book cuts, so slightly high); English: n/a, because the carve covers the whole pool but training covers only the selected tranche and the pool's bytes are recorded nowhere. ia_akan: see the book report (its unit is the block, not the document).
+IA_AKAN BOOK REPORT (rule re-applied read-only with drago_data.tok.heldout.book_split_v11; selection NOT changed)
+  as carved (sidecars): 18 held-out units from 4 books, 21,197 tokens, 55,826 bytes (0.380 tokens/byte); spec expectation about 80,000 tokens (0.05 x (3.62M pool - 2.03M bilingual_reference))
+  final/ ia_akan: 17 documents; by mode {'blocks': 7, 'whole_doc': 2, 'bilingual_reference': 8}; paragraph case {'blank_line': 9}
+  consistency with the carve: re-applied rule holds out 4 books, sidecars hold out 4; IDENTICAL sets
+  class                        docs   units held units  expected     z        bytes  held bytes
+  whole-doc (<120 par)            2       2          0       0.1  -0.3      933,925           0
+  blocks (>=120 par)              7     471         18      23.6  -1.2    2,268,243      55,826
+  bilingual_reference (never held out): 8 docs, 4,964,876 bytes
+  eligible bytes 3,202,168 (2,087,564 religious); expected held bytes at f = 160,108, observed 55,826 (0.35 x expected)
+  in tokens (observed 0.380 tokens/byte): expected about 60,793, observed 21,197; spec figure 80,000
+  concentration: the 5 largest whole-doc books hold 100.0% of whole-doc bytes (a whole book is held out or kept as one Bernoulli draw)
+  HELD-OUT BOOKS (4; id, register, religious, rule, held tokens):
+    a36850bb30fb akan_light_mix   rel=False held out (9 of 241 blocks) 9614 paragraphs >= 120: block rule, 9 of 241 blocks with u < 0.05 (smallest u 0.0035)  tokens 11,194
+    0f3628e33165 akan_light_mix   rel=True  held out (1 of 24 blocks) 945 paragraphs >= 120: block rule, 1 of 24 blocks with u < 0.05 (smallest u 0.0113)  tokens 4,587
+    442fc1d0d072 akan_light_mix   rel=False held out (7 of 171 blocks) 6806 paragraphs >= 120: block rule, 7 of 171 blocks with u < 0.05 (smallest u 0.0063)  tokens 4,029
+    f94aa16f4256 akan_light_mix   rel=False held out (1 of 12 blocks) 442 paragraphs >= 120: block rule, 1 of 12 blocks with u < 0.05 (smallest u 0.0049)  tokens 1,387
+  every book (held out or trained) with its rule: D:\drago_work\audit_s1b\heldout_audit\ia_akan_books.tsv  <- attach this file
+ATTACH these files (Kaggle: they are in the notebook's Output tab): D:\drago_work\audit_s1b\heldout_audit.json, D:\drago_work\audit_s1b\heldout_audit\heldout_files_sha256.txt, D:\drago_work\audit_s1b\heldout_audit\ia_akan_books.tsv
+==== SEND THIS BACK ====

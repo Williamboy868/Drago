@@ -1,0 +1,71 @@
+# MAIN RUN of the plain 138M model (twin138_dense, 138,443,264 params): rfcs/rulings/2026-12-12_four_week_replan.md, Option A (token rule 5.1: min(3.0B, 62 h x r / 8.12); r = 0.598 measured -> 3.0B).
+# Read by drago_train.campaign (main_spec / train_args) and notebooks/kaggle_main138.ipynb. PREPARED, NOT LAUNCHED. Nothing here is tuned in the notebook.
+model: twin138_dense
+recipe: c1_s1a                      # c1 (shuffled, register tags ON, gold Akan) + the s1a epoch classes (curated 16 / web 4); identical to c1 on s1 alone
+shard_set: s1
+seq_len: 2048
+global_batch_tokens: 131072         # 64 sequences of 2,048 per step
+total_tokens: 3000000000            # the 3.0B cap; the notebook may LOWER it by the clock rule, never raise it
+micro_batch_seqs: 2                 # measured on 2xT4: micro 2 + compile 23,578 tok/s, peak 5.78 GB; micro 4 without compile ran out of memory
+micro_probe: [4, 2]                 # first steps: try micro 4 WITH compile; on out-of-memory take 2. Same global batch (accumulation adjusts); the choice is recorded in run_manifest.json (exec.micro_batch_seqs, exec.micro_out_of_memory) and reused on resume
+compile: true
+compile_backend: inductor
+compile_fallback: true              # compile failure at start-up -> eager, recorded; a resumed run keeps the recorded mode (refuses a different one)
+sdpa_backend: auto
+loss_chunk: 0
+precision: fp16
+pool_ratio: 1.0                     # FULL Akan pool for the main run, not the tokens / 3.0e9 proxy ratio (replan section 9)
+peak_lr: null                       # NO default: from the 138M learning-rate check (3 x 0.03B, replan item 3) or the human's ruling; the notebook refuses to start without it
+seed: 1201                          # ASSUMPTION: the plan names no seed for the main run; change here if the statistician says otherwise
+milestone_fracs: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]     # weights at every 10% of tokens (replan "protection layer 2"); the latest resume checkpoint has the optimiser state
+milestone_dtype: fp16
+milestone_fp16_check: true          # statistician ruling item 4: fp16 conversion check at the first milestone and at 100% (finite, |w| < 65,504, loss on 20 fixed W1 docs within 0.1% of fp32); else that milestone is fp32
+final_milestone_fp32: true          # the scored final model = fp32 (the 100% milestone and the final resume checkpoint); resume checkpoints always hold fp32 master weights + optimiser state
+token_rule: {r: 0.598, hours: 62, divisor: 8.12}   # replan 5.1: tokens = min(3.0B cap, 62 h x r / 8.12 B); r measured by the SPEED benchmark (2026-12-17). Pre-launch check R3 compares total_tokens with this
+w1_docs: {path: configs/train/w1_fixed_docs.json, sha256: 4a347fbf208bedb427083edd64d42c22386dbaa3ee49a6f29255ce2e65523641}   # 20 fixed W1 documents (statistician), in the bundle; used by the fp16 conversion check
+s1a_wikipedia_class: null           # null = computed by the stub filter (template share <= 30% -> curated, else web); "curated" / "web" pins it
+eval_fracs: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]          # val-only curve
+upload_every: 4
+ckpt_interval_s: 1500
+stop_margin_s: 900
+expected_tokens_per_s: 39432        # = measured 23,578 / r138 0.598 (SPEED benchmark 2026-12-17); only used for the run-summary ratio
+measured_tokens_per_s: 23578
+charged_factor: 1.1615               # charged hours / training hours (about 41 h charged for 35.3 h of training, coordinator 2026-12-19)
+session_hours: 11.0
+# Data: s1 (pinned train manifest 50959f34..., pinned skip list 8bee05bb...) PLUS the s1a Akan-only increment (statistician's ruling 2026-12-17), data-order fingerprint VERSION 2.
+# With an s1a manifest the loader adds: s1a manifest sha + source list, per-s1a-stratum weights per phase, skip list "none" for s1a (s1 keeps 8bee05bb), and the excluded strata / epoch table
+# recomputed over s1 + s1a (tiny-stratum rule and the 16-epoch cap [8 for religious strata] apply to s1a strata exactly as to s1 strata).
+# PROPOSED WEIGHTING (needs the statistician's ruling): c1 unchanged. Every s1a source is its own stratum (label carries the source), tier gold, so the human-written s1a Akan is
+# treated like s1 gold Akan non-religious: pool_ratio 1.0, up to 16 epochs of its pool; an s1a stratum whose manifest domain is religious takes the religious rules (8 epochs, religious <= 10% of Akan).
+# English is the residual of each phase, so the realised Akan share rises above the s1-only share; the loader prints it before training (--print-data-plan).
+# manifest_path = the fetched s1a manifest.json (the notebook sets it); manifest_sha256 = the s1a build report's train manifest sha256 (REQUIRED with a manifest_path).
+s1a:
+  manifest_path: null                # the notebook sets it (fetched shards/s1a/train/manifest.json)
+  manifest_sha256: ef178b3ae618a88fec8a9513de1fb284f36e1438bc04e4b6224683f8c4d48d22   # ACCEPTED s1a train manifest (real build on the hub, 2026-12-18); R1
+# The main run's OWN merged s1 skip list (RFC-0002 amendment KD5; NOT the 48M list 8bee05bb, which the 48M runs and nf1101 keep). The human APPROVED list A (jw.org out, 1,810 entries incl. the 87) on 2026-12-19.
+# This is NOT a launch go-ahead: the chain still stops at the pause. R2 compares the loaded skip list with this sha.
+skip_list:
+  path: configs/train/main_lists/merged_skip_A_jw_skipped.tsv
+  sha256: 7816e0d2067c15112ce92aa572931342e7c1fb47c912b74164da47898cf5de3e
+religious_list:                      # KD5 address list (input to the R5 / R13 audit, does not change the data order); 1,723 rows: 1,215 jw_org + 508 religious. s1a rows come later
+  path: configs/train/main_lists/religious_list_s1.tsv
+  sha256: 0547fba3d95edbeb839cdfbaaa50415c26a0935fb9e7fd0b29e304ae3774beba
+heldout_exclude_sites:               # LR138 val scoring (statistician 2026-12-19): val documents from religious sites stay in T / F and are left out of T_clean; E1_tclean = 0.5 EN + 0.5 T_clean is logged beside E1
+  path: configs/train/main_lists/heldout_religious_sites.json
+  sha256: 4d50b41964542ac4d232f222c02d8b702b6f22c24603551235f90b54fcdeaf5e
+jw_org_decision: excluded            # human decision 2026-12-19: jw.org text excluded (list A). "kept" is refused by R14 (no relabelling code exists). null = R14 stops the launch
+allow_without_s1a: false            # explicit opt-out: True = run on s1 alone (cannot be combined with an s1a manifest)
+# OPTIONAL 138M learning-rate check (PHASE "LR138" of kaggle_main138.ipynb; NOT default; replan item 3). A PROPOSAL for the statistician, not a ruling:
+# 3 runs x 0.03B tokens on twin138_dense, same data and recipe as the main run (s1 + s1a, c1, tags, skip list), same per-token Akan mixture as the main run (pool_ratio = tokens / 3.0e9, the S3-LR rule),
+# peak LR = 48M winner x width_factor x multiplier. width_factor = 512 / 768 (Adam LR for hidden weights ~ 1 / width, muP-style rule of thumb; the 48M model is d512, this one d768),
+# multipliers 0.5 / 1 / 2 around that centre. A winner on an edge of the three needs a re-centre by the statistician (same rule as S3-LR).
+lr138:
+  metric: E1_tclean                 # val number that decides the LR138 pick (director confirmed, RFC-0002-0003-AMENDMENT-AKAN-EVAL section 7): 0.5 EN + 0.5 T_clean; margin 0.01 unchanged. E1 is logged beside it
+  seed: 1200                        # ASSUMPTION (the main run is 1201); the same seed in all three runs
+  tokens: 30000000                  # 0.03B per run (229 steps of 131,072 tokens)
+  pool_ratio: null                  # null = recipe default tokens / 3.0e9 = 0.01 (same per-token mixture as the main run)
+  width_factor: 0.6666667
+  multipliers: {lr138a: 0.5, lr138b: 1.0, lr138c: 2.0}
+  min_warmup_steps: 50              # statistician ruling item 3 (not 5): warmup_frac is raised to give >= 50 steps
+  margin_nats_per_byte: 0.01        # decision rule (printed recommendation only): lowest valid E1 at 100%; ties within the margin -> lower LR; see campaign.lr138_recommend
+  overrides: {milestone_fracs: [1.0], eval_fracs: [0.5, 1.0], upload_every: 2}      # no 10% milestones at 138M for a 0.03B run

@@ -1,0 +1,1271 @@
+{
+ "files": {
+  "eval_vault/CONTAMINATION_PLAN.md": {
+   "dataset": "suite",
+   "sha256": "638fa73c4934e42fb47f602788b76f8c1fc9addc9ab268e1682949316cf581a1",
+   "version": "1.3.0",
+   "previous": {
+    "version": "1.2.0",
+    "sha256": "790daaf5a5a374ea5484f00314ee6019c80e6a6974edc2284ae3c6feba27629b"
+   }
+  },
+  "eval_vault/NOISE_FLOOR_PLAN.md": {
+   "dataset": "suite",
+   "sha256": "d96ee62eda3d19967ed4d478e2676889c18920e0d0835e2ec821a9dcaff05ab8",
+   "version": "2.1.0"
+  },
+  "eval_vault/README.md": {
+   "dataset": "suite",
+   "sha256": "578b18643123d6e9f9c98fc05426ec23045ecc03cfa8e5d406e59d1e6011c2c6",
+   "version": "1.0.0"
+  },
+  "eval_vault/RULINGS_CHECK.md": {
+   "dataset": "suite",
+   "sha256": "8159f8bb7e7a87cb2f913b7131578698530c5e8868f952964ac0b9e14e8000d2",
+   "version": "1.0.0"
+  },
+  "eval_vault/SUITE.md": {
+   "dataset": "suite",
+   "sha256": "d9513244500ada80e8356f4bd45167a647cf421a61e8001747aa9ee9704f5983",
+   "version": "1.2.0"
+  },
+  "eval_vault/afrimgsm_twi/DATASHEET.md": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "c43610e7f93e66699396baa61513f327f96dfc425ee023907fefbb5f813607be",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrimgsm_twi/SCORING.md": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "098713586e5295f1ff4c5081bcc52cf39da8679582b7ab6a1258b521695fa1e1",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrimgsm_twi/SPLIT.md": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "d5d64dcd68d95b16a3d31ba56ade957ee3bef84a2d944aa10eed5c2143ae5ff7",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrimgsm_twi/defect_sample.json": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "a4355886f1ae7021843ea7896a9c46764f94822625e688cfcddc93d8b03aafd6",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrimgsm_twi/validation_report.json": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "6aed0f6b6d2ca0e55f80ef53e7a8daf82d2c345b6fd1b269b36f6eb86a6db17a",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrimmlu_twi/DATASHEET.md": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "f6f221a4cc10d2c4b0cea80f1f2265cec423ed52054e1fbc55578555a929dfd1",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrimmlu_twi/SCORING.md": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "7af3345c8171f0362ceb73b3712d94800beca7560b7109f882c6f3ed018c98e4",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrimmlu_twi/SPLIT.md": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "4523b3ccf248143923ed4312e6ae8e93c98ef937de6a40fc9de666053bd35f03",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrimmlu_twi/defect_sample.json": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "291dc54289f8cc74fcbf994ed5eab7a1c387c34d9ed74714a8103e33df747269",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrimmlu_twi/validation_report.json": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "214ed1795094a60cbe3f869d7d08eee676045e73594da2fcc9d6b733dd77c9ae",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrisenti_twi/DATASHEET.md": {
+   "dataset": "afrisenti_twi",
+   "sha256": "627c21a62ecf4c1274d99d40af5fed2d5a0ba14fafcaf621d39566f6d0c5b4ce",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrisenti_twi/SCORING.md": {
+   "dataset": "afrisenti_twi",
+   "sha256": "60d94eb3e7e8e2d09976f8c7140e246cfc704e4724e7d48cfcc953d77262e945",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrisenti_twi/SPLIT.md": {
+   "dataset": "afrisenti_twi",
+   "sha256": "9acdc0f43b1072cac954a6195a616dc8360ea2fb79b53ebe9187ce3c835da6ae",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrisenti_twi/defect_sample.json": {
+   "dataset": "afrisenti_twi",
+   "sha256": "90f20168d488204cbdd8ef75892cc7ed066b501598ea76d15ef1437e6792eb41",
+   "version": "1.0.0"
+  },
+  "eval_vault/afrisenti_twi/validation_report.json": {
+   "dataset": "afrisenti_twi",
+   "sha256": "f42af329a243c931019da98d8e63c86bd98d6101c8ff6a6308c6ecf7052427d7",
+   "version": "1.0.0"
+  },
+  "eval_vault/arc_easy/DATASHEET.md": {
+   "dataset": "arc_easy",
+   "sha256": "61fb76f19ca86d46262845b1c7de0556a1f44094ad0a4dd1e8c32c42aff23bd5",
+   "version": "1.0.0"
+  },
+  "eval_vault/arc_easy/SCORING.md": {
+   "dataset": "arc_easy",
+   "sha256": "5403ec71ef4befa02bdea2af677ac4420720500f75b638998284a3ab835509af",
+   "version": "1.0.0"
+  },
+  "eval_vault/arc_easy/SPLIT.md": {
+   "dataset": "arc_easy",
+   "sha256": "b6222788d69b4348260b648447925657e53eea961e9777ef7fd1ebe6fbad9504",
+   "version": "1.0.0"
+  },
+  "eval_vault/arc_easy/defect_sample.json": {
+   "dataset": "arc_easy",
+   "sha256": "eebe46edf799db671570d26e9c8bbbf96a2fdc7b1d6cf9898c429ced4b9de300",
+   "version": "1.0.0"
+  },
+  "eval_vault/arc_easy/validation_report.json": {
+   "dataset": "arc_easy",
+   "sha256": "cf6ab40362215f07fe1669587f832ae6d8de3923067c83de8bb7cc585eb5cf98",
+   "version": "1.0.0"
+  },
+  "eval_vault/asantetwisenti/DATASHEET.md": {
+   "dataset": "asantetwisenti",
+   "sha256": "b1c366480975a7b1c52591b5f49210ed70a24a18d493f92ef8ab41553da4094c",
+   "version": "1.0.0"
+  },
+  "eval_vault/asantetwisenti/SCORING.md": {
+   "dataset": "asantetwisenti",
+   "sha256": "a71ba3504651b6da583ab42b0efaffd69f515cb87263eceaba5e7f8eaf0e239a",
+   "version": "1.0.0"
+  },
+  "eval_vault/asantetwisenti/SPLIT.md": {
+   "dataset": "asantetwisenti",
+   "sha256": "4711f8889d7a6e4824f6a7169623e0e2f442599d74574eaeeba4149ba90eaa77",
+   "version": "1.0.0"
+  },
+  "eval_vault/asantetwisenti/defect_sample.json": {
+   "dataset": "asantetwisenti",
+   "sha256": "40972b88d3eefeeaffc313d63db93fb652dbba9bda371e5e748bda6404b681d0",
+   "version": "1.0.0"
+  },
+  "eval_vault/asantetwisenti/validation_report.json": {
+   "dataset": "asantetwisenti",
+   "sha256": "3183c5df715d324d1423ffff89babdc7fb5a11e313699287ddd8887d850c40c6",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/ANSWER_CHECK.md": {
+   "dataset": "bece_asante",
+   "sha256": "44d276f99bd15b52512b68d8dfcc05424f2f3715d471c91d371c9e8497636ce5",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/DATASHEET.md": {
+   "dataset": "bece_asante",
+   "sha256": "1329261945334b5d4e62483e68fbb32df92839f9da87c818146048de27a099fb",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/SCORING.md": {
+   "dataset": "bece_asante",
+   "sha256": "0f79ac1180b3a74ca0ed0a21b3e0449dde85eb7304de0a06efa699eba2452883",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/SPLIT.md": {
+   "dataset": "bece_asante",
+   "sha256": "9ac022b188a3f730c3d8373bef5789a1d5f5c86763cb76853cad3377a94cca07",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/answer_check_sample.json": {
+   "dataset": "bece_asante",
+   "sha256": "e9988e5777dfc9f7a40fd53658b7dccdef6b7845e1a5e953f75048e856a8cf7e",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/answer_check_sheet.csv": {
+   "dataset": "bece_asante",
+   "sha256": "7c1e3fdecc263c14a987fd0fbb3537f0a5380765e6aa7c8d3a984ff869073741",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/duplicates.json": {
+   "dataset": "bece_asante",
+   "sha256": "f8c764aee1001c2106546ee86acfd49aab376b4c9e6c456eed74c261782869d7",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/exclusions.json": {
+   "dataset": "bece_asante",
+   "sha256": "4a27a6119029e68bd88e6ba97306885e451f8e69d02fe6d8a85d89020118c6f5",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/items_all.jsonl": {
+   "dataset": "bece_asante",
+   "sha256": "7841aaa9ae243396df15c5b453dbe0cf9e5c310eaafcb214cdf3dc699d8dc7b9",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/tools/build_bece_asante.py": {
+   "dataset": "bece_asante",
+   "sha256": "f2cb4556f7a948fc110a7a49bf6e54d968b6f9b1dddef480541c749a11b7cd1d",
+   "version": "1.0.0"
+  },
+  "eval_vault/bece_asante/validation_report.json": {
+   "dataset": "bece_asante",
+   "sha256": "1b3b9f7215074d73fc69d186750545338fb8f802bd97adb745af45e555477c44",
+   "version": "1.0.0"
+  },
+  "eval_vault/blimp/DATASHEET.md": {
+   "dataset": "blimp",
+   "sha256": "1be04eaf8e6e92cde24bf6b6cbf05853e2a3389ed04b61d1d64e4e9486bb0240",
+   "version": "1.0.0"
+  },
+  "eval_vault/blimp/SCORING.md": {
+   "dataset": "blimp",
+   "sha256": "5bd34d00f3f6c947b0b4eba183275beffd0bfae87ae5f5016688d970e9c87ef6",
+   "version": "1.0.0"
+  },
+  "eval_vault/blimp/SPLIT.md": {
+   "dataset": "blimp",
+   "sha256": "559f986f071444ade82ca42b21e9ab06e3ea0d6c71f0a5c9a7136f0147580445",
+   "version": "1.0.0"
+  },
+  "eval_vault/blimp/defect_sample.json": {
+   "dataset": "blimp",
+   "sha256": "044bc5bb3624177185ce07462d22e1abf10dabf556558235784d95923c3a7304",
+   "version": "1.0.0"
+  },
+  "eval_vault/blimp/validation_report.json": {
+   "dataset": "blimp",
+   "sha256": "1382ff5a1f26c75aa4e06229cfc203c01503a54279830b6de6116a4f7db916de",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/afrimgsm_twi.meta.json": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "a0e6550f7d2b14818747df4d2fbd93dce77021621239de924c885ba1a3ea6f1a",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/afrimgsm_twi.txt": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "81defdbf99a2af78d4f96d5eb26ea606a2d3406c9327c8a001131f712466ac9b",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/afrimmlu_twi.meta.json": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "39ccd4ac14b56797ef33aa345c9491acb9d2e55222c3348c17df43e7e144b7bb",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/afrimmlu_twi.txt": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "cfbc7906d79ee4de3021866bb75983a58a48b21272a48608e889a41f7ba3ecfc",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/afrisenti_twi.meta.json": {
+   "dataset": "afrisenti_twi",
+   "sha256": "8f692e8360807b79ebd9b41fcd2b087e2b39ff4471c9d42fe8a8f876f155ebd2",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/afrisenti_twi.txt": {
+   "dataset": "afrisenti_twi",
+   "sha256": "6a0186ba1ee06eaff2397b30b42f78e78a4b88be8ab8d0153c96f4c4f05a0230",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/arc_easy.meta.json": {
+   "dataset": "arc_easy",
+   "sha256": "d6cc5d3871f6285981563c2fc8e8e6cbd897e3dac937e94987662428e4bb3202",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/arc_easy.txt": {
+   "dataset": "arc_easy",
+   "sha256": "a84041fd8718228c29d2a7f0c52b6c12d35af9d75b825b78b2f307eb2ea368a6",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/asantetwisenti.meta.json": {
+   "dataset": "asantetwisenti",
+   "sha256": "8c3973ebc1212a887608d78fc2fc2de67192fbfeaff4a159511df18919441058",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/asantetwisenti.txt": {
+   "dataset": "asantetwisenti",
+   "sha256": "cebd0d48b39062ef21a20fec3865fa4f8ea3116d55d70fd6673f8f2c3c10cb94",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/bece_asante.meta.json": {
+   "dataset": "bece_asante",
+   "sha256": "669f129bdba36e7265fab3bf95f27b69c32b77ac5c4e3258ee6092dec74de210",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/bece_asante.txt": {
+   "dataset": "bece_asante",
+   "sha256": "7df3a1d6a32e066f4c14dce55dbab415fac38e05390cf4be841f0e8c744f65a2",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/blimp.meta.json": {
+   "dataset": "blimp",
+   "sha256": "4209a358a1dc3b631608858d257f814a37363348ad615f35bf3a8986ffeca6ed",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/blimp.txt": {
+   "dataset": "blimp",
+   "sha256": "6304cf86dafbdb563a1f953bf9f516ca15f6bfded9d4a22fb4bb6519ff32f37d",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/gsm8k.meta.json": {
+   "dataset": "gsm8k",
+   "sha256": "77b85c3bf9c2da2ddc3423278c78a4fc703a920b2bbc4a87e3715f0f22224252",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/gsm8k.txt": {
+   "dataset": "gsm8k",
+   "sha256": "f00b40d8c11f84ec816a2e63e09fe0386ba342455bb10f587cb83a86a80a48d5",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/mafand_en_twi.meta.json": {
+   "dataset": "mafand_en_twi",
+   "sha256": "183576c3b9762302817e68cf00fbf1d794ee539c7babc9da6b29290ff4dee956",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/mafand_en_twi.txt": {
+   "dataset": "mafand_en_twi",
+   "sha256": "0a29ab06471ea2966813e80383d5fabe0b5229bbb74056777beda3b29cca3f4a",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/reasoning_primitives.meta.json": {
+   "dataset": "reasoning_primitives",
+   "sha256": "a1ec60b574d7b109d00afbf55526d0e93130616b6fd243d6d5abf3e18977f3f6",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/reasoning_primitives.txt": {
+   "dataset": "reasoning_primitives",
+   "sha256": "20cda5e4b6fc4d559a514f8e2c2dd91b4a047d4f22855bd57ec915d05bb1cfba",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/scan_masked/gsm8k.m13.txt": {
+   "dataset": "gsm8k",
+   "sha256": "ae1c397e504c8f51a7f6e3b2d80ca4ce81d08eb6f2eaf9a0a21cabe82b85a572",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/scan_n8/afrimgsm_twi.n8.txt": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "c70599761005225090254000dd112703de65f5e80e91f7a230d46ba409007b87",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/scan_n8/afrimmlu_twi.n8.txt": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "130f31c43c60daaf407ffa3b4bdf77a495a033a387ee80e5b09f5f0b646411ce",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/scan_n8/afrisenti_twi.n8.txt": {
+   "dataset": "afrisenti_twi",
+   "sha256": "bcd6341fd43eaa7461ea8921c2fd180892cf016ad305d8b53a6b245c1a01b90f",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/scan_n8/arc_easy.n8.txt": {
+   "dataset": "arc_easy",
+   "sha256": "cec78fc62d6c9d87e41479b4791a610f84a7a59e1985af69af74d482af03ecda",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/scan_n8/asantetwisenti.n8.txt": {
+   "dataset": "asantetwisenti",
+   "sha256": "864f86230224f6c5d20f14f9c0ad8e99af0475017258c0259addbdde6b5606ce",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/scan_n8/blimp.n8.txt": {
+   "dataset": "blimp",
+   "sha256": "bedac7c47d8950059b7740c172bbad35e77397d318857807914e49e5e9fe31b0",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/scan_n8/gsm8k.n8.txt": {
+   "dataset": "gsm8k",
+   "sha256": "081b2f56be6efb3e845656441390e320b34b8963639c3c172d6523268c04e1f1",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/scan_n8/mafand_en_twi.n8.txt": {
+   "dataset": "mafand_en_twi",
+   "sha256": "aeef7a267c3352f6b16b515400b5a98ad5b34e5836e5b5f761723013c177291b",
+   "version": "1.0.0"
+  },
+  "eval_vault/blocklists/scan_n8/reasoning_primitives.n8.txt": {
+   "dataset": "reasoning_primitives",
+   "sha256": "ebf4577a671c39766feaac134be865137e52a48efaa879ce609e393176fdcaff",
+   "version": "1.0.0"
+  },
+  "eval_vault/eval_spec.yaml": {
+   "dataset": "suite",
+   "sha256": "48dff002ca8c7e7d88b4396ff2ac6de1032c6933e99dbd3dd1ecc5f71ceaac9a",
+   "version": "1.2.0"
+  },
+  "eval_vault/graders/register_detector.lock.json": {
+   "dataset": "asantetwisenti",
+   "sha256": "a84407d443a7e522d880f9edb6507d909523271fb85d4c6bfde8c07ba2f9fc25",
+   "version": "1.0.0"
+  },
+  "eval_vault/graders/register_metric.py": {
+   "dataset": "asantetwisenti",
+   "sha256": "cc48b4625e22ff0e1ee2d3233a6936352ea32a3f984a0715657eea6360f223b0",
+   "version": "1.0.0"
+  },
+  "eval_vault/gsm8k/DATASHEET.md": {
+   "dataset": "gsm8k",
+   "sha256": "8e2c5fe59eeaef229ae5bd10a638737757f7c2bc5e30ac897791079a167ff04d",
+   "version": "1.0.0"
+  },
+  "eval_vault/gsm8k/SCORING.md": {
+   "dataset": "gsm8k",
+   "sha256": "9658b7178b5a1e18f50bf3f4d5bc6cd13d4b59ee4a69fa8e2b74422a718f08cf",
+   "version": "1.0.0"
+  },
+  "eval_vault/gsm8k/SPLIT.md": {
+   "dataset": "gsm8k",
+   "sha256": "35a0f08e22b3371735374747084ed2866a670f97f0a93f99336d728fd6147fe2",
+   "version": "1.0.0"
+  },
+  "eval_vault/gsm8k/defect_sample.json": {
+   "dataset": "gsm8k",
+   "sha256": "8553e6c3f4559e79cdddd201c993c793f98e54303c6f0615ba7429d8bfd6ca22",
+   "version": "1.0.0"
+  },
+  "eval_vault/gsm8k/validation_report.json": {
+   "dataset": "gsm8k",
+   "sha256": "0f5059a7b10a14366fcc99c66e78331b8faf5b5d3581cf5a5ebdcc6a1512724f",
+   "version": "1.0.0"
+  },
+  "eval_vault/mafand_en_twi/DATASHEET.md": {
+   "dataset": "mafand_en_twi",
+   "sha256": "c018db6d0003ca23ae4dc4503499a95e86894fc8ba40ff9fc2f424ebf1d0a41e",
+   "version": "1.0.0"
+  },
+  "eval_vault/mafand_en_twi/SCORING.md": {
+   "dataset": "mafand_en_twi",
+   "sha256": "a09112da11fe436345b250a0a971f2c2b5d8b115f14f3f16f591f70e14856920",
+   "version": "1.0.0"
+  },
+  "eval_vault/mafand_en_twi/SPLIT.md": {
+   "dataset": "mafand_en_twi",
+   "sha256": "2a32eeebe7647ccba968ad046bee495028906eb82e38d3280f0f51dd2e10d597",
+   "version": "1.0.0"
+  },
+  "eval_vault/mafand_en_twi/defect_sample.json": {
+   "dataset": "mafand_en_twi",
+   "sha256": "48cadb49df81217351ddc6003d3f0f2fce1bbef9a05219dd7d5c418fd935b524",
+   "version": "1.0.0"
+  },
+  "eval_vault/mafand_en_twi/validation_report.json": {
+   "dataset": "mafand_en_twi",
+   "sha256": "672c88b383a2e59ddf4bf3c4da6c4ea63f2b3b3e7c9a15d96f4b33a34c11578b",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimgsm_twi/FETCH_LOG.tsv": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "d6448e376fc95f5ce89df4a5a86a829c72c13b4a7e553cc21a18ee977203de09",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimgsm_twi/eng_dev.tsv": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "104c98a7773c9b89e57376bab6d8bcc61290e9a3010e6db572f43e87c074c2d0",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimgsm_twi/eng_test.tsv": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "496f68d5809f5b707ab00999673ed1bc4823ddf4c8900018997978ac939eeae4",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimgsm_twi/twi_dev.tsv": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "63222598725442e5e2682c6fe076961a274309e5f3689b2d19b03018dc237423",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimgsm_twi/twi_test.tsv": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "e41c3dbf3ae32059613b4d9a1bf658f8612a4da29ad20e5bb54d928651250f29",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimmlu_twi/FETCH_LOG.tsv": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "32deea94748cee9d130821efc49c492c384027e0d461e805dfb4f699f958f2ad",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimmlu_twi/eng_dev.tsv": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "7fc351f31d162e10ae905647bcc5ae8ac64fb8766082cc02a7151dd65de1ed8b",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimmlu_twi/eng_test.tsv": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "582e9209f4c3c5c418b5867b73b442fb6043a1ece246da9f206e975402e8e51f",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimmlu_twi/eng_val.tsv": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "64af5eb42e1df6c45e8adf312ba86b3166f6bb384c28d0a349dd758bd5e36cc8",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimmlu_twi/twi_dev.tsv": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "2f432531e617485e1dd3a5f3806312fba0b29984bd36fe795277776bd3182996",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimmlu_twi/twi_test.tsv": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "45bb3ce907d4e94b9b62bbd3ddc66b1a79fb2dcfa649f780e236e845e38d4d93",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrimmlu_twi/twi_val.tsv": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "f76d1889165608c11a2b34ad5517441ba867d03416366f8a74e902c3f204117f",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrisenti_twi/FETCH_LOG.tsv": {
+   "dataset": "afrisenti_twi",
+   "sha256": "a19c3d2d450489b4697b7db565dba7d839df42078c2e4a0706ae1f6f06a883d0",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrisenti_twi/dev.tsv": {
+   "dataset": "afrisenti_twi",
+   "sha256": "964ad959785d814f8ec4aec472ffd19971e2e85ae304b201de896983ad3a41d7",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrisenti_twi/test.tsv": {
+   "dataset": "afrisenti_twi",
+   "sha256": "956fe49d7ab3a0db758430def5d579a53b1245d7bccfe3a96516a0ce3b1ba466",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/afrisenti_twi/train.tsv": {
+   "dataset": "afrisenti_twi",
+   "sha256": "ef84e021b46d9d26bbbf264872323b98e78a89a2b392ef8083f7e32e2e0a19a0",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/arc_easy/FETCH_LOG.tsv": {
+   "dataset": "arc_easy",
+   "sha256": "cef63934839e21b311cdb877f6d2357a48398ab82554affde72084a74ea77f1f",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/arc_easy/test.parquet": {
+   "dataset": "arc_easy",
+   "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/arc_easy/train.parquet": {
+   "dataset": "arc_easy",
+   "sha256": "b315db8a4be597dc7daa50a4e70d48dd7c990c32085629e6ccd8c926beaa80b5",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/arc_easy/validation.parquet": {
+   "dataset": "arc_easy",
+   "sha256": "ed890ff1e4cef7a7140d3a30dcea3ed2c9d467c6458f447ad9ef0176d8dcbb74",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/asantetwisenti/FETCH_LOG.tsv": {
+   "dataset": "asantetwisenti",
+   "sha256": "4ff55b0e5eacab4aaaf41c380ae3dac35364f16c8aa6e369346961624e01a592",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/asantetwisenti/TWIcorpus_4.xlsx": {
+   "dataset": "asantetwisenti",
+   "sha256": "f48ee9f1e914376fcc7d38e4fd3ac08a0342caeb80fa240c61dc4048750654e2",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/asantetwisenti/combined_tweets.csv": {
+   "dataset": "asantetwisenti",
+   "sha256": "a1690c37329b230dbb614986432313839aa10c38257d88d4e41f59b430b9800d",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/asantetwisenti/final_all_gh_pidgin_tweets_2.csv": {
+   "dataset": "asantetwisenti",
+   "sha256": "e3b26ee00a6a0c960bbd9a4d969d2b20fd297db0bc5c639d8c3d4f58002153fd",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/asantetwisenti/final_all_multilingual_tweets_1.csv": {
+   "dataset": "asantetwisenti",
+   "sha256": "1aa0b1983eccd7ffa9a0cde7c7741ac35d50b69d3d2d3c5126b777872ff2055b",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/asantetwisenti/final_all_twi_tweets.xlsx": {
+   "dataset": "asantetwisenti",
+   "sha256": "50ca360985d40478067e26e60e910c525c91a88162d4cc11a9eed11902168e15",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/asantetwisenti/get_clean_tweets.ipynb": {
+   "dataset": "asantetwisenti",
+   "sha256": "6c1b9811f446e279295c033afb855909bff5d1b2a04f7d49496a535dcd92ef6e",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/FETCH_LOG.tsv": {
+   "dataset": "bece_asante",
+   "sha256": "94ac72814f7aa7ab7ddd9c7d7d169cfec87c7f10b219674f6eda5f3194f2cd8d",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/fetch_attempts_raw_20261205.tsv": {
+   "dataset": "bece_asante",
+   "sha256": "a795347b42bb7e229a26125b57bd98b19e7c3e897bfd48dc40b479fa63365fe0",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2009.html": {
+   "dataset": "bece_asante",
+   "sha256": "3717de22c9b73dcbd90b4a27b3f58055f542936e0de360868db38b241019bd30",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2011.html": {
+   "dataset": "bece_asante",
+   "sha256": "2da10c6c854244a4c2314cd126726f4c18c9558397cd36ccada6d8b2ccba671c",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2011_22.html": {
+   "dataset": "bece_asante",
+   "sha256": "c2386e842e8dd401ed7d82d73f5810dbbf719c41faa4ad9aa08f3e093634cc23",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2012.html": {
+   "dataset": "bece_asante",
+   "sha256": "bf6d2453e3bd8c27c5e5fbc4cad2f53da94353705d70616f6c23401072b7b927",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2013.html": {
+   "dataset": "bece_asante",
+   "sha256": "fa04550530f6e35cbe49a4e8214c8bae498592a42fd6f3cdbbc5fbb3b345c093",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2014.html": {
+   "dataset": "bece_asante",
+   "sha256": "3e632bc424ac49195a10733ebf7bc986e399128072c2cbbf3e7c8216f7845dc1",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2015.html": {
+   "dataset": "bece_asante",
+   "sha256": "9ece8ad451de59e87e9358ca9925aba40ea6a918384904de26fe9689bb44ae7c",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2016.html": {
+   "dataset": "bece_asante",
+   "sha256": "3f0980e358937d6985251d589fc9e05544a513cf0b6e7bd0c9c727593039c9be",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2017.html": {
+   "dataset": "bece_asante",
+   "sha256": "7b96aa25f46c3078bdebf2433e908cece897882a83fa7f69a0c3cc6b44dafd89",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2018.html": {
+   "dataset": "bece_asante",
+   "sha256": "1aee52f2aca22b4e0ffcb9d646ba11d63a05b755acf6dc2cbc2b20642d7c7fdc",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/bece_asante/twi-2019.html": {
+   "dataset": "bece_asante",
+   "sha256": "a9e3e56c0b96dfc1bc7599f02b377fb45344e373871dc67679b5024240b9415c",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/FETCH_LOG.tsv": {
+   "dataset": "blimp",
+   "sha256": "d4b10fa8db6fee31b0e34abe218a77206529a6d2d5e358fb6869298746bfd37b",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/adjunct_island.parquet": {
+   "dataset": "blimp",
+   "sha256": "094b1a6c4d8e88d2a193d25b6a8eaf6dc746158c14eec537802dd2b67f57847b",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/anaphor_gender_agreement.parquet": {
+   "dataset": "blimp",
+   "sha256": "3c3f1d8d9e6aa071151e6455bf121c097ca4f7d9a0a7349ebfc9ec0e193c3472",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/anaphor_number_agreement.parquet": {
+   "dataset": "blimp",
+   "sha256": "5dc16d19b9b3694589a11a66c7d0d0ca5707d3762a45d8cf0306133151575784",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/animate_subject_passive.parquet": {
+   "dataset": "blimp",
+   "sha256": "d4c957edec77c6fb5b8afc3cee3b5b54c759458e0a19bca54ba1c35570c1d84e",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/animate_subject_trans.parquet": {
+   "dataset": "blimp",
+   "sha256": "ef2f412c3f47a8bddc0a365aba51c7ce0678bc2a0d52874df923e008ea32bf2d",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/causative.parquet": {
+   "dataset": "blimp",
+   "sha256": "cfec48a03e32498177214dd7add31df1200c2e049c6723678cbd3b66b5da52c4",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/complex_NP_island.parquet": {
+   "dataset": "blimp",
+   "sha256": "4a01cfd34626f006bcf0ae90ca3f340348b20d1f6c0530450f35b7218e1b8db7",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/coordinate_structure_constraint_complex_left_branch.parquet": {
+   "dataset": "blimp",
+   "sha256": "b776239fe67070fb13d64671fdeb4a31a81dd0693204abf4447fbe2e582c8f8a",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/coordinate_structure_constraint_object_extraction.parquet": {
+   "dataset": "blimp",
+   "sha256": "55d830a519e53f2400d3c436f751295a83a123f46084f247ce802ebec9585816",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/determiner_noun_agreement_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "eac75d95c9fa5a1e6e560918d8a2edf64e4c6e0fae8622a7389bbd5ec514727f",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/determiner_noun_agreement_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "17520554fff0a78a122cc5bf92708e64099b6907d1791c029a1c254e20089bca",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/determiner_noun_agreement_irregular_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "b73d7c301e81f55ce3631cf2c0a02de83a1c5fdf70fdaef4bff90ac5d4f60c7d",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/determiner_noun_agreement_irregular_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "73c404f947d00d35d8b21cce80d0c23b51268873fa834d162018fb45927d1c6c",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/determiner_noun_agreement_with_adj_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "732f6dc785f282ef4757e119c847feef552c324b7125bb5191eb1f1377ef060d",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/determiner_noun_agreement_with_adj_irregular_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "939567391e6ec007ef20a9f8306f41b2ee0e25c380842550ca46bcf0484ceca9",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/determiner_noun_agreement_with_adj_irregular_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "e71c6a9baf9cf00d9e4bee09ac01590f9f3f96265ea80821ce309696d840811a",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/determiner_noun_agreement_with_adjective_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "dd61dd23aa32be9bfe5f8c440a1bfc1720bde1543428cbe919a1359f53fa8cfb",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/distractor_agreement_relational_noun.parquet": {
+   "dataset": "blimp",
+   "sha256": "2e0cef46676c822f3443d91aab2daaab23e177bc9b033d2eb50324df29052ae9",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/distractor_agreement_relative_clause.parquet": {
+   "dataset": "blimp",
+   "sha256": "c23c03ee033d92d9c22061089a80cbca29da2d337764bfa9bd20dc9d14d42afc",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/drop_argument.parquet": {
+   "dataset": "blimp",
+   "sha256": "4acf04febbe94ca4d8e0d12d2e02c808fb028c3501f4e66e62b1a1e2bfc8fdf3",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/ellipsis_n_bar_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "58edad00d53c2abe73e721a8afdd6220c06c5bf3aeb860da8670249b181a5fa1",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/ellipsis_n_bar_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "7506bd80abb5c2d54afddf64042bc2df6d587b271f37832c2dcdfa1b66c11d70",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/existential_there_object_raising.parquet": {
+   "dataset": "blimp",
+   "sha256": "1c63d5b77b5d40e0a8d475342d9893f2809093653b08c04f69f8a17252a98809",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/existential_there_quantifiers_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "ac2e197d55304a262bfeddaa498163f475e6da53dcab819892c799f58a229d99",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/existential_there_quantifiers_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "df307122fda88d067682497963044cfff29e3de5d9a88ace338e61d91e016f55",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/existential_there_subject_raising.parquet": {
+   "dataset": "blimp",
+   "sha256": "1e281bf8a80a598b73f173f575003f6c3a7899143dd27412e18c06e5b561e171",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/expletive_it_object_raising.parquet": {
+   "dataset": "blimp",
+   "sha256": "45a0a957726a018283bb5eaefc7a902257b363234f9b8793a73f8c4acfd20347",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/inchoative.parquet": {
+   "dataset": "blimp",
+   "sha256": "cb452cd6ee3795f19a6b6e8b4328172610610c8cd9ed943c58c1ebbcd7e769cd",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/intransitive.parquet": {
+   "dataset": "blimp",
+   "sha256": "f04f66e0a30a5f0ca8bbe130ed8f680ccf09d42a1e7971a1520352d37b667627",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/irregular_past_participle_adjectives.parquet": {
+   "dataset": "blimp",
+   "sha256": "77d65967bbf67977e0ccaa13f190a3ebcf2066222fa6bb343841257d6ad564c3",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/irregular_past_participle_verbs.parquet": {
+   "dataset": "blimp",
+   "sha256": "f6acd480c04c37beac4a65252edf51b2472c391646ec55ff04794d29b0f1338e",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/irregular_plural_subject_verb_agreement_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "b4b07609019d870a0b95ee8245d0e3d97ea9999098d58eb03b49dbfe1a975e2c",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/irregular_plural_subject_verb_agreement_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "66a1bf6bba6daad40a9d90676e5f7971bf2f12543f96557968fa60ab40e25adc",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/left_branch_island_echo_question.parquet": {
+   "dataset": "blimp",
+   "sha256": "41a535903bc7f138d556dc01cff7cb6d9d8cc8e5d40fca1cb17e5da18ce12ae4",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/left_branch_island_simple_question.parquet": {
+   "dataset": "blimp",
+   "sha256": "8c718b6f37cb5674c5f8dfd2094d7cd54c43fe6f86154cf3a73eaf2dc74aa721",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/matrix_question_npi_licensor_present.parquet": {
+   "dataset": "blimp",
+   "sha256": "a7ed0834104a8fe81b389072c856c10779d660295f924067362740d7901d3532",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/npi_present_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "cca3e48e8a08528c06eaec33e9a53aa2875048642f6b38f8c03355c008a55c4f",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/npi_present_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "44cdf2e5c7964d7618370927e5a86753f87de84b4b53555ed19f710eb61f8240",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/only_npi_licensor_present.parquet": {
+   "dataset": "blimp",
+   "sha256": "8e26a57bc8d8625bfcc1cc018d6c46944abf202aa5f874a39a0f04c24df9e178",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/only_npi_scope.parquet": {
+   "dataset": "blimp",
+   "sha256": "c5c14f42c274448aaaaa7fe0e94440f9fdbe5c01a9cf1673af824189678d90e7",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/passive_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "3bcb3d7397215b8fc4804d74c6c2accf37c649cdf3976a56d8964004ed4f0ee5",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/passive_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "ee29e69ca55ec89cf648a57595f13c2b7271995ffb3329e10233a6703dbdd1bf",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/principle_A_c_command.parquet": {
+   "dataset": "blimp",
+   "sha256": "6d18116ede2c686232348552e632f04be358cc62ce1a8c3d65e32263c625c887",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/principle_A_case_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "6615f7f1572b9bcc335be59e7645002ceb2c95d92dc2371551c91db48d9a9a55",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/principle_A_case_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "e3a13d2ab24f231adbc9b3dda2fcd448883855199419db178a449c42eee1d097",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/principle_A_domain_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "5efcec2af824973d3eca500ee3591d444b5cc56569394c7bb1e0fb8a95efcd35",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/principle_A_domain_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "5de4982ab8ba2914d476335ba48956cc5c26e24c5ae0b64b8aed7ab06cf2903b",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/principle_A_domain_3.parquet": {
+   "dataset": "blimp",
+   "sha256": "25227d39f6168b88f5b3ee0b35d0f6dd8105545016d76764d11c27f6031844d5",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/principle_A_reconstruction.parquet": {
+   "dataset": "blimp",
+   "sha256": "bd57fef2d8e907730bfdf9be1048bfaa75571b8a5c3481219b08254df544feb1",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/regular_plural_subject_verb_agreement_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "602d82e663e7d8d73aad82eeb8b4f6d1f578dcf33121a54fd639e3f0d5196aeb",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/regular_plural_subject_verb_agreement_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "47b11c839024e89b06eae89dc874c1f5c447b384dfadec7ed0f812e97e4ba5a3",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/sentential_negation_npi_licensor_present.parquet": {
+   "dataset": "blimp",
+   "sha256": "2f2e30c846249f580be81a8a1276db371351bae9bf7c569e59679169404608dc",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/sentential_negation_npi_scope.parquet": {
+   "dataset": "blimp",
+   "sha256": "06afb479723e7bff4071ca2f1511c1a78b8849331d09c608aa963fee057f8ac2",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/sentential_subject_island.parquet": {
+   "dataset": "blimp",
+   "sha256": "a096e1ea8ff2e05ae00f0a52663f46598acc535ef108a7d3b2bbd73607b082f1",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/superlative_quantifiers_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "eba2e172058aaa24858464ab6e79455564e2e220d18863395897895ce8fcec4e",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/superlative_quantifiers_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "76eadb284f7c21aefe83c8eff7cf43afb446d237efbfbcb74962311650e5ba5e",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/tough_vs_raising_1.parquet": {
+   "dataset": "blimp",
+   "sha256": "defbb5c0cb9b3d4b4b5f1571e64df8ba37428619bb4943d4d228ad5caf83f4d7",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/tough_vs_raising_2.parquet": {
+   "dataset": "blimp",
+   "sha256": "01d9c6a6b0df268db59ce28ef6904541df2c0755cb5915b2f1f5dbcf08c3d82a",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/transitive.parquet": {
+   "dataset": "blimp",
+   "sha256": "1c92b23164784bdb7b721a87969a883ce76fcb13b7b2e2240230f67800544432",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/wh_island.parquet": {
+   "dataset": "blimp",
+   "sha256": "63e455edde12fd76bca6e9287cb80920833b705ac656bc5ad105831b3327f219",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/wh_questions_object_gap.parquet": {
+   "dataset": "blimp",
+   "sha256": "5107d0b8a4057d6f778a01253de18ee1de6c125b42ee6dc75111aeee43e20b41",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/wh_questions_subject_gap.parquet": {
+   "dataset": "blimp",
+   "sha256": "a58be1f30174106b6934ca13a7d89716e380a8f2ccd051f6bc20e85ba19904a4",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/wh_questions_subject_gap_long_distance.parquet": {
+   "dataset": "blimp",
+   "sha256": "ca30473b9569b256cc7707d02668db436d097c810466c8cb60b1b7315ddb10e9",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/wh_vs_that_no_gap.parquet": {
+   "dataset": "blimp",
+   "sha256": "92fc7e67b32b10f6e94b6b4c094204c51bb1b622d48812d714e33f91b6603fe2",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/wh_vs_that_no_gap_long_distance.parquet": {
+   "dataset": "blimp",
+   "sha256": "e1aa6fd1c7406b3bea5206e954b75f1dec7dd17c1019d526abe6005e715b38b3",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/wh_vs_that_with_gap.parquet": {
+   "dataset": "blimp",
+   "sha256": "c905f68e44327d8a970a0341a4a023f4f70e402f382c0262f702cd5946b58c68",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/blimp/wh_vs_that_with_gap_long_distance.parquet": {
+   "dataset": "blimp",
+   "sha256": "c2adf0cb1714de75ac960e59eeed74c0fada5babee2e0cd6c2721b90aa8ed829",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/gsm8k/FETCH_LOG.tsv": {
+   "dataset": "gsm8k",
+   "sha256": "5eaf655ee8fdcfa212fc579ea741ad2f85a3524cc524d604ac0dec2ccbd2ca47",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/gsm8k/test.parquet": {
+   "dataset": "gsm8k",
+   "sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/gsm8k/train.parquet": {
+   "dataset": "gsm8k",
+   "sha256": "ea82612ea9582142387730c793eb67d3b12849002bc0b7fa6f8efafa7351419d",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/mafand_en_twi/FETCH_LOG.tsv": {
+   "dataset": "mafand_en_twi",
+   "sha256": "6a0c8a3816ba4f9bf92df49d183e2360f10d1f0c635ec807984d0aba1147100d",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/mafand_en_twi/dev.json": {
+   "dataset": "mafand_en_twi",
+   "sha256": "e951fb42a976dce33e3645be182207200e0531eab89ceb754652398b72010eec",
+   "version": "1.0.0"
+  },
+  "eval_vault/raw/mafand_en_twi/test.json": {
+   "dataset": "mafand_en_twi",
+   "sha256": "a5bf551c7f2ae90004b30be0365fef546f4a36a9f53dff4e221b63f0d3dd0c61",
+   "version": "1.0.0"
+  },
+  "eval_vault/reasoning_primitives/DATASHEET.md": {
+   "dataset": "reasoning_primitives",
+   "sha256": "4ed17f66001c1feef149e33937c1b1a827a20cf934a1b06decbf9a511cb16723",
+   "version": "1.0.0"
+  },
+  "eval_vault/reasoning_primitives/SCORING.md": {
+   "dataset": "reasoning_primitives",
+   "sha256": "c47de3bb0686ae3acee246837ee96b1ca0fb0a6c7a88ce842939179922e75bf2",
+   "version": "1.0.0"
+  },
+  "eval_vault/reasoning_primitives/SPLIT.md": {
+   "dataset": "reasoning_primitives",
+   "sha256": "bdac5ce18482ce449945a3535f2c3ae6a13f80ddb65b5c155f9e08c1705f4e4d",
+   "version": "1.0.0"
+  },
+  "eval_vault/reasoning_primitives/validation_report.json": {
+   "dataset": "reasoning_primitives",
+   "sha256": "8d6dca323b7fb90f1feba1b8d04cec2f7b8c8623798f09842e7d4e9ba86e2f05",
+   "version": "1.0.0"
+  },
+  "eval_vault/specs/document_layout.md": {
+   "dataset": "specs",
+   "sha256": "55481cc514b302a875c6bf1ee8622f26cb81b761fac9681af0ee828922926bf0",
+   "version": "1.0.0"
+  },
+  "eval_vault/specs/heldout_loss.md": {
+   "dataset": "specs",
+   "sha256": "93ebf28431e08915b725bbd97cceca221f9b537240cfcf580c82fdbf9325207f",
+   "version": "1.4.0"
+  },
+  "eval_vault/specs/p1_exit_thresholds.md": {
+   "dataset": "specs",
+   "sha256": "dce4f5dc6a2d1a78dd970e1cfb9184d3208df0c41457289b14b6748727e98dc3",
+   "version": "1.1.0"
+  },
+  "eval_vault/specs/register_control.md": {
+   "dataset": "specs",
+   "sha256": "9f70920491a813b824d9b2e85f224327627ae0ece379e5e0f5f14b4601752314",
+   "version": "1.3.0"
+  },
+  "eval_vault/splits/afrimgsm_twi/dev.jsonl": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "06a9ced81961a56afead9c82e84df2beea340ceaac902e877158aa3000f641bd",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/afrimgsm_twi/fewshot_exemplars.jsonl": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "0813e2197242ccfaeb027cef62ad98d85bc6a732b97aa642e8ba1f1a21d788e6",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/afrimgsm_twi/test.jsonl": {
+   "dataset": "afrimgsm_twi",
+   "sha256": "6ef3b336ef2d74f428c1979a7dded88d736ad31661d92a41f6b6fb5c210cacab",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/afrimmlu_twi/dev.jsonl": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "ddd82bfb566c71dc7e6ad2d1aa1ac90d57c8e4b68312788877f475d5ca86b90a",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/afrimmlu_twi/fewshot_exemplars.jsonl": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "78add83955d6517df85a308b8fad7a88eb4cc8bfe75ef1542213f06b4543b46a",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/afrimmlu_twi/test.jsonl": {
+   "dataset": "afrimmlu_twi",
+   "sha256": "2176a3348d2e61cb6695cadaf662531dc4688c34f7611f2808c3fa8f5f92aa97",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/afrisenti_twi/dev.jsonl": {
+   "dataset": "afrisenti_twi",
+   "sha256": "4016db9e8da5f07c6e73fd50faad7d704e9f6f6c91ad83a2770aaa847f40f1ea",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/afrisenti_twi/fewshot_pool.jsonl": {
+   "dataset": "afrisenti_twi",
+   "sha256": "6ba43f8c1c05ad65c779fdb8ecb8089b687ddd8f2d58eac6be3b69a3433712db",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/afrisenti_twi/test.jsonl": {
+   "dataset": "afrisenti_twi",
+   "sha256": "309dc2a1e8afbd70404d5f052df55aed8bf5251130f25426172d82d708552d80",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/arc_easy/dev.jsonl": {
+   "dataset": "arc_easy",
+   "sha256": "899ffd39adbc63d1ac87904a601935298e3f62053bfa8001025473b851f3704f",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/arc_easy/fewshot_pool.jsonl": {
+   "dataset": "arc_easy",
+   "sha256": "36946db5157888796e3a9fce82f5e42b743e4413b0a3f3891969ea4f92a8544a",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/arc_easy/test.jsonl": {
+   "dataset": "arc_easy",
+   "sha256": "917d7d18a71d9db9e14aa6df42c3ca051d400772e19a65b63159ff6eb74f9ab8",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/asantetwisenti/dev.jsonl": {
+   "dataset": "asantetwisenti",
+   "sha256": "6a28dc12e7b120c35864a389da30f81b2fe8a8d3787f7621330e47ceeb561341",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/asantetwisenti/mcs_prompts_dev.jsonl": {
+   "dataset": "asantetwisenti",
+   "sha256": "e6b1b15b425044339fc980456484ce92dd354557d9066b8d8fe844dca76906dd",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/asantetwisenti/test.jsonl": {
+   "dataset": "asantetwisenti",
+   "sha256": "01e9a7dcb98323dc07d9e7bfc096d4d64b18324be887fcdeff7f4a63348f0e4e",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/bece_asante/dev.jsonl": {
+   "dataset": "bece_asante",
+   "sha256": "67d844207870179f6f87152bc0074de173d3985da7561f93f3dcf02e01e3ae21",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/bece_asante/test.jsonl": {
+   "dataset": "bece_asante",
+   "sha256": "bc165e302471ecba6439665a954bd9c3b0d3b5b1e3d4f4992cbea71c80e3e1bd",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/blimp/dev.jsonl": {
+   "dataset": "blimp",
+   "sha256": "0ab37544af595da2cb51eec077b98ed9c338585f271aaa757fa9c9a8f6da3ef3",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/blimp/test.jsonl": {
+   "dataset": "blimp",
+   "sha256": "ad35031c61ee6bdff6940d11d860401dabef71fb0569eff096e35d5acccfe573",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/gsm8k/dev.jsonl": {
+   "dataset": "gsm8k",
+   "sha256": "b559b916e6d2e768d77cbefbb21ff8ad6e621bf63a9e6ac27b9d0179dfbe49e1",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/gsm8k/fewshot_exemplars.jsonl": {
+   "dataset": "gsm8k",
+   "sha256": "932f966fee3d09a22a67028066bb9fb673cdbc920f2de549fbb67de431bb5958",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/gsm8k/test.jsonl": {
+   "dataset": "gsm8k",
+   "sha256": "8f1a7c26d8eeecdc972ced849bcce9384a34047a3b5b3bc219f6f9636f9e071c",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/mafand_en_twi/dev.jsonl": {
+   "dataset": "mafand_en_twi",
+   "sha256": "9efee02180afb40c08169e490a5e4194e91a07897770e6a2076b45b8b5230ea5",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/mafand_en_twi/test.jsonl": {
+   "dataset": "mafand_en_twi",
+   "sha256": "88cce844ed058f48381635cabc59b8e234a5f0a023aae7f8388f85d6bdbb5737",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/reasoning_primitives/dev.jsonl": {
+   "dataset": "reasoning_primitives",
+   "sha256": "ede3950b7bbc33cdcee77bf6cd6150f4166727e48f769d20c3a6394aab921e7d",
+   "version": "1.0.0"
+  },
+  "eval_vault/splits/reasoning_primitives/test.jsonl": {
+   "dataset": "reasoning_primitives",
+   "sha256": "26b01f101c895b03ca832d502b3e2922fa16e78c675597c5b5d4d2bc78c62bdc",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/build_asantetwisenti.py": {
+   "dataset": "asantetwisenti",
+   "sha256": "85e14faea2931665087088a5ec0149f7d091b1515de023d2945b75b63f8d17af",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/build_blimp.py": {
+   "dataset": "blimp",
+   "sha256": "bbe8aeae8ca1b427f3fcd9306f7cffc3d481e63dc52456dd55d784ab8a1b4693",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/build_public.py": {
+   "dataset": "afrisenti_twi",
+   "sha256": "f66944ceae0f365d8fcadfa2b458140b636201e27f35ffc12f9e591f6659035c",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/build_reasoning_primitives.py": {
+   "dataset": "reasoning_primitives",
+   "sha256": "98fc80ad0e234adea98b71b3d205b14c19864f2e2a71c1bbe7707c03ad64f30c",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/common.py": {
+   "dataset": "afrisenti_twi",
+   "sha256": "54ccc148cf54179394be72c3473cc10fb994d6c92846ef957d6a5e5c134b0b23",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/fetch_public.py": {
+   "dataset": "blimp",
+   "sha256": "67f04236aa55988e1edbbcb1c53555254f6d7d479fd70cae59763fb31f860266",
+   "version": "1.0.0"
+  },
+  "state/handoff/heldout_loss_spec.md": {
+   "dataset": "specs",
+   "sha256": "65ffb2207bb61b4c3c26126242301856d1a3b9d24bf9311e21bd6d3754f3791f",
+   "version": "1.2.0"
+  },
+  "eval_vault/specs/heldout_religious_sites.json": {
+   "dataset": "specs",
+   "version": "2",
+   "sha256": "4d50b41964542ac4d232f222c02d8b702b6f22c24603551235f90b54fcdeaf5e"
+  },
+  "eval_vault/specs/w1_fixed_docs.json": {
+   "dataset": "specs",
+   "version": "1",
+   "sha256": "4a347fbf208bedb427083edd64d42c22386dbaa3ee49a6f29255ce2e65523641"
+  },
+  "eval_vault/contamination/merged_skip_A_jw_skipped.tsv": {
+   "dataset": "training_skip_list",
+   "version": "1",
+   "status": "approved by the human 2026-12-19, 138M main run",
+   "sha256": "7816e0d2067c15112ce92aa572931342e7c1fb47c912b74164da47898cf5de3e"
+  },
+  "eval_vault/contamination/merged_skip_B_jw_kept.tsv": {
+   "dataset": "training_skip_list",
+   "version": "1",
+   "status": "unused",
+   "sha256": "581587bff7a1ed8f7bab3ce9dc46d35749165732da13e4d46e31749da93b0b21"
+  },
+  "eval_vault/tools/contam_behaviour.py": {
+   "dataset": "suite",
+   "sha256": "38c5a2c264a749c9251cebff1185a2cec983ea1bb616b7344ff07fa8f88a89e1",
+   "version": "1.0.0"
+  },
+  "eval_vault/contamination/controls/items_v1.jsonl": {
+   "dataset": "suite",
+   "sha256": "bc3b7461a2c93b22c7b50391a9ec1e91dc5cea66d2567be5c15048b4021c62cd",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/s1a_overlap_second_pass.py": {
+   "dataset": "suite",
+   "sha256": "a614fe0ea1ac3042e5917f214f9773f3f14806db6ffa5a32297a0c5782c38ee7",
+   "version": "1.0.0"
+  },
+  "eval_vault/contamination/kaggle_private/kaggle_contam_nf1101.ipynb": {
+   "dataset": "suite",
+   "sha256": "ac17eef10496450ec69bdc60be0f0e1b22a6975375c3afbb205cf33a8fbd03fe",
+   "version": "1.0.0"
+  }
+ },
+ "schema": "eval_vault manifest v1"
+}

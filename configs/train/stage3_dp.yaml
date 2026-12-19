@@ -1,0 +1,46 @@
+# Stage 3 campaign of the dense baseline D-P (RFC-0003 6.4; statistician's plan, relayed 2026-12-11). Read by drago_train.campaign and notebooks/kaggle_stage3.ipynb.
+# Everything here is a value; nothing is tuned in the notebook. The notebook never picks the learning rate: the statistician does, on VAL, and the human sets it.
+model: p48                          # D-P: 9 plain layers, d512, 47,525,632 parameters, no loop; vocab 40,960 (tokenizer v0)
+recipe: c1                          # RFC-0002 mixture C1: shuffled, register tags ON, gold Akan only
+shard_set: s1
+seq_len: 2048
+global_batch_tokens: 131072         # proxies; 64 sequences of 2,048 per step
+micro_batch_seqs: 4                 # per GPU; with compile the peak is 4.3 GB (SPEED benchmark 2026-12-17), so 4 fits easily
+# Speed settings from the Kaggle 2xT4 SPEED benchmark (2026-12-17, state/handoff/speed_s1/README.txt): torch.compile 40,051 -> 68,964 tok/s, same loss; SDPA "auto" beat "efficient"; loss_chunk slower.
+# Applied to SMOKE, S3-LR and S3-NF alike. They are NOT in the config hash (kernels only), but the MODE that ran (compiled / eager) is recorded in run_manifest.json and checkpoints,
+# a run is never resumed in another mode, and the first run of the campaign fixes the mode for all later ones (exec_mode_required).
+compile: true
+compile_backend: inductor
+compile_fallback: true              # if compile fails at start-up (probe forward+backward), run EAGER instead; recorded as exec.compile_fell_back with the reason
+sdpa_backend: auto
+loss_chunk: 0
+precision: fp16                     # RFC-0003 7.2: fp16 autocast + loss scaling, fp32 master weights and AdamW state
+milestone_fracs: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]     # full fp32 model weights kept and uploaded; optimiser state only in the latest resume checkpoint
+milestone_dtype: fp32
+eval_fracs: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]   # val-only E1 curve (EN, block T, block F); RQ8 asks for every 10%
+expected_tokens_per_s: 114100       # RFC-0003 7.1 figure for D-P on 2xT4 at 30% MFU [E]
+guess_tokens_per_s: 70000           # my guess, UNMEASURED (60% of the RFC figure, about the lowest speed at which the campaign still fits the 20 h line)
+s3_lr:
+  seed: 1100
+  tokens: 100000000                 # 0.1B per run
+  grid_status: "CONFIRMED by the evaluation-statistician (2026-12-11). RFC-0003 row 32 pins no values; these are the CAND-002 Tier A grid."
+  pool_ratio: null                  # null = the recipe default, run tokens / 3.0e9 = 0.0333 for 0.1B: the SAME per-token mixture as S3-NF (statistician ruling 2026-12-11; 0.133 is 0.4B/3.0B and is for NF only)
+  grid: {lr0: 3.0e-4, lr1: 1.0e-3, lr2: 3.0e-3}
+  recentre: [lr3, lr4]              # two more 0.1B runs (+0.2B) if the winner is at an edge
+  recentre_values:                  # fixed by the statistician 2026-12-11; the human only names which edge won (RECENTRE = "high" or "low")
+    high: {lr3: 5.5e-3, lr4: 1.0e-2}   # 3e-3 won
+    low: {lr3: 1.7e-4, lr4: 1.0e-4}    # 3e-4 won
+s3_nf:
+  pool_ratio: 0.133                 # 0.4B / 3.0B (the recipe default for this run size, rounded as in the plan)
+  tokens: 400000000                 # 0.4B per run
+  seeds: [1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110]    # fixed; later arms reuse them. A seed fixes the initial weights AND the data order
+upload_every: 4
+ckpt_interval_s: 1500
+stop_margin_s: 900
+# measured / assumed terms of the hours estimate (SMOKE c on Kaggle 2xT4, 2026-12-12; state/handoff/smoke_c/summary.json)
+measured_tokens_per_s: 68964       # SPEED benchmark 2026-12-17 (Kaggle 2xT4, torch 2.11.0+cu130, compile + sdpa auto + micro 4): r = 0.60 of expected_tokens_per_s; peak memory 4.3 GB. (SMOKE c, eager: 37,438 tok/s.) If a run falls back to eager the speed is ~40,000 and the hours estimate is wrong.
+eval_seconds_each: 71.5            # val scoring (E1 curve), measured 71.8 s and 71.1 s
+ckpt_seconds: 23.2                 # one checkpoint write, measured in SMOKE c
+startup_s_per_session: 600         # fetch + restore + import + model build: an ASSUMPTION (the notebook says about 10 min), not separately measured
+session_hours: 11.0
+needed_hours_line: 20              # the campaign must fit this many hours

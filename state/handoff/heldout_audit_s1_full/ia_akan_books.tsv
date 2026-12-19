@@ -1,0 +1,18 @@
+id	work_id	register	religious	mode	case	n_par	n_units	held_units	status	bytes	held_bytes	heldout_tokens	in_sidecar	rule
+a36850bb30fb	ia:akan-nsemfuasekyere	akan_light_mix	False	blocks	blank_line	9614	241	9	held out (9 of 241 blocks)	674184	26042	11194	True	9614 paragraphs >= 120: block rule, 9 of 241 blocks with u < 0.05 (smallest u 0.0035)
+0f3628e33165	ia:anyamesemmunsem00bart	akan_light_mix	True	blocks	blank_line	945	24	1	held out (1 of 24 blocks)	261749	14346	4587	True	945 paragraphs >= 120: block rule, 1 of 24 blocks with u < 0.05 (smallest u 0.0113)
+442fc1d0d072	ia:nyansapow	akan_light_mix	False	blocks	blank_line	6806	171	7	held out (7 of 171 blocks)	310145	11456	4029	True	6806 paragraphs >= 120: block rule, 7 of 171 blocks with u < 0.05 (smallest u 0.0063)
+f94aa16f4256	ia:me-nko-me-yam	akan_light_mix	False	blocks	blank_line	442	12	1	held out (1 of 12 blocks)	50895	3982	1387	True	442 paragraphs >= 120: block rule, 1 of 12 blocks with u < 0.05 (smallest u 0.0049)
+042f081057d9	ia:AKANTB_DBS_HS	akan_light_mix	True	blocks	blank_line	309	8	0	trained	902546	0	0	False	309 paragraphs >= 120: block rule, 0 of 8 blocks with u < 0.05 (smallest u 0.0999)
+344129020586	ia:adictionaryasan00chrigoog	bilingual_reference	False	bilingual_reference		None	1	0	trained	1820660	0	0	False	bilingual_reference is never held out (RFC-0002 row 31)
+463361393528	ia:prayer-jesus-taught-asante	bilingual_reference	True	bilingual_reference		None	1	0	trained	965	0	0	False	bilingual_reference is never held out (RFC-0002 row 31)
+4f23771aacb4	ia:ashantiproverbst00rattuoft	bilingual_reference	False	bilingual_reference		None	1	0	trained	353532	0	0	False	bilingual_reference is never held out (RFC-0002 row 31)
+7058fd4611b3	ia:prayer-jesus-taught-fante	bilingual_reference	True	bilingual_reference		None	1	0	trained	730	0	0	False	bilingual_reference is never held out (RFC-0002 row 31)
+87109176d31f	ia:the-new-script-and-its-relation-with-the-languages-of-the-gold-coast	en_dominant	False	blocks	blank_line	351	9	0	trained	50121	0	0	False	351 paragraphs >= 120: block rule, 0 of 9 blocks with u < 0.05 (smallest u 0.0823)
+938be0166634	ia:rosettaproject_aka_undec-1	akan_light_mix	False	whole_doc	blank_line	110	1	0	trained	10656	0	0	False	110 paragraphs < 120: document rule, u=0.2944 >= 0.05
+a689d7445cd1	ia:tshilessonsforbe00belliala	bilingual_reference	False	bilingual_reference		None	1	0	trained	135038	0	0	False	bilingual_reference is never held out (RFC-0002 row 31)
+ab47ad89e4de	ia:akanashantifolkt0000ratt	bilingual_reference	False	bilingual_reference		None	1	0	trained	655588	0	0	False	bilingual_reference is never held out (RFC-0002 row 31)
+acf66d36aaca	ia:prayer-jesus-taught-twi-Aku	bilingual_reference	True	bilingual_reference		None	1	0	trained	664	0	0	False	bilingual_reference is never held out (RFC-0002 row 31)
+af3640f9c93e	ia:dictionaryofasan00chriuoft	bilingual_reference	False	bilingual_reference		None	1	0	trained	1997699	0	0	False	bilingual_reference is never held out (RFC-0002 row 31)
+d567ea983d4c	ia:AKA1905_DBS_HS	akan_light_mix	True	whole_doc	blank_line	94	1	0	trained	923269	0	0	False	94 paragraphs < 120: document rule, u=0.5021 >= 0.05
+f3df17340a44	ia:akan_20220323	akan_light_mix	False	blocks	blank_line	219	6	0	trained	18603	0	0	False	219 paragraphs >= 120: block rule, 0 of 6 blocks with u < 0.05 (smallest u 0.1123)

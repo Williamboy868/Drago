@@ -1,0 +1,10 @@
+# Tiny dense model for offline CPU tests and SMOKE runs. Not an RFC model: no expected figure.
+name: tiny
+d_model: 64
+n_layers: 2
+n_heads: 4
+n_kv_heads: 2
+head_dim: 16
+ffn_hidden: 176
+vocab_size: 512
+max_seq_len: 128

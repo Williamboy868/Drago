@@ -1,0 +1,1246 @@
+{
+ "by_stratum": {
+  "akan.fineweb2_fat.akan_light_mix.fante.gold.nonrel": {
+   "docs": 112,
+   "shards": 1,
+   "tokens": 109625
+  },
+  "akan.fineweb2_fat.akan_mixed.fante.gold.nonrel": {
+   "docs": 14,
+   "shards": 1,
+   "tokens": 11133
+  },
+  "akan.fineweb2_fat.akan_mixed.fante.gold.rel": {
+   "docs": 1,
+   "shards": 1,
+   "tokens": 1863
+  },
+  "akan.fineweb2_fat.akan_pure.fante.gold.nonrel": {
+   "docs": 142,
+   "shards": 1,
+   "tokens": 169820
+  },
+  "akan.fineweb2_fat.en_dominant.fante.gold.nonrel": {
+   "docs": 3,
+   "shards": 1,
+   "tokens": 388
+  },
+  "akan.fineweb2_twi.akan_light_mix.unknown.gold.nonrel": {
+   "docs": 602,
+   "shards": 3,
+   "tokens": 487320
+  },
+  "akan.fineweb2_twi.akan_light_mix.unknown.gold.rel": {
+   "docs": 431,
+   "shards": 1,
+   "tokens": 634925
+  },
+  "akan.fineweb2_twi.akan_mixed.unknown.gold.nonrel": {
+   "docs": 210,
+   "shards": 3,
+   "tokens": 124133
+  },
+  "akan.fineweb2_twi.akan_mixed.unknown.gold.rel": {
+   "docs": 638,
+   "shards": 2,
+   "tokens": 806329
+  },
+  "akan.fineweb2_twi.akan_pure.unknown.gold.nonrel": {
+   "docs": 1291,
+   "shards": 2,
+   "tokens": 1170938
+  },
+  "akan.fineweb2_twi.akan_pure.unknown.gold.rel": {
+   "docs": 473,
+   "shards": 1,
+   "tokens": 434827
+  },
+  "akan.fineweb2_twi.en_dominant.unknown.gold.nonrel": {
+   "docs": 5,
+   "shards": 2,
+   "tokens": 940
+  },
+  "akan.fineweb2_twi.en_dominant.unknown.gold.rel": {
+   "docs": 22,
+   "shards": 2,
+   "tokens": 12897
+  },
+  "akan.ghana_podcasts.akan_light_mix.unknown.silver.nonrel": {
+   "docs": 27814,
+   "shards": 3,
+   "tokens": 4944226
+  },
+  "akan.ghana_podcasts.akan_mixed.unknown.silver.nonrel": {
+   "docs": 12294,
+   "shards": 3,
+   "tokens": 1826687
+  },
+  "akan.ghana_podcasts.akan_pure.unknown.silver.nonrel": {
+   "docs": 17293,
+   "shards": 3,
+   "tokens": 4028120
+  },
+  "akan.ia_akan.akan_light_mix.akuapem.gold.rel": {
+   "docs": 3,
+   "shards": 2,
+   "tokens": 417802
+  },
+  "akan.ia_akan.akan_light_mix.asante.gold.nonrel": {
+   "docs": 2,
+   "shards": 1,
+   "tokens": 16296
+  },
+  "akan.ia_akan.akan_light_mix.asante.gold.rel": {
+   "docs": 1,
+   "shards": 1,
+   "tokens": 349765
+  },
+  "akan.ia_akan.akan_light_mix.unknown.gold.nonrel": {
+   "docs": 20,
+   "shards": 2,
+   "tokens": 387522
+  },
+  "akan.ia_akan.bilingual_reference.akuapem.gold.rel": {
+   "docs": 1,
+   "shards": 1,
+   "tokens": 213
+  },
+  "akan.ia_akan.bilingual_reference.asante.gold.nonrel": {
+   "docs": 3,
+   "shards": 2,
+   "tokens": 344214
+  },
+  "akan.ia_akan.bilingual_reference.asante.gold.rel": {
+   "docs": 1,
+   "shards": 1,
+   "tokens": 285
+  },
+  "akan.ia_akan.bilingual_reference.fante.gold.rel": {
+   "docs": 1,
+   "shards": 1,
+   "tokens": 241
+  },
+  "akan.ia_akan.bilingual_reference.unknown.gold.nonrel": {
+   "docs": 2,
+   "shards": 2,
+   "tokens": 1470139
+  },
+  "akan.ia_akan.en_dominant.unknown.gold.nonrel": {
+   "docs": 1,
+   "shards": 1,
+   "tokens": 13973
+  },
+  "akan.kasaspeech.akan_light_mix.unknown.gold.nonrel": {
+   "docs": 2,
+   "shards": 2,
+   "tokens": 20
+  },
+  "akan.kasaspeech.akan_mixed.unknown.gold.nonrel": {
+   "docs": 53,
+   "shards": 3,
+   "tokens": 794
+  },
+  "akan.kasaspeech.en_dominant.unknown.gold.nonrel": {
+   "docs": 61,
+   "shards": 3,
+   "tokens": 939
+  },
+  "akan.kumawood_stt.akan_light_mix.unknown.silver.nonrel": {
+   "docs": 719,
+   "shards": 3,
+   "tokens": 95911
+  },
+  "akan.kumawood_stt.akan_mixed.unknown.silver.nonrel": {
+   "docs": 4,
+   "shards": 2,
+   "tokens": 469
+  },
+  "akan.kumawood_stt.akan_pure.unknown.silver.nonrel": {
+   "docs": 2872,
+   "shards": 3,
+   "tokens": 538904
+  },
+  "akan.moe_curriculum.akan_light_mix.akuapem.gold.nonrel": {
+   "docs": 5,
+   "shards": 2,
+   "tokens": 98975
+  },
+  "akan.moe_curriculum.akan_light_mix.asante.gold.nonrel": {
+   "docs": 6,
+   "shards": 2,
+   "tokens": 103197
+  },
+  "akan.moe_curriculum.akan_light_mix.fante.gold.nonrel": {
+   "docs": 2,
+   "shards": 2,
+   "tokens": 76306
+  },
+  "akan.moe_curriculum.akan_mixed.akuapem.gold.nonrel": {
+   "docs": 3,
+   "shards": 2,
+   "tokens": 87379
+  },
+  "akan.moe_curriculum.akan_mixed.asante.gold.nonrel": {
+   "docs": 4,
+   "shards": 2,
+   "tokens": 68228
+  },
+  "akan.moe_curriculum.akan_mixed.fante.gold.nonrel": {
+   "docs": 5,
+   "shards": 3,
+   "tokens": 96181
+  },
+  "akan.moe_curriculum.akan_pure.akuapem.gold.nonrel": {
+   "docs": 21,
+   "shards": 3,
+   "tokens": 91860
+  },
+  "akan.moe_curriculum.akan_pure.asante.gold.nonrel": {
+   "docs": 15,
+   "shards": 3,
+   "tokens": 77369
+  },
+  "akan.moe_curriculum.akan_pure.fante.gold.nonrel": {
+   "docs": 21,
+   "shards": 3,
+   "tokens": 95173
+  },
+  "akan.moe_curriculum.en_dominant.akuapem.gold.nonrel": {
+   "docs": 1,
+   "shards": 1,
+   "tokens": 5017
+  },
+  "akan.moe_curriculum.en_dominant.asante.gold.nonrel": {
+   "docs": 3,
+   "shards": 3,
+   "tokens": 15130
+  },
+  "akan.moe_curriculum.en_dominant.fante.gold.nonrel": {
+   "docs": 2,
+   "shards": 2,
+   "tokens": 718
+  },
+  "akan.twi_health_google.akan_light_mix.unknown.silver.nonrel": {
+   "docs": 2771,
+   "shards": 3,
+   "tokens": 1426302
+  },
+  "akan.twi_health_google.akan_mixed.unknown.silver.nonrel": {
+   "docs": 1682,
+   "shards": 3,
+   "tokens": 514870
+  },
+  "akan.twi_health_google.akan_pure.unknown.silver.nonrel": {
+   "docs": 1068,
+   "shards": 3,
+   "tokens": 283132
+  },
+  "akan.waxal_aka.akan_light_mix.unknown.gold.nonrel": {
+   "docs": 1895,
+   "shards": 3,
+   "tokens": 89099
+  },
+  "akan.waxal_aka.akan_mixed.unknown.gold.nonrel": {
+   "docs": 94,
+   "shards": 3,
+   "tokens": 4055
+  },
+  "akan.waxal_aka.akan_pure.unknown.gold.nonrel": {
+   "docs": 8103,
+   "shards": 3,
+   "tokens": 397219
+  },
+  "en.c_cosmo_auto_math_text.na.unknown.na.nonrel": {
+   "docs": 39386,
+   "shards": 3,
+   "tokens": 25673995
+  },
+  "en.c_cosmo_khanacademy.na.unknown.na.nonrel": {
+   "docs": 7825,
+   "shards": 1,
+   "tokens": 6782359
+  },
+  "en.c_cosmo_openstax.na.unknown.na.nonrel": {
+   "docs": 31614,
+   "shards": 2,
+   "tokens": 24202423
+  },
+  "en.c_finemath_4plus.na.unknown.na.nonrel": {
+   "docs": 172959,
+   "shards": 5,
+   "tokens": 254554605
+  },
+  "en.c_fineweb_edu_s2.na.unknown.na.nonrel": {
+   "docs": 539199,
+   "shards": 11,
+   "tokens": 493427261
+  },
+  "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl": {
+   "docs": 390228,
+   "shards": 8,
+   "tokens": 358605509
+  },
+  "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl.gh": {
+   "docs": 8,
+   "shards": 4,
+   "tokens": 6388
+  },
+  "en.c_fineweb_edu_s2.na.unknown.na.nonrel.gh": {
+   "docs": 77,
+   "shards": 6,
+   "tokens": 45515
+  },
+  "en.c_fineweb_edu_s3.na.unknown.na.nonrel": {
+   "docs": 2365681,
+   "shards": 47,
+   "tokens": 2608794453
+  },
+  "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl": {
+   "docs": 1299579,
+   "shards": 30,
+   "tokens": 1224855914
+  },
+  "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl.gh": {
+   "docs": 24,
+   "shards": 12,
+   "tokens": 21580
+  },
+  "en.c_fineweb_edu_s3.na.unknown.na.nonrel.gh": {
+   "docs": 143,
+   "shards": 18,
+   "tokens": 120876
+  }
+ },
+ "coverage": {
+  "absent_locally": 0,
+  "manifest_shards": 253,
+  "n_not_scanned": 0,
+  "not_scanned": [],
+  "part": null,
+  "scanned": 253,
+  "sha256_mismatch": []
+ },
+ "frozen_lists_missing": [
+  "afrimgsm_twi",
+  "afrimmlu_twi",
+  "afrisenti_twi",
+  "arc_easy",
+  "asantetwisenti",
+  "bece_asante",
+  "blimp",
+  "gsm8k",
+  "holdout_c_cosmo_auto_math_text",
+  "holdout_c_cosmo_khanacademy",
+  "holdout_c_cosmo_openstax",
+  "holdout_c_finemath_4plus",
+  "holdout_c_fineweb_edu_s2",
+  "holdout_c_fineweb_edu_s3",
+  "holdout_fineweb2_fat",
+  "holdout_fineweb2_twi",
+  "holdout_ia_akan",
+  "holdout_moe_curriculum",
+  "holdout_waxal_aka",
+  "mafand_en_twi",
+  "reasoning_primitives"
+ ],
+ "frozen_lists_sha_differs": [],
+ "generated_at": "2026-12-11T02:16:13Z",
+ "hard_13gram_hits": {},
+ "lists": [
+  {
+   "criterion": "judged_8gram",
+   "distinct_hashes": 34,
+   "docs_with_hit": 87,
+   "file": "locate_s1.n8.txt",
+   "generic_hashes": 0,
+   "kind": "scan_only",
+   "locators": [
+    {
+     "distinct_hits": 1,
+     "doc": 974,
+     "hashes": [
+      "4f8d75b6a0dd9616"
+     ],
+     "shard": "en.c_cosmo_openstax.na.unknown.na.nonrel-t0w02b0000-000.u16",
+     "stratum": "en.c_cosmo_openstax.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 19768,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w00b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 5,
+     "doc": 29209,
+     "hashes": [
+      "10345561d3029a2f",
+      "3c13adbbafdb4b06",
+      "42bb0a29d6ccdf6d",
+      "54244d24721d0eab",
+      "628a514e3619b66d"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w00b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 5,
+     "doc": 3548,
+     "hashes": [
+      "10345561d3029a2f",
+      "3c13adbbafdb4b06",
+      "42bb0a29d6ccdf6d",
+      "54244d24721d0eab",
+      "628a514e3619b66d"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 8994,
+     "hashes": [
+      "aff71a5a5b64220d"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 5,
+     "doc": 14833,
+     "hashes": [
+      "10345561d3029a2f",
+      "3c13adbbafdb4b06",
+      "42bb0a29d6ccdf6d",
+      "54244d24721d0eab",
+      "628a514e3619b66d"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 16580,
+     "hashes": [
+      "aff71a5a5b64220d"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 20482,
+     "hashes": [
+      "aff71a5a5b64220d"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 29336,
+     "hashes": [
+      "a52436d93cf1f471"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 31964,
+     "hashes": [
+      "8547927536c3daf9"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 35200,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 5,
+     "doc": 2544,
+     "hashes": [
+      "10345561d3029a2f",
+      "3c13adbbafdb4b06",
+      "42bb0a29d6ccdf6d",
+      "54244d24721d0eab",
+      "628a514e3619b66d"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-001.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 3063,
+     "hashes": [
+      "17b683f7d191db5c"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-001.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 10530,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-001.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 14861,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-001.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 16370,
+     "hashes": [
+      "a52436d93cf1f471"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-001.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 2,
+     "doc": 18932,
+     "hashes": [
+      "8547927536c3daf9",
+      "d8854bdd53dce26d"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-001.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 5,
+     "doc": 24634,
+     "hashes": [
+      "10345561d3029a2f",
+      "3c13adbbafdb4b06",
+      "42bb0a29d6ccdf6d",
+      "54244d24721d0eab",
+      "628a514e3619b66d"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w01b0000-001.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 17860,
+     "hashes": [
+      "aff71a5a5b64220d"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w02b0000-000.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 16923,
+     "hashes": [
+      "a52436d93cf1f471"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w02b0000-001.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 17900,
+     "hashes": [
+      "a52436d93cf1f471"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w02b0000-001.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 18730,
+     "hashes": [
+      "ed1cb4a2855b3128"
+     ],
+     "shard": "en.c_finemath_4plus.na.unknown.na.nonrel-t0w02b0000-001.u16",
+     "stratum": "en.c_finemath_4plus.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 12817,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s2.na.unknown.na.nonrel-t0w00b0000-001.u16",
+     "stratum": "en.c_fineweb_edu_s2.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 48984,
+     "hashes": [
+      "3d118778ae580094"
+     ],
+     "shard": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl-t0w00b0000-000.u16",
+     "stratum": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 34032,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl-t0w00b0001-000.u16",
+     "stratum": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 28506,
+     "hashes": [
+      "3d118778ae580094"
+     ],
+     "shard": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl-t0w01b0000-000.u16",
+     "stratum": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 2,
+     "doc": 11866,
+     "hashes": [
+      "4f13d6a704bfaa6e",
+      "4f8d75b6a0dd9616"
+     ],
+     "shard": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl-t0w01b0001-000.u16",
+     "stratum": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 21513,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl-t0w01b0001-000.u16",
+     "stratum": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 22273,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl-t0w01b0001-000.u16",
+     "stratum": "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 29824,
+     "hashes": [
+      "ec363efb3d19b7c7"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0002-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 51508,
+     "hashes": [
+      "8547927536c3daf9"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0002-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 36167,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0002-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 10435,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0002-002.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 2,
+     "doc": 5940,
+     "hashes": [
+      "0ad4fb92501e5198",
+      "ce0a603f708873fc"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0003-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 55357,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0004-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 28403,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0004-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 8868,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0004-002.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 19248,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0004-002.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 27856,
+     "hashes": [
+      "4f8d75b6a0dd9616"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0004-002.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 3,
+     "doc": 40813,
+     "hashes": [
+      "77e0b1c016a1c8b2",
+      "941081600673f550",
+      "b849c6eac0c3ebe3"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0004-002.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 16703,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0005-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 5582,
+     "hashes": [
+      "3d118778ae580094"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w00b0005-002.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 3,
+     "doc": 40105,
+     "hashes": [
+      "77e0b1c016a1c8b2",
+      "941081600673f550",
+      "b849c6eac0c3ebe3"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0001-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 2,
+     "doc": 5357,
+     "hashes": [
+      "3cbce25ba0185422",
+      "9ed6e6e3546e0552"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0003-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 5772,
+     "hashes": [
+      "aff71a5a5b64220d"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0003-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 21512,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0003-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 43763,
+     "hashes": [
+      "667b0257b3010cef"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0003-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 3,
+     "doc": 29151,
+     "hashes": [
+      "77e0b1c016a1c8b2",
+      "941081600673f550",
+      "b849c6eac0c3ebe3"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0003-002.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 943,
+     "hashes": [
+      "4f8d75b6a0dd9616"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0004-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 15059,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0004-002.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 20174,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0005-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 20509,
+     "hashes": [
+      "8547927536c3daf9"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0006-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 48040,
+     "hashes": [
+      "3d118778ae580094"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w01b0006-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 2,
+     "doc": 9435,
+     "hashes": [
+      "3cbce25ba0185422",
+      "9ed6e6e3546e0552"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0001-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 3,
+     "doc": 36980,
+     "hashes": [
+      "77e0b1c016a1c8b2",
+      "941081600673f550",
+      "b849c6eac0c3ebe3"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0001-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 4076,
+     "hashes": [
+      "3d118778ae580094"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0002-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 15485,
+     "hashes": [
+      "5ba6ce88cd3c3b4b"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0002-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 24932,
+     "hashes": [
+      "3d118778ae580094"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0002-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 12643,
+     "hashes": [
+      "8547927536c3daf9"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0002-002.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 56020,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0003-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 3,
+     "doc": 22603,
+     "hashes": [
+      "77e0b1c016a1c8b2",
+      "941081600673f550",
+      "b849c6eac0c3ebe3"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0003-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 25205,
+     "hashes": [
+      "d0b4f0bfa7a0efde"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0004-002.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 2030,
+     "hashes": [
+      "ec363efb3d19b7c7"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0005-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 48140,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0005-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 3335,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0005-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 29175,
+     "hashes": [
+      "3d118778ae580094"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel-t0w02b0005-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel"
+    },
+    {
+     "distinct_hits": 3,
+     "doc": 25204,
+     "hashes": [
+      "729b26266877e7f6",
+      "bb52e60309922f2d",
+      "f47a3d6e73493701"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w00b0001-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 38640,
+     "hashes": [
+      "941081600673f550"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w00b0002-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 1603,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w00b0003-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 11009,
+     "hashes": [
+      "3d118778ae580094"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w00b0003-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 43687,
+     "hashes": [
+      "4f13d6a704bfaa6e"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w00b0004-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 2,
+     "doc": 11636,
+     "hashes": [
+      "4f13d6a704bfaa6e",
+      "4f8d75b6a0dd9616"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w00b0004-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 10007,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w00b0005-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 16763,
+     "hashes": [
+      "765e69a029175aca"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w00b0005-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 2,
+     "doc": 56005,
+     "hashes": [
+      "6d79ace5952bc18e",
+      "ec363efb3d19b7c7"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w00b0006-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 14134,
+     "hashes": [
+      "3d118778ae580094"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w01b0003-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 21461,
+     "hashes": [
+      "3d118778ae580094"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w01b0003-001.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 44196,
+     "hashes": [
+      "1bdb394b00cade76"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w01b0004-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 2,
+     "doc": 46545,
+     "hashes": [
+      "4f13d6a704bfaa6e",
+      "4f8d75b6a0dd9616"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w01b0004-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 11079,
+     "hashes": [
+      "fe013e9bb9a69baa"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w01b0006-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 13275,
+     "hashes": [
+      "941081600673f550"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w01b0006-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 15559,
+     "hashes": [
+      "7fde75b963c7a669"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w01b0006-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 2,
+     "doc": 21711,
+     "hashes": [
+      "8547927536c3daf9",
+      "d8854bdd53dce26d"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w02b0002-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 50291,
+     "hashes": [
+      "4f8d75b6a0dd9616"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w02b0003-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 64437,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w02b0003-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 18288,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w02b0005-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    },
+    {
+     "distinct_hits": 1,
+     "doc": 40870,
+     "hashes": [
+      "146a5b45fead09f1"
+     ],
+     "shard": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl-t0w02b0005-000.u16",
+     "stratum": "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl"
+    }
+   ],
+   "masked": false,
+   "n_hashes": 34,
+   "name": "locate_s1.n8",
+   "ngram": 8,
+   "nongeneric_hashes_df": {
+    "0ad4fb92501e5198": 1,
+    "10345561d3029a2f": 5,
+    "146a5b45fead09f1": 16,
+    "17b683f7d191db5c": 1,
+    "1bdb394b00cade76": 1,
+    "3c13adbbafdb4b06": 5,
+    "3cbce25ba0185422": 2,
+    "3d118778ae580094": 10,
+    "42bb0a29d6ccdf6d": 5,
+    "4f13d6a704bfaa6e": 14,
+    "4f8d75b6a0dd9616": 7,
+    "54244d24721d0eab": 5,
+    "5ba6ce88cd3c3b4b": 1,
+    "628a514e3619b66d": 5,
+    "667b0257b3010cef": 1,
+    "6d79ace5952bc18e": 1,
+    "729b26266877e7f6": 1,
+    "765e69a029175aca": 1,
+    "77e0b1c016a1c8b2": 5,
+    "7fde75b963c7a669": 1,
+    "8547927536c3daf9": 6,
+    "941081600673f550": 7,
+    "9ed6e6e3546e0552": 2,
+    "a52436d93cf1f471": 4,
+    "aff71a5a5b64220d": 5,
+    "b849c6eac0c3ebe3": 5,
+    "bb52e60309922f2d": 1,
+    "ce0a603f708873fc": 1,
+    "d0b4f0bfa7a0efde": 1,
+    "d8854bdd53dce26d": 2,
+    "ec363efb3d19b7c7": 3,
+    "ed1cb4a2855b3128": 1,
+    "f47a3d6e73493701": 1,
+    "fe013e9bb9a69baa": 1
+   },
+   "positions": 131,
+   "sha256": "ff40d4923d2d8cf17f86f064db0dfec0c964451f0a425b0537b6081747477442"
+  }
+ ],
+ "normaliser": "v1",
+ "notes": [
+  "decoded text is tokenizer-normalised (look-alike folding); lists were hashed from un-normalised text, so a hit inside a word with a folded look-alike character can be missed"
+ ],
+ "runtime_min": 61.24,
+ "shard_set": "s1",
+ "tokenizer_vocab_sha256": "aeba3fe9590fabf61b9954ab985bb4e56ed97aa07e51264c4684aef108876960",
+ "tool": "verify_scan",
+ "tool_sha256": "c165457cf85e09cc95f9df2673bec42bf85b20f39111e0221bc35ee17307786f",
+ "totals": {
+  "docs": 4927515,
+  "ngrams_8": 3696443582,
+  "shards": 253,
+  "tokens": 5019022746,
+  "words": 3730936184
+ },
+ "train_manifest_sha256": "50959f341f8216dd7a7bb60bc441074c84f772fae3ec28672a48ed75c58295bf",
+ "verdict_13gram": "LOCATE_ONLY",
+ "version": "1.1.0"
+}

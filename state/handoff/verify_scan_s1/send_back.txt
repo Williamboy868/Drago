@@ -1,0 +1,34 @@
+# FU-2 verify scan, shard set s1, Kaggle CPU, received from human 2026-12-11 (Kaggle log timestamps stripped; block ended before "==== END ====" in the paste)
+==== SEND THIS BACK ====
+VERIFY_SCAN 1.0.0 shard_set=s1 VERDICT_13GRAM=PASS scanned=253/253 tokens=5,019,022,746 hard_hits=0 missing_lists=[] runtime_min=185.13
+  afrimgsm_twi                 n=13        applied   positions=0         docs=0       distinct=0
+  afrimmlu_twi                 n=13        applied   positions=0         docs=0       distinct=0
+  afrisenti_twi                n=13        applied   positions=0         docs=0       distinct=0
+  arc_easy                     n=13        applied   positions=0         docs=0       distinct=0
+  asantetwisenti               n=13        applied   positions=0         docs=0       distinct=0
+  bece_asante                  n=13        applied   positions=0         docs=0       distinct=0
+  blimp                        n=13        applied   positions=0         docs=0       distinct=0
+  gsm8k                        n=13        applied   positions=0         docs=0       distinct=0
+  mafand_en_twi                n=13        applied   positions=0         docs=0       distinct=0
+  reasoning_primitives         n=13        applied   positions=0         docs=0       distinct=0
+  holdout_c_cosmo_auto_math_text n=13        applied   positions=0         docs=0       distinct=0
+  holdout_c_cosmo_khanacademy  n=13        applied   positions=0         docs=0       distinct=0
+  holdout_c_cosmo_openstax     n=13        applied   positions=0         docs=0       distinct=0
+  holdout_c_finemath_4plus     n=13        applied   positions=0         docs=0       distinct=0
+  holdout_c_fineweb_edu_s2     n=13        applied   positions=0         docs=0       distinct=0
+  holdout_c_fineweb_edu_s3     n=13        applied   positions=0         docs=0       distinct=0
+  holdout_fineweb2_fat         n=13        applied   positions=0         docs=0       distinct=0
+  holdout_fineweb2_twi         n=13        applied   positions=0         docs=0       distinct=0
+  holdout_ia_akan              n=13        applied   positions=0         docs=0       distinct=0
+  holdout_moe_curriculum       n=13        applied   positions=0         docs=0       distinct=0
+  holdout_waxal_aka            n=13        applied   positions=0         docs=0       distinct=0
+  afrimgsm_twi.n8              n=8         scan_only positions=155       docs=97      distinct=63
+  afrimmlu_twi.n8              n=8         scan_only positions=6,289     docs=3,421   distinct=475
+  afrisenti_twi.n8             n=8         scan_only positions=12        docs=3       distinct=12
+  arc_easy.n8                  n=8         scan_only positions=6,096     docs=4,211   distinct=1,112
+  asantetwisenti.n8            n=8         scan_only positions=463       docs=366     distinct=36
+  blimp.n8                     n=8         scan_only positions=12        docs=12      distinct=5
+  gsm8k.m13                    n=13 masked scan_only positions=8,845     docs=1,517   distinct=92
+  gsm8k.n8                     n=8         scan_only positions=1,513     docs=1,026   distinct=495
+  mafand_en_twi.n8             n=8         scan_only positions=2,027     docs=1,677   distinct=406
+  reasoning_primitives.n8      n=8         scan_only positions=15        docs=12      distinct=11

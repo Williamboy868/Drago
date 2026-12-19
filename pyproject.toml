@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["drago_data*"]
+include = ["drago_data*", "drago_model*", "drago_train*"]
 
 [project]
 name = "drago-lab"
@@ -25,6 +25,19 @@ data = [
     "pypdf>=7.2.0",
     "tokenizers==0.23.3",
 ]
+train = [
+    # Training stack (Stage 3, RFC-0003 section 7). Versions are the ones the offline CPU tests ran on (2026-12-08).
+    # On Kaggle torch is NOT installed from here: the notebook uses the torch the image ships and records its version
+    # (src/drago_train/DESIGN.md, "Versions"). The code only uses APIs available from torch 2.3.
+    "torch==2.15.0",
+    "safetensors==0.8.0",
+    "numpy>=2.4.6",
+]
+export = [
+    # Optional: only for tests/test_model_dense.py::test_onnx_export_matches_pytorch (skips cleanly without them)
+    "onnx>=1.17",
+    "onnxruntime>=1.20",
+]
 lid = [
     "fasttext-predict>=0.9.2.4",
 ]
@@ -33,9 +46,9 @@ modal = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "tokenizers==0.23.3", "datasketch>=2.0.0", "numpy>=2.4.6", "pyarrow>=26.0.1", "pypdf>=7.2.0", "huggingface-hub>=2.5.0"]
-# The ML stack (torch/CUDA pins, datasets, tokenizers, rliable, mlflow, hydra) is added by
-# systems-infra-engineer at Stage 3, once the target hardware is known.
+dev = ["pytest>=8", "tokenizers==0.23.3", "datasketch>=2.0.0", "numpy>=2.4.6", "pyarrow>=26.0.1", "pypdf>=7.2.0", "huggingface-hub>=2.5.0", "torch==2.15.0", "safetensors==0.8.0"]
+# The ML stack: torch + safetensors added at Stage 3 (training stack, plain dense baseline). rliable/mlflow stay with the
+# evaluation side; configs are plain YAML (no hydra: one fewer dependency on a Kaggle image).
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

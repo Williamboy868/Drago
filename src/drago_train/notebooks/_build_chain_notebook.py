@@ -1,0 +1,124 @@
+"""Writes dist/kaggle_drago_chain.ipynb: the ONE queue of all remaining training runs (see drago_train/chain.py). GPU 2 x T4, re-run with the same settings every session.
+Run AFTER building dist/drago_train_bundle_main138.zip (its sha256 is embedded as the expected value):  uv run python src/drago_train/notebooks/_build_chain_notebook.py
+The notebook itself is not part of any bundle's hash (dist/ only)."""
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def md(s):
+    return {"cell_type": "markdown", "metadata": {}, "source": s.strip().splitlines(keepends=True)}
+
+
+def code(s):
+    return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": s.strip().splitlines(keepends=True)}
+
+
+def main():
+    z = ROOT / "dist" / "drago_train_bundle_main138.zip"
+    main_sha = hashlib.sha256(z.read_bytes()).hexdigest() if z.is_file() else None
+    cells = [md("""
+# Drago training chain: all remaining runs in ONE queue (Kaggle 2 x T4)
+
+**Re-run this notebook with the SAME settings in every session.** Completed runs are skipped (state lives on the hub, `train/...`), unfinished runs resume from the newest verified checkpoint.
+Inputs to add: **both** private Kaggle datasets: `drago_train_bundle.zip` (the 48M FROZEN bundle, sha256 55c0cef8...) and `drago_train_bundle_main138.zip` (the main-run bundle), plus the secret `HF_TOKEN`.
+Each phase runs from its **own** bundle in its **own** process; the two are never mixed.
+
+**Scope after the director's KD5 ruling (RFC-0002 amendment, 2026-12-19): this chain ends after the 138M main run. nf1102-nf1110 are LOCKED** (they need a corrected 48M bundle and a new human go-ahead; they are not part of this notebook).
+Order (statistician ruling): 1. S3-LR lr0-lr2 (+ ONE automatic re-centre) and the pre-registered decision `s3_lr_decision.json` -> NF_LR. 2. nf1101 at NF_LR + reference record + consumed-document index.
+3. Dry run of the main-run plan with R1-R14 (R12 FAILS until the gate is signed; R2 / R14 use `SKIP_LIST_PATH` / `SKIP_LIST_SHA256` / `JW_ORG_DECISION` (pre-set to the approved list A and 'excluded'; unset = FAIL); R5 / R13 / R14 are KD5 and cannot be overridden). 4. **PAUSE** unless `GO_MAIN = True` and `GATE_RECORD` shows `stage_3_contamination_clear` PASS.
+5. LR138 (3 x 0.03B, warmup >= 50 steps, automatic pick -> `lr138_decision.json`). 6. Main run d138 (s1 + s1a; Goldfish, Glot500 and MADLAD excluded; R1-R14 must pass, or be listed in `PRELAUNCH_OVERRIDE` for the checks that may be overridden).
+7. **End.** (nf1102-nf1110: locked, see above.)
+The chain stops by itself when no S3-LR / LR138 run is valid, on NaN/inf in the main run, or when the hub gives a reply it does not understand. A failed fp16 milestone check does not stop it (that milestone is saved in fp32).
+nf1101 may already exist (run by the human with `kaggle_stage3.ipynb`): a complete run at NF_LR on the frozen bundle is accepted as it is.
+Every session ends with a `==== SEND THIS BACK ====` status block.
+"""),
+        code(f'''
+# ---- SETTINGS: normally nothing to edit ----------------------------------------------------------------------------------------
+HUB_REPO = "williamboy868/drago-p1-data"
+GO_MAIN = False                          # set True ONLY when the contamination gate is signed and you have read the R1-R14 block of the dry run
+GATE_RECORD = None                       # path of a copy of the gate record (JSON / YAML containing stage_3_contamination_clear: PASS), e.g. as a file of a Kaggle dataset
+SKIP_LIST_PATH = "configs/train/main_lists/merged_skip_A_jw_skipped.tsv"   # the main run's OWN s1 skip list (a file inside the main bundle). Approved by the human 2026-12-19 (list A, jw.org out). The 48M runs / nf1101 keep 8bee05bb
+SKIP_LIST_SHA256 = "7816e0d2067c15112ce92aa572931342e7c1fb47c912b74164da47898cf5de3e"   # both or neither; None = R2 stops the main run
+JW_ORG_DECISION = "excluded"             # recorded jw.org decision. "kept" is refused (no relabelling code). None = R14 stops the main run
+LR138_METRIC = "E1_tclean"               # val number that picks the LR138 winner: "E1_tclean" (0.5 EN + 0.5 T_clean, confirmed by the director) or "E1"; margin 0.01 unchanged
+PRELAUNCH_OVERRIDE = []                  # e.g. ["R7"]: checks the HUMAN accepts as FAIL (recorded in the run manifest). Empty = any FAIL stops the main run
+MAX_HOURS = 11.5                         # this session ends itself after this long (a checkpoint is uploaded first)
+N_GPUS = None
+WORK = "/kaggle/working"
+INPUT = "/kaggle/input"
+MAIN_BUNDLE_SHA256 = {main_sha!r}        # sha256 of drago_train_bundle_main138.zip this notebook was built for (None = not checked)
+'''),
+        code('''
+import json, os, shutil, socket, subprocess, sys, time
+from pathlib import Path
+T0 = time.time()
+os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "60")
+problems = []
+try:
+    socket.gethostbyname("huggingface.co")
+except OSError:
+    problems.append("Internet is OFF: sidebar Settings > Internet > On.")
+if not os.environ.get("HF_TOKEN"):
+    try:
+        from kaggle_secrets import UserSecretsClient
+        os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+    except Exception:
+        problems.append("Secret HF_TOKEN missing (Add-ons > Secrets, 'Attached').")
+gpus = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.strip().splitlines() if shutil.which("nvidia-smi") else []
+print("GPUs:", *gpus, sep=chr(10) + "  ")
+if not gpus:
+    problems.append("No GPU: sidebar Session options > Accelerator > GPU T4 x2.")
+if problems:
+    raise RuntimeError("Environment check failed:" + chr(10) + chr(10).join("- " + p for p in problems))
+for need, mod in {"safetensors": "safetensors", "pyyaml": "yaml", "huggingface_hub": "huggingface_hub"}.items():
+    import importlib.util
+    if importlib.util.find_spec(mod) is None:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", need], check=True)
+NPROC = int(N_GPUS or len(gpus))
+DEADLINE = T0 + MAX_HOURS * 3600
+print("environment ok:", NPROC, "process(es); this session ends by itself at", time.strftime("%H:%M:%S", time.localtime(DEADLINE)))
+'''),
+        code('''
+# ---- bundles: verify, extract, load. Only the MAIN bundle's code runs in this process (chain logic); the 48M frozen bundle runs only in its own subprocesses ----
+import zipfile, hashlib, yaml
+mains = sorted(Path(INPUT).rglob("drago_train_bundle_main138.zip")) if Path(INPUT).exists() else []
+assert mains, "add the main-run bundle dataset (drago_train_bundle_main138.zip)"
+main_root = Path(WORK) / "bundle_main"
+if not (main_root / "src" / "drago_train" / "__init__.py").is_file():
+    zipfile.ZipFile(mains[0]).extractall(main_root)
+sys.path.insert(0, str(main_root / "src"))
+from drago_train import campaign, chain, chain_env
+frozen_zip = sorted(Path(INPUT).rglob("drago_train_bundle.zip"))
+assert frozen_zip, "add the 48M frozen bundle dataset (drago_train_bundle.zip)"
+froz_root = Path(WORK) / "bundle_frozen"
+if not (froz_root / "src" / "drago_train" / "__init__.py").is_file():
+    zipfile.ZipFile(frozen_zip[0]).extractall(froz_root)
+CFG48 = yaml.safe_load((froz_root / "configs" / "train" / "stage3_dp.yaml").read_text(encoding="utf-8"))
+CFGM = campaign.load(campaign.MAIN)
+CFGM["skip_list"] = {"path": SKIP_LIST_PATH, "sha256": SKIP_LIST_SHA256}
+CFGM["jw_org_decision"] = JW_ORG_DECISION
+CFGM["lr138"]["metric"] = LR138_METRIC
+if SKIP_LIST_PATH and SKIP_LIST_PATH in ("merged_skip_A_jw_skipped.tsv", "merged_skip_B_jw_kept.tsv"):
+    CFGM["skip_list"]["path"] = "configs/train/main_lists/" + SKIP_LIST_PATH
+CFGM["s1a"] = {"manifest_path": str(Path(WORK) / "shards" / "s1a" / "manifest.json"), "manifest_sha256": CFGM["s1a"]["manifest_sha256"]}
+env = chain_env.KaggleEnv(HUB_REPO, WORK, INPUT, DEADLINE, NPROC, CFG48, CFGM, MAIN_BUNDLE_SHA256)
+print("48M frozen bundle sha256:", env.sha["frozen"])
+print("main bundle sha256     :", env.sha["main"])
+'''),
+        code('''
+# ---- the chain ----
+ch = chain.Chain(env, CFG48, CFGM, campaign, go_main=GO_MAIN, gate_record=GATE_RECORD, prelaunch_override=PRELAUNCH_OVERRIDE)
+RESULT = ch.run_session()
+print("hours used this session:", round((time.time() - T0) / 3600, 2))
+''')]
+    nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
+    out = ROOT / "dist" / "kaggle_drago_chain.ipynb"
+    out.write_text(json.dumps(nb, indent=1, ensure_ascii=False), encoding="utf-8")
+    print("wrote", out, "main bundle sha", main_sha)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,6 @@
+SMOKE attempt d (compiled), Kaggle 2xT4, 2026-12-18, bundle 55c0cef8: PASS.
+rc [0,0]; killed at half step 152, resumed at step 152 exact; final step 305, 39,976,960 tokens; milestones 0.5 and 1.0 uploaded; upload_failed 0.
+exec: compiled, inductor, sdpa auto, micro 4, no fallback, locked_by checkpoint, probe peak 4.28 GB; peak mem 5.92 GB (reserved 10.65 GB).
+steady 67,351 tok/s (r 0.590, MFU 17.7%); 0 skipped steps, 0 spikes, N1/N2/N4 0. Eval 66.5-66.8 s each.
+val (smoke only, not a result): E1 1.662 -> 1.487 (EN 1.188, T 1.726, F 1.906) from 0.5 to 1.0.
+Notebook estimate: one LR run 0.41 h, one NF run 1.65 h, 10 NF runs 16.5 h (training only). Session hours 0.38.

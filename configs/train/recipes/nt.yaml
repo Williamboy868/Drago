@@ -1,0 +1,60 @@
+# Recipe NT (H6, runs only under the pre-registered swap): C1 with tags stripped. Same documents, same order of strata draws, no tag tokens.
+name: nt
+phases:
+- name: stable
+  end: 0.8
+- name: decay
+  end: 1.0
+akan:
+  mode: caps
+  share: null
+  epoch_cap: 16
+  religious_cap: 0.1
+  religious_epoch_cap: 8
+  mixed_cap:
+    stable: 0.25
+    decay: 0.1
+  bilingual_decay_cap: 0.1
+  decay_rebalance: true
+  decay_placement: {}
+  pool_ratio: auto
+  pool_ratio_reference_tokens: 3.0e9
+  subsample_seed: 0
+silver:
+  enabled: false
+  epoch_cap: 16
+  run_share_ceiling: 0.1
+  phases:
+  - stable
+maths_share:
+  stable: 0.055
+  decay: 0.055
+maths_generated_share:
+  stable: 0.005
+  decay: 0.005
+fold_generated_maths: true
+maths_split:
+  c_finemath_4plus: 4.5
+  c_cosmo_*: 1.0
+english_split:
+  c_fineweb_edu_s3: 72.2
+  c_fineweb_edu_s2: 18.1
+english_stratum_multiplier:
+- source: c_fineweb_edu_s2
+  gh: true
+  factor: 2.0
+english_phase_filter: []
+english_max_epochs: 1.0
+tags:
+  enabled: false
+  dropout: 0.15
+  map:
+    akan_pure:
+      tag: <|twi|>
+    akan_mixed:
+      tag: <|twi-en|>
+    en_dominant:
+      tag: <|twi-en|>
+      tiers:
+      - gold
+  loss_mask: true
