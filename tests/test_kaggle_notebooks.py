@@ -178,7 +178,7 @@ def test_chain_notebook_runs_like_kaggle_with_both_bundles_from_dist(tmp_path, r
         if route == "folders":
             zipfile.ZipFile(DIST / "drago_train_bundle.zip").extractall(ins / "b-main-bundle")
             inputs.append(ins / "b-main-bundle")
-    r = run_nb(DIST / "kaggle_drago_chain.ipynb", tmp_path, hub, inputs, hooks)
+    r = run_nb(DIST / "kaggle_drago_chain.ipynb", tmp_path, hub, inputs, hooks, {"/kaggle/tmp": (tmp_path / "kaggle_scratch").as_posix()})
     out = r.stdout + r.stderr
     assert r.returncode == 0 and "ALL CELLS RAN" in out, out[-6000:]
     assert "48M frozen bundle sha256: 55c0cef8769864ad97a02797f9e321628389341f41591a9e6b0093a6176e6589" in out

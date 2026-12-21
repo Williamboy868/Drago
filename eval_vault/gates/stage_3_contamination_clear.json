@@ -1,0 +1,269 @@
+{
+ "gate": "stage_3_contamination_clear",
+ "hypothesis_id": "H7",
+ "verdict": "PASS",
+ "signed_by": "evaluation-statistician",
+ "generated_at": "2026-12-19",
+ "evidence": [
+  "state/handoff/contam_nf1101/contam_behaviour_report.json sha256=498c2d0ec65b1a98f14abf5c405770092b91d0c6bc1213cb7e6efb12c40d2b9a",
+  "state/handoff/contam_nf1101/kaggle_log.txt sha256=1908e9d1844cf9a2565764c67a9a018b5d4510c668b3cda6527aa77ee0781145",
+  "state/handoff/verify_scan_s1/verify_scan_report.json sha256=ce8b7b5ae0659e26d0e3b653ccb449b85c5819c0cb2f55b80d09faf71c8562d4",
+  "state/handoff/s1a_scans/summary.txt sha256=3fedfffc41aae45cdd51accbf0b43324a38f3eda27d0517d0d04101d3b6894f3",
+  "state/handoff/s1a_scans/wikipedia_tw/s8_wikipedia_tw.log sha256=ceb4b2e25d1feba5d1d2ec158c7595bfd1ce9f223dd8642a69ac457121647970",
+  "state/handoff/s1a_scans/ghananlp_parallel_twi/s8_ghananlp_parallel_twi.log sha256=b27061b687c41c6ebe333567fc6c345c04c6559fff4f4cfcd4310f327eb63c0f",
+  "state/handoff/s1a_scans/glot_storybook/s8_glot_storybook.log sha256=75c7ac8c873cb88de76267a99550baed8c43af40d62ad1345aa1036f874a7c42",
+  "state/handoff/shard_reports_s1/aggregates.json sha256=8c72c0a7195c7b1897d658621264cbd8527a224cee431316beca6f89adbb1bd5",
+  "eval_vault/contamination/scan_only_judgement_s1.json sha256=0d01aded54f8282001456d5c2af825dfb566f11c4f41cf2c5bde37959eed65eb",
+  "eval_vault/contamination/overlap_bece_asante.n8.json sha256=e17a321240f6142d829c9d5391490e99967b0c50b068a4077225449e0691d9d3",
+  "eval_vault/contamination/bece_n8_scan.log sha256=e769beb05b7195d754abd9ffa7398cd52ce87ac0914c04e5953ab0b76259f0a4",
+  "eval_vault/contamination/akan_control_artefact_check.log sha256=4401c9d6e7df3c8ece77c412ecdce73e60bdf28417cd7a10acbec8d5d73d6d9f",
+  "eval_vault/tools/akan_control_artefact_check.py sha256=2ac0f5bdba50278433e22528c6a9b57c0e2db7a756ee18a1126c8c99c27d1c18",
+  "eval_vault/tools/bece_n8_scan.py sha256=3578f770ddb2331f7493f5791468bc4c9ea66bda4b3895cd369346868662b361",
+  "eval_vault/tools/contam_behaviour.py sha256=38c5a2c264a749c9251cebff1185a2cec983ea1bb616b7344ff07fa8f88a89e1",
+  "eval_vault/contamination/controls/items_v1.jsonl sha256=bc3b7461a2c93b22c7b50391a9ec1e91dc5cea66d2567be5c15048b4021c62cd",
+  "eval_vault/contamination/skip_list_s1.tsv sha256=8bee05bbabbfe5920ff6f536f5542607dec481e07e9f7bb7463eaba48f9ca65e",
+  "eval_vault/contamination/merged_skip_A_jw_skipped.tsv sha256=7816e0d2067c15112ce92aa572931342e7c1fb47c912b74164da47898cf5de3e",
+  "eval_vault/heldout_confirmation.json sha256=a3304c5d9e098196478e32ba1f6c229d531957c2103b440a2c0ca1f4743c0436",
+  "eval_vault/S3LR_AUDIT_S1A_ACCEPTANCE.md sha256=392e7645325c5c605b6481f8baa213b4ab897dc83a64615d0ab27bf133a33018",
+  "eval_vault/S1A_RELIGIOUS_TAG_RULING.md sha256=561eed1e0cbbc8258c1121715228472c312e07762ab8223f2b6f61669b5ca1f1",
+  "eval_vault/CONTAMINATION_PLAN.md sha256=f6b03bbc92b757b1734a122afb057ce327f341ac48bdaccf91d2a68608cbd5dc"
+ ],
+ "details": {
+  "scope": {
+   "covers": [
+    "shard set s1, train manifest 50959f341f8216dd7a7bb60bc441074c84f772fae3ec28672a48ed75c58295bf, read with skip list 8bee05bb (48M runs) or list A 7816e0d2 (main run; contains all 87 entries of 8bee05bb)",
+    "s1a manifest ef178b3ae618a88fec8a9513de1fb284f36e1438bc04e4b6224683f8c4d48d22, sources wikipedia_tw, ghananlp_parallel_twi and glot_storybook only",
+    "the ten benchmarks below and the private held-out loss sets"
+   ],
+   "does_not_cover": [
+    "the excluded s1a sources (Goldfish, Glot500, MADLAD and any other)",
+    "FLORES, AfriSwitch and Nsanku, which were not available",
+    "any changed shard, list, skip list or benchmark: that needs a new scan",
+    "instruction-tuning or other later data",
+    "stage_3_eval_noise_calibrated, which is a separate gate"
+   ],
+   "condition_before_any_benchmark_score_of_the_final_model": "The Min-K%++ and CoDeC checks are repeated on the final 138M model. A flag there withdraws the affected score."
+  },
+  "plan_section_7_conditions": {
+   "filter_report_accepted": "s1 yes, with a recorded deviation (section 11); s1a no per-list report, deviation in section 13",
+   "scan_13gram_zero": "yes: 0 positions on 21 lists for s1 (253/253 shards) and PASS for the three s1a sources; for two of them the PASS line was transcribed from Kaggle",
+   "scan_8gram": "all ten benchmarks clear or clear with clean-subset reporting; 23 test items listed, 0 dev items; the 87 documents sharing their flagged n-grams are skipped at load time",
+   "heldout_sets_clear": "yes, heldout_confirmation.json with its s1a extension",
+   "no_unresolved_behavioural_flag": "yes: no flag"
+  },
+  "behavioural_check": {
+   "model": "dp-s3nf-nf1101, 48M, seed 1101, 399,900,672 tokens (one model instead of ten seeds: plan section 10)",
+   "weights_sha256": "9f0910d4bf4a6b1a75eed058625107557ad9a70634c456c9924f678856968504",
+   "english": {
+    "positive_control_auroc": 0.5487,
+    "ci95": [
+     0.4928,
+     0.6039
+    ],
+    "label": "uninformative",
+    "evidence_for_english": "The 13-gram, 8-gram and number-masked scans only. The missing flags on arc_easy, gsm8k and reasoning_primitives are not evidence that they are clean."
+   },
+   "akan": {
+    "positive_control_auroc": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "label": "informative",
+    "reading": "Memorisation of documents read about 16 times; no artefact found (untrained model 0.405, trigram model 0.468, bag-of-tokens 0.525). It does not show that text read once would be detected."
+   },
+   "gsm8k_note": "Min-K%++ 0.5685 [0.5538, 0.5879]: below the 0.60 flag, but above 0.5. Likely caused by less natural edited numbers; contamination by rephrased problems is not excluded."
+  },
+  "limits": [
+   "The model read about 8% of the s1 training tokens, so the behavioural result is weak evidence about the rest; the n-gram scans are the main evidence.",
+   "n-gram scans do not find free rephrasings or translations.",
+   "mafand_en_twi, blimp, afrisenti_twi and asantetwisenti have no behavioural check.",
+   "BECE has no 8-gram scan on the English shards.",
+   "Some items are too short for the n-gram lists (plan section 5).",
+   "CoDeC has no positive control.",
+   "Native-speaker quality checks are outstanding for the Twi benchmarks: they may be reported but support no claim."
+  ],
+  "benchmarks": [
+   {
+    "name": "arc_easy",
+    "version": "1.0.0",
+    "overlap_frac_13gram": 0.0,
+    "overlap_frac": 0.00645,
+    "contaminated_items_8gram": 19,
+    "items": 2945,
+    "mink_flag": false,
+    "mink_auroc": 0.4886,
+    "mink_ci95": [
+     0.4686,
+     0.5087
+    ],
+    "mink_verdict": "uninformative",
+    "codec_score": 0.02,
+    "codec_controls": 0.015,
+    "codec_flag": false,
+    "dev_items_checked": 200,
+    "defect_rate": "1/50",
+    "verdict": "clear_with_clean_subset"
+   },
+   {
+    "name": "gsm8k",
+    "version": "1.0.0",
+    "overlap_frac_13gram": 0.0,
+    "overlap_frac": 0.0,
+    "contaminated_items_8gram": 0,
+    "items": 1819,
+    "mink_flag": false,
+    "mink_auroc": 0.5685,
+    "mink_ci95": [
+     0.5538,
+     0.5879
+    ],
+    "mink_verdict": "uninformative",
+    "codec_score": 0.1,
+    "codec_controls": 0.105,
+    "codec_flag": false,
+    "dev_items_checked": 200,
+    "defect_rate": "2/50",
+    "verdict": "clear",
+    "masked_13gram_matches": 0
+   },
+   {
+    "name": "reasoning_primitives",
+    "version": "1.0.0",
+    "overlap_frac_13gram": 0.0,
+    "overlap_frac": 0.0,
+    "contaminated_items_8gram": 0,
+    "items": 5600,
+    "mink_flag": false,
+    "mink_auroc": 0.5329,
+    "mink_ci95": [
+     0.492,
+     0.5743
+    ],
+    "mink_verdict": "uninformative",
+    "codec_score": 0.01,
+    "codec_controls": 0.01,
+    "codec_flag": false,
+    "dev_items_checked": 200,
+    "defect_rate": "see its datasheet",
+    "verdict": "clear"
+   },
+   {
+    "name": "blimp",
+    "version": "1.0.0",
+    "overlap_frac_13gram": 0.0,
+    "overlap_frac": 0.0,
+    "contaminated_items_8gram": 0,
+    "items": 67000,
+    "mink_flag": null,
+    "codec_score": null,
+    "behavioural_check": "none; n-gram scans only",
+    "defect_rate": "0/50",
+    "verdict": "clear"
+   },
+   {
+    "name": "bece_asante",
+    "version": "1.0.0",
+    "overlap_frac_13gram": 0.0,
+    "overlap_frac": 0.0,
+    "contaminated_items_8gram": 0,
+    "items": 540,
+    "mink_flag": false,
+    "mink_auroc": 0.4907,
+    "mink_ci95": [
+     0.4725,
+     0.509
+    ],
+    "mink_verdict": "no flag",
+    "codec_score": 0.0129,
+    "codec_controls": 0.0065,
+    "codec_flag": false,
+    "dev_items_checked": 155,
+    "defect_rate": "unverified (native check outstanding; reporting only, no claim)",
+    "verdict": "clear",
+    "note": "8-gram check run 2026-12-19 on the Akan shards only; it had been missing"
+   },
+   {
+    "name": "afrimmlu_twi",
+    "version": "1.0.0",
+    "overlap_frac_13gram": 0.0,
+    "overlap_frac": 0.00346,
+    "contaminated_items_8gram": 2,
+    "items": 578,
+    "mink_flag": false,
+    "mink_auroc": 0.4902,
+    "mink_ci95": [
+     0.4485,
+     0.5314
+    ],
+    "mink_verdict": "no flag",
+    "codec_score": 0.0615,
+    "codec_controls": 0.0462,
+    "codec_flag": false,
+    "dev_items_checked": 65,
+    "defect_rate": "unverified (native check outstanding; reporting only, no claim)",
+    "verdict": "clear_with_clean_subset"
+   },
+   {
+    "name": "afrimgsm_twi",
+    "version": "1.0.0",
+    "overlap_frac_13gram": 0.0,
+    "overlap_frac": 0.0,
+    "contaminated_items_8gram": 0,
+    "items": 250,
+    "mink_flag": false,
+    "mink_auroc": 0.5081,
+    "mink_ci95": [
+     0.4606,
+     0.5519
+    ],
+    "mink_verdict": "no flag",
+    "codec_score": 0.2,
+    "codec_controls": 0.175,
+    "codec_flag": false,
+    "dev_items_checked": 40,
+    "defect_rate": "unverified (native check outstanding; reporting only, no claim)",
+    "verdict": "clear"
+   },
+   {
+    "name": "mafand_en_twi",
+    "version": "1.0.0",
+    "overlap_frac_13gram": 0.0,
+    "overlap_frac": 0.0,
+    "contaminated_items_8gram": 0,
+    "items": 2749,
+    "mink_flag": null,
+    "codec_score": null,
+    "behavioural_check": "none; n-gram scans only",
+    "defect_rate": "unverified (native check outstanding; reporting only, no claim)",
+    "verdict": "clear"
+   },
+   {
+    "name": "afrisenti_twi",
+    "version": "1.0.0",
+    "overlap_frac_13gram": 0.0,
+    "overlap_frac": 0.0,
+    "contaminated_items_8gram": 0,
+    "items": 1310,
+    "mink_flag": null,
+    "codec_score": null,
+    "behavioural_check": "none; n-gram scans only",
+    "defect_rate": "unverified (native check outstanding; reporting only, no claim)",
+    "verdict": "clear"
+   },
+   {
+    "name": "asantetwisenti",
+    "version": "1.0.0",
+    "overlap_frac_13gram": 0.0,
+    "overlap_frac": 0.00096,
+    "contaminated_items_8gram": 2,
+    "items": 2094,
+    "mink_flag": null,
+    "codec_score": null,
+    "behavioural_check": "none; n-gram scans only",
+    "defect_rate": "unverified (native check outstanding; reporting only, no claim)",
+    "verdict": "clear_with_clean_subset"
+   }
+  ]
+ }
+}
