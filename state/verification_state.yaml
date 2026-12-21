@@ -212,7 +212,7 @@ active_hypotheses:
     status: "PROPOSED"
     must_work_gates:
       stage_3_eval_noise_calibrated: { status: "PENDING", sha256: null, signed_by: null }
-      stage_3_contamination_clear: { status: "PENDING", sha256: null, signed_by: null }
+      stage_3_contamination_clear: { status: "PASS", sha256: "5b7b7c2473898a344edf117f3f0c991d52fa99d63257c15e56bfe6acfc4c00ea", signed_by: "evaluation-statistician", artifact: "eval_vault/gates/stage_3_contamination_clear.json", signed_at: "2026-12-19T07:31:00" }
       stage_4_derisk_signal: { status: "PENDING", sha256: null, signed_by: null }
       stage_5_ablations_and_stress: { status: "PENDING", sha256: null, signed_by: null }
       stage_6_rliable_10seed_iqm: { status: "PENDING", sha256: null, signed_by: null }
@@ -282,3 +282,4 @@ audit_log:
   - { ts: "2026-12-02", event: "scope_change", by: "human", note: "Model size 1B -> 500M unique params; looped transformer proposed as leading architecture hypothesis (RQ9)" }
   - { ts: "2026-12-02", event: "compute_envelope_set", by: "human", note: "No local NVIDIA GPU; Kaggle/Colab free tiers with checkpointing" }
   - { ts: "2026-12-02", event: "program_brief_amended", by: "human", note: "All Akan varieties; code-switching supported; owner is native-speaker evaluator; teacher model deferred; context target 32K (floor 16K) delegated to lab" }
+  - { ts: "2026-12-19T07:31:00", event: "gate_signed", hypothesis: "H7", gate: "stage_3_contamination_clear", verdict: "PASS", sha256: "5b7b7c2473898a344edf117f3f0c991d52fa99d63257c15e56bfe6acfc4c00ea", signed_by: "evaluation-statistician" }

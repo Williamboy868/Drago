@@ -277,6 +277,19 @@ class Chain:
             self.say(ln)
         rows = self.env.plan_rows(main_spec, {"gate_record": self.gate_record, "prelaunch_override": self.override})
         self.say("MAIN-RUN DRY RUN (loader plan on s1 + s1a): " + "; ".join(f"{r['id']} {r['status']}" for r in rows))
+        if self.go_main:                                      # the human released the main run: any R FAIL (not overridden) or an incomplete dry run stops the chain BEFORE LR138
+            from .prelaunch import NO_OVERRIDE
+            want = [f"R{i}" for i in range(1, 15)]
+            got = {r["id"]: r["status"] for r in rows}
+            missing = [x for x in want if x not in got]
+            ov = {x.strip().upper() for x in self.override} - set(NO_OVERRIDE)
+            bad = [x for x in want if got.get(x) == "FAIL" and x not in ov]
+            if self.override and (set(x.strip().upper() for x in self.override) & set(NO_OVERRIDE)):
+                self.say(f"[note] {sorted(set(x.strip().upper() for x in self.override) & set(NO_OVERRIDE))} in PRELAUNCH_OVERRIDE is ignored: R5, R13 and R14 (KD5) can never be overridden")
+            if missing or bad:
+                raise Halt("GO_MAIN is True but the main-run dry run does not pass: " + (f"FAILED checks {bad} (not overridden)" if bad else "")
+                           + ("; " if bad and missing else "") + (f"missing rows {missing} (expected R1-R14, parsed {len(rows)})" if missing else "")
+                           + ". Nothing was started. Fix the cause (or, for R-checks other than R5, R13, R14, list the check in PRELAUNCH_OVERRIDE if you accept it) and run again", "fail")
         gate_ok = False
         if self.gate_record:
             from .prelaunch import read_gate
@@ -290,6 +303,17 @@ class Chain:
 
     def main_spec(self, peak_lr: float, tag: str = "a") -> dict:
         return self.camp.main_spec(self.cm, peak_lr, None, tag)
+
+    def _free_disk(self, sp: dict, st: dict, record_path: str) -> None:
+        """A finished LR138 run whose chain_record.json is on the hub and whose final checkpoint is hub-confirmed: its local checkpoints go (log.jsonl stays). Best effort, never a Halt."""
+        f = getattr(self.env, "cleanup_run", None)
+        if f is None:
+            return
+        try:
+            if self.env.json_get(record_path):
+                f(sp["run"], sp["prefix"], st)
+        except Exception as e:  # noqa: BLE001
+            self.say(f"[disk] cleanup of {sp['run']} skipped ({type(e).__name__}: {str(e)[:120]})")
 
     # ---- step 5
     def step_lr138(self, nf_lr: float) -> float:
@@ -313,6 +337,7 @@ class Chain:
                 rec = dict(log_validity(ev, int(st["total_steps"]), e1), e1=e1, metric=metric)
                 self.env.json_put(path, rec)
             runs[sp["name"]] = dict(rec, lr=sp["peak_lr"])
+            self._free_disk(sp, st, path)
         for sp in specs:
             run_one(sp)
         d = decide_lr138(runs, self.margin)
@@ -331,6 +356,9 @@ class Chain:
 
     # ---- step 6
     def step_main(self, peak_lr: float) -> None:
+        cd = getattr(self.env, "check_disk", None)
+        if cd is not None:
+            cd("main")                                         # the space for the main run (checkpoints, milestones) again, now that the LR138 runs are cleaned up
         sp = self.main_spec(peak_lr)
         st = self.ensure("main", sp, {"gate_record": self.gate_record, "prelaunch_override": self.override})
         ev = self.env.local_log(sp["run"])
@@ -367,6 +395,9 @@ class Chain:
     def run_session(self) -> dict:
         stop = None
         try:
+            cd = getattr(self.env, "check_disk", None)
+            if cd is not None:
+                cd("start")                                    # BEFORE any GPU work: free scratch space against the computed need
             nf_lr = self.step_lr()
             ref = self.step_nf1101(nf_lr)
             self.step_plan_and_pause(nf_lr)

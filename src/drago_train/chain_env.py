@@ -6,9 +6,11 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
+import uuid
 import zipfile
 from pathlib import Path
 
@@ -71,14 +73,122 @@ def train_cmd(nproc: int, args: list[str]) -> list[str]:
     return [sys.executable, "-m", "torch.distributed.run", "--standalone", "--nproc_per_node", str(nproc), "-m", "drago_train", *map(str, args)]
 
 
+GB = 1e9
+WORK_LIMIT_BYTES = 20 * GB                 # Kaggle limit of /kaggle/working (also saved as the version output)
+GATE_NAME = "stage_3_contamination_clear.json"
+
+
+def link_dir(link: Path, target: Path) -> None:
+    """`link` -> `target` (a directory symlink; a junction on Windows when symlinks are not allowed). A real directory at `link` is left alone."""
+    link, target = Path(link), Path(target)
+    target.mkdir(parents=True, exist_ok=True)
+    if link.is_symlink() or link.exists():
+        return
+    link.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.symlink(target, link, target_is_directory=True)
+    except OSError:
+        if os.name != "nt":
+            raise
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
+
+
+def dir_bytes(p: Path) -> int:
+    t = 0
+    for dp, _dn, fn in os.walk(p):
+        for f in fn:
+            try:
+                t += (Path(dp) / f).stat().st_size
+            except OSError:
+                pass
+    return t
+
+
+def find_gate_record(inp: str | Path, pin_sha256: str) -> tuple[str | None, str]:
+    """GATE_RECORD = "auto": the file stage_3_contamination_clear.json anywhere under the input directory. None found -> (None, note): the chain pauses as before. More than one DISTINCT content, or
+    a content whose sha256 is not the pinned one -> Halt (a different or edited gate record is never used)."""
+    inp = Path(inp)
+    hits = sorted(inp.rglob(GATE_NAME)) if inp.exists() else []
+    if not hits:
+        return None, f"GATE_RECORD auto: no {GATE_NAME} under {inp}; the chain will pause before the main run (add the gate record dataset)"
+    shas = {h: sha256_file(h) for h in hits}
+    if len(set(shas.values())) != 1:
+        raise Halt(f"GATE_RECORD auto: {len(set(shas.values()))} different {GATE_NAME} files under {inp} ({', '.join(f'{h}: {s[:12]}' for h, s in shas.items())}): need exactly one distinct content", "fail")
+    got = next(iter(shas.values()))
+    if got != pin_sha256:
+        raise Halt(f"GATE_RECORD auto: {hits[0]} has sha256 {got}, the notebook pins {pin_sha256}: not using it", "fail")
+    return str(hits[0]), f"GATE_RECORD auto: {hits[0]} (sha256 {got[:12]} = the pinned one)"
+
+
+def data_bytes(man: dict | None, split: str = "train") -> int:
+    """Bytes of the shard files of one manifest: 2 bytes per token + a docs table of at most 16 bytes per document."""
+    if not man:
+        return 0
+    return sum(int(s.get("n_tokens", 0)) * 2 + int(s.get("n_docs", 0)) * 16 for s in man.get("shards", []) if s.get("split", "train") == split)
+
+
+def ckpt_bytes(params: int) -> dict:
+    """138M: fp32 weights + AdamW m, v = 12 bytes per parameter per resume checkpoint; milestones fp16 (2 B) or fp32 (4 B) per parameter."""
+    return {"resume": 12 * params, "fp16": 2 * params, "fp32": 4 * params}
+
+
+def disk_need(s1: dict | None, s1a: dict | None, heldout: dict | None, params: int, present: int = 0, margin: float = 2 * GB, stage: str = "start") -> dict:
+    """What the chain writes to the scratch disk. LR138 runs are deleted from the disk after they are verified on the hub, so only one LR138 run is counted (2 resume checkpoints + the fp32 final);
+    the main run peak = 2 kept + 1 pinned while uploading + nine fp16 milestones and the fp32 final one."""
+    c = ckpt_bytes(params)
+    data = data_bytes(s1) + data_bytes(s1a) + data_bytes(heldout, "val")
+    lr = 2 * c["resume"] + c["fp32"]
+    main = 3 * c["resume"] + 9 * c["fp16"] + c["fp32"]
+    parts = {"data (s1 + s1a + held-out val, minus what is already on the disk)": max(0, data - present), "one LR138 run (deleted after it is verified)": 0 if stage == "main" else lr,
+             "main-run peak (3 resume checkpoints + milestones)": main, "margin": margin}
+    return {"parts": parts, "total": sum(parts.values()), "data_total": data}
+
+
+def hub_write_estimate(params: int, upload_every: int, ckpt_interval_s: float, session_hours: float, train_hours: float, sessions: int) -> dict:
+    """Resume uploads to the hub (never pruned): every `upload_every`-th interval checkpoint + the checkpoint at the end of each session."""
+    c = ckpt_bytes(params)
+    per_session = int(session_hours * 3600 // ckpt_interval_s) // upload_every + 1
+    run = int(train_hours * 3600 // ckpt_interval_s) // upload_every + sessions
+    ms = 9 * c["fp16"] + c["fp32"]
+    return {"uploads_per_session": per_session, "gb_per_session": per_session * c["resume"] / GB, "uploads_main_run": run, "gb_main_run": (run * c["resume"] + ms) / GB, "milestone_gb": ms / GB}
+
+
+class UploadWatch:
+    """Fed with the events of a run's log.jsonl while it trains. Stops the session early and loudly when the hub no longer takes resume checkpoints: a PERMANENT upload failure of a checkpoint
+    (4xx, e.g. the storage limit) or no checkpoint verified on the hub (all three files uploaded and hash-checked) for more than `n_intervals` upload intervals."""
+    def __init__(self, interval_s: float, t0: float, n_intervals: int = 2):
+        self.limit, self.t_ok, self.parts, self.perm, self.last = n_intervals * interval_s, t0, {}, None, None
+
+    def feed(self, e: dict) -> None:
+        ev = e.get("event")
+        if ev == "upload_ok":
+            m = re.search(r"/(ckpt-\d{8})/(model\.safetensors|train_state\.pt|meta\.json)$", str(e.get("path", "")))
+            if m:
+                s = self.parts.setdefault(m.group(1), set())
+                s.add(m.group(2))
+                if len(s) == 3:
+                    self.t_ok, self.last = float(e.get("t", self.t_ok)), m.group(1)
+        elif ev == "upload_failed" and str(e.get("subdir", "")).startswith("ckpt-") and e.get("kept_for_retry") is False:
+            self.perm = e
+
+    def check(self, now: float) -> str | None:
+        if self.perm:
+            return f"the hub refused a resume-checkpoint upload for good ({self.perm.get('subdir')}: {str(self.perm.get('error'))[:200]}); most likely the private storage limit is full"
+        if now - self.t_ok > self.limit:
+            return f"no resume checkpoint has been verified on the hub for {(now - self.t_ok) / 3600:.1f} h (limit {self.limit / 3600:.1f} h = 2 upload intervals); last verified: {self.last or 'none this session'}"
+        return None
+
+
 class KaggleEnv:
     def __init__(self, hub_repo: str, work: str | Path, input_dir: str | Path, deadline: float, nproc: int, cfg48: dict, cfgmain: dict, main_sha_expected: str | None = None,
-                 print_fn=print, main_manifest_sha256: str | None = None, bundles: dict | None = None):
+                 print_fn=print, main_manifest_sha256: str | None = None, bundles: dict | None = None, scratch: str | Path | None = None, poll_s: float = 30.0):
         self.hub, self.work, self.deadline, self.nproc = hub_repo, Path(work), deadline, nproc
         self.cfg48, self.cfgm, self.pf = cfg48, cfgmain, print_fn
+        self.scratch = Path(scratch) if scratch else self.work          # big files (bundles, shards, held-out, checkpoints); /kaggle/working keeps logs, status and manifests only
+        self.poll_s = poll_s
         self.runs_dir = self.work / "runs"
         if bundles is None:
-            bundles = self.resolve_bundles(Path(input_dir), self.work, main_sha_expected, main_manifest_sha256)
+            bundles = self.resolve_bundles(Path(input_dir), self.scratch, main_sha_expected, main_manifest_sha256)
         self.bundles = bundles
         self.root = {n: Path(b["root"]) for n, b in bundles.items()}
         self.sha = {n: b["zip_sha256"] for n, b in bundles.items()}                  # the bundle id recorded in run manifests: the zip's sha256, whichever route delivered it
@@ -161,7 +271,7 @@ class KaggleEnv:
         key = f"{bundle}:{with_s1a}"
         if key in self._ready:
             return
-        sh, ho = self.work / "shards", self.work / "heldout" / "s1"
+        sh, ho = self.scratch / "shards", self.scratch / "heldout" / "s1"
         self._drago(bundle, "fetch-shards", "--hub-repo", self.hub, "--shard-set", "s1", "--dest", sh / "s1")
         if with_s1a:
             self._drago(bundle, "fetch-shards", "--hub-repo", self.hub, "--shard-set", "s1a", "--dest", sh / "s1a")
@@ -182,17 +292,154 @@ class KaggleEnv:
         rp = self.cfgm["s1a"].get("report_path")
         if bundle == "main" and isinstance(spec.get("s1a"), dict) and rp and not spec["s1a"].get("report_path"):
             spec = {**spec, "s1a": {**spec["s1a"], "report_path": rp}}
-        return bundle_args(self.root[bundle], cfg, spec, self.work / "shards" / "s1", self.runs_dir / spec["run"], self.hub, self.work / "heldout" / "s1", max(60.0, self.remaining_s()),
-                           exec_mode_required=ctx.get("exec_mode_required"), s1a_root=(self.work / "shards" / "s1a") if bundle == "main" and isinstance(spec.get("s1a"), dict) else None,
+        return bundle_args(self.root[bundle], cfg, spec, self.scratch / "shards" / "s1", self.runs_dir / spec["run"], self.hub, self.scratch / "heldout" / "s1", max(60.0, self.remaining_s()),
+                           exec_mode_required=ctx.get("exec_mode_required"), s1a_root=(self.scratch / "shards" / "s1a") if bundle == "main" and isinstance(spec.get("s1a"), dict) else None,
                            gate_record=ctx.get("gate_record"), prelaunch_override=ctx.get("prelaunch_override") or None)
+
+    # --- disk
+    def disk_free(self, path: Path) -> int:
+        free = shutil.disk_usage(path).free
+        try:                                                             # a scratch directory inside the working directory is limited to what is left of the 20 GB
+            if Path(path).resolve().is_relative_to(self.work.resolve()):
+                free = min(free, int(WORK_LIMIT_BYTES - dir_bytes(self.work)))
+        except (OSError, ValueError):
+            pass
+        return free
+
+    def _hub_manifest(self, path: str):
+        try:
+            return self.json_get(path)
+        except Exception as e:  # noqa: BLE001
+            self.pf(f"[disk] manifest {path} not readable ({type(e).__name__}); its size is not counted")
+            return None
+
+    def check_disk(self, stage: str = "start") -> None:
+        """Free space of the scratch disk against the computed need, printed, BEFORE any GPU work. stage "start": data + one LR138 run + the main-run peak + margin; "main": data still missing +
+        the main-run peak + margin. Halt (fail) when it does not fit."""
+        self.scratch.mkdir(parents=True, exist_ok=True)
+        params = int((self.cfgm.get("disk") or {}).get("params", 138_443_264))
+        s1, s1a, ho = (self._hub_manifest(f"shards/{x}/manifest.json") for x in ("s1/train", "s1a/train", "s1/heldout"))
+        present = dir_bytes(self.scratch / "shards") + dir_bytes(self.scratch / "heldout")
+        need = disk_need(s1, s1a, ho, params, present=present, stage=stage)
+        free = self.disk_free(self.scratch)
+        self.pf(f"[disk:{stage}] scratch {self.scratch}: free {free / GB:.1f} GB; need {need['total'] / GB:.1f} GB = " + " + ".join(f"{k} {v / GB:.1f}" for k, v in need["parts"].items()))
+        u = self.cfgm.get("upload_every", 4)
+        est = hub_write_estimate(params, int(u), float(self.cfgm.get("ckpt_interval_s", 1500)), float(self.cfgm.get("session_hours", 11.0)), float((self.cfgm.get("disk") or {}).get("train_hours", 35.3)),
+                                 int((self.cfgm.get("disk") or {}).get("sessions", 5)))
+        self.pf(f"[hub] resume uploads at upload_every {u}: about {est['uploads_per_session']} per 11 h session = {est['gb_per_session']:.1f} GB; the whole main run about {est['uploads_main_run']} uploads"
+                f" + milestones {est['milestone_gb']:.1f} GB = {est['gb_main_run']:.0f} GB on the hub (the hub is never pruned)")
+        if free < need["total"]:
+            raise Halt(f"not enough free disk before any GPU work: {free / GB:.1f} GB free on {self.scratch}, {need['total'] / GB:.1f} GB needed ("
+                       + ", ".join(f"{k}: {v / GB:.1f} GB" for k, v in need["parts"].items()) + "). Use a notebook session with more scratch space or free the disk", "fail")
+
+    def _link_ckpt(self, run: str) -> None:
+        if self.scratch != self.work:
+            link_dir(self.runs_dir / run / "checkpoints", self.scratch / "ckpt" / run / "checkpoints")
+
+    def cleanup_run(self, run: str, prefix: str, st: dict) -> bool:
+        """After a finished run is verified on the hub (its final resume checkpoint is hub-confirmed in the run manifest): delete its local checkpoints and milestones, keep log.jsonl."""
+        final = f"{prefix}ckpt-{int(st.get('final_step', -1)):08d}/model.safetensors"
+        if final not in (st.get("uploaded_files") or {}):
+            self.pf(f"[disk] {run}: the final checkpoint is not confirmed on the hub ({final}); its local files are kept")
+            return False
+        d = self.runs_dir / run / "checkpoints"
+        n = 0
+        if d.exists():
+            for c in list(d.iterdir()):
+                n += dir_bytes(c) if c.is_dir() else c.stat().st_size
+                shutil.rmtree(c, ignore_errors=True) if c.is_dir() else c.unlink()
+        self.pf(f"[disk] {run}: verified on the hub; {n / GB:.2f} GB of local checkpoints deleted, log.jsonl kept")
+        return True
+
+    # --- logs and the upload watch
+    def _tail(self, path: Path, pos: int, watch: UploadWatch) -> int:
+        if not path.is_file():
+            return pos
+        with open(path, "rb") as f:
+            f.seek(pos)
+            data = f.read()
+        end = data.rfind(b"\n") + 1                                      # only complete lines
+        for ln in data[:end].splitlines():
+            try:
+                watch.feed(json.loads(ln))
+            except ValueError:
+                pass
+        return pos + end
+
+    def _ship_log(self, spec: dict, start: int, t_start: float) -> None:
+        """This session's part of log.jsonl: saved under the working directory and uploaded to train/<run>/logs/<session id>.jsonl. Best effort: never raises, never overwrites."""
+        try:
+            p = self.runs_dir / spec["run"] / "log.jsonl"
+            if not p.is_file():
+                return
+            raw = p.read_bytes()[start:]
+            if not raw:
+                return
+            sid = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(t_start)) + "-" + uuid.uuid4().hex[:6]
+            keep = self.work / "session_logs" / spec["run"]
+            keep.mkdir(parents=True, exist_ok=True)
+            (keep / f"{sid}.jsonl").write_bytes(raw)
+            from huggingface_hub import HfApi
+            from .hubretry import call_with_retry
+            path = f"{spec['prefix']}logs/{sid}.jsonl"
+            if not path.startswith("train/"):
+                return
+            api = HfApi()
+            call_with_retry(lambda: api.upload_file(path_or_fileobj=raw, path_in_repo=path, repo_id=self.hub, repo_type="dataset", commit_message=f"chain: session log {spec['run']}"),
+                            f"upload {path}", attempts=4, deadline=time.time() + 600, log=self.pf)
+            self.pf(f"[log] session log of {spec['run']} ({len(raw) / 1e6:.1f} MB) saved in {keep / (sid + '.jsonl')} and uploaded to {path}")
+        except Exception as e:  # noqa: BLE001  never blocks or fails training
+            self.pf(f"[log] session log of {spec['run']} NOT uploaded ({type(e).__name__}: {str(e)[:200]}); the copy under {self.work / 'session_logs'} stays")
+
+    def _launch(self, cmd: list[str], bundle: str):
+        return subprocess.Popen(cmd, env={**os.environ, "PYTHONPATH": str(self.root[bundle] / "src")}, cwd=str(self.root[bundle]))
+
+    def _rescue(self, run: str) -> None:
+        """Newest local resume checkpoint -> the working directory (scratch is lost with the session; the working directory is kept as the notebook output)."""
+        d = self.runs_dir / run / "checkpoints"
+        cks = sorted(p for p in d.glob("ckpt-*") if p.is_dir()) if d.exists() else []
+        if cks:
+            dst = self.work / "rescue" / run / cks[-1].name
+            shutil.copytree(cks[-1], dst, dirs_exist_ok=True)
+            self.pf(f"[STOP] newest local checkpoint {cks[-1].name} saved to {dst} (notebook output)")
 
     def run_train(self, bundle: str, spec: dict, ctx: dict) -> None:
         self.ensure_data(bundle, bundle == "main" and isinstance(spec.get("s1a"), dict))
-        self._drago(bundle, "restore", "--hub-repo", self.hub, "--upload-prefix", spec["prefix"], "--run-dir", self.runs_dir / spec["run"])
+        run_dir = self.runs_dir / spec["run"]
+        self._link_ckpt(spec["run"])
+        stop_file = run_dir / "STOP"
+        stop_file.unlink(missing_ok=True)
+        self._drago(bundle, "restore", "--hub-repo", self.hub, "--upload-prefix", spec["prefix"], "--run-dir", run_dir)
         args = self._args(bundle, spec, ctx)
         cmd = train_cmd(self.nproc, args)
         self.pf(" ".join(cmd))
-        rc = subprocess.run(cmd, env={**os.environ, "PYTHONPATH": str(self.root[bundle] / "src")}, cwd=str(self.root[bundle])).returncode
+        c = {**self.cfgm, **((self.cfgm.get("lr138") or {}).get("overrides") or {})} if spec.get("phase") == "LR138" else self.cfgm
+        interval = float(c.get("upload_every", 1)) * float(c.get("ckpt_interval_s", 1500.0))
+        logp = run_dir / "log.jsonl"
+        start = logp.stat().st_size if logp.is_file() else 0
+        t0 = time.time()
+        watch, pos, reason = UploadWatch(interval, t0), start, None
+        proc = self._launch(cmd, bundle)
+        try:
+            while True:
+                try:
+                    rc = proc.wait(timeout=self.poll_s)
+                    break
+                except subprocess.TimeoutExpired:
+                    pos = self._tail(logp, pos, watch)
+                    r = watch.check(time.time())
+                    if r and reason is None:
+                        reason = r
+                        stop_file.write_text(r, encoding="utf-8")        # the trainer checks run_dir/STOP: it saves a checkpoint and ends the session cleanly
+                        self.pf(f"[STOP] {spec['run']}: {r}. Asking the trainer to save and stop.")
+            self._tail(logp, pos, watch)
+            if reason is None and watch.perm:
+                reason = watch.check(time.time())
+        finally:
+            self._ship_log(spec, start, t0)
+        if reason:
+            self._rescue(spec["run"])
+            raise Halt(f"{spec['run']} stopped early because the hub no longer takes resume checkpoints: {reason}. Training continued without a resume point is pointless; free hub space, then run the notebook again to resume", "fail")
         if rc != 0:
             raise Halt(f"the training process for {spec['run']} ({bundle} bundle) exited with code {rc}: read the first traceback of rank 0 above; run the notebook again to resume from the hub", "fail")
 

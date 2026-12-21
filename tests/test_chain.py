@@ -40,7 +40,7 @@ class FakeEnv:
         self.hub, self.runs, self.logs, self.printed, self.calls = {}, {}, {}, [], []
         self.e1 = e1 or {}
         self.seconds, self.torch, self.gpus = seconds, torch, list(gpus)
-        self.plan = [{"id": f"R{i}", "status": "PASS" if i != 12 else "FAIL", "name": "x", "detail": ""} for i in range(1, 13)]
+        self.plan = [{"id": f"R{i}", "status": "PASS", "name": "x", "detail": ""} for i in range(1, 15)]          # the dry run prints R1-R14; with GO_MAIN any FAIL stops before LR138
         self.ci_calls = 0
         self.main_nan = False
         self.bad_commit = None
@@ -427,3 +427,54 @@ def test_main_hours_are_printed_from_the_measured_speed(tmp_path):
     mk(env, go_main=False, gate_record=gate_file(tmp_path)).run_session()
     txt = "\n".join(env.printed)
     assert "35.3 h of training" in txt and "about 41 h charged" in txt and "budget CEILING" in txt
+
+
+# ----------------------------------------------------------------------------------------------------------------- GO_MAIN: R1-R14 gate before LR138
+def _plan(env, fails=(), drop=()):
+    env.plan = [{"id": f"R{i}", "status": "FAIL" if f"R{i}" in fails else "PASS", "name": "x", "detail": ""} for i in range(1, 15) if f"R{i}" not in drop]
+
+
+def _go(tmp_path, env, **kw):
+    env.preload_lr()
+    return mk(env, gate_record=gate_file(tmp_path), go_main=True, **kw).run_session()
+
+
+def test_go_main_all_pass_continues_to_lr138(tmp_path):
+    env = FakeEnv(e1={"lr138a": 1.30, "lr138b": 1.20, "lr138c": 1.25})
+    assert _go(tmp_path, env)["stop"] is None and "d138-lr138a" in env.trained()
+
+
+def test_go_main_one_fail_stops_before_lr138_and_names_it(tmp_path):
+    env = FakeEnv()
+    _plan(env, fails=("R7",))
+    r = _go(tmp_path, env)
+    assert r["stop"]["kind"] == "fail" and "R7" in r["stop"]["reason"] and "Nothing was started" in r["stop"]["reason"]
+    assert not [x for x in env.trained() if x.startswith("d138")]
+
+
+def test_go_main_overridden_fail_continues_but_not_for_kd5_checks(tmp_path):
+    env = FakeEnv(e1={"lr138a": 1.30, "lr138b": 1.20, "lr138c": 1.25})
+    _plan(env, fails=("R7",))
+    assert _go(tmp_path, env, prelaunch_override=["R7"])["stop"] is None and "d138-lr138a" in env.trained()
+    for kd5 in ("R5", "R13", "R14"):                                          # in the override list, still a stop
+        e2 = FakeEnv()
+        _plan(e2, fails=(kd5,))
+        r = _go(tmp_path, e2, prelaunch_override=[kd5, "R7"])
+        assert r["stop"]["kind"] == "fail" and kd5 in r["stop"]["reason"] and not [x for x in e2.trained() if x.startswith("d138")]
+
+
+def test_go_main_missing_rows_stop(tmp_path):
+    env = FakeEnv()
+    _plan(env, drop=("R13", "R14"))
+    r = _go(tmp_path, env)
+    assert r["stop"]["kind"] == "fail" and "R13" in r["stop"]["reason"] and "R14" in r["stop"]["reason"] and "missing rows" in r["stop"]["reason"]
+    e2 = FakeEnv()
+    e2.plan = []
+    assert _go(tmp_path, e2)["stop"]["kind"] == "fail"
+
+
+def test_without_go_main_a_fail_only_pauses(tmp_path):
+    env = FakeEnv()
+    env.preload_lr()
+    _plan(env, fails=("R12",))
+    assert mk(env, gate_record=None, go_main=False).run_session()["stop"]["kind"] == "pause"

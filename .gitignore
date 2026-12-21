@@ -29,3 +29,4 @@ eval_vault/splits/*
 !eval_vault/splits/.gitkeep
 state/handoff/blocklist_*.txt
 state/handoff/jw_check/out.txt
+!eval_vault/gates/

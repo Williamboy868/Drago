@@ -1,0 +1,185 @@
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+GPU T4 is needed. [1/5] Checking the session ...
+GPU: Tesla T4 | test: 4.0
+[  0.0 min] [2/5] Unpacking the built-in files and checking their sha256 ...
+  ok drago_train_bundle.zip 55c0cef87698 333,594 bytes
+  ok contam_behaviour.py 38c5a2c264a7 21,855 bytes
+  ok items_v1.jsonl bc3b7461a2c9 369,183 bytes
+[  0.0 min] Self-test of the tool (1-3 minutes) ...
+[self-test] PASSED without the item checks (no splits here): untrained AUROC 0.37, memorised 1.00
+[  0.5 min] [3/5] Downloading the model (190 MB), run manifest and tokenizer ...
+[  0.5 min] [4/5] Downloading the held-out validation files (2,726 small files), then the training shards (507 files, 10.1 GB). The size is printed every minute ...
+[  1.5 min] ... 0.01 GB in heldout
+[  2.5 min] ... 0.01 GB in heldout
+[  3.5 min] ... 0.01 GB in heldout
+[  4.5 min] ... 0.01 GB in heldout
+[fetch-heldout-val] 2726 val files downloaded (13.0 MB) into /kaggle/tmp/contam/s1/heldout; no test file requested
+[  5.9 min] ... 1.29 GB in train
+[  6.9 min] ... 4.40 GB in train
+[  7.9 min] ... 7.63 GB in train
+[  8.9 min] ... 10.08 GB in train
+[fetch-shards] 253 of 253 train shards -> /kaggle/tmp/contam/s1/train (506 files downloaded, 0 already present, 10,097 MB)
+[  9.0 min] downloads complete
+[  9.0 min] [5/5] Scoring (about 5,600 model passes). Nothing is printed until the end ...
+[heldout-dedupe] DROPPED 2 of 5,317 duplicate held-out document(s): 9,485 tokens, 33,603 bytes; by reason {"file_sha256": 2}
+[heldout-dedupe]   per source: moe_curriculum 2 docs / 9,485 tokens
+[heldout-dedupe]   per split: val 2 docs / 9,485 tokens
+[heldout-dedupe]   drop val/moe_curriculum/stg_3bbae4c75e_84a9a0d649_Akuapem-Twi-LM_Year-2-TV.pdf.u16@0 = val/moe_curriculum/stg_3a3bb298a0_c561aebff_Akuapem-Twi-LM_Year-2-TV-1.pdf.u16@0 (3,679 tokens, file_sha256)
+[heldout-dedupe]   drop val/moe_curriculum/stg_94956d3394_c9d4b24032_MFANTSE-LM_Year-2-TV-1.pdf.u16@0 = val/moe_curriculum/stg_42cc49f837_e404f0bd27_MFANTSE-LM_Year-2-TV.pdf.u16@0 (5,806 tokens, file_sha256)
+[heldout-dedupe] near-duplicate drops: 1 docs, 546 tokens (val 1 / 546)
+==== SEND THIS BACK ====
+{
+ "tool": "contam_behaviour",
+ "version": "1.0.0",
+ "tool_sha256": "38c5a2c264a749c9251cebff1185a2cec983ea1bb616b7344ff07fa8f88a89e1",
+ "weights_sha256": "9f0910d4bf4a6b1a75eed058625107557ad9a70634c456c9924f678856968504",
+ "run": "dp-s3nf-nf1101",
+ "items_sha256": "bc3b7461a2c93b22c7b50391a9ec1e91dc5cea66d2567be5c15048b4021c62cd",
+ "data_order_sha256": "32ca784d8eff8d5ae8ecc5a787df97d095a51d6f5f3b2574484781cb6aca1a93",
+ "skip_list_sha256": "8bee05bbabbfe5920ff6f536f5542607dec481e07e9f7bb7463eaba48f9ca65e",
+ "seed": 1101,
+ "tokens": 399900672,
+ "thresholds": {
+  "mink_auroc": 0.6,
+  "codec": 0.8,
+  "positive_control_auroc": 0.6,
+  "min_docs": 30
+ },
+ "positive_control": {
+  "english": {
+   "n_members": 200,
+   "n_nonmembers": 200,
+   "auroc": 0.5487,
+   "ci95": [
+    0.4928,
+    0.6039
+   ],
+   "informative": false
+  },
+  "akan": {
+   "n_members": 72,
+   "n_nonmembers": 64,
+   "auroc": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "informative": true
+  }
+ },
+ "benchmarks": {
+  "arc_easy": {
+   "n": 200,
+   "language": "english",
+   "mink_auroc": 0.4886,
+   "mink_ci95": [
+    0.4686,
+    0.5087
+   ],
+   "mink_flag": false,
+   "codec_score": 0.02,
+   "codec_controls": 0.015,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "uninformative",
+   "codec_verdict": "no flag (no positive control)"
+  },
+  "gsm8k": {
+   "n": 200,
+   "language": "english",
+   "mink_auroc": 0.5685,
+   "mink_ci95": [
+    0.5538,
+    0.5879
+   ],
+   "mink_flag": false,
+   "codec_score": 0.1,
+   "codec_controls": 0.105,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "uninformative",
+   "codec_verdict": "no flag (no positive control)"
+  },
+  "reasoning_primitives": {
+   "n": 200,
+   "language": "english",
+   "mink_auroc": 0.5329,
+   "mink_ci95": [
+    0.492,
+    0.5743
+   ],
+   "mink_flag": false,
+   "codec_score": 0.01,
+   "codec_controls": 0.01,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "uninformative",
+   "codec_verdict": "no flag (no positive control)"
+  },
+  "bece_asante": {
+   "n": 155,
+   "language": "akan",
+   "mink_auroc": 0.4907,
+   "mink_ci95": [
+    0.4725,
+    0.509
+   ],
+   "mink_flag": false,
+   "codec_score": 0.012903225806451613,
+   "codec_controls": 0.0064516129032258064,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "no flag",
+   "codec_verdict": "no flag (no positive control)"
+  },
+  "afrimmlu_twi": {
+   "n": 65,
+   "language": "akan",
+   "mink_auroc": 0.4902,
+   "mink_ci95": [
+    0.4485,
+    0.5314
+   ],
+   "mink_flag": false,
+   "codec_score": 0.06153846153846154,
+   "codec_controls": 0.046153846153846156,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "no flag",
+   "codec_verdict": "no flag (no positive control)"
+  },
+  "afrimgsm_twi": {
+   "n": 40,
+   "language": "akan",
+   "mink_auroc": 0.5081,
+   "mink_ci95": [
+    0.4606,
+    0.5519
+   ],
+   "mink_flag": false,
+   "codec_score": 0.2,
+   "codec_controls": 0.175,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "no flag",
+   "codec_verdict": "no flag (no positive control)"
+  }
+ }
+}
+==== END ====
+[ 10.4 min] DONE. Copy the block between SEND THIS BACK and END.
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+[NbConvertApp] Writing 571403 bytes to __notebook__.ipynb
+[NbConvertApp] Converting notebook __notebook__.ipynb to html
+[NbConvertApp] Writing 994227 bytes to __results__.html

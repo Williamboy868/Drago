@@ -2,8 +2,8 @@
  "files": {
   "eval_vault/CONTAMINATION_PLAN.md": {
    "dataset": "suite",
-   "sha256": "7455cf578943ef8ba68293e18df5d704924ed689ffced6864c353faa9e672fcb",
-   "version": "1.3.0",
+   "sha256": "f6b03bbc92b757b1734a122afb057ce327f341ac48bdaccf91d2a68608cbd5dc",
+   "version": "1.4.0",
    "previous": {
     "version": "1.2.0",
     "sha256": "790daaf5a5a374ea5484f00314ee6019c80e6a6974edc2284ae3c6feba27629b"
@@ -1265,6 +1265,36 @@
    "dataset": "suite",
    "sha256": "3e9403b2725e9673431474fc36a17be4a7af5741546a30fec877a5e95c399d3d",
    "version": "1.1.0"
+  },
+  "eval_vault/gates/stage_3_contamination_clear.json": {
+   "dataset": "suite",
+   "sha256": "5b7b7c2473898a344edf117f3f0c991d52fa99d63257c15e56bfe6acfc4c00ea",
+   "version": "1.0.0"
+  },
+  "eval_vault/contamination/overlap_bece_asante.n8.json": {
+   "dataset": "suite",
+   "sha256": "e17a321240f6142d829c9d5391490e99967b0c50b068a4077225449e0691d9d3",
+   "version": "1.0.0"
+  },
+  "eval_vault/contamination/bece_n8_scan.log": {
+   "dataset": "suite",
+   "sha256": "e769beb05b7195d754abd9ffa7398cd52ce87ac0914c04e5953ab0b76259f0a4",
+   "version": "1.0.0"
+  },
+  "eval_vault/contamination/akan_control_artefact_check.log": {
+   "dataset": "suite",
+   "sha256": "4401c9d6e7df3c8ece77c412ecdce73e60bdf28417cd7a10acbec8d5d73d6d9f",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/bece_n8_scan.py": {
+   "dataset": "suite",
+   "sha256": "3578f770ddb2331f7493f5791468bc4c9ea66bda4b3895cd369346868662b361",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/akan_control_artefact_check.py": {
+   "dataset": "suite",
+   "sha256": "2ac0f5bdba50278433e22528c6a9b57c0e2db7a756ee18a1126c8c99c27d1c18",
+   "version": "1.0.0"
   }
  },
  "schema": "eval_vault manifest v1"

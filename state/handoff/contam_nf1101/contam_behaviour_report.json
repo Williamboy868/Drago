@@ -1,0 +1,138 @@
+{
+ "tool": "contam_behaviour",
+ "version": "1.0.0",
+ "tool_sha256": "38c5a2c264a749c9251cebff1185a2cec983ea1bb616b7344ff07fa8f88a89e1",
+ "weights_sha256": "9f0910d4bf4a6b1a75eed058625107557ad9a70634c456c9924f678856968504",
+ "run": "dp-s3nf-nf1101",
+ "items_sha256": "bc3b7461a2c93b22c7b50391a9ec1e91dc5cea66d2567be5c15048b4021c62cd",
+ "data_order_sha256": "32ca784d8eff8d5ae8ecc5a787df97d095a51d6f5f3b2574484781cb6aca1a93",
+ "skip_list_sha256": "8bee05bbabbfe5920ff6f536f5542607dec481e07e9f7bb7463eaba48f9ca65e",
+ "seed": 1101,
+ "tokens": 399900672,
+ "thresholds": {
+  "mink_auroc": 0.6,
+  "codec": 0.8,
+  "positive_control_auroc": 0.6,
+  "min_docs": 30
+ },
+ "positive_control": {
+  "english": {
+   "n_members": 200,
+   "n_nonmembers": 200,
+   "auroc": 0.5487,
+   "ci95": [
+    0.4928,
+    0.6039
+   ],
+   "informative": false
+  },
+  "akan": {
+   "n_members": 72,
+   "n_nonmembers": 64,
+   "auroc": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "informative": true
+  }
+ },
+ "benchmarks": {
+  "arc_easy": {
+   "n": 200,
+   "language": "english",
+   "mink_auroc": 0.4886,
+   "mink_ci95": [
+    0.4686,
+    0.5087
+   ],
+   "mink_flag": false,
+   "codec_score": 0.02,
+   "codec_controls": 0.015,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "uninformative",
+   "codec_verdict": "no flag (no positive control)"
+  },
+  "gsm8k": {
+   "n": 200,
+   "language": "english",
+   "mink_auroc": 0.5685,
+   "mink_ci95": [
+    0.5538,
+    0.5879
+   ],
+   "mink_flag": false,
+   "codec_score": 0.1,
+   "codec_controls": 0.105,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "uninformative",
+   "codec_verdict": "no flag (no positive control)"
+  },
+  "reasoning_primitives": {
+   "n": 200,
+   "language": "english",
+   "mink_auroc": 0.5329,
+   "mink_ci95": [
+    0.492,
+    0.5743
+   ],
+   "mink_flag": false,
+   "codec_score": 0.01,
+   "codec_controls": 0.01,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "uninformative",
+   "codec_verdict": "no flag (no positive control)"
+  },
+  "bece_asante": {
+   "n": 155,
+   "language": "akan",
+   "mink_auroc": 0.4907,
+   "mink_ci95": [
+    0.4725,
+    0.509
+   ],
+   "mink_flag": false,
+   "codec_score": 0.012903225806451613,
+   "codec_controls": 0.0064516129032258064,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "no flag",
+   "codec_verdict": "no flag (no positive control)"
+  },
+  "afrimmlu_twi": {
+   "n": 65,
+   "language": "akan",
+   "mink_auroc": 0.4902,
+   "mink_ci95": [
+    0.4485,
+    0.5314
+   ],
+   "mink_flag": false,
+   "codec_score": 0.06153846153846154,
+   "codec_controls": 0.046153846153846156,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "no flag",
+   "codec_verdict": "no flag (no positive control)"
+  },
+  "afrimgsm_twi": {
+   "n": 40,
+   "language": "akan",
+   "mink_auroc": 0.5081,
+   "mink_ci95": [
+    0.4606,
+    0.5519
+   ],
+   "mink_flag": false,
+   "codec_score": 0.2,
+   "codec_controls": 0.175,
+   "codec_skipped_context": 0,
+   "codec_flag": false,
+   "mink_verdict": "no flag",
+   "codec_verdict": "no flag (no positive control)"
+  }
+ }
+}
