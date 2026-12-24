@@ -1323,6 +1323,166 @@
    "dataset": "suite",
    "sha256": "2bf7643ee153fd086b6f758e692a4829598af9e28f211643343674adbf0018c9",
    "version": "1.0.0"
+  },
+  "eval_vault/tools/build_acceptance_sets.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "eff773ae10e6e81a1a1dce88a0c9b31d57ace1dfb7b8aa8b62bc528871459b44",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/w6_check.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "42c9d5d5fbdfbc6030108db3a30ca861edbd3ea76c81a3fa9d3eebaadceab43f",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/w4_rating.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "8b0bfa6b41ebc94d4a5c77b1fb27e3c7a95a83e4f69634b357de9b8dc8c759cb",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/verify_scan.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "c165457cf85e09cc95f9df2673bec42bf85b20f39111e0221bc35ee17307786f",
+   "version": "1.1.0",
+   "note": "pinned 2026-12-24 as a dependency of w6_check.py (1.1.0 adds --locate; 1.0.0 75c5f8e0... produced the FU-2 PASS)"
+  },
+  "eval_vault/specs/acceptance_w4_w6.md": {
+   "dataset": "acceptance_d138",
+   "sha256": "a32dd4214a59521ac7bb2e3984ca32cc9c355e904748328676b6d09a7e4ca964",
+   "version": "1.0.1",
+   "previous": {
+    "version": "1.0.0",
+    "sha256": "fbf506ebbbc687f95a9c2d9bad59713799b0f8d4c3f39ca02b33347f705fc1fb"
+   }
+  },
+  "eval_vault/acceptance/RATING_INSTRUCTIONS.txt": {
+   "dataset": "acceptance_d138",
+   "sha256": "2958765362a22b8f95132590e0e96315e3926e09aedb6d61a72be3355e5c0db6",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/rating_sheet_TEMPLATE.csv": {
+   "dataset": "acceptance_d138",
+   "sha256": "cf67bcc2c8da53e9c82e24e4fdc50a855b6b633d4225058810677082d55380f7",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/build_report.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "6a1414e726152813f962e15df99bfb578b6861abefa51de1ac6f17c592e26710",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/protocol.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "d0234d5a7701cd90530f1d2bbc5d42f3e29703e6d801909de1bceb5226f2f21d",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w4_controls.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "c843982ad92c76884e48b02ab99e689cf89c8042e43306d00f55eea8bd5fc845",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w4_repeats.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "09eb35f2a9301f5d3b4af5c137325ef3f97da25b8d049422fd86c2da153eea33",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w4_twi_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "2aeac2dffcf1bef676f78bcab2c1a77201a6279bcd54bc7c10dd83333044a930",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w5_twi_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "551be804b44be51985eb471cd520c21bd2d5c33bc6cf2fcf33bba5e7690a7b00",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w6_calib_human.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "f46b505b06ad9dd89c7548cd2625ab95e75f77af1ace7ff58b63a44b1515970c",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w6_en_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "c2ca7d7f95532040cbed88ee71d316f572c33c528dc1c888710d93201ee718eb",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/build_report.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "8f3f16c01cef7dca75095e7dc6ec7696f57d896f5cdfb65bb21375e05146075f",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/protocol.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "d0234d5a7701cd90530f1d2bbc5d42f3e29703e6d801909de1bceb5226f2f21d",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w4_controls.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "2618e307f38d5cf04ec2353867cef44ddd588fe7a5d66ddc5e111f0a238d255e",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w4_repeats.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "3314642f3a1bb88b9f0d8947d413501fa420a4360174c01fd25820c95d803473",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w4_twi_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "7600dffd7b748a0651d78d89f4a221b23c0cba9d742b6d5edf26af4c8c1fd3d5",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w5_twi_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "23c258635356662a4d3b06e68d4ea99124d7a04a60bd0c48abcdcee7c97657a6",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w6_calib_human.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "5e0ef63c5741b06e5bd834313085a5b6db2451ad4dd1c74464d32acbc64d1c3e",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w6_en_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "c2ca7d7f95532040cbed88ee71d316f572c33c528dc1c888710d93201ee718eb",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/w6_calib_broken_asruled.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "00bdc86ea7f4f6862c771967f0c5f392e726fdd9522590402d02ed36f0e4b676",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/w6_calib_broken_r1.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "61836db4ce4b8f8b9e2d8ac0197d679b89c59c664e56362bdd56f545cc32669f",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/w6_controls_broken_asruled.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "2dd31c536d9ac5d49e9b3a4690ad7995e8ff47be5749a569f87c208cbe686797",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/w6_controls_broken_r1.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "84e01acd85d25a21568e404f140902e3bf654d06364d62c6501fd923df5d60aa",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/w6_copy_calib_ghananlp.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "d450ad1cf92cc37190ad87830f5c5dd8f04c618c85fd60c830541df038fc3662",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/list/w6_cont13.txt": {
+   "dataset": "acceptance_d138",
+   "sha256": "fb35796d9e4a2604d2d539109161bede7f31d7e96ffe5fd3c7644e582d2a2647",
+   "version": "1.0.0"
+  },
+  "eval_vault/MAINRUN_DECAY_DIAGNOSIS_RESULT.md": {
+   "dataset": "suite",
+   "sha256": "5ffb67eeb86fdb5151ae9efa4c3fdfbf06fdacee9f5ebac97a95e23497ec26b8",
+   "version": "1.0.0"
+  },
+  "eval_vault/MAINRUN_138M_CONTAMINATION_RESULT.md": {
+   "dataset": "suite",
+   "sha256": "9c03d51308dd5b9874c18ab56a5a3ca47af19f6d75bc24e79a5a5b5d11d9e5ac",
+   "version": "1.0.0"
   }
  },
  "schema": "eval_vault manifest v1"
