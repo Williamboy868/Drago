@@ -116,3 +116,9 @@ Source: `state/handoff/shard_reports_s1/aggregates.json`.
 - **Gap found and closed: BECE had no 8-gram scan**, which section 7 requires. Run now on all Akan shards of s1 and the accepted s1a sources: 0 contaminated of 540 items (23 touched). The English shards were not scanned at 8-gram level for this Twi benchmark.
 - **Deviation:** no s1a filter report per list and source (section 3) is on file. The s1a manifest names the same 21 lists with the same hashes as the verification scan, and that scan passed with 0 hits, which is what the filter must achieve. Over-removal in s1a is not shown.
 - **Verdict:** PASS, `gates/stage_3_contamination_clear.json`.
+
+## 14. contam_behaviour 1.1.0 for the 138M main run (2026-12-24, before any main-run score)
+- **Only the loader changes.** For a run whose fingerprint is version 2 (s1 + s1a), the tool builds that run's loader from its run manifest: s1a root and manifest sha, and the skip list found in the run's bundle by its sha256 (list A, 7816e0d2). It then requires the fingerprint to match, as before.
+- **Accepted weights:** the final checkpoint, or the fp32 milestone at 1.0 (the main run's registered model).
+- **Unchanged:** items (bc3b7461), thresholds, statistics, positive controls and the CoDeC resolution rule. Version 1.0.0 stays the version that scored nf1101.
+- **Tests:** self-test passed. The version-2 loader path was built and fully replayed locally (1,464,832 windows in about 35 s) with stand-ins for the English shards, which are not local. It refuses a missing s1a folder and a wrong fingerprint.

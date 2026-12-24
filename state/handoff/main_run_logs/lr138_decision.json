@@ -1,0 +1,51 @@
+{
+ "action": "use",
+ "picked": "lr138a",
+ "peak_lr": 0.000333,
+ "tied_within_margin": [
+  "lr138a",
+  "lr138b"
+ ],
+ "wins_by": -0.00825486845498924,
+ "runs": {
+  "lr138a": {
+   "valid": true,
+   "why": "valid",
+   "skipped_steps": 0,
+   "skipped_fraction": 0.0,
+   "first_spike_step": null,
+   "unrecovered_spike": false,
+   "nonfinite": false,
+   "e1": 1.5410667033620489,
+   "metric": "E1_tclean",
+   "lr": 0.000333
+  },
+  "lr138b": {
+   "valid": true,
+   "why": "valid",
+   "skipped_steps": 0,
+   "skipped_fraction": 0.0,
+   "first_spike_step": null,
+   "unrecovered_spike": false,
+   "nonfinite": false,
+   "e1": 1.5328118349070596,
+   "metric": "E1_tclean",
+   "lr": 0.000667
+  },
+  "lr138c": {
+   "valid": true,
+   "why": "valid",
+   "skipped_steps": 0,
+   "skipped_fraction": 0.0,
+   "first_spike_step": null,
+   "unrecovered_spike": false,
+   "nonfinite": false,
+   "e1": 1.5476981001608165,
+   "metric": "E1_tclean",
+   "lr": 0.00133
+  }
+ },
+ "margin": 0.01,
+ "final": true,
+ "nf_lr_centre": 0.001
+}

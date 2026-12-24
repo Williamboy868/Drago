@@ -2,11 +2,11 @@
  "files": {
   "eval_vault/CONTAMINATION_PLAN.md": {
    "dataset": "suite",
-   "sha256": "f6b03bbc92b757b1734a122afb057ce327f341ac48bdaccf91d2a68608cbd5dc",
-   "version": "1.4.0",
+   "sha256": "d03ecc080c5a1d7e55c0866ae226c69adfa3a5182de95ff9da710401f50c7c61",
+   "version": "1.5.0",
    "previous": {
-    "version": "1.2.0",
-    "sha256": "790daaf5a5a374ea5484f00314ee6019c80e6a6974edc2284ae3c6feba27629b"
+    "version": "1.4.0",
+    "sha256": "f6b03bbc92b757b1734a122afb057ce327f341ac48bdaccf91d2a68608cbd5dc"
    }
   },
   "eval_vault/NOISE_FLOOR_PLAN.md": {
@@ -1248,8 +1248,12 @@
   },
   "eval_vault/tools/contam_behaviour.py": {
    "dataset": "suite",
-   "sha256": "38c5a2c264a749c9251cebff1185a2cec983ea1bb616b7344ff07fa8f88a89e1",
-   "version": "1.0.0"
+   "sha256": "6d0dcd6cb2c0f5cdec692ea0f0a123ed7dff429c450a8f7cce7909e9aadfb1c1",
+   "version": "1.1.0",
+   "previous": {
+    "version": "1.0.0",
+    "sha256": "38c5a2c264a749c9251cebff1185a2cec983ea1bb616b7344ff07fa8f88a89e1"
+   }
   },
   "eval_vault/contamination/controls/items_v1.jsonl": {
    "dataset": "suite",
@@ -1294,6 +1298,30 @@
   "eval_vault/tools/akan_control_artefact_check.py": {
    "dataset": "suite",
    "sha256": "2ac0f5bdba50278433e22528c6a9b57c0e2db7a756ee18a1126c8c99c27d1c18",
+   "version": "1.0.0"
+  },
+  "eval_vault/MAINRUN_DECAY_AKAN_RISE_RULING.md": {
+   "dataset": "suite",
+   "sha256": "3ec26e492edf0127d175d8ac57ce2601e0ffa90bb244788b3c2b2dd3d1895374",
+   "version": "1.1.0",
+   "previous": {
+    "version": "1.0.0",
+    "sha256": "9e2e4d06e5a350e3d9545e78d1c2cf2b1137356126766a6f503accfd6c5b180d"
+   }
+  },
+  "eval_vault/tools/mainrun_mix_by_phase.py": {
+   "dataset": "suite",
+   "sha256": "a752ad9eff8ed9aa1258fa341e79535ea9a3911ad1d75a486c30a6f1f36b4248",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/mainrun_decay_diag.py": {
+   "dataset": "suite",
+   "sha256": "27811cf113e27c33a6d8e826594a727c49828179de5057a0fbd1a7b4c27c0061",
+   "version": "1.0.0"
+  },
+  "eval_vault/contamination/kaggle_private/kaggle_mainrun_check_d138.ipynb": {
+   "dataset": "suite",
+   "sha256": "2bf7643ee153fd086b6f758e692a4829598af9e28f211643343674adbf0018c9",
    "version": "1.0.0"
   }
  },

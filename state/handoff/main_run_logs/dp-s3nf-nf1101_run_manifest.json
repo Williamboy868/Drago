@@ -1,0 +1,1023 @@
+{
+ "run": "dp-s3nf-nf1101",
+ "prefix": "train/dp-s3nf-nf1101/",
+ "status": "complete",
+ "final_step": 3051,
+ "total_steps": 3051,
+ "tokens_seen": 399900672,
+ "total_tokens": 400000000,
+ "seed": 1101,
+ "peak_lr": 0.001,
+ "exec_mode": "compiled",
+ "exec": {
+  "mode": "compiled",
+  "micro_batch_seqs": 4,
+  "compile_requested": true,
+  "compile_backend": "inductor",
+  "sdpa_backend": "auto",
+  "loss_chunk": 0,
+  "compile_fell_back": false,
+  "fallback_reason": null,
+  "locked_by": null,
+  "micro_candidates": [
+   4
+  ],
+  "micro_out_of_memory": [],
+  "probe_peak_gb": 3.92
+ },
+ "model": "p48",
+ "model_config_hash": "d9ccbfde4b7ddb08e739534d1e3710e016e2462fcd5d8a977a83376faf53a292",
+ "train_config_hash": "f4734213cb6ea356130df3c98fdf9e1da3818e003da03deb14168ec6f7ad02df",
+ "meta": {
+  "heldout_manifest_sha256": "f6dbce776f1f32dc357e837cc695cce5852710e608999192e3975fde632e3312",
+  "heldout_val_summary": {
+   "en_s3": {
+    "docs": 2017,
+    "bytes": 9851140,
+    "tokens": 2198061
+   },
+   "en_s2": {
+    "docs": 1218,
+    "bytes": 5018276,
+    "tokens": 1112439
+   },
+   "T": {
+    "docs": 82,
+    "bytes": 282198,
+    "tokens": 78413
+   },
+   "F": {
+    "docs": 27,
+    "bytes": 124775,
+    "tokens": 35394
+   }
+  },
+  "shard_manifest_sha256": "50959f341f8216dd7a7bb60bc441074c84f772fae3ec28672a48ed75c58295bf",
+  "tokenizer_sha256": "aeba3fe9590fabf61b9954ab985bb4e56ed97aa07e51264c4684aef108876960",
+  "stage": "S3-NF",
+  "run_name": "dp-s3nf-nf1101",
+  "shard_set": "s1",
+  "uv_lock_sha256": "752540c0b08ef9ff5fa35654db0dc93184d94a6f924aeda2595e6e8e2dd48ddd",
+  "git": {
+   "commit": "bundle:c6eb179962e654cb",
+   "dirty": false
+  },
+  "gpu_type": [
+   "Tesla T4"
+  ],
+  "precision_policy": "fp16 autocast + GradScaler, fp32 master weights and AdamW moments",
+  "fingerprint": {
+   "python": "3.13.16",
+   "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "torch": "2.11.0+cu130",
+   "torch_cuda": "13.0",
+   "cudnn": 92700,
+   "cuda_available": true,
+   "gpus": [
+    {
+     "name": "Tesla T4",
+     "capability": "7.5",
+     "memory_gb": 14.56
+    },
+    {
+     "name": "Tesla T4",
+     "capability": "7.5",
+     "memory_gb": 14.56
+    }
+   ],
+   "safetensors": "0.8.0",
+   "numpy": "2.1.3",
+   "nccl": "2.28.9",
+   "driver": "580.178.04"
+  },
+  "data": {
+   "excluded_strata": [
+    {
+     "stratum": "akan.fineweb2_fat.akan_mixed.fante.gold.rel",
+     "tokens": 1863,
+     "docs": 1,
+     "windows": 0,
+     "plan_weight": {
+      "stable": 2.3812831416947916e-06,
+      "decay": 2.0997822724531163e-06
+     },
+     "weight_redistributed_pro_rata_over_remaining_strata": {
+      "stable": 2.4152351960128677e-05,
+      "decay": 2.0680185617178497e-05
+     }
+    },
+    {
+     "stratum": "akan.fineweb2_fat.en_dominant.fante.gold.nonrel",
+     "tokens": 388,
+     "docs": 3,
+     "windows": 0,
+     "plan_weight": {
+      "stable": 2.1141442658883747e-06,
+      "decay": 1.864222936446502e-06
+     },
+     "weight_redistributed_pro_rata_over_remaining_strata": {
+      "stable": 2.4152351960128677e-05,
+      "decay": 2.0680185617178497e-05
+     }
+    },
+    {
+     "stratum": "akan.fineweb2_twi.en_dominant.unknown.gold.nonrel",
+     "tokens": 940,
+     "docs": 5,
+     "windows": 0,
+     "plan_weight": {
+      "stable": 5.121895901894516e-06,
+      "decay": 4.516416392421938e-06
+     },
+     "weight_redistributed_pro_rata_over_remaining_strata": {
+      "stable": 2.4152351960128677e-05,
+      "decay": 2.0680185617178497e-05
+     }
+    },
+    {
+     "stratum": "akan.ia_akan.bilingual_reference.akuapem.gold.rel",
+     "tokens": 213,
+     "docs": 1,
+     "windows": 0,
+     "plan_weight": {
+      "stable": 3.094286243667188e-07,
+      "decay": 9.138204614905383e-08
+     },
+     "weight_redistributed_pro_rata_over_remaining_strata": {
+      "stable": 2.4152351960128677e-05,
+      "decay": 2.0680185617178497e-05
+     }
+    },
+    {
+     "stratum": "akan.ia_akan.bilingual_reference.asante.gold.rel",
+     "tokens": 285,
+     "docs": 1,
+     "windows": 0,
+     "plan_weight": {
+      "stable": 4.1402421570194773e-07,
+      "decay": 1.222717518895791e-07
+     },
+     "weight_redistributed_pro_rata_over_remaining_strata": {
+      "stable": 2.4152351960128677e-05,
+      "decay": 2.0680185617178497e-05
+     }
+    },
+    {
+     "stratum": "akan.ia_akan.bilingual_reference.fante.gold.rel",
+     "tokens": 241,
+     "docs": 1,
+     "windows": 0,
+     "plan_weight": {
+      "stable": 3.5010468766375233e-07,
+      "decay": 1.0339470949259141e-07
+     },
+     "weight_redistributed_pro_rata_over_remaining_strata": {
+      "stable": 2.4152351960128677e-05,
+      "decay": 2.0680185617178497e-05
+     }
+    },
+    {
+     "stratum": "akan.kasaspeech.akan_light_mix.unknown.gold.nonrel",
+     "tokens": 20,
+     "docs": 2,
+     "windows": 0,
+     "plan_weight": {
+      "stable": 1.064e-07,
+      "decay": 1.064e-07
+     },
+     "weight_redistributed_pro_rata_over_remaining_strata": {
+      "stable": 2.4152351960128677e-05,
+      "decay": 2.0680185617178497e-05
+     }
+    },
+    {
+     "stratum": "akan.kasaspeech.akan_mixed.unknown.gold.nonrel",
+     "tokens": 794,
+     "docs": 53,
+     "windows": 0,
+     "plan_weight": {
+      "stable": 4.326367389472603e-06,
+      "decay": 3.814930442109594e-06
+     },
+     "weight_redistributed_pro_rata_over_remaining_strata": {
+      "stable": 2.4152351960128677e-05,
+      "decay": 2.0680185617178497e-05
+     }
+    },
+    {
+     "stratum": "akan.kasaspeech.en_dominant.unknown.gold.nonrel",
+     "tokens": 939,
+     "docs": 61,
+     "windows": 0,
+     "plan_weight": {
+      "stable": 5.116447076466968e-06,
+      "decay": 4.5116116941321265e-06
+     },
+     "weight_redistributed_pro_rata_over_remaining_strata": {
+      "stable": 2.4152351960128677e-05,
+      "decay": 2.0680185617178497e-05
+     }
+    },
+    {
+     "stratum": "akan.moe_curriculum.en_dominant.fante.gold.nonrel",
+     "tokens": 718,
+     "docs": 2,
+     "windows": 0,
+     "plan_weight": {
+      "stable": 3.9122566569790025e-06,
+      "decay": 3.449773372083991e-06
+     },
+     "weight_redistributed_pro_rata_over_remaining_strata": {
+      "stable": 2.4152351960128677e-05,
+      "decay": 2.0680185617178497e-05
+     }
+    }
+   ],
+   "loader": "RecipeLoader",
+   "shard_root": "/kaggle/working/shards/s1",
+   "seq_len": 2048,
+   "loss_mask": true,
+   "recipe_hash": "f4ad668baaaea3ec748efff668f331f9d19c679bc44486e6c06825aa621d3e57",
+   "pool_ratio": 0.133,
+   "strata": [
+    "akan.fineweb2_fat.akan_light_mix.fante.gold.nonrel",
+    "akan.fineweb2_fat.akan_mixed.fante.gold.nonrel",
+    "akan.fineweb2_fat.akan_pure.fante.gold.nonrel",
+    "akan.fineweb2_twi.akan_light_mix.unknown.gold.nonrel",
+    "akan.fineweb2_twi.akan_light_mix.unknown.gold.rel",
+    "akan.fineweb2_twi.akan_mixed.unknown.gold.nonrel",
+    "akan.fineweb2_twi.akan_mixed.unknown.gold.rel",
+    "akan.fineweb2_twi.akan_pure.unknown.gold.nonrel",
+    "akan.fineweb2_twi.akan_pure.unknown.gold.rel",
+    "akan.fineweb2_twi.en_dominant.unknown.gold.rel",
+    "akan.ia_akan.akan_light_mix.akuapem.gold.rel",
+    "akan.ia_akan.akan_light_mix.asante.gold.nonrel",
+    "akan.ia_akan.akan_light_mix.asante.gold.rel",
+    "akan.ia_akan.akan_light_mix.unknown.gold.nonrel",
+    "akan.ia_akan.bilingual_reference.asante.gold.nonrel",
+    "akan.ia_akan.bilingual_reference.unknown.gold.nonrel",
+    "akan.ia_akan.en_dominant.unknown.gold.nonrel",
+    "akan.moe_curriculum.akan_light_mix.akuapem.gold.nonrel",
+    "akan.moe_curriculum.akan_light_mix.asante.gold.nonrel",
+    "akan.moe_curriculum.akan_light_mix.fante.gold.nonrel",
+    "akan.moe_curriculum.akan_mixed.akuapem.gold.nonrel",
+    "akan.moe_curriculum.akan_mixed.asante.gold.nonrel",
+    "akan.moe_curriculum.akan_mixed.fante.gold.nonrel",
+    "akan.moe_curriculum.akan_pure.akuapem.gold.nonrel",
+    "akan.moe_curriculum.akan_pure.asante.gold.nonrel",
+    "akan.moe_curriculum.akan_pure.fante.gold.nonrel",
+    "akan.moe_curriculum.en_dominant.akuapem.gold.nonrel",
+    "akan.moe_curriculum.en_dominant.asante.gold.nonrel",
+    "akan.waxal_aka.akan_light_mix.unknown.gold.nonrel",
+    "akan.waxal_aka.akan_mixed.unknown.gold.nonrel",
+    "akan.waxal_aka.akan_pure.unknown.gold.nonrel",
+    "en.c_cosmo_auto_math_text.na.unknown.na.nonrel",
+    "en.c_cosmo_khanacademy.na.unknown.na.nonrel",
+    "en.c_cosmo_openstax.na.unknown.na.nonrel",
+    "en.c_finemath_4plus.na.unknown.na.nonrel",
+    "en.c_fineweb_edu_s2.na.unknown.na.nonrel",
+    "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl",
+    "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl.gh",
+    "en.c_fineweb_edu_s2.na.unknown.na.nonrel.gh",
+    "en.c_fineweb_edu_s3.na.unknown.na.nonrel",
+    "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl",
+    "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl.gh",
+    "en.c_fineweb_edu_s3.na.unknown.na.nonrel.gh"
+   ],
+   "skip_list_sha256": "8bee05bbabbfe5920ff6f536f5542607dec481e07e9f7bb7463eaba48f9ca65e",
+   "skipped_documents": 87,
+   "skip_list": {
+    "sha256": "8bee05bbabbfe5920ff6f536f5542607dec481e07e9f7bb7463eaba48f9ca65e",
+    "entries_total": 87,
+    "entries_active": 87,
+    "entries_inactive": 0,
+    "inactive_shards": [],
+    "subset": false
+   },
+   "skipped_tokens_by_stratum": {
+    "en.c_cosmo_openstax.na.unknown.na.nonrel": 543,
+    "en.c_finemath_4plus.na.unknown.na.nonrel": 138009,
+    "en.c_fineweb_edu_s2.na.unknown.na.nonrel": 513,
+    "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl": 30799,
+    "en.c_fineweb_edu_s3.na.unknown.na.nonrel": 157359,
+    "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl": 27341
+   },
+   "epoch_table": {
+    "akan.fineweb2_fat.akan_light_mix.fante.gold.nonrel": {
+     "windows": 53,
+     "kept_windows": 8,
+     "planned_draws": 113.907,
+     "planned_epochs": 14.238403
+    },
+    "akan.fineweb2_fat.akan_mixed.fante.gold.nonrel": {
+     "windows": 5,
+     "kept_windows": 1,
+     "planned_draws": 11.568,
+     "planned_epochs": 11.567883
+    },
+    "akan.fineweb2_fat.akan_pure.fante.gold.nonrel": {
+     "windows": 82,
+     "kept_windows": 11,
+     "planned_draws": 176.454,
+     "planned_epochs": 16.041236
+    },
+    "akan.fineweb2_twi.akan_light_mix.unknown.gold.nonrel": {
+     "windows": 237,
+     "kept_windows": 32,
+     "planned_draws": 506.356,
+     "planned_epochs": 15.823623
+    },
+    "akan.fineweb2_twi.akan_light_mix.unknown.gold.rel": {
+     "windows": 310,
+     "kept_windows": 42,
+     "planned_draws": 154.76,
+     "planned_epochs": 3.684768
+    },
+    "akan.fineweb2_twi.akan_mixed.unknown.gold.nonrel": {
+     "windows": 60,
+     "kept_windows": 8,
+     "planned_draws": 128.982,
+     "planned_epochs": 16.122743
+    },
+    "akan.fineweb2_twi.akan_mixed.unknown.gold.rel": {
+     "windows": 393,
+     "kept_windows": 53,
+     "planned_draws": 196.539,
+     "planned_epochs": 3.708287
+    },
+    "akan.fineweb2_twi.akan_pure.unknown.gold.nonrel": {
+     "windows": 572,
+     "kept_windows": 77,
+     "planned_draws": 1216.678,
+     "planned_epochs": 15.80101
+    },
+    "akan.fineweb2_twi.akan_pure.unknown.gold.rel": {
+     "windows": 212,
+     "kept_windows": 29,
+     "planned_draws": 105.987,
+     "planned_epochs": 3.654731
+    },
+    "akan.fineweb2_twi.en_dominant.unknown.gold.rel": {
+     "windows": 6,
+     "kept_windows": 1,
+     "planned_draws": 3.144,
+     "planned_epochs": 3.143588
+    },
+    "akan.ia_akan.akan_light_mix.akuapem.gold.rel": {
+     "windows": 204,
+     "kept_windows": 28,
+     "planned_draws": 101.837,
+     "planned_epochs": 3.637051
+    },
+    "akan.ia_akan.akan_light_mix.asante.gold.nonrel": {
+     "windows": 7,
+     "kept_windows": 1,
+     "planned_draws": 16.933,
+     "planned_epochs": 16.932562
+    },
+    "akan.ia_akan.akan_light_mix.asante.gold.rel": {
+     "windows": 170,
+     "kept_windows": 23,
+     "planned_draws": 85.254,
+     "planned_epochs": 3.706683
+    },
+    "akan.ia_akan.akan_light_mix.unknown.gold.nonrel": {
+     "windows": 189,
+     "kept_windows": 26,
+     "planned_draws": 402.66,
+     "planned_epochs": 15.486907
+    },
+    "akan.ia_akan.bilingual_reference.asante.gold.nonrel": {
+     "windows": 168,
+     "kept_windows": 23,
+     "planned_draws": 357.66,
+     "planned_epochs": 15.550429
+    },
+    "akan.ia_akan.bilingual_reference.unknown.gold.nonrel": {
+     "windows": 717,
+     "kept_windows": 96,
+     "planned_draws": 1527.566,
+     "planned_epochs": 15.912149
+    },
+    "akan.ia_akan.en_dominant.unknown.gold.nonrel": {
+     "windows": 6,
+     "kept_windows": 1,
+     "planned_draws": 14.519,
+     "planned_epochs": 14.51882
+    },
+    "akan.moe_curriculum.akan_light_mix.akuapem.gold.nonrel": {
+     "windows": 48,
+     "kept_windows": 7,
+     "planned_draws": 102.841,
+     "planned_epochs": 14.691602
+    },
+    "akan.moe_curriculum.akan_light_mix.asante.gold.nonrel": {
+     "windows": 50,
+     "kept_windows": 7,
+     "planned_draws": 107.228,
+     "planned_epochs": 15.318305
+    },
+    "akan.moe_curriculum.akan_light_mix.fante.gold.nonrel": {
+     "windows": 37,
+     "kept_windows": 5,
+     "planned_draws": 79.287,
+     "planned_epochs": 15.857341
+    },
+    "akan.moe_curriculum.akan_mixed.akuapem.gold.nonrel": {
+     "windows": 42,
+     "kept_windows": 6,
+     "planned_draws": 90.792,
+     "planned_epochs": 15.13204
+    },
+    "akan.moe_curriculum.akan_mixed.asante.gold.nonrel": {
+     "windows": 33,
+     "kept_windows": 5,
+     "planned_draws": 70.893,
+     "planned_epochs": 14.178631
+    },
+    "akan.moe_curriculum.akan_mixed.fante.gold.nonrel": {
+     "windows": 46,
+     "kept_windows": 7,
+     "planned_draws": 99.938,
+     "planned_epochs": 14.276867
+    },
+    "akan.moe_curriculum.akan_pure.akuapem.gold.nonrel": {
+     "windows": 44,
+     "kept_windows": 6,
+     "planned_draws": 95.448,
+     "planned_epochs": 15.908047
+    },
+    "akan.moe_curriculum.akan_pure.asante.gold.nonrel": {
+     "windows": 37,
+     "kept_windows": 5,
+     "planned_draws": 80.391,
+     "planned_epochs": 16.078245
+    },
+    "akan.moe_curriculum.akan_pure.fante.gold.nonrel": {
+     "windows": 46,
+     "kept_windows": 7,
+     "planned_draws": 98.891,
+     "planned_epochs": 14.127242
+    },
+    "akan.moe_curriculum.en_dominant.akuapem.gold.nonrel": {
+     "windows": 2,
+     "kept_windows": 1,
+     "planned_draws": 5.213,
+     "planned_epochs": 5.212977
+    },
+    "akan.moe_curriculum.en_dominant.asante.gold.nonrel": {
+     "windows": 7,
+     "kept_windows": 1,
+     "planned_draws": 15.721,
+     "planned_epochs": 15.721016
+    },
+    "akan.waxal_aka.akan_light_mix.unknown.gold.nonrel": {
+     "windows": 43,
+     "kept_windows": 6,
+     "planned_draws": 92.579,
+     "planned_epochs": 15.429905
+    },
+    "akan.waxal_aka.akan_mixed.unknown.gold.nonrel": {
+     "windows": 2,
+     "kept_windows": 1,
+     "planned_draws": 4.213,
+     "planned_epochs": 4.213398
+    },
+    "akan.waxal_aka.akan_pure.unknown.gold.nonrel": {
+     "windows": 197,
+     "kept_windows": 27,
+     "planned_draws": 412.735,
+     "planned_epochs": 15.286495
+    },
+    "en.c_cosmo_auto_math_text.na.unknown.na.nonrel": {
+     "windows": 12536,
+     "kept_windows": 12536,
+     "planned_draws": 1562.5,
+     "planned_epochs": 0.124641
+    },
+    "en.c_cosmo_khanacademy.na.unknown.na.nonrel": {
+     "windows": 3311,
+     "kept_windows": 3311,
+     "planned_draws": 1562.5,
+     "planned_epochs": 0.471912
+    },
+    "en.c_cosmo_openstax.na.unknown.na.nonrel": {
+     "windows": 11817,
+     "kept_windows": 11817,
+     "planned_draws": 1562.5,
+     "planned_epochs": 0.132225
+    },
+    "en.c_finemath_4plus.na.unknown.na.nonrel": {
+     "windows": 124226,
+     "kept_windows": 124226,
+     "planned_draws": 7031.25,
+     "planned_epochs": 0.0566
+    },
+    "en.c_fineweb_edu_s2.na.unknown.na.nonrel": {
+     "windows": 240931,
+     "kept_windows": 240931,
+     "planned_draws": 20556.692,
+     "planned_epochs": 0.085322
+    },
+    "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl": {
+     "windows": 175085,
+     "kept_windows": 175085,
+     "planned_draws": 14939.878,
+     "planned_epochs": 0.085329
+    },
+    "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl.gh": {
+     "windows": 3,
+     "kept_windows": 3,
+     "planned_draws": 0.532,
+     "planned_epochs": 0.17742
+    },
+    "en.c_fineweb_edu_s2.na.unknown.na.nonrel.gh": {
+     "windows": 22,
+     "kept_windows": 22,
+     "planned_draws": 3.792,
+     "planned_epochs": 0.172382
+    },
+    "en.c_fineweb_edu_s3.na.unknown.na.nonrel": {
+     "windows": 1273748,
+     "kept_windows": 1273748,
+     "planned_draws": 96362.738,
+     "planned_epochs": 0.075653
+    },
+    "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl": {
+     "windows": 598060,
+     "kept_windows": 598060,
+     "planned_draws": 45243.3,
+     "planned_epochs": 0.07565
+    },
+    "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl.gh": {
+     "windows": 10,
+     "kept_windows": 10,
+     "planned_draws": 0.797,
+     "planned_epochs": 0.079711
+    },
+    "en.c_fineweb_edu_s3.na.unknown.na.nonrel.gh": {
+     "windows": 59,
+     "kept_windows": 59,
+     "planned_draws": 4.465,
+     "planned_epochs": 0.075676
+    }
+   },
+   "data_order_fingerprint": {
+    "seed": 1101,
+    "total_tokens": 400000000,
+    "seq_len": 2048,
+    "recipe_hash": "f4ad668baaaea3ec748efff668f331f9d19c679bc44486e6c06825aa621d3e57",
+    "pool_ratio": 0.133,
+    "skip_list_sha256": "8bee05bbabbfe5920ff6f536f5542607dec481e07e9f7bb7463eaba48f9ca65e",
+    "strata": [
+     "akan.fineweb2_fat.akan_light_mix.fante.gold.nonrel",
+     "akan.fineweb2_fat.akan_mixed.fante.gold.nonrel",
+     "akan.fineweb2_fat.akan_pure.fante.gold.nonrel",
+     "akan.fineweb2_twi.akan_light_mix.unknown.gold.nonrel",
+     "akan.fineweb2_twi.akan_light_mix.unknown.gold.rel",
+     "akan.fineweb2_twi.akan_mixed.unknown.gold.nonrel",
+     "akan.fineweb2_twi.akan_mixed.unknown.gold.rel",
+     "akan.fineweb2_twi.akan_pure.unknown.gold.nonrel",
+     "akan.fineweb2_twi.akan_pure.unknown.gold.rel",
+     "akan.fineweb2_twi.en_dominant.unknown.gold.rel",
+     "akan.ia_akan.akan_light_mix.akuapem.gold.rel",
+     "akan.ia_akan.akan_light_mix.asante.gold.nonrel",
+     "akan.ia_akan.akan_light_mix.asante.gold.rel",
+     "akan.ia_akan.akan_light_mix.unknown.gold.nonrel",
+     "akan.ia_akan.bilingual_reference.asante.gold.nonrel",
+     "akan.ia_akan.bilingual_reference.unknown.gold.nonrel",
+     "akan.ia_akan.en_dominant.unknown.gold.nonrel",
+     "akan.moe_curriculum.akan_light_mix.akuapem.gold.nonrel",
+     "akan.moe_curriculum.akan_light_mix.asante.gold.nonrel",
+     "akan.moe_curriculum.akan_light_mix.fante.gold.nonrel",
+     "akan.moe_curriculum.akan_mixed.akuapem.gold.nonrel",
+     "akan.moe_curriculum.akan_mixed.asante.gold.nonrel",
+     "akan.moe_curriculum.akan_mixed.fante.gold.nonrel",
+     "akan.moe_curriculum.akan_pure.akuapem.gold.nonrel",
+     "akan.moe_curriculum.akan_pure.asante.gold.nonrel",
+     "akan.moe_curriculum.akan_pure.fante.gold.nonrel",
+     "akan.moe_curriculum.en_dominant.akuapem.gold.nonrel",
+     "akan.moe_curriculum.en_dominant.asante.gold.nonrel",
+     "akan.waxal_aka.akan_light_mix.unknown.gold.nonrel",
+     "akan.waxal_aka.akan_mixed.unknown.gold.nonrel",
+     "akan.waxal_aka.akan_pure.unknown.gold.nonrel",
+     "en.c_cosmo_auto_math_text.na.unknown.na.nonrel",
+     "en.c_cosmo_khanacademy.na.unknown.na.nonrel",
+     "en.c_cosmo_openstax.na.unknown.na.nonrel",
+     "en.c_finemath_4plus.na.unknown.na.nonrel",
+     "en.c_fineweb_edu_s2.na.unknown.na.nonrel",
+     "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl",
+     "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl.gh",
+     "en.c_fineweb_edu_s2.na.unknown.na.nonrel.gh",
+     "en.c_fineweb_edu_s3.na.unknown.na.nonrel",
+     "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl",
+     "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl.gh",
+     "en.c_fineweb_edu_s3.na.unknown.na.nonrel.gh"
+    ],
+    "excluded_strata": [
+     {
+      "stratum": "akan.fineweb2_fat.akan_mixed.fante.gold.rel",
+      "tokens": 1863
+     },
+     {
+      "stratum": "akan.fineweb2_fat.en_dominant.fante.gold.nonrel",
+      "tokens": 388
+     },
+     {
+      "stratum": "akan.fineweb2_twi.en_dominant.unknown.gold.nonrel",
+      "tokens": 940
+     },
+     {
+      "stratum": "akan.ia_akan.bilingual_reference.akuapem.gold.rel",
+      "tokens": 213
+     },
+     {
+      "stratum": "akan.ia_akan.bilingual_reference.asante.gold.rel",
+      "tokens": 285
+     },
+     {
+      "stratum": "akan.ia_akan.bilingual_reference.fante.gold.rel",
+      "tokens": 241
+     },
+     {
+      "stratum": "akan.kasaspeech.akan_light_mix.unknown.gold.nonrel",
+      "tokens": 20
+     },
+     {
+      "stratum": "akan.kasaspeech.akan_mixed.unknown.gold.nonrel",
+      "tokens": 794
+     },
+     {
+      "stratum": "akan.kasaspeech.en_dominant.unknown.gold.nonrel",
+      "tokens": 939
+     },
+     {
+      "stratum": "akan.moe_curriculum.en_dominant.fante.gold.nonrel",
+      "tokens": 718
+     }
+    ],
+    "epoch_table": {
+     "akan.fineweb2_fat.akan_light_mix.fante.gold.nonrel": {
+      "windows": 53,
+      "kept_windows": 8,
+      "planned_draws": 113.907,
+      "planned_epochs": 14.238403
+     },
+     "akan.fineweb2_fat.akan_mixed.fante.gold.nonrel": {
+      "windows": 5,
+      "kept_windows": 1,
+      "planned_draws": 11.568,
+      "planned_epochs": 11.567883
+     },
+     "akan.fineweb2_fat.akan_pure.fante.gold.nonrel": {
+      "windows": 82,
+      "kept_windows": 11,
+      "planned_draws": 176.454,
+      "planned_epochs": 16.041236
+     },
+     "akan.fineweb2_twi.akan_light_mix.unknown.gold.nonrel": {
+      "windows": 237,
+      "kept_windows": 32,
+      "planned_draws": 506.356,
+      "planned_epochs": 15.823623
+     },
+     "akan.fineweb2_twi.akan_light_mix.unknown.gold.rel": {
+      "windows": 310,
+      "kept_windows": 42,
+      "planned_draws": 154.76,
+      "planned_epochs": 3.684768
+     },
+     "akan.fineweb2_twi.akan_mixed.unknown.gold.nonrel": {
+      "windows": 60,
+      "kept_windows": 8,
+      "planned_draws": 128.982,
+      "planned_epochs": 16.122743
+     },
+     "akan.fineweb2_twi.akan_mixed.unknown.gold.rel": {
+      "windows": 393,
+      "kept_windows": 53,
+      "planned_draws": 196.539,
+      "planned_epochs": 3.708287
+     },
+     "akan.fineweb2_twi.akan_pure.unknown.gold.nonrel": {
+      "windows": 572,
+      "kept_windows": 77,
+      "planned_draws": 1216.678,
+      "planned_epochs": 15.80101
+     },
+     "akan.fineweb2_twi.akan_pure.unknown.gold.rel": {
+      "windows": 212,
+      "kept_windows": 29,
+      "planned_draws": 105.987,
+      "planned_epochs": 3.654731
+     },
+     "akan.fineweb2_twi.en_dominant.unknown.gold.rel": {
+      "windows": 6,
+      "kept_windows": 1,
+      "planned_draws": 3.144,
+      "planned_epochs": 3.143588
+     },
+     "akan.ia_akan.akan_light_mix.akuapem.gold.rel": {
+      "windows": 204,
+      "kept_windows": 28,
+      "planned_draws": 101.837,
+      "planned_epochs": 3.637051
+     },
+     "akan.ia_akan.akan_light_mix.asante.gold.nonrel": {
+      "windows": 7,
+      "kept_windows": 1,
+      "planned_draws": 16.933,
+      "planned_epochs": 16.932562
+     },
+     "akan.ia_akan.akan_light_mix.asante.gold.rel": {
+      "windows": 170,
+      "kept_windows": 23,
+      "planned_draws": 85.254,
+      "planned_epochs": 3.706683
+     },
+     "akan.ia_akan.akan_light_mix.unknown.gold.nonrel": {
+      "windows": 189,
+      "kept_windows": 26,
+      "planned_draws": 402.66,
+      "planned_epochs": 15.486907
+     },
+     "akan.ia_akan.bilingual_reference.asante.gold.nonrel": {
+      "windows": 168,
+      "kept_windows": 23,
+      "planned_draws": 357.66,
+      "planned_epochs": 15.550429
+     },
+     "akan.ia_akan.bilingual_reference.unknown.gold.nonrel": {
+      "windows": 717,
+      "kept_windows": 96,
+      "planned_draws": 1527.566,
+      "planned_epochs": 15.912149
+     },
+     "akan.ia_akan.en_dominant.unknown.gold.nonrel": {
+      "windows": 6,
+      "kept_windows": 1,
+      "planned_draws": 14.519,
+      "planned_epochs": 14.51882
+     },
+     "akan.moe_curriculum.akan_light_mix.akuapem.gold.nonrel": {
+      "windows": 48,
+      "kept_windows": 7,
+      "planned_draws": 102.841,
+      "planned_epochs": 14.691602
+     },
+     "akan.moe_curriculum.akan_light_mix.asante.gold.nonrel": {
+      "windows": 50,
+      "kept_windows": 7,
+      "planned_draws": 107.228,
+      "planned_epochs": 15.318305
+     },
+     "akan.moe_curriculum.akan_light_mix.fante.gold.nonrel": {
+      "windows": 37,
+      "kept_windows": 5,
+      "planned_draws": 79.287,
+      "planned_epochs": 15.857341
+     },
+     "akan.moe_curriculum.akan_mixed.akuapem.gold.nonrel": {
+      "windows": 42,
+      "kept_windows": 6,
+      "planned_draws": 90.792,
+      "planned_epochs": 15.13204
+     },
+     "akan.moe_curriculum.akan_mixed.asante.gold.nonrel": {
+      "windows": 33,
+      "kept_windows": 5,
+      "planned_draws": 70.893,
+      "planned_epochs": 14.178631
+     },
+     "akan.moe_curriculum.akan_mixed.fante.gold.nonrel": {
+      "windows": 46,
+      "kept_windows": 7,
+      "planned_draws": 99.938,
+      "planned_epochs": 14.276867
+     },
+     "akan.moe_curriculum.akan_pure.akuapem.gold.nonrel": {
+      "windows": 44,
+      "kept_windows": 6,
+      "planned_draws": 95.448,
+      "planned_epochs": 15.908047
+     },
+     "akan.moe_curriculum.akan_pure.asante.gold.nonrel": {
+      "windows": 37,
+      "kept_windows": 5,
+      "planned_draws": 80.391,
+      "planned_epochs": 16.078245
+     },
+     "akan.moe_curriculum.akan_pure.fante.gold.nonrel": {
+      "windows": 46,
+      "kept_windows": 7,
+      "planned_draws": 98.891,
+      "planned_epochs": 14.127242
+     },
+     "akan.moe_curriculum.en_dominant.akuapem.gold.nonrel": {
+      "windows": 2,
+      "kept_windows": 1,
+      "planned_draws": 5.213,
+      "planned_epochs": 5.212977
+     },
+     "akan.moe_curriculum.en_dominant.asante.gold.nonrel": {
+      "windows": 7,
+      "kept_windows": 1,
+      "planned_draws": 15.721,
+      "planned_epochs": 15.721016
+     },
+     "akan.waxal_aka.akan_light_mix.unknown.gold.nonrel": {
+      "windows": 43,
+      "kept_windows": 6,
+      "planned_draws": 92.579,
+      "planned_epochs": 15.429905
+     },
+     "akan.waxal_aka.akan_mixed.unknown.gold.nonrel": {
+      "windows": 2,
+      "kept_windows": 1,
+      "planned_draws": 4.213,
+      "planned_epochs": 4.213398
+     },
+     "akan.waxal_aka.akan_pure.unknown.gold.nonrel": {
+      "windows": 197,
+      "kept_windows": 27,
+      "planned_draws": 412.735,
+      "planned_epochs": 15.286495
+     },
+     "en.c_cosmo_auto_math_text.na.unknown.na.nonrel": {
+      "windows": 12536,
+      "kept_windows": 12536,
+      "planned_draws": 1562.5,
+      "planned_epochs": 0.124641
+     },
+     "en.c_cosmo_khanacademy.na.unknown.na.nonrel": {
+      "windows": 3311,
+      "kept_windows": 3311,
+      "planned_draws": 1562.5,
+      "planned_epochs": 0.471912
+     },
+     "en.c_cosmo_openstax.na.unknown.na.nonrel": {
+      "windows": 11817,
+      "kept_windows": 11817,
+      "planned_draws": 1562.5,
+      "planned_epochs": 0.132225
+     },
+     "en.c_finemath_4plus.na.unknown.na.nonrel": {
+      "windows": 124226,
+      "kept_windows": 124226,
+      "planned_draws": 7031.25,
+      "planned_epochs": 0.0566
+     },
+     "en.c_fineweb_edu_s2.na.unknown.na.nonrel": {
+      "windows": 240931,
+      "kept_windows": 240931,
+      "planned_draws": 20556.692,
+      "planned_epochs": 0.085322
+     },
+     "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl": {
+      "windows": 175085,
+      "kept_windows": 175085,
+      "planned_draws": 14939.878,
+      "planned_epochs": 0.085329
+     },
+     "en.c_fineweb_edu_s2.na.unknown.na.nonrel.fl.gh": {
+      "windows": 3,
+      "kept_windows": 3,
+      "planned_draws": 0.532,
+      "planned_epochs": 0.17742
+     },
+     "en.c_fineweb_edu_s2.na.unknown.na.nonrel.gh": {
+      "windows": 22,
+      "kept_windows": 22,
+      "planned_draws": 3.792,
+      "planned_epochs": 0.172382
+     },
+     "en.c_fineweb_edu_s3.na.unknown.na.nonrel": {
+      "windows": 1273748,
+      "kept_windows": 1273748,
+      "planned_draws": 96362.738,
+      "planned_epochs": 0.075653
+     },
+     "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl": {
+      "windows": 598060,
+      "kept_windows": 598060,
+      "planned_draws": 45243.3,
+      "planned_epochs": 0.07565
+     },
+     "en.c_fineweb_edu_s3.na.unknown.na.nonrel.fl.gh": {
+      "windows": 10,
+      "kept_windows": 10,
+      "planned_draws": 0.797,
+      "planned_epochs": 0.079711
+     },
+     "en.c_fineweb_edu_s3.na.unknown.na.nonrel.gh": {
+      "windows": 59,
+      "kept_windows": 59,
+      "planned_draws": 4.465,
+      "planned_epochs": 0.075676
+     }
+    },
+    "sha256": "32ca784d8eff8d5ae8ecc5a787df97d095a51d6f5f3b2574484781cb6aca1a93"
+   },
+   "manifest_provenance": [
+    "s1",
+    null
+   ]
+  }
+ },
+ "sessions": [
+  {
+   "start_step": 0,
+   "end_step": 3051,
+   "stop_reason": "complete",
+   "steady_tokens_per_s": 67135.65040516046,
+   "wall_clock_s": 6770.3,
+   "gpu_hours": 3.7613,
+   "world": 2,
+   "exec_mode": "compiled",
+   "micro_batch_seqs": 4,
+   "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+   ],
+   "mfu_vs_t4_fp16_peak": 0.17646590422725258,
+   "peak_mem_gb": 5.928149700164795
+  }
+ ],
+ "milestones": [
+  {
+   "fraction": 0.5,
+   "step": 1526,
+   "tokens_seen": 200015872,
+   "file": "milestones/step-00001526.safetensors",
+   "sha256": "194c3baaedef80fa63f1425afaba06df63b00661f2279fb850f924fadbac803b",
+   "dtype": "fp32",
+   "uploaded": true
+  },
+  {
+   "fraction": 0.6,
+   "step": 1831,
+   "tokens_seen": 239992832,
+   "file": "milestones/step-00001831.safetensors",
+   "sha256": "272a00e851d298374c05ee71d1fd0688284635f61c4009635de39eb1a5a3e666",
+   "dtype": "fp32",
+   "uploaded": true
+  },
+  {
+   "fraction": 0.7,
+   "step": 2136,
+   "tokens_seen": 279969792,
+   "file": "milestones/step-00002136.safetensors",
+   "sha256": "fd6dece8793f7bffa80110f54521d5346bd848fe36155e2e786838b9cb6dc386",
+   "dtype": "fp32",
+   "uploaded": true
+  },
+  {
+   "fraction": 0.8,
+   "step": 2441,
+   "tokens_seen": 319946752,
+   "file": "milestones/step-00002441.safetensors",
+   "sha256": "b55f976b6bdec9ef9c01e1700b264eaf5a473a56096f3beac22c255bddad00ad",
+   "dtype": "fp32",
+   "uploaded": true
+  },
+  {
+   "fraction": 0.9,
+   "step": 2746,
+   "tokens_seen": 359923712,
+   "file": "milestones/step-00002746.safetensors",
+   "sha256": "2ae16254f35bd16e0e15771c1bef873795b747f97ffc42da26f07f1e2e6dc5a5",
+   "dtype": "fp32",
+   "uploaded": true
+  },
+  {
+   "fraction": 1.0,
+   "step": 3051,
+   "tokens_seen": 399900672,
+   "file": "milestones/step-00003051.safetensors",
+   "sha256": "9f0910d4bf4a6b1a75eed058625107557ad9a70634c456c9924f678856968504",
+   "dtype": "fp32",
+   "uploaded": true
+  }
+ ],
+ "uploaded_files": {
+  "train/dp-s3nf-nf1101/ckpt-00002752/meta.json": "5e28b4103c80be92da73a6c3ef8b36f21022c581f32b412c5e04384964f42deb",
+  "train/dp-s3nf-nf1101/ckpt-00002752/model.safetensors": "8bad4572aca5d95feb98e66ee8d63c92c95e0303e639ee019e1a3f03a45f0459",
+  "train/dp-s3nf-nf1101/ckpt-00002752/train_state.pt": "412239d309ef5a5c9bb5e31bc58fa58c0f3187649a35afffe744f53bf74e1772",
+  "train/dp-s3nf-nf1101/ckpt-00003051/meta.json": "a1256af2eadf33066ccf20ddadc27f426ec4bbff647455fb89930cb9731955a3",
+  "train/dp-s3nf-nf1101/ckpt-00003051/model.safetensors": "9f0910d4bf4a6b1a75eed058625107557ad9a70634c456c9924f678856968504",
+  "train/dp-s3nf-nf1101/ckpt-00003051/train_state.pt": "739e735fe1890acf5f7f48a79315c21e4093572e55be81b94dca0bb9d78559da",
+  "train/dp-s3nf-nf1101/milestones/step-00001526.json": "5b1be81309d1949100762c917c40152df661b41ae20a3963dc36875e7e3b64d2",
+  "train/dp-s3nf-nf1101/milestones/step-00001526.safetensors": "194c3baaedef80fa63f1425afaba06df63b00661f2279fb850f924fadbac803b",
+  "train/dp-s3nf-nf1101/milestones/step-00001831.json": "2f65574668d36d0c0ada946b9a294b5ee3cb6d7b3610e540cb005e2634a9a247",
+  "train/dp-s3nf-nf1101/milestones/step-00001831.safetensors": "272a00e851d298374c05ee71d1fd0688284635f61c4009635de39eb1a5a3e666",
+  "train/dp-s3nf-nf1101/milestones/step-00002136.json": "1b18976ac42e5e0b9192ad8e188214e319dc69cbd642b040c42d3d60e56050a5",
+  "train/dp-s3nf-nf1101/milestones/step-00002136.safetensors": "fd6dece8793f7bffa80110f54521d5346bd848fe36155e2e786838b9cb6dc386",
+  "train/dp-s3nf-nf1101/milestones/step-00002441.json": "8d76271f07a4efe1e3256151f8bf917763051e2d63aacb0f3660c63dc65c843d",
+  "train/dp-s3nf-nf1101/milestones/step-00002441.safetensors": "b55f976b6bdec9ef9c01e1700b264eaf5a473a56096f3beac22c255bddad00ad",
+  "train/dp-s3nf-nf1101/milestones/step-00002746.json": "b91aeaee140a2b6a2213a235fc91b61cb24415b23999f858b4c1b81e9d6b0159",
+  "train/dp-s3nf-nf1101/milestones/step-00002746.safetensors": "2ae16254f35bd16e0e15771c1bef873795b747f97ffc42da26f07f1e2e6dc5a5",
+  "train/dp-s3nf-nf1101/milestones/step-00003051.json": "a0862d5915daf766c381313360f91c6e25158a828fc24d91bda032a6e4850af1",
+  "train/dp-s3nf-nf1101/milestones/step-00003051.safetensors": "9f0910d4bf4a6b1a75eed058625107557ad9a70634c456c9924f678856968504"
+ }
+}
