@@ -1,0 +1,12 @@
+{
+ "source": "eval_vault/MAINRUN_DECAY_AKAN_RISE_RULING.md section 3 (statistician, rebuilt from the main-run loader plan; exact plan values, not measured from the run)",
+ "unit": "share of Akan tokens in the phase (categories overlap: registers, sources and the religious tag are different groupings)",
+ "akan_share_of_all_tokens": {"stable": 0.0339, "decay": 0.0339},
+ "register": {"akan_pure": {"stable": 0.152, "decay": 0.418}, "bilingual_reference": {"stable": 0.331, "decay": 0.100}, "akan_mixed": {"stable": 0.117, "decay": 0.085}},
+ "source": {"ia_akan": {"stable": 0.425, "decay": 0.192}, "waxal_aka": {"stable": 0.060, "decay": 0.149}},
+ "religious": {"stable": 0.099, "decay": 0.090},
+ "heldout_makeup": {
+  "T_full": {"tokens": 78413, "note": "fineweb2_twi 66%, MoE 21%, IA 13%; pure 40%, light-mix 31%, MoE na 21%, mixed 8%; about half from listed religious sites"},
+  "T_clean": {"tokens": 36842, "note": "MoE 45%, IA 28%, fineweb2_twi 27%; light-mix 43%, na 45%, pure 5%"},
+  "F_full": {"tokens": 35394, "note": "fineweb2_fat 60%, MoE 40%; about half from religious sites"}}
+}
