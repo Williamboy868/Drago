@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import math
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 import torch
@@ -68,6 +69,13 @@ def generate(model: DenseLM, prompt_ids: Sequence[int], seed: int, max_new_token
     excluded_ids: never sampled (logits set to -inf). temperature 0 means greedy. top_p in (0, 1]; the top token is always kept.
     eos_id: generation stops after sampling it; it is then the LAST returned id. device None keeps the model where it is, otherwise the model is MOVED there.
     Raises ValueError when len(prompt_ids) + max_new_tokens - 1 exceeds the model's max_seq_len (nothing is truncated silently)."""
+    stop = () if eos_id is None else (eos_id,)
+    return _generate(model, prompt_ids, seed, max_new_tokens, temperature, top_p, excluded_ids, stop, device)
+
+
+def _generate(model: DenseLM, prompt_ids: Sequence[int], seed: int, max_new_tokens: int, temperature: float, top_p: float,
+              excluded_ids: Iterable[int], stop_ids: Sequence[int], device: str | torch.device | None) -> list[int]:
+    """The decoding loop shared by `generate` (one optional stop id) and `generate_chat` (a set of stop ids)."""
     cfg = model.cfg
     prompt = [int(t) for t in prompt_ids]
     if not prompt:
@@ -112,7 +120,7 @@ def generate(model: DenseLM, prompt_ids: Sequence[int], seed: int, max_new_token
                 logits = torch.nn.functional.linear(h[0, -1], w).float().cpu()
                 tok = _sample(logits, excluded, float(temperature), float(top_p), gen)
                 out.append(tok)
-                if len(out) >= max_new_tokens or (eos_id is not None and tok == eos_id):
+                if len(out) >= max_new_tokens or tok in stop_ids:
                     return out
                 S = past_k.shape[3]
                 pos = torch.tensor([[S]], dtype=torch.long, device=dev)
@@ -121,3 +129,46 @@ def generate(model: DenseLM, prompt_ids: Sequence[int], seed: int, max_new_token
                 past_k, past_v = torch.cat([past_k, nk], dim=3), torch.cat([past_v, nv], dim=3)
     finally:
         model.train(was_training)
+
+
+# ---- chat (RFC-0005 sections 2.4 and 8.4) ------------------------------------------------------------------------------------
+N_CONTROL_IDS = 512
+CHAT_STOP_IDS = (12, 2)                 # <|end_turn|>, <|eos|>
+CHAT_KEPT_IDS = (2, 12, 13, 14)         # control ids the model may emit: eos, end_turn, tool_call, /tool_call
+CHAT_SUPPRESSED_IDS = tuple(i for i in range(N_CONTROL_IDS) if i not in CHAT_KEPT_IDS)
+PLAIN_STOP_IDS = (2,)                   # baseline format F2 (RFC-0005 section 6): plain-text roles, only eos survives
+PLAIN_SUPPRESSED_IDS = tuple(i for i in range(N_CONTROL_IDS) if i != 2)
+CHAT_MAX_NEW_TOKENS = 256
+
+
+@dataclass(frozen=True)
+class ChatOutput:
+    ids: list[int]              # new ids, the stop id included when one was produced
+    stop_id: int | None         # None = "no end-of-turn" within max_new_tokens
+
+    @property
+    def ended(self) -> bool:
+        return self.stop_id is not None
+
+
+def generate_chat(model: DenseLM, prompt_ids: Sequence[int], seed: int, mode: str = "greedy", max_new_tokens: int = CHAT_MAX_NEW_TOKENS,
+                  temperature: float = 0.7, top_p: float = 0.9, stop_ids: Sequence[int] = CHAT_STOP_IDS,
+                  suppressed_ids: Iterable[int] = CHAT_SUPPRESSED_IDS, device: str | torch.device | None = None) -> ChatOutput:
+    """Generate one assistant turn from rendered ids that end with <|assistant|>.
+
+    mode "greedy" ignores temperature and top_p; mode "sampled" uses them (defaults are the pinned chat-check settings, T 0.7, top-p 0.9)."""
+    if mode not in ("greedy", "sampled"):
+        raise ValueError("mode must be 'greedy' or 'sampled'")
+    if mode == "greedy":
+        temperature, top_p = 0.0, 1.0
+    elif not temperature > 0.0:
+        raise ValueError("sampled mode needs temperature > 0")
+    stop = tuple(int(i) for i in stop_ids)
+    out = _generate(model, prompt_ids, seed, max_new_tokens, temperature, top_p, suppressed_ids, stop, device)
+    return ChatOutput(out, out[-1] if out and out[-1] in stop else None)
+
+
+def generate_reply(model: DenseLM, tokenizer, messages: list[dict], seed: int, **kw) -> ChatOutput:
+    """`generate_chat` on a conversation rendered with the RFC-0005 template plus <|assistant|>."""
+    from drago_sft.template import render            # imported here: the plain model package does not depend on the SFT package
+    return generate_chat(model, render(messages, tokenizer, add_generation_prompt=True).ids, seed, **kw)
