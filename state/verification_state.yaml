@@ -30,9 +30,12 @@ program_brief:
     Note: looping saves parameters, not compute. FLOPs scale with effective (unrolled) depth.
   philosophy: >
     Human-like developmental curriculum instead of an all-round SOTA model. Teach language and
-    fundamentals first (child to high-school level), then skills (tools, scripting, maths), then
-    interaction (chat, long context, thinking). Goal: a "peak college student" that is excellent
-    within its domains, knows the limits of its knowledge, and uses retrieval for facts it lacks.
+    fundamentals first (child to high-school level), then one skill (general tool calling: deciding
+    whether to call, choosing the tool, filling its arguments and using its result, for any
+    developer-defined tool, in English and Twi), then interaction (chat, long context, retrieval).
+    Goal: a "peak college student" that is excellent within its domains, knows the limits of its
+    knowledge, and uses retrieval and tools for facts and computation it lacks. Maths and coding
+    are not trained (human 2026-12-24).
   languages:
     in_scope: ["en", "tw"]           # English and Twi (Akan) only
     twi_varieties: "All Akan: Asante Twi, Akuapem Twi, Fante (decided 2026-12-02); measured as two groups, Twi (Asante+Akuapem) and Fante (decided 2026-12-09)"
@@ -42,18 +45,18 @@ program_brief:
   target_capabilities:
     - { id: CAP-EN,    name: "English understanding and fluent generation" }
     - { id: CAP-TW,    name: "Twi understanding and fluent generation, incl. vocabulary current frontier models miss" }
-    - { id: CAP-MATH,  name: "Mathematics up to early-college level (algebra, calculus, probability, discrete maths)" }
-    - { id: CAP-TOOL,  name: "Reliable tool / function calling with a fixed schema" }
-    - { id: CAP-SCRIPT, name: "Writing and running shell and Python scripts (execution-verified)" }
+    - { id: CAP-MATH,  name: "Mathematics up to early-college level (algebra, calculus, probability, discrete maths)", status: "DROPPED", note: "Human 2026-12-24: model too small; no maths training. Maths benchmarks may be reported descriptively only, no claim" }
+    - { id: CAP-TOOL,  name: "Reliable general tool / function calling: any developer-defined tool described by a JSON schema in the prompt (e.g. weather, calendar, search, calculator, device and app actions), including tools never seen in training; deciding whether to call, choosing the tool, filling its arguments and using its result, in English, Twi and code-switched requests, including correct no-call decisions" }
+    - { id: CAP-SCRIPT, name: "Writing and running shell and Python scripts (execution-verified)", status: "DROPPED", note: "Human 2026-12-24: model too small; no coding/scripting training. Tool calling (CAP-TOOL) is the only P2 skill" }
     - { id: CAP-RAG,   name: "Retrieval-augmented answering: grounded, cites retrieved context, faithful" }
     - { id: CAP-CHAT,  name: "Instruction following via a chat template" }
     - { id: CAP-LONG,  name: "Long-context use: working target 32K tokens (floor 16K), pretrain at 4K-8K; confirmed or revised at Stage 2 from literature + compute" }
-    - { id: CAP-THINK, name: "Explicit reasoning ('thinking') before answering" }
+    - { id: CAP-THINK, name: "Explicit reasoning ('thinking') before answering", status: "NARROWED", note: "Human 2026-12-24: narrowed to a short plan before a tool call (which tool and why); no long reasoning traces" }
     - { id: CAP-KNOW,  name: "Epistemic honesty: abstains or retrieves on unfamiliar facts instead of hallucinating" }
   non_goals:
     - "Leaderboard SOTA or broad world knowledge"
     - "Languages other than English and Twi"
-    - "Programming languages beyond scripting (shell, Python) as a primary target"
+    - "Writing or running code in any programming language (shell and Python included), and mathematics as a trained skill (human 2026-12-24). JSON tool-call arguments are not code"
     - "Memorising encyclopaedic facts: facts come from retrieval"
   success_definition: >
     Each capability meets its pre-registered threshold on the frozen lab eval suite (thresholds set by
@@ -66,7 +69,7 @@ program_brief:
 # ---------------------------------------------------------------------------------------------
 program_phases:
   - id: P1_PRETRAIN
-    persona_at_exit: "Ghanaian high-school student: fluent English and Twi, fundamental knowledge, basic maths"
+    persona_at_exit: "Ghanaian high-school student: fluent English and Twi, fundamental knowledge"
     status: "NOT_STARTED"            # NOT_STARTED | IN_PROGRESS | PASSED | FAILED
     data_recipe_draft:
       - "Cleaned English Common Crawl derivative (language-teaching quality, not knowledge-maximising)"
@@ -83,20 +86,19 @@ program_phases:
     exit_gates:
       p1_english_fluency:   { status: "PENDING", sha256: null, signed_by: null }
       p1_twi_fluency_human: { status: "PENDING", sha256: null, signed_by: null }
-      p1_basic_math:        { status: "PENDING", sha256: null, signed_by: null }
+      p1_basic_math:        { status: "RETIRED", sha256: null, signed_by: null, note: "Human 2026-12-24 dropped maths from the plan; maths scores, if any, reported descriptively only" }
       p1_data_licence_audit: { status: "PENDING", sha256: null, signed_by: null }
   - id: P2_MIDTRAIN
-    persona_at_exit: "Strong first-year undergraduate in scripting and maths"
+    persona_at_exit: "Reliable bilingual (EN/Twi) tool caller: picks the right tool, emits valid calls in a fixed schema, uses the results (human 2026-12-24; was: scripting and maths)"
     status: "NOT_STARTED"
-    methods_draft: ["SFT on tool-call and scripting traces", "RL with execution-verified rewards (sandboxed)",
-                    "teacher-student distillation for mathematics"]
+    methods_draft: ["SFT on tool-call traces (EN and Twi)", "optional RL with schema/execution-verified tool-call rewards (sandboxed)"]   # scripting and maths dropped, human 2026-12-24
     blocking_preconditions:
       - "Teacher model: to be chosen by human later; licence / terms-of-service review approved before any distillation data is generated"
-      - "Execution sandbox for RL rollouts (no network, resource limits)"
+      - "Mock-tool harness for evaluation and verified rewards: deterministic stub tools, frozen retrieval index, JSON-Schema validator, no network, no code execution"
     exit_gates:
       p2_tool_calling:      { status: "PENDING", sha256: null, signed_by: null }
-      p2_scripting_exec:    { status: "PENDING", sha256: null, signed_by: null }
-      p2_college_math:      { status: "PENDING", sha256: null, signed_by: null }
+      p2_scripting_exec:    { status: "RETIRED", sha256: null, signed_by: null, note: "dropped by human 2026-12-24" }
+      p2_college_math:      { status: "RETIRED", sha256: null, signed_by: null, note: "dropped by human 2026-12-24" }
       p2_no_regression_lang: { status: "PENDING", sha256: null, signed_by: null }
   - id: P3_POSTTRAIN
     persona_at_exit: "Peak college student assistant"
@@ -122,16 +124,17 @@ program_phases:
 
 # Research questions queued for Stage 1-2 (become active_hypotheses once an RFC is approved).
 research_questions:
-  - { id: RQ1, phase: P1, q: "Does staged curriculum (English first, then Twi/maths) beat a matched shuffled mixture at equal tokens?" }
+  - { id: RQ1, phase: P1, q: "Does staged curriculum (English first, then Twi) beat a matched shuffled mixture at equal tokens?" }
   - { id: RQ2, phase: P1, q: "What Twi data volume, up-sampling and tokenizer design give fluency without hurting English?" }
   - { id: RQ3, phase: P1, q: "Does a deliberately knowledge-light corpus improve CAP-KNOW abstention after P3?" }
-  - { id: RQ4, phase: P2, q: "Which recipe (SFT vs. SFT+execution-RL) gives the best scripting/tool reliability at 1B?" }
-  - { id: RQ5, phase: P2, q: "How much teacher distillation is needed for college maths at 1B, and from which permissible teacher?" }
+  - { id: RQ4, phase: P2, q: "Which recipe (SFT vs. SFT + verified-reward RL) gives the most reliable bilingual tool calling (valid call, correct tool and arguments, correct no-call, generalisation to unseen developer-defined tools) for the 138M base model at matched GPU-hours?" }
+  - { id: RQ5, phase: P2, status: "RETIRED", q: "How much teacher distillation is needed for college maths at 1B, and from which permissible teacher?", note: "College-maths distillation dropped by human 2026-12-24. The teacher-choice question moves to the P2 blocking precondition (teacher plus ToS review)" }
   - { id: RQ6, phase: P3, q: "How to train abstention + retrieval use so the model defers to RAG on unknown facts?" }
   - { id: RQ7, phase: P1, q: "Which free-tier stack (TPU v3-8 with JAX or PyTorch/XLA vs. T4 GPUs with PyTorch) gives the most tokens/week for the 500M (looped) model, with exact resume?" }
-  - { id: RQ9, phase: P1, q: "Does a looped/recurrent-depth transformer (500M unique params) beat a standard transformer at matched FLOPs and at matched params on EN/Akan fluency, maths and abstention? Which loop schedule (fixed vs. randomized, truncated backprop, input injection) is stable on TPU?" }
-  - { id: RQ10, phase: P3, q: "Does test-time loop scaling (more iterations at inference) improve maths/thinking without extra training?" }
-  - { id: RQ12, phase: P2, q: "Does tool-assisted maths (model writes and runs Python/SymPy) beat pure in-text reasoning for college maths at 500M?" }
+  - { id: RQ9, phase: P1, q: "Does a looped/recurrent-depth transformer (500M unique params) beat a standard transformer at matched FLOPs and at matched params on EN/Akan fluency, tool calling and abstention? Which loop schedule (fixed vs. randomized, truncated backprop, input injection) is stable on TPU?" }
+  - { id: RQ10, phase: P3, status: "DORMANT", q: "If a looped model is trained, does test-time loop scaling (more iterations at inference) improve tool selection, argument accuracy or abstention without extra training?", note: "Dormant: the base model of record is the plain 138M dense twin; H7 deferred" }
+  - { id: RQ12, phase: P2, status: "RETIRED", q: "Does tool-assisted maths (model writes and runs Python/SymPy) beat pure in-text reasoning for college maths at 500M?", note: "Tool-assisted maths needs the model to write Python; maths and coding dropped by human 2026-12-24" }
+  - { id: RQ13, phase: P2, q: "How much Twi and code-switched tool-call data, and of which kind (machine-translated from English vs. native-written or native-corrected), brings Twi and code-switched tool-call accuracy within a pre-registered gap of English at 138M without regressing Twi fluency?" }
   - { id: RQ8, phase: P1, q: "Smallest token budget that reaches fluent EN + Akan at 500M with high-quality, knowledge-light data?" }
 
 # ---------------------------------------------------------------------------------------------
@@ -224,9 +227,35 @@ active_hypotheses:
 withdrawn_hypotheses:   # withdrawn BEFORE any test; not failures (Invariant 6 applies to failures)
   - { id: "H1", rfc_path: "rfcs/RFC-0001.md", withdrawn: "2026-12-08", reason: "495M looped shape cannot run on free Kaggle 2xT4 within the 200 h cap (est. 385-411 h for P1 alone); re-registered at 139.6M as H7 in RFC-0003. No run was made, no threshold lowered" }
 
-failed_hypotheses: []
+failed_hypotheses:
+  - id: "H2-D15-DECAY-AKAN"
+    parent: "RFC-0002 E1 / D15 (decay-phase Akan placement); H2 itself remains NOT TESTED (no C1 arm)"
+    statement: "Concentrating repeated, human-written, mostly pure Akan strata into the WSD decay phase (decay_rebalance as built for d138-main-a: akan_pure 15.2% -> 41.8% of Akan tokens, about 42% of those strata's exposure in the last 20% of tokens, about 2.9x the stable rate, pool read about 13-16 times) improves held-out Akan loss over the decay"
+    result: "FALSIFIED, descriptive, one run (d138-main-a, seed 1201). 0.8 -> 1.0: T_clean +4.77% [+3.68, +5.72], F +6.75%, akan_pure val +5.41%; decay-heavy training pieces -54.2%. Frozen diagnosis verdict H-c (memorisation of repeated strata); H-b and mixture shift rejected; measurement reproduced within 0.00007 nats/byte"
+    evidence: ["eval_vault/MAINRUN_DECAY_DIAGNOSIS_RESULT.md", "eval_vault/MAINRUN_DECAY_AKAN_RISE_RULING.md", "rfcs/RFC-0003-DECISION-BASE-MODEL.md"]
+    recorded: "2026-12-24"
+    by: "research-director"
+    consequence: "Model of record unchanged (fp32 1.0, 15a54e4b...). Any later decay or anneal (P2 included) must pre-register repetition caps (diagnosis section 7 items 1-5); a repetition-capped decay is a NEW hypothesis, not a rescue of this one"
 audit_log:
+  - { ts: "2026-12-25", event: "human_approval", by: "human", note: "Permanent deletion of 11 finished-run ckpt-* resume folders on hub (commit 097042e3, 9.85 GB LFS purged, milestones kept); SFT resume-state auto-deletion ON" }
   - { ts: "2026-12-24", event: "plan_confirmed", by: "human", note: "Human confirmed the approved four-week plan (Option A) after the 138M main run: deliverable by 2027-01-09 is the BASE model plus the paper; instruction tuning stays a stretch goal with the go/no-go on 2026-12-27; P2_MIDTRAIN and P3_POSTTRAIN start after the base model and paper are done (human expects that before 2027-01-09). No RFC or gate changed by this entry" }
+  - { ts: "2026-12-24", event: "protocol_amendment", by: "human", note: "W4 accepted by the human: Twi pass mark 24 of 40 (with additions a-c of eval_vault/FOUR_WEEK_RULING.md section 2). The human cannot rate Fante as a native, so W4 Fante is dropped: no Fante prompts are generated or rated, Fante generation is reported as not tested. W6 limits apply to the continuations actually generated (40 Twi + 100 English)" }
+  - { ts: "2026-12-24", event: "protocol_amendment", by: "human", note: "Acceptance tests: human chose W4 prompt set r1 (seal 741a87a7...; asruled is never generated), per rfcs/RFC-0003-AMENDMENT-ACCEPTANCE-SET.md (director: r1; W5 primary r_ref 0.0238, off-site 0.0336 secondary). Human OKs embedding the sealed prompts and controls in a PRIVATE Kaggle notebook. W1 CPU half runs in a fresh Kaggle CPU session instead of the laptop (reported as CPU (Kaggle), not laptop). moe_curriculum was in the training mix (its held-out documents were not)" }
+  - { ts: "2026-12-24", event: "decision", by: "research-director", note: "O1: base model of record = d138-main-a fp32 1.0 (sha 15a54e4bea0969cd...). rfcs/RFC-0003-DECISION-BASE-MODEL.md sha256 5b56bc1db07e522729be9951b55b64155a09a78bab9caa1068261ae4c0c9750c. O2 rejected (post-hoc); no other milestone gets test scores this campaign. Decay rise is a Stage 3 data-recipe finding, not a Stage 7/9 defect; reported in paper main text and model card Known issues. Failed hypothesis H2-D15-DECAY-AKAN appended. Repetition-capped decay counterfactual = RFC-0004 after the paper (~9 GPU-h, human go-ahead needed). Awaiting human agreement before W1-W6 generation" }
+  - { ts: "2026-12-24", event: "human_approval", by: "human", note: "Human agreed to O1 (fp32 1.0, sha 15a54e4b..., as base model for W1-W6, release and paper) and approved permanent deletion of 9 d138-main-a resume checkpoints (13303, 13861, 14854, 15847, 16814, 19768, 20258, 21531, 22835); keep 17807, 18774, 22888 and all milestones" }
+  - { ts: "2026-12-24", event: "scope_change", by: "human", note: "Human: the model is too small to be good at maths or coding, so both are removed from the training plan; P2 focuses on tool calling only. CAP-MATH and CAP-SCRIPT DROPPED; gates p1_basic_math, p2_scripting_exec, p2_college_math RETIRED (not failed); P2 persona and methods narrowed to tool-call SFT (EN+Twi) with optional verified-reward RL. Supersedes the 2026-12-04 decision to keep maths. Research questions RQ4/RQ5/RQ10/RQ12 to be narrowed or retired by research-director. Maths benchmarks (GSM8K, AfriMGSM) reported descriptively only, no capability claim. Base model, W1-W6 and the paper are unaffected" }
+  - { ts: "2026-12-24", event: "protocol_amendment", by: "human", note: "P2 scoping (rfcs/P2_TOOL_CALLING_SCOPE.md): human wants GENERAL tool calling, i.e. any developer-defined tool from its schema (weather apps etc. on edge devices), including unseen tools; calculator, retrieval and simple helpers are examples, not a fixed list. Machine-translated Twi tool-call data allowed with the human's native spot-check (~2 h); eval items native-written or corrected. CAP-THINK narrowed to a short plan before a tool call. Approved order: freeze chat template, then combined chat + tool SFT (P2+P3a), then rest of P3. Section 6 replacement texts applied (RQ1/4/9 narrowed, RQ5/RQ12 retired, RQ10 dormant, RQ13 added, philosophy, non_goals, P1 persona, CAP-TOOL, P2 sandbox precondition). Open: teacher model choice + ToS review; main-run context is 2048 tokens, which limits tool specs per prompt" }
+  - { ts: "2026-12-24", event: "acceptance_result", by: "evaluation-statistician", note: "Interim W1-W6 ruling eval_vault/ACCEPTANCE_D138_W1_W6_INTERIM.md (23eb63d5...): W1 PASS, W2 PASS, W3 Twi T_clean PASS (F not tested), W6 FAIL (broken 14/140, 10.0% [5.6, 16.2]; mostly repetition loops; copied 0/140), W5 reported (M-PURE 4.84%, verdict depends on r_ref; <|twi-en|> mixing control not shown). Under the pre-registered definition the base model of record is NOT a 'working model'; W6 FAIL goes in main results and abstract, not a limitations paragraph. Not a Stage 7/9 defect; no backtrack forced; no thresholds changed, nothing regenerated. Post-hoc decoding study allowed for the model card only, labelled, on fresh prompts, grid pinned first. W4 rating pending" }
+  - { ts: "2026-12-24", event: "acceptance_result", by: "evaluation-statistician", note: "FINAL W1-W6 ruling eval_vault/ACCEPTANCE_D138_W1_W6_FINAL.md (0ec31504...): W1 PASS, W2 PASS, W3 Twi PASS / Fante not tested, W4 NOT_COUNTED (three independent reasons: human controls 14/20 < 17; A-B repeat agreement 7/10 < 8; sheet B rated same day as A, 0 days < 1). Descriptive W4 score 21/40 YES (document-clustered 95% [33.3, 71.1]%), below the 24/40 pass mark, so FAIL even had it counted. W5 reported only. W6 FAIL. Base model of record is NOT a working model; native acceptability of its Twi not shown. W4 NOT_COUNTED goes in the main results table next to W6 FAIL. No re-rating allowed (selective re-run; cannot change verdict). Heading-like beginnings: 0 rows marked, stays an unquantified limitation. Observed: blank sheet_A.xlsx used as working copy (sha now b1e590db...), no answers reversed; sealed CSVs unchanged. Future native rating needs a new sealed prompt+control set with boilerplate-screened controls and ideally a second rater" }
+  - { ts: "2026-12-24", event: "audit_result", by: "adversarial-auditor", note: "audits/integrity/W6_SHORT_OUTPUTS_CHECK.md: GENUINE. The 2 short English W6 outputs are real early EOS (id 2) choices by the model; decode, excluded ids, seeds and generate.py sha verified; gen.jsonl sha agrees across manifest, meta and Kaggle send-back. W6 FAIL stands (12 > 7 even without them). Partial: W1 CPU/GPU replay never covered an early stop; auditor could not re-hash eval_vault files (hook). Optional close-out by statistician: re-run verify-a and log output" }
+  - { ts: "2026-12-25", event: "human_approval", by: "human", note: "Yes to all 9 points of rfcs/rulings/2026-12-24_post_acceptance_plan.md: (1) GO one combined chat+tool SFT on base 15a54e4b under the new sealed checks S1-S5/T1-T4 and release rule (ships only if S1-S3 pass; in paper only if ruled by 2027-01-03); (2) DEVIATION granted: SFT starts although P1 gate p1_twi_fluency_human is NOT passed (recorded as not passed); (3) teacher Qwen2.5-7B-Instruct (fallback Mistral-7B-Instruct-v0.3 / OLMo-2-7B) only after live Apache-2.0 licence confirmation; no commercial APIs, no Llama/Gemma; (4) public tool-call and instruction datasets allowed incl. commercial-model-generated, sources tagged; (5) NLLB-200 MT Twi for tool AND chat data under the 150-of-200 human spot-check rule; (6) human gives ~4 h on 27 Dec, 1.5 h on 30 Dec, 0.5 h on 31 Dec, sheet B on a later day; second rater only if easy; (7) about 20 Kaggle GPU-h left before the 2026-12-26 reset; (8) whole SFT campaign ~22 GPU-h approved as one go-ahead (covers blocks under 8 h each); (9) noise-floor seeds nf1102-1110 and RFC-0004 decay rerun deferred to after 2027-01-09" }
+  - { ts: "2026-12-25", event: "release_decision", by: "human", note: "Use NLLB-200 (CC-BY-NC-4.0) for Twi MT in the chat+tool SFT data, and release the chat+tool SFT model (and any NLLB-derived data) as NON-COMMERCIAL, naming NLLB on the model card. The base model d138-main-a (15a54e4b) is unaffected and stays fully open. Basis: literature/sft_licence_check_2026-12-25.md (surveyor recommendation, not legal advice)" }
+  - { ts: "2026-12-25", event: "invariant_note", by: "program-orchestrator", note: "RFC-0005 frozen (chat+tool SFT on base 15a54e4b). CLAUDE.md Invariant 1 gate stage_3_eval_noise_calibrated (H7) is still PENDING; starting SFT code rests on human approvals 1, 8 and 9 of 2026-12-25 (plan rfcs/rulings/2026-12-24_post_acceptance_plan.md), recorded as a deviation, not a PASS. stage_3_contamination_clear PASS (signed). Teacher Qwen2.5-7B-Instruct, fallback Mistral-7B-Instruct-v0.3; SFT model CC-BY-NC-4.0" }
+  - { ts: "2026-12-25", event: "human_approval", by: "human", note: "RFC-0005 open questions: (1) plan-before-a-call NOT trained before 2027-01-09 (format frozen only); (2) human accepted Salesforce/xlam-function-calling-60k terms on HF (account williamboy868), so xlam may be used with provenance tags; (3) up to 60 code-switch frames added to the 27 Dec human packet (~10 min); (4) second S5 rater only if easy" }
+  - { ts: "2026-12-25", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-1.md sha256 83ae9fb8ae0ea431b4a4298e289dcc5c8da99bb50ffe651ac55d4db1ace62849: data choices 1-5 confirmed with guards (name_collision drop, distractor position check, free_text_bad drop, origin counts); code-tool regex narrowed to whole-word (R6); top-up cascade ToolACE->Hermes->glaive->programmatic (R7), Toucan dropped, aya up to 4k EN + smoltalk. R6/R7 apply only if B1a/B1b not yet started on Kaggle; else recorded as a known deviation" }
+  - { ts: "2026-12-25", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-2.md sha256 5e2fd05da7f2e15bd1c92430669c2eebd9829388376fbd076aa60cd3f39f976f, fixed before any MT output, duplicate count or spot-check result: R1 USER_ONLY checks U1-U7 (amendment string RFC-0005-ADDENDUM-2/R1; dev-prompt reservation bug fix); R2 fixed duplicate-Twi-target ladder (no-call floor 0.22 -> 0.15 at most, then stop); R3 implementer choices confirmed with fixes (system-text exemption narrowed, Twi/CS dev shortfall <=20%, F2 cut regex, replay weighted by main-run stratum share +-10%, CE-only decision losses, greedy-decoder GPU check); R4 hub storage >= 10 GB free, one resume state per run, resume states deleted after verified final upload (needs human approval). No acceptance threshold changed" }
+  - { ts: "2026-12-25", event: "spec_version", by: "evaluation-statistician", note: "eval_vault/specs/sft_acceptance_rfc0005.md v1.1.0 sha256 c0cfbebaf6e5d42c9dc4b58955582c4096916a8eb86946050f58dc65bb2c7703 (prior a8c5a096, dfce8d42); grader eval_vault/graders/sft_accept.py v1.1.0 30381bbc...; ADDENDUM-2 R3(d) one shared scorer and R3(j) set-T decoder generate_chat greedy fp32 batch 1 handled; seal format = spec section 12, not yet sealed. Known limit: 10 of 20 S5 controls from one festival document whose W4 windows the rater has seen. Byte copy of grader handed to infra at state/handoff/sft_scorer/" }
+  - { ts: "2026-12-25", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-3.md sha256 70f8eebc7e12d47d7fe624f16bce50eddc01bb9b31969dfa3138b653f45e2915: 6 of 7 ADDENDUM-2 implementer choices confirmed (exact-hash lists; replay token shares from planned_draws with per-epoch report and 2x-tolerance stop; ladder floors; F2 clarify labelled 0 by construction; EN originals removed; tie test all arms). Step S overruled: raise only missed fractions, +0.02/step up to 2x, en_tool_prog only. Storage without deletion approval: B3 needs ~21.6 GB free or does not launch; B4 runs with resume uploads off" }
   - { ts: "2026-12-12", event: "deadline_set", by: "human", note: "The project must finish in 4 weeks: 2027-01-09. Priority stated by the human the same day: a working model matters most, then the paper. Re-plan requested from research-director; no RFC or gate is changed by this entry" }
   - { ts: "2026-12-17", event: "plan_approved", by: "human", note: "Human approved the four-week re-plan Option A (rfcs/rulings/2026-12-12_four_week_replan.md): one plain 138M final model, looped test H7 deferred, 48M safety-net model, 9 remaining noise-floor seeds after the main run. Measured speed r = 0.60 (compile) meets the r >= 0.50 condition. Each block > 8 GPU-h still gets an explicit go-ahead at launch" }
   - { ts: "2026-12-17", event: "data_addition_approved", by: "human", note: "Human asked to add the RFC-0002-approved Akan sources never fetched into s1 (Twi Wikipedia, MADLAD-400 ak, Goldfish, Glot500, GlotSparse, Akan side of parallel corpora, free CC storybooks). Machine-generated sets (ghanaopenai Gemini) NOT included. Held-out sets stay frozen; method of addition ruled by evaluation-statistician" }

@@ -1,0 +1,25 @@
+# RFC-0005 sections 5 and 7: every number the SFT trainer reads. No scientific hyperparameters; peak LR is the only nuisance one.
+epochs: 2
+warmup_frac: 0.03
+final_lr_frac: 0.1                  # linear decay from the end of warmup to 10% of peak
+step_windows: 64                    # windows of 2,048 per optimiser step (about 128k tokens), both GPUs together
+micro_windows: 2                    # per GPU
+seq_len: 2048
+betas: [0.9, 0.95]                  # AdamW as in pretraining (configs/train/dense_base.yaml); no decay on norms or embeddings
+eps: 1.0e-8
+weight_decay: 0.1
+grad_clip: 1.0
+compile: true                       # compile failure at start-up falls back to eager (recorded)
+ckpt_interval_s: 1500               # resume state at least every 30 minutes
+max_skipped_share: 0.02
+max_run_hours: 2.0
+max_block_hours: 8.0
+baseline_budget_h: 0.3              # RFC-0005 section 6 dev arms [E]; over it, tie tests on the k=3 arms only (Addendum 3 item 7)
+base:
+  twin138_dense: {prefix: train/d138-main-a/, sha256: 15a54e4bea0969cded0a8222267382b3d01fa0a78f2f007580567911265774ed}
+  p48: {prefix: train/dp-s3nf-nf1101/, sha256: 9f0910d4bf4a6b1a75eed058625107557ad9a70634c456c9924f678856968504}
+blocks:
+  b2: {model: p48, stage: rehearsal, max_hours: 1.5, runs: [{name: b2-nf1101-lr3e-4, lr: 3.0e-4, seed: 1300}]}
+  b3: {model: twin138_dense, stage: sweep, max_hours: 8.0,
+       runs: [{name: b3-lr3e-5, lr: 3.0e-5, seed: 1301}, {name: b3-lr1e-4, lr: 1.0e-4, seed: 1301}, {name: b3-lr2e-4, lr: 2.0e-4, seed: 1301}]}
+  b4: {model: twin138_dense, stage: seeds, max_hours: 2.5, seeds: [1302, 1303]}

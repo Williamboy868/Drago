@@ -17,3 +17,13 @@ kernel); they are recorded per run. The pinned versions apply to the dev/test en
 
 Windows note: the Windows torch wheel has no libuv; `torch.distributed.run` fails there with the c10d store. Tests start the two DDP
 processes by hand with `USE_LIBUV=0`. Linux/Kaggle uses `torchrun`.
+
+## RFC-0005 data notebooks (B1a, B1b), 2026-12-25
+
+| Item | Pin |
+|---|---|
+| B1b vLLM environment (isolated venv in /kaggle/tmp/vllm) | vllm==0.8.5.post1, transformers==4.51.3 (not yet run on Kaggle) |
+| B1b teacher | Qwen/Qwen2.5-7B-Instruct @ a09a35458c702b33eeacc393d103063234e8bc28, fp16; fallback Mistral-7B-Instruct-v0.3 @ c170c708 |
+| B1a MT model | facebook/nllb-200-distilled-1.3B @ 7be3e24664b38ce1cac29b8aeed6911aa0cf0576, fp16 |
+| torch / CUDA / driver on Kaggle | image default; GPU name and driver are written to each block's manifest.json |
+| Dataset revisions | `src/drago_sft/data/common.py` (PINS) |

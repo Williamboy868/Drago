@@ -1,96 +1,115 @@
 # Drago
 
-Drago is a small bilingual **English + Akan** language model of about 140M parameters, built by Niena Labs
-(Ghana). It covers the three major Akan varieties: Asante Twi, Akuapem Twi and Fante. It is meant to write
-pure Twi when asked, and the English–Twi mix that Ghanaians use every day when asked for that. It is sized
-to run on an edge device without a large GPU.
+Drago is a small bilingual **English + Akan (Twi)** language model built by Niena Labs (Ghana). The base
+model has 138M parameters and is sized to run on edge devices: a Raspberry Pi 5 with an NPU, laptops
+with integrated GPUs, and phones. It is meant to write pure Twi when asked, and the English–Twi mix that
+Ghanaians use every day when asked for that.
 
 Most multilingual models see only a few million Akan tokens, mostly religious text. Drago treats Akan as a
-first-class language: the data is curated from books, school curriculum, Bible translations, web text and
-speech transcripts, and a native speaker evaluates the model.
+first-class language. Its data comes from school curriculum, books, web text, Wikipedia and speech
+transcripts, and a native speaker evaluates the model.
 
-> **Status:** research in progress. Data cleaning is finished and the evaluation suite is assembled. The
-> tokenizer is being trained. The model plan (RFC-0003) and the data recipe (RFC-0002) are approved. The lab
-> is in Stage 3 (evaluation calibration); no model code is written until that stage's gates pass.
-> **No model weights exist yet.**
+> **Status (25 Dec 2026):** the **138M base model is trained** (3.0B tokens) and has been through its
+> acceptance tests. It is a research base model, not yet a working assistant (see *Results*). A combined
+> **chat + tool-calling fine-tune** (RFC-0005) is being prepared: its training data is being generated on
+> Kaggle now. The deadline for the model and the technical report is **9 January 2027**.
 
-## Goals
+## Plan
 
-Training follows a "developmental" curriculum in three phases:
-
-| Phase | What it teaches | Exit persona |
+| Phase | What it teaches | Status |
 |---|---|---|
-| **P1 pretraining** | English and Akan language competence, plus fundamental maths | A Ghanaian high-school student |
-| **P2 mid-training** | Tool calls, Python and shell scripting, and maths (taught by a teacher model) | |
-| **P3 post-training** | Chat, long context (target 32K) and step-by-step reasoning | A strong college student |
+| **P1 pretraining** | English and Akan language competence | Done: base model `d138-main-a` |
+| **P2 tool calling** | Calling any developer-defined tool, including unseen ones, in English, Twi and mixed Twi–English | In progress, combined with chat (RFC-0005) |
+| **P3 chat** | Following instructions and holding a conversation | In progress, combined with P2 (RFC-0005) |
 
-Drago is meant to be capable within its domains, to get facts from retrieval (RAG) rather than memory, and to
-say when it doesn't know. It is not a leaderboard model.
+Maths and coding were **removed** from the plan on 24 Dec 2026: a 138M model is too small to be good at them,
+so effort goes into tool calling instead. Drago is meant to get facts from tools and retrieval rather
+than memory, and to say when it doesn't know. It is not a leaderboard model.
 
-## Architecture (RFC-0003, approved)
+## The base model
 
-The leading hypothesis is a **looped (recurrent-depth) transformer**: a prelude, a weight-shared core run
-several times, and a coda. Looping keeps the weight file small, because the core's parameters are reused on
-every pass. It is tested against a standard transformer at matched compute, with the success and kill
-criteria fixed before any run. If the looped model loses, the full run trains a plain dense transformer of
-the same size and cost.
-
-| | Planned value |
+| | |
 |---|---|
-| Parameters | about 139.6M unique |
-| Shape | width 768; 4 prelude layers, 9 shared core layers run 2 or 3 times, 4 coda layers |
-| Pretraining | about 3.0B tokens, context 2,048 |
-| Framework | PyTorch, fp16 |
-| Hardware | free Kaggle 2×T4 GPUs, within a 200 GPU-hour budget for the whole programme |
-| Weight file | roughly 70 MB at 4-bit quantisation |
+| Name | `d138-main-a` (model `twin138_dense`) |
+| Parameters | 138,443,264 (tied input/output embeddings) |
+| Shape | plain dense transformer: 17 layers, width 768, 6 query heads / 2 KV heads, FFN 2,048 |
+| Context | 2,048 tokens |
+| Training | 3.0B tokens, seed 1201, warmup-stable-decay schedule, fp16 on free Kaggle 2×T4 |
+| Model of record | fp32 final milestone, sha256 `15a54e4b…` |
 
-The first plan (RFC-0001) was a 500M model trained in JAX on TPUs. It was withdrawn before any run: on free
-T4 GPUs its pretraining run alone was estimated at nearly twice the whole budget. The hour figures in the
-new plan are estimates until a throughput test on a real T4 session confirms them.
+The first plans were a 500M looped transformer in JAX (RFC-0001), then a 140M looped transformer (RFC-0003).
+Under the four-week deadline the lab trained one **plain dense 138M model** instead. The looped-versus-dense
+test (H7) is deferred until after 9 January. A private 48M model trained on an earlier data version is
+kept as a safety net and is used to rehearse fine-tuning runs.
 
-See [rfcs/RFC-0003.md](rfcs/RFC-0003.md) for the design, the test plan and the budget,
-[rfcs/RFC-0001-AMEND-002.md](rfcs/RFC-0001-AMEND-002.md) for the size options that were considered, and
-[rfcs/RFC-0001.md](rfcs/RFC-0001.md) for the original design.
+See [rfcs/RFC-0003.md](rfcs/RFC-0003.md), [the four-week re-plan](rfcs/rulings/2026-12-12_four_week_replan.md) and
+[the base-model decision](rfcs/RFC-0003-DECISION-BASE-MODEL.md).
 
 ### Tokenizer
 
 A byte-level BPE tokenizer with a 40,960-token vocabulary, so Akan letters such as ɛ and ɔ never become
 unknown tokens. The first 512 ids are special tokens with fixed positions: `<|pad|>`, `<|bos|>`, `<|eos|>`,
-the register tags `<|twi|>` (pure Twi) and `<|twi-en|>` (mixed Twi–English), and reserved slots for chat,
-tools, reasoning and retrieval in the later phases. The code is in `src/drago_data/tok/` and trains from
-[kaggle_tokenizer.ipynb](src/drago_data/notebooks/kaggle_tokenizer.ipynb).
+the register tags `<|twi|>` (pure Twi) and `<|twi-en|>` (mixed Twi–English), and reserved slots that the
+chat + tool fine-tune now uses for roles, end of turn, tool calls and tool results.
 
-## Data (RFC-0002, approved)
+## Results (base model)
 
-The P1 mix is English-dominant, with Akan and maths deliberately up-weighted. Code is 0% in P1; scripting
-comes in P2.
+The base model was tested against acceptance checks fixed before it was scored:
 
-The cleaned pool, as estimated token counts:
+| Check | Result |
+|---|---|
+| W1: English and Akan held-out loss | PASS |
+| W2: English benchmarks | PASS |
+| W3: Twi held-out loss (non-religious text) | PASS. Fante: **not tested**, so no claim that the model works in Fante |
+| W4: native-speaker fluency rating | **Not counted**: the rating checks did not meet their pre-set thresholds, so the score is reported but not used |
+| W5: register control (pure vs mixed Twi) | Reported only |
+| W6: broken generations | **FAIL**: 14 of 140 generations were broken, mostly repetition loops |
 
-| | Tokens | Sources |
-|---|---|---|
-| English and maths | about 10.7B | FineWeb-Edu, FineMath, Cosmopedia |
-| Akan, human-written ("gold") | about 13.2M | web text, books, school curriculum, human-transcribed speech |
-| Akan, machine-transcribed ("silver") | about 30.8M | podcasts, health TV, Kumawood films |
+Because W4 and W6 did not pass, the base model is **not** described as a working model. A post-hoc decoding
+study found that blocking repeated 4-grams removes most repetition loops; the model card will recommend it.
 
-Pretraining uses about 3.0B tokens of this. All the Akan text is used and repeated; the English is a subset.
-Akan is about 4% of what the model sees with gold only, and about 14% if the silver tier is included.
+One data hypothesis failed and is on record: putting repeated, human-written Akan text into the final decay
+phase of training made Twi held-out loss worse, not better (see `failed_hypotheses` in
+[state/verification_state.yaml](state/verification_state.yaml)).
+
+## Chat + tool fine-tune (RFC-0005, in progress)
+
+One supervised fine-tune on the base model teaches both chat and tool calling:
+
+- **Format:** tools are given as one JSON spec per line under `# Tools`; the model answers, asks a
+  clarifying question, or emits a tool call; results come back in a tool-result turn.
+- **Data (about 63k conversations):** public tool-calling and chat datasets (xLAM, ToolACE, Hermes, glaive,
+  when2call, smoltalk, aya and others, each tagged by source), programmatic tool conversations, about
+  3,000 English conversations written by **Qwen2.5-7B-Instruct** as a teacher, and Twi and mixed Twi–English
+  versions made with **NLLB-200** translation and checked by a native speaker.
+- **Training:** a learning-rate sweep of three runs, after a rehearsal on the 48M model, about 20 GPU-hours
+  in all on Kaggle.
+- **Acceptance:** sealed chat and tool test sets (S1–S5, T1–T4) built before training. The fine-tuned model
+  ships only if its must-pass checks pass.
+
+See [rfcs/RFC-0005.md](rfcs/RFC-0005.md) and its addenda, and [rfcs/P2_TOOL_CALLING_SCOPE.md](rfcs/P2_TOOL_CALLING_SCOPE.md).
+
+## Data (RFC-0002)
+
+Pretraining is English-dominant with Akan deliberately up-weighted. All the usable Akan text is used and
+repeated (within per-source epoch caps); the English is a subset of a much larger pool.
+
+| | Sources |
+|---|---|
+| English | FineWeb-Edu, FineMath, Cosmopedia |
+| Akan, human-written | Ministry of Education SHS curriculum, Internet Archive books, FineWeb2 Twi and Fante web text, Twi Wikipedia, GhanaNLP Twi, GlotStoryBook, human-transcribed speech |
+| Akan, religious | Bible translations, capped |
+
+Decisions made along the way:
+- jw.org and other religious websites are **excluded** from the main run.
+- Goldfish, Glot500 and MADLAD-400 Akan are **excluded** (web junk, test-set overlap, or nearly all
+  religious text).
+- MAFAND-MT training text is excluded because it shares articles with an evaluation set.
+- Twi tweet corpora are **evaluation only**.
 
 Every Akan document is labelled by how much English it contains (pure, lightly mixed, mixed), which is what
-lets the model be trained to produce pure Twi or mixed Twi on request.
-
-Akan sources:
-- Ministry of Education SHS curriculum materials (Asante, Akuapem, Fante).
-- Internet Archive books, both public-domain and modern.
-- Bible translations for every variety, capped at 10% of Akan tokens.
-- FineWeb2 Twi and Fante web text.
-- Human-transcribed speech corpora.
-- Machine-transcribed speech, which is filtered and included only if it passes native-speaker scoring
-  (scoring is in progress).
-
-Twi tweet corpora are **evaluation only**.
-
-See [rfcs/RFC-0002.md](rfcs/RFC-0002.md) for the mix, the repetition caps and the experimental arms.
+lets the model be trained to produce pure Twi or mixed Twi on request. Akan is measured as two groups: Twi
+(Asante + Akuapem pooled) and Fante.
 
 ### The data pipeline (`src/drago_data/`)
 
@@ -102,51 +121,43 @@ ingest → extract text (PDF) → Unicode NFC + Akan look-alike normalisation
 → register tagging (share of English words) → parquet shards with provenance tags
 ```
 
-Every document keeps its source, variety, licence and provenance tag, so any source can be removed later.
-Dataset test splits are routed to holdout, and a leak guard checks that this happens. Text that overlaps an
-evaluation set is removed with hashed n-gram blocklists, built from the benchmarks and from the held-out
-splits.
-
-The pipeline is CPU-only. It runs as a **Kaggle notebook**
-([src/drago_data/notebooks/kaggle_data_pipeline.ipynb](src/drago_data/notebooks/kaggle_data_pipeline.ipynb))
-or on Modal, and writes to a private Hugging Face dataset repo. Runs resume across sessions from state
-stored on the Hub.
-
-| Run group | Sources |
-|---|---|
-| `a` | Akan text and human-transcribed speech |
-| `b` | Machine-transcribed ("silver") speech |
-| `c` | English and maths |
+Every document keeps its source, variety, licence and provenance tag. Held-out splits are routed away from
+training, and text that overlaps an evaluation set is removed with hashed n-gram blocklists. The pipeline
+runs as Kaggle notebooks and writes to a private Hugging Face dataset repo, resuming across sessions from
+state stored on the Hub.
 
 ## Evaluation
 
-The suite is built before any model code, with locked dev and test splits:
+The suite was built and locked before any model code:
 
-- **English:** BLiMP (grammar), ARC-Easy (school science), GSM8K (maths word problems).
-- **Akan:** a new benchmark built from BECE Asante Twi exam papers, plus AfriMGSM, AfriMMLU, MAFAND news
-  text, and the AfriSenti and AsanteTwiSenti tweet sets for informal and code-switched Twi.
+- **English:** BLiMP (grammar), ARC-Easy (school science).
+- **Akan:** a benchmark built from BECE Asante Twi exam papers, AfriMMLU, and the AfriSenti and
+  AsanteTwiSenti tweet sets for informal and code-switched Twi.
 - **Register control:** an automatic measure of how much English the model produces when asked for pure Twi
   and when asked for a mix.
-- **Held-out loss** on English, maths and each Akan variety, with religious and non-religious text scored
-  separately.
-- **Native-speaker ratings** for fluency and purity.
+- **Held-out loss** on English and each Akan group, with religious and non-religious text scored separately.
+- **Native-speaker ratings** for fluency and purity, with blind control items.
+- **Contamination audit:** passed (gate `stage_3_contamination_clear`, 19 Dec 2026).
 
-Test items are kept out of this repository.
+Test items, held-out splits and blocklists are kept out of this repository.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `src/drago_data/` | Data pipeline and tokenizer (see [DESIGN.md](src/drago_data/DESIGN.md)) |
-| `configs/data/` | Pipeline, filter, dedup, normalisation, tokenizer and source configs |
+| `src/drago_shard/` | Tokenised training shards |
+| `src/drago_model/` | Model code and generation (including chat generation) |
+| `src/drago_train/` | Pretraining stack: campaign runner, checkpoints, bundle verification |
+| `src/drago_sft/` | Chat + tool fine-tune: chat template, tool harness, data generation, training, Kaggle notebooks |
+| `configs/` | Data, held-out, shard, model and training configs |
 | `tests/` | Unit tests |
-| `rfcs/` | Design documents (RFCs) and hypothesis tournament results |
-| `literature/` | Systematic literature reviews, gap matrices and verified references |
-| `state/` | Lab state: decisions, task ledger, progress ledger, data-source manifests |
-| `eval_vault/`, `audits/` | Evaluation suite, results and integrity audits (access-restricted roles; test items are not committed) |
-| `paper/` | Technical report (later stages) |
-| `scripts/` | Lab tooling: state validation, gate signing, citation verification |
-| `docs/` | Applications and archived plans |
+| `rfcs/` | Design documents (RFCs), addenda and rulings |
+| `literature/` | Literature reviews, licence checks and verified references |
+| `state/` | Lab state: decisions, task ledger, progress ledger |
+| `eval_vault/`, `audits/` | Evaluation specs, rulings and integrity audits (access-restricted roles; test items are not committed) |
+| `paper/` | Technical report (in preparation) |
+| `scripts/` | Lab tooling: state validation, gate signing, citation verification, metric export |
 
 ## Quick start
 
@@ -156,44 +167,40 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 uv sync                                    # install dependencies
 uv run pytest tests/                       # run the tests
 uv run python scripts/lab/validate_state.py
-
-# Build the code bundle to upload to Kaggle (written to dist/)
-uv run python -m drago_data bundle
 ```
 
-Push the recipe to the Hugging Face repo. The token comes from an env file kept **outside** the repo:
-
-```bash
-uv run --env-file "$HOME/.drago.env" python -m drago_data push-recipe --hub-repo <org>/<private-dataset-repo>
-```
-
-Never commit tokens. On Kaggle, supply `HF_TOKEN` through Kaggle Secrets.
+Large jobs run as Kaggle notebooks (in each package's `notebooks/` folder). They read the Hugging Face
+token from Kaggle Secrets (`HF_TOKEN`). Locally, keep the token in an env file **outside** the repo, and
+never commit it.
 
 ## How the lab works
 
-Drago is developed by an **agent-run research lab**: a set of AI agent roles (literature surveyor, hypothesis
-panel, research director, infrastructure engineer, experiment scientist, evaluation statistician, auditors and
-others) working through a 10-stage research funnel. The stages run from literature review and hypothesis
-tournaments through calibrated evaluation, de-risking sprints and multi-seed experiments, to review and a
-safety-gated release. The human lab owners make the key decisions and do native-speaker evaluation.
+Drago is developed by an **agent-run research lab**: AI agent roles (literature surveyor, hypothesis panel,
+research director, infrastructure engineer, experiment scientist, evaluation statistician, auditors and
+others) working through a 10-stage research funnel, from literature review to a safety-gated release. The
+human lab owners make the key decisions and do the native-speaker evaluation.
 
 Rules the lab enforces:
-- No model code until evaluation noise and contamination are calibrated.
-- Claim-grade results need at least 10 seeds and are reported with IQM and 95% bootstrap CIs.
-- Every citation is live-verified.
-- No hand-typed numbers in the paper.
+- No model code until the evaluation and contamination checks are in place.
+- Acceptance checks are written and sealed before a model is scored; results that miss them are reported,
+  not explained away.
+- Claim-grade results need multiple seeds and are reported with IQM and 95% bootstrap CIs.
+- Every citation is live-verified, and the paper contains no hand-typed numbers.
 - Failed hypotheses are recorded, never deleted.
 
-The operating rules are in [CLAUDE.md](CLAUDE.md) and [GEMINI.md](GEMINI.md), and the full blueprint is in
-`Autonomous AI Research Lab — Harness-Agnostic Implementation Plan.md`.
+The operating rules are in [CLAUDE.md](CLAUDE.md) and [GEMINI.md](GEMINI.md).
 
 ## Release
 
-The repository and datasets are private for now. We plan to openly release the weights, code, a technical
-report and the new Akan and code-switching evaluation sets after a safety review, wherever source licences
-permit. Each source's provenance is tracked so the release can be filtered.
+The code is public. After a safety review we plan to release:
+- the **138M base model** openly;
+- the **chat + tool model** under a **non-commercial** licence (CC-BY-NC-4.0), because its Twi data was
+  translated with NLLB-200, which is non-commercial;
+- a technical report and, where source licences allow, the new Akan and code-switching evaluation sets.
+
+The training datasets stay private; each source's provenance is tracked so a release can be filtered.
 
 ## Team
 
-- **Williams**, co-founder of Niena Labs: project lead 
+- **Williams**, co-founder of Niena Labs: project lead
 - **Yaw Adomako**, co-founder of Niena Labs: collaborator

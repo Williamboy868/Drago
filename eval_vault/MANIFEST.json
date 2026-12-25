@@ -1323,6 +1323,405 @@
    "dataset": "suite",
    "sha256": "2bf7643ee153fd086b6f758e692a4829598af9e28f211643343674adbf0018c9",
    "version": "1.0.0"
+  },
+  "eval_vault/tools/build_acceptance_sets.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "eff773ae10e6e81a1a1dce88a0c9b31d57ace1dfb7b8aa8b62bc528871459b44",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/w6_check.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "42c9d5d5fbdfbc6030108db3a30ca861edbd3ea76c81a3fa9d3eebaadceab43f",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/w4_rating.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "8b0bfa6b41ebc94d4a5c77b1fb27e3c7a95a83e4f69634b357de9b8dc8c759cb",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/verify_scan.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "c165457cf85e09cc95f9df2673bec42bf85b20f39111e0221bc35ee17307786f",
+   "version": "1.1.0",
+   "note": "pinned 2026-12-24 as a dependency of w6_check.py (1.1.0 adds --locate; 1.0.0 75c5f8e0... produced the FU-2 PASS)"
+  },
+  "eval_vault/specs/acceptance_w4_w6.md": {
+   "dataset": "acceptance_d138",
+   "sha256": "916a1a999228fe5118b40f9f1260e124dad8023c08333f8ba1293eb633877949",
+   "version": "1.0.5",
+   "note": "1.0.5 adds section 6a: Excel display copies of the sealed W4 sheets and the xlsx-to-csv converter (before any rating)",
+   "previous": {
+    "sha256": "c0ae45fdbeb82a46f4ce8ba40b7754e4fd3a830a63dca69a02b79acd2e9f3dfd",
+    "version": "1.0.4",
+    "previous": {
+     "version": "1.0.3",
+     "sha256": "9ca00c85b894c72030cbf847870f6f0280efc4534df8aed49da614b57232ce9e",
+     "previous": {
+      "version": "1.0.2",
+      "sha256": "808e6b5750a1d2ce8b8f1aca3209f815544f5b304ff07674ff57f91123db39f6",
+      "previous": {
+       "version": "1.0.1",
+       "sha256": "a32dd4214a59521ac7bb2e3984ca32cc9c355e904748328676b6d09a7e4ca964",
+       "previous": {
+        "version": "1.0.0",
+        "sha256": "fbf506ebbbc687f95a9c2d9bad59713799b0f8d4c3f39ca02b33347f705fc1fb"
+       }
+      }
+     }
+    }
+   }
+  },
+  "eval_vault/acceptance/RATING_INSTRUCTIONS.txt": {
+   "dataset": "acceptance_d138",
+   "sha256": "2958765362a22b8f95132590e0e96315e3926e09aedb6d61a72be3355e5c0db6",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/rating_sheet_TEMPLATE.csv": {
+   "dataset": "acceptance_d138",
+   "sha256": "cf67bcc2c8da53e9c82e24e4fdc50a855b6b633d4225058810677082d55380f7",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/build_report.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "6a1414e726152813f962e15df99bfb578b6861abefa51de1ac6f17c592e26710",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/protocol.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "d0234d5a7701cd90530f1d2bbc5d42f3e29703e6d801909de1bceb5226f2f21d",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w4_controls.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "c843982ad92c76884e48b02ab99e689cf89c8042e43306d00f55eea8bd5fc845",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w4_repeats.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "09eb35f2a9301f5d3b4af5c137325ef3f97da25b8d049422fd86c2da153eea33",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w4_twi_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "2aeac2dffcf1bef676f78bcab2c1a77201a6279bcd54bc7c10dd83333044a930",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w5_twi_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "551be804b44be51985eb471cd520c21bd2d5c33bc6cf2fcf33bba5e7690a7b00",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w6_calib_human.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "f46b505b06ad9dd89c7548cd2625ab95e75f77af1ace7ff58b63a44b1515970c",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/asruled/w6_en_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "c2ca7d7f95532040cbed88ee71d316f572c33c528dc1c888710d93201ee718eb",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/build_report.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "8f3f16c01cef7dca75095e7dc6ec7696f57d896f5cdfb65bb21375e05146075f",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/protocol.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "d0234d5a7701cd90530f1d2bbc5d42f3e29703e6d801909de1bceb5226f2f21d",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w4_controls.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "2618e307f38d5cf04ec2353867cef44ddd588fe7a5d66ddc5e111f0a238d255e",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w4_repeats.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "3314642f3a1bb88b9f0d8947d413501fa420a4360174c01fd25820c95d803473",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w4_twi_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "7600dffd7b748a0651d78d89f4a221b23c0cba9d742b6d5edf26af4c8c1fd3d5",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w5_twi_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "23c258635356662a4d3b06e68d4ea99124d7a04a60bd0c48abcdcee7c97657a6",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w6_calib_human.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "5e0ef63c5741b06e5bd834313085a5b6db2451ad4dd1c74464d32acbc64d1c3e",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/r1/w6_en_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "c2ca7d7f95532040cbed88ee71d316f572c33c528dc1c888710d93201ee718eb",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/w6_calib_broken_asruled.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "00bdc86ea7f4f6862c771967f0c5f392e726fdd9522590402d02ed36f0e4b676",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/w6_calib_broken_r1.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "61836db4ce4b8f8b9e2d8ac0197d679b89c59c664e56362bdd56f545cc32669f",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/w6_controls_broken_asruled.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "2dd31c536d9ac5d49e9b3a4690ad7995e8ff47be5749a569f87c208cbe686797",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/w6_controls_broken_r1.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "84e01acd85d25a21568e404f140902e3bf654d06364d62c6501fd923df5d60aa",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/w6_copy_calib_ghananlp.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "d450ad1cf92cc37190ad87830f5c5dd8f04c618c85fd60c830541df038fc3662",
+   "version": "1.0.0"
+  },
+  "eval_vault/acceptance/calib/list/w6_cont13.txt": {
+   "dataset": "acceptance_d138",
+   "sha256": "fb35796d9e4a2604d2d539109161bede7f31d7e96ffe5fd3c7644e582d2a2647",
+   "version": "1.0.0"
+  },
+  "eval_vault/MAINRUN_DECAY_DIAGNOSIS_RESULT.md": {
+   "dataset": "suite",
+   "sha256": "5ffb67eeb86fdb5151ae9efa4c3fdfbf06fdacee9f5ebac97a95e23497ec26b8",
+   "version": "1.0.0"
+  },
+  "eval_vault/MAINRUN_138M_CONTAMINATION_RESULT.md": {
+   "dataset": "suite",
+   "sha256": "9c03d51308dd5b9874c18ab56a5a3ca47af19f6d75bc24e79a5a5b5d11d9e5ac",
+   "version": "1.0.0"
+  },
+  "eval_vault/tools/acceptance_d138.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "de34c696903697c8e2bbc2c12fa4571332587d450708ae81303d9ac5b87c4fbb",
+   "version": "1.2.0",
+   "note": "W1-W6 driver for d138-main-a fp32 1.0 (hard-stops on any model sha but 15a54e4b...); 1.2.0 chunked held-out scorer, speed and resume-check",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "9ae087e8b08b8ce6d5ef6a141dc9c2aca0f7e724cd2d544d801a019ca5bf9498",
+    "previous": {
+     "version": "1.0.0",
+     "sha256": "d0d3d51ba6798e2a24ba0d13de6a0eeb05d66cba1edabe2a298f59058854fd01"
+    }
+   }
+  },
+  "eval_vault/tools/build_acceptance_notebooks.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "6373418c3650a18d078158455ad193040071f88e21b6b93d09bd366ec9bc71cb",
+   "version": "1.2.0",
+   "note": "builds notebooks A (resume-only) and B; one xz payload of 36 sha256-checked files; --test-fresh makes a local test copy only",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "dbe6c62d53f063d0be235e4c74bb0e84c6349e0e9db1ed1963ff586cf81da46c",
+    "previous": {
+     "version": "1.0.0",
+     "sha256": "b22fddeb78cb7a4b3e179c6afd2f65c4d80b482cce2cf99595bec6bfeee70b19"
+    }
+   }
+  },
+  "eval_vault/acceptance/w1/w1_prompts.jsonl": {
+   "dataset": "acceptance_d138",
+   "sha256": "41ca42f6fff6332cd0bb05781f9cef6c61c7314d398271d159e349070a514eb3",
+   "version": "1.0.0",
+   "note": "W1 generation prompts, seal 020aebd5a3087fa656855aecf10881ac63ae71ebf49e8bb3b5d754b300576bf6"
+  },
+  "eval_vault/acceptance/w1/build_report.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "7ac340fcc0f27c0b250d86be4d7d4b1762c529089aa6e38f6d2c51a90be4d0b2",
+   "version": "1.0.0",
+   "note": "W1 seal report"
+  },
+  "eval_vault/acceptance/kaggle_private/kaggle_accept_d138_A_gpu.ipynb": {
+   "dataset": "acceptance_d138",
+   "sha256": "265e21f855c69fbf59570a363b5cf556c44aa05c87e6f4ccab0aab379dc84765",
+   "version": "1.2.0",
+   "note": "PRIVATE Kaggle notebook A (GPU T4), RESUME build: input = the failed version 1 Output only; verifies its generation files, never generates; BLiMP (recomputed), W2/W3 test loss vs nf1101 (chunked scorer), scan list",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "d858c902fc2fb99ca3ccd1b9ffebac678babb568e27014cba34699a02a8c02d9",
+    "previous": {
+     "version": "1.0.0",
+     "sha256": "7461945966563b802eb7cb66bb57e047314bab9eb4dbb982f1bdd7ac277c6884"
+    }
+   }
+  },
+  "eval_vault/acceptance/kaggle_private/kaggle_accept_d138_B_cpu.ipynb": {
+   "dataset": "acceptance_d138",
+   "sha256": "761d9dab31c1d85678e08ffc2ddfde7755b6da7ff1a5afeb5444ef67d430e4f5",
+   "version": "1.2.0",
+   "note": "PRIVATE Kaggle notebook B (CPU): W1 CPU (Kaggle) + 1% check, W6 copy scan s1 + s1a; input = the resumed A version Output only",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "3e1446a6a878c2c37af17593b76786eb99d3992856176973f742980a6de3f114",
+    "previous": {
+     "version": "1.0.0",
+     "sha256": "8bf9b8217eb929feb9d47dcba627d56dff66588a2aa2495e9d08c6a7c40f94ff"
+    }
+   }
+  },
+  "eval_vault/ACCEPTANCE_D138_W1_W6_INTERIM.md": {
+   "dataset": "acceptance_d138",
+   "sha256": "23eb63d5280775262a638715f1fde51b32c0d464aae3692926049a7ac428e0b2",
+   "version": "1.0.0",
+   "note": "Interim statistician ruling W1-W6 for 15a54e4b (W6 FAIL 14/140; W4 pending); aggregates only; signs no gate"
+  },
+  "eval_vault/tools/w4_xlsx.py": {
+   "dataset": "acceptance_d138",
+   "sha256": "3f21183ad752c28a621e6d6f923b47c65b85c4e9f4a1ceaa36af2a4342a02340",
+   "version": "1.0.0",
+   "note": "builds sheet_A/B.xlsx from the sealed CSVs; to-csv converts a filled xlsx for w4_rating.py score and refuses any change to ids, order or text, or answers other than YES/NO/blank; needs openpyxl (3.1.5 tested)"
+  },
+  "eval_vault/acceptance/d138_rating/sheet_A.xlsx": {
+   "dataset": "acceptance_d138",
+   "sha256": "5199b8c81b4d5381b748156fce5d0c2c6cddaf13364df2f940ae1c781c5d5c84",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) display format of the sealed sheet_A.csv (sha 922bd735047aa3665b4c68f4a8c370a6d4b6715485afe24c2269e09dc832b785), not new items; built by w4_xlsx.py 1.0.0, byte-reproducible",
+   "observed_2026-12-24": {
+    "sha256": "b1e590dbe5ff7ae95dadb33e89d6dcb0fd3112ac69cc4924d2d41898f46b6dc7",
+    "note": "used by the rater as a working copy (52 answers, 12 comments, text unchanged); record is sheet_A_filled.xlsx; rebuild byte-identical from sealed sheet_A.csv"
+   }
+  },
+  "eval_vault/acceptance/d138_rating/sheet_B.xlsx": {
+   "dataset": "acceptance_d138",
+   "sha256": "412bc4578fba4f4a0d29ef5b22bee48ab2a0ebdae61852d2732a15be69e2082d",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) display format of the sealed sheet_B.csv (sha 607dd21ae4e7371ff6ec7f3cc726dd8af68f2bf530bf9e685aa8a3c034b6e5c2), not new items; built by w4_xlsx.py 1.0.0, byte-reproducible"
+  },
+  "eval_vault/ACCEPTANCE_D138_W1_W6_FINAL.md": {
+   "dataset": "acceptance_d138",
+   "sha256": "0ec315048eae31567038bb25e7da40a002b84199ae116c15e79a728f0dbf011e",
+   "version": "1.0.0",
+   "note": "Final statistician ruling W1-W6 for 15a54e4b, supersedes the interim (23eb63d5): W1 PASS, W2 PASS, W3 Twi PASS / Fante not tested, W4 NOT_COUNTED (controls 14/20 < 17, repeats 7/10 < 8, sheet B same day; score 21/40 shown, below 24), W5 reported only, W6 FAIL; no re-rating allowed; aggregates only; signs no gate"
+  },
+  "eval_vault/acceptance/d138_rating/sheet_A_filled.xlsx": {
+   "dataset": "acceptance_d138",
+   "sha256": "5200b3e3b7fc4cd6498362434aa9c44681b276ca31fd5088563bc7e9fd5627ff",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) human-filled sheet A, rated 2026-12-24; record input"
+  },
+  "eval_vault/acceptance/d138_rating/sheet_B_filled.xlsx": {
+   "dataset": "acceptance_d138",
+   "sha256": "cde92f6c0e883a1e01eac9efa5d008b0adc7603a0b5dbd7a8292bea7038e17ee",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) human-filled sheet B, rated 2026-12-24 (same day as A)"
+  },
+  "eval_vault/acceptance/d138_rating/sheet_A_filled.csv": {
+   "dataset": "acceptance_d138",
+   "sha256": "fd49981cd50c1f35380e8aebbb720e95300e294eb144d78758440849e47324d5",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) w4_xlsx.py 1.0.0 to-csv of sheet_A_filled.xlsx; text checked against sealed sheet_A.csv"
+  },
+  "eval_vault/acceptance/d138_rating/sheet_B_filled.csv": {
+   "dataset": "acceptance_d138",
+   "sha256": "875212d2730176478acb7eb14366950f684d685c941f1f7b0db2e503808cfe90",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) w4_xlsx.py 1.0.0 to-csv of sheet_B_filled.xlsx; text checked against sealed sheet_B.csv"
+  },
+  "eval_vault/acceptance/d138_rating/w4_result.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "ceba1d1a5ac7fb8acd7993fdc6e41d9f109c255fd77f93f2dffac0f4fe7a8ce1",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) w4_rating.py 1.0.0 score: 21/40 YES, controls 14/20, repeats 7/10, verdict NOT_COUNTED"
+  },
+  "eval_vault/acceptance/d138_rating/w4_report.json": {
+   "dataset": "acceptance_d138",
+   "sha256": "a3527c042e46988c8e3466a7d096789971eca09d4cb979b7ccf3cb7b874d27ec",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) acceptance_d138.py 1.2.0 w4-report, dates A=B=2026-12-24, days 0: NOT_COUNTED; doc-clustered CI [0.333, 0.711]"
+  },
+  "eval_vault/specs/decoding_study_d138.md": {
+   "dataset": "decoding_study_d138",
+   "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec",
+   "version": "1.0.0",
+   "note": "spec, pinned before any study output; POST-HOC, model card only"
+  },
+  "eval_vault/decoding_study/prompts/decoding_study_prompts.jsonl": {
+   "dataset": "decoding_study_d138",
+   "sha256": "6bb6172ab98717c38bcf158dba16c66d9def3af3896ee79bf601c28200c69163",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) 40 Twi + 100 EN fresh val prompts; seal 9f56fc49..."
+  },
+  "eval_vault/decoding_study/prompts/build_report.json": {
+   "dataset": "decoding_study_d138",
+   "sha256": "4e97ebc3e0dc8c1514faaca244fb031c70adc551fb0d4ed6daaed67907c4df56",
+   "version": "1.0.0",
+   "note": "PRIVATE prompt build report (counts, seal)"
+  },
+  "eval_vault/tools/build_decoding_study.py": {
+   "dataset": "decoding_study_d138",
+   "sha256": "0ce50705666428ff75f570f4895109acf1f14698ef58892f74713a841669f152",
+   "version": "1.0.0",
+   "note": "prompt builder 1.0.0"
+  },
+  "eval_vault/tools/decoding_study_d138.py": {
+   "dataset": "decoding_study_d138",
+   "sha256": "7d993ea019dc1d6bca512893f89054b2744db3cc8ece118c02861f2cfeb134c6",
+   "version": "1.0.0",
+   "note": "study tool 1.0.0 (generate 6 arms, local score with frozen w6_check 42c9d5d5...)"
+  },
+  "eval_vault/tools/build_decoding_study_notebook.py": {
+   "dataset": "decoding_study_d138",
+   "sha256": "b39d5fd5e2ee19095dbbe930ac8ea04dc04a2278315e7bc5e63fadbcb1b94db3",
+   "version": "1.0.0",
+   "note": "notebook builder 1.0.0"
+  },
+  "eval_vault/decoding_study/kaggle_private/kaggle_decoding_study_d138_gpu.ipynb": {
+   "dataset": "decoding_study_d138",
+   "sha256": "56045cea204048ef11f8e08d0b7b9055c1b2536104fb60d09cfc4479cf37fcc0",
+   "version": "1.0.0",
+   "note": "PRIVATE Kaggle GPU notebook 1.0.0 (under 1 MB)"
+  },
+  "eval_vault/specs/sft_acceptance_rfc0005.md": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "a8c5a096796030c73e2bba02f24cc27996b9a9ab26272a001c23bf43c43f0dfa",
+   "version": "1.0.0",
+   "note": "definitions and harness rulings pinned before any set is built or any output exists; NOT SEALED; harness pin provisional (tool_harness.py LF sha 363d6ef3...)"
+  },
+  "eval_vault/decoding_study/run/gen.jsonl": {
+   "dataset": "decoding_study_d138",
+   "sha256": "794726c7508181c3d05ca0dc0b94a6fd12b0274560689b8a311e17a2de1cb82f",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) Kaggle output, 840 continuations (6 arms x 140), T4, 0.68 GPU-h, equivalence 4/4; POST-HOC, model card only"
+  },
+  "eval_vault/decoding_study/run/gen.meta.json": {
+   "dataset": "decoding_study_d138",
+   "sha256": "f71dbbbf4fd701b12928d88109ab4f2a7807d4fea01c41c64f143a8a020bd7cb",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) generation meta (generate.py 3a2c647b..., model 15a54e4b..., seal 9f56fc49...)"
+  },
+  "eval_vault/decoding_study/run/inputs.json": {
+   "dataset": "decoding_study_d138",
+   "sha256": "ba2646fff54a832818eebfd1c76df23f904995733cf88c6411853ad8798025d9",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) notebook inputs check"
+  },
+  "eval_vault/decoding_study/run/outputs_manifest.json": {
+   "dataset": "decoding_study_d138",
+   "sha256": "8e97d4965bfec12b8b7d91a041032b27beedeca9eca42e0a5f1c549de5b65f40",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) Kaggle outputs manifest; all 3 file shas verified locally 2026-12-25"
+  },
+  "eval_vault/decoding_study/decoding_study_result.json": {
+   "dataset": "decoding_study_d138",
+   "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) score 1.0.0 with frozen w6_check 42c9d5d5...: pooled broken ref r1.0-ng0 19/140, r1.0-ng4 3, r1.1-ng0 14, r1.1-ng4 4, r1.2-ng0 8, r1.2-ng4 3; pointer r1.0-ng4 (post-hoc, descriptive); aggregates and ids only; not in results_canonical or metrics.tex"
+  },
+  "eval_vault/DECODING_STUDY_D138_RESULT.md": {
+   "dataset": "decoding_study_d138",
+   "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f",
+   "version": "1.0.0",
+   "note": "model-card summary of the post-hoc decoding study; Twi prompts religious register, not comparable with W6; W6 FAIL 14/140 unchanged; signs no gate"
   }
  },
  "schema": "eval_vault manifest v1"
