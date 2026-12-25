@@ -13,7 +13,7 @@ from pathlib import Path
 from .common import (PINS, Drop, check_record, file_sha256, load_counter, read_jsonl, write_jsonl)
 from .mt import derive
 from .pool import build_pools, mix_class
-from .session import Deadline, Hub, send_block, write_manifest
+from .session import HUB_PREFIX, Deadline, Hub, send_block, write_manifest
 
 CHUNK = 256
 BATCH_TOKENS = 3500
@@ -119,11 +119,13 @@ def worker(a) -> int:
 
 def assemble(out: Path) -> dict:
     records: dict[str, list] = {}
-    items, drops, tried = [], {}, {}
+    items, drops, tried, unchanged = [], {}, {}, {}
     for p in sorted((out / "mt" / "chunks").glob("chunk_*.jsonl.gz")):
         res = read_jsonl(p)[0]
         for r in res["records"]:
             records.setdefault(r["meta"]["stratum"], []).append(r)
+            if r["meta"].get("free_unchanged"):
+                unchanged[r["meta"]["stratum"]] = unchanged.get(r["meta"]["stratum"], 0) + r["meta"]["free_unchanged"]
         items += res["items"]
         for s, d in res["drops"].items():
             for k, v in d.items():
@@ -147,6 +149,7 @@ def assemble(out: Path) -> dict:
     write_jsonl(mt_dir / "dev.jsonl.gz", dev)
     yields = {s: round(len(records.get(s, [])) / tried[s], 3) for s in tried}
     report = {"accepted": {s: len(v) for s, v in records.items()}, "tried": tried, "yield": yields, "drops": drops,
+              "free_text_values_unchanged": unchanged,
               "mt_train_items": sum(r["split"] == "train" for r in items), "dev_total": len(dev), "dev_shortfall": short}
     (mt_dir / "mt_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
@@ -219,9 +222,11 @@ def main(argv=None) -> int:
                                       "cs_frames_sha256": file_sha256(Path(__file__).with_name("cs_frames.json")), "cs_frames_status": "unchecked draft"})
     hub.push(out, "b1a manifest and outputs")
     lines = [f"skipped sources: {pool_report['skipped_sources']}",
+             f"toucan: not loaded ({pool_report['toucan']['note']}); programmatic per role: {pool_report['programmatic_per_role']}",
+             f"EN chat: {pool_report['en_chat']}; distinct public EN schemas: {pool_report['schemas_distinct_public_en']}",
              "public tool accepted: " + ", ".join(f"{k} {v['accepted']}" for k, v in pool_report["sources"].items()),
              f"MT accepted: {report.get('accepted')}", f"MT yield: {report.get('yield')}", f"dev total: {report.get('dev_total')} shortfall: {report.get('dev_shortfall')}",
-             f"statistician draw list: sft/rfc0005/b1a/mt/mt_items.jsonl.gz ({report.get('mt_train_items', 0)} items)"]
+             f"statistician draw list: {HUB_PREFIX}/b1a/mt/mt_items.jsonl.gz ({report.get('mt_train_items', 0)} items)"]
     send_block(man, out, a.hub_repo, lines)
     return 0
 

@@ -9,11 +9,11 @@ from pathlib import Path
 
 from .common import file_sha256
 
-HUB_PREFIX = "sft/rfc0005"
+HUB_PREFIX = "sft/rfc0005/v2"          # v2: RFC-0005 Addendum 1 build; output of the cancelled v1 runs is never read or written
 
 
 class Hub:
-    """Private dataset repo, restricted to one sft/rfc0005/<block>/ prefix. Never deletes. `api` is injectable for tests."""
+    """Private dataset repo, restricted to one sft/rfc0005/v2/<block>/ prefix. Never deletes. `api` is injectable for tests."""
 
     def __init__(self, repo_id: str, block: str, api=None, downloader=None):
         if api is None:

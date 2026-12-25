@@ -239,7 +239,7 @@ def test_pool_build_disjoint_and_assembled(tmp_path):
     dev_sizes = {g: {"call": 20, "no": 6, "clarify": 5} for g in ("en", "twi", "cs")}
     out = tmp_path / "out"
     rep = pool.build_pools(out / "pool", tmp_path / "raw", C.approx_tokens, "approx", use_xlam=True, load=load, sizes=sizes, quota=quota,
-                           dev_sizes=dev_sizes, log=lambda s: None)
+                           dev_sizes=dev_sizes, log=lambda s: None, floors={"en_tool": 350, "schemas": 100})
     assert rep["skipped_sources"][0].startswith("xlam") and rep["sources"]["argilla"]["accepted"] == 400          # xlam quota carried
     pools = {p.name.split(".")[0]: C.read_jsonl(p) for p in (out / "pool").glob("*.jsonl.gz")}
     train = [r for k, v in pools.items() if not k.startswith("dev") for r in v]
@@ -259,6 +259,115 @@ def test_pool_build_disjoint_and_assembled(tmp_path):
     assert all(report["accepted"].get(s, 0) > 0 for s in ("twi_tool", "cs_tool", "twi_chat", "cs_chat", "dev_twi", "dev_cs"))
     rows = C.read_jsonl(out / "mt" / "mt_items.jsonl.gz")
     assert rows and {r["stratum"] for r in rows} <= {"twi_tool", "cs_tool", "twi_chat", "cs_chat"} and len({r["mt_id"] for r in rows}) == len(rows)
+
+
+# ------------------------------------------------------------ Addendum 1
+@pytest.mark.parametrize("kw", [{"name": "run_python_code"}, {"name": "execute_sql_query"}, {"name": "bash_command"}, {"name": "regex_match"},
+                                {"name": "exec_script"}, {"desc": "Executes a Python script"}])
+def test_r6_code_tools_dropped(kw):
+    with pytest.raises(C.Drop, match="code_tool"):
+        C.check_spec(spec(**kw))
+
+
+@pytest.mark.parametrize("kw", [{"name": "get_subscription_status"}, {"desc": "Returns the description of a place."}, {"name": "lookup_zip_code"},
+                                {"desc": "Get details for a country code"}, {"name": "convert_currency_code"}, {"name": "get_transcript"},
+                                {"name": "execute_trade"}])
+def test_r6_ordinary_tools_kept(kw):
+    C.check_spec(spec(**kw))
+
+
+def test_r1_name_collision():
+    a, b = spec(name="get-weather"), spec(name="get_weather", desc="Gets something else.")
+    assert len(public.prune_tools([spec(), spec(name="Get.Weather")], {"get_weather"}, "k")) == 1
+    for raw in ([a, b], [spec(name="book_room"), a, b]):                  # also when the clash is between distractors
+        with pytest.raises(C.Drop, match="name_collision"):
+            public.prune_tools(raw, set(), "k")
+    nested = spec(props={"o": {"type": "object", "description": "o"}}, required=())
+    with pytest.raises(C.Drop, match="name_collision"):
+        public.prune_tools([nested, spec()], {"get_weather"}, "k")
+
+
+def test_r3_r6_tallies():
+    raw = [{"name": "get_rate", "description": "Gets an exchange rate.", "parameters": {"currency": {"type": "str"}}},
+           {"name": "run_shell", "description": "Runs things.", "parameters": {}}]
+    tally: dict = {}
+    assert [t["name"] for t in public.prune_tools(raw, {"get_rate"}, "k", tally=tally)] == ["get_rate"]
+    assert tally == {"filled_desc": 1, "code_distractors_dropped": 1}
+
+
+@pytest.mark.parametrize("out", ["x" * 80, "me {{1}}", "me }}", "me\nbio", "a b c d " * 4])
+def test_r4_free_text_bad(out):
+    def translate(texts):
+        return [out if t == "please call me back" else x for t, x in zip(texts, fake_translate(texts))]
+    recs, _, drops = mt.derive([("twi_tool", tool_record())], translate)
+    assert not recs and drops["twi_tool"] == {"free_text_bad": 1}
+
+
+def test_r4_unchanged_value_kept_and_counted():
+    recs, _, drops = mt.derive([("twi_tool", tool_record())], lambda ts: [t if t == "please call me back" else x for t, x in zip(ts, fake_translate(ts))])
+    assert not drops and recs[0]["meta"]["free_unchanged"] == 1
+
+
+def call_record(i, n):
+    tools = [spec(name=f"tool_{k}", props={f"p{k}": {"type": "string", "description": "p"}}, required=()) for k in range(n)]
+    return C.make_record(f"g-{i}", "tool", "call", tools, [{"role": "user", "content": "Please do it"},
+                                                           {"role": "assistant", "tool_call": {"name": "tool_0", "arguments": {}}}], "xlam")
+
+
+def test_r2_tool_order_and_gold_position():
+    recs = [call_record(i, 2 + i % 4) for i in range(402)] + [call_record(9999, 1)]
+    assert len({r["tools"][0]["name"] for r in recs}) > 1                  # seeded shuffle of the source order
+    assert [json.dumps(r) for r in recs[:5]] == [json.dumps(call_record(i, 2 + i % 4)) for i in range(5)]
+    pool.balance_gold(recs)
+    hist = pool.gold_histogram(recs)
+    assert hist["call_items"] == 403 and hist["with_distractor"] == 402 and not pool.gold_position_failures(hist)
+    for r in recs:                                                        # skew: gold always first
+        r["tools"].sort(key=lambda t: t["name"] != "tool_0")
+    assert "1" in pool.gold_position_failures(pool.gold_histogram(recs))
+
+
+def cascade_load(seen, n_argilla=60):
+    def load(source):
+        seen.append(source)
+        if source == "argilla":
+            return [apigen_row(i, city=f"Town{chr(97 + i % 26)}{chr(97 + i // 26)}") for i in range(n_argilla)] + [apigen_row(9000, origin="xLAM")]
+        return []
+    return load
+
+
+def cascade_build(tmp_path, floors, seen):
+    sizes = {"en_tool_public": 100, "en_tool_prog": 50, "src_twi_tool_public": 20, "src_twi_tool_prog": 10, "src_cs_tool_public": 10,
+             "src_cs_tool_prog": 10, "en_chat_smoltalk": 0, "en_chat_aya": 0, "src_twi_chat": 0, "src_cs_chat": 0}
+    quota = {"xlam": 10, "argilla": 20, "when2call": 30, "toucan": 40, "toolace": 5, "hermes": 6, "glaive": 7}
+    dev_sizes = {g: {"call": 4, "no": 2, "clarify": 2} for g in ("en", "twi", "cs")}
+    logs: list[str] = []
+    rep = pool.build_pools(tmp_path / "pool", tmp_path / "raw", C.approx_tokens, "approx", load=cascade_load(seen), sizes=sizes, quota=quota,
+                           dev_sizes=dev_sizes, log=logs.append, floors=floors)
+    return rep, logs
+
+
+def test_r7_cascade_toucan_not_loaded_and_programmatic_fill(tmp_path):
+    seen: list[str] = []
+    rep, logs = cascade_build(tmp_path, {"en_tool": 150, "schemas": 10}, seen)
+    assert seen == ["xlam", "argilla", "when2call", "toolace", "hermes", "glaive", "aya", "smoltalk"]
+    asked = {m.split(":")[0].split()[1]: int(m.split("quota ")[1].rstrip(")")) for m in logs if "loading" in m}
+    # xlam gives nothing (10 carried); argilla is asked 30 and gives 30; then when2call 30, toucan +40, each empty source carries on
+    assert asked == {"xlam": 10, "argilla": 30, "when2call": 30, "toolace": 75, "hermes": 81, "glaive": 88}
+    assert rep["carry_after_glaive"] == 88 and rep["sources"]["argilla"]["accepted"] == 30 and "toucan" not in rep["sources"]
+    assert rep["pools"]["en_tool"]["n"] == 150 and rep["programmatic_per_role"]["en_tool"] > 50       # public shortfall filled
+    assert rep["argilla_origins"] == {"other": {"rows": 60, "dropped_xlam_origin": 0}, "xLAM": {"rows": 1, "dropped_xlam_origin": 1}}
+    assert rep["toucan"]["sample_seed"] == "not recorded"
+
+
+@pytest.mark.parametrize("floors,why", [({"en_tool": 151, "schemas": 0}, "EN tool items"), ({"en_tool": 0, "schemas": 10 ** 6}, "schemas")])
+def test_r7_floors_stop_the_build(tmp_path, floors, why):
+    with pytest.raises(RuntimeError, match=f"BUILD STOP.*{why}"):
+        cascade_build(tmp_path, floors, [])
+    assert pool.FLOORS == {"en_tool": 22000, "schemas": 1000}
+
+
+def test_hub_prefix_is_new():
+    assert session.HUB_PREFIX == "sft/rfc0005/v2"
 
 
 # ------------------------------------------------------------ teacher and session

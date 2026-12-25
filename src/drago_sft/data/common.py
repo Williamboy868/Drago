@@ -25,8 +25,17 @@ NAME_RE = re.compile(r"^[a-z][a-z0-9_]{1,47}$")
 SCALARS = ("string", "integer", "number", "boolean")
 FORMATS = ("date", "time", "date-time")
 MAX_DESC, MAX_PROPS, MAX_SPEC_TOKENS, MAX_BLOCK_TOKENS, MAX_TOOLS, MAX_ITEM_TOKENS, MAX_CALLS = 200, 8, 300, 900, 5, 2048, 3
-CODE_TOOL_RE = re.compile(r"python|code|sql|shell|bash|exec|script|regex", re.I)
+# RFC-0005 4.2 code-type tools, narrowed to whole tokens by Addendum 1 R6.
+CODE_TERMS = {"python", "code", "codes", "sql", "shell", "bash", "exec", "script", "scripts", "regex", "regexp", "javascript", "typescript",
+              "powershell", "sqlite", "mysql", "postgresql", "nosql"}
+# a "code"/"codes" token right after one of these is not a code tool (zip code, country code, ...)
+CODE_OK_PREFIX = {"zip", "postal", "post", "country", "currency", "language", "area", "dialing", "dial", "phone", "calling", "airport", "iata", "icao",
+                  "airline", "flight", "promo", "promotional", "discount", "coupon", "voucher", "referral", "gift", "product", "item", "sku", "bar", "qr",
+                  "hs", "tax", "state", "region", "city", "station", "stock", "ticker", "exchange", "error", "status", "response", "http", "color",
+                  "colour", "hex", "verification", "confirmation", "booking", "reservation", "tracking", "access", "otp", "activation", "postcode"}
 CODE_PARAMS = {"code", "script", "sql", "command"}
+# the pre-R6 substring rule; used only to list kept items for the adversarial auditor, never to drop
+OLD_CODE_TOOL_RE = re.compile(r"python|code|sql|shell|bash|exec|script|regex", re.I)
 
 DEFAULT_SYSTEM = "You are Drago, a helpful assistant who speaks English and Twi. Reply in the language the user writes in."
 # RFC-0005 2.2: 20 fixed English paraphrases, written once and frozen with the data.
@@ -158,6 +167,16 @@ class Drop(Exception):
     """An item that the RFC says to drop. str(e) is the counted reason."""
 
 
+def is_code_tool(name: str, description: str) -> bool:
+    for tokens in (re.split(r"[_0-9]+", name), re.findall(r"[a-z]+", description.lower())):
+        prev = None
+        for t in tokens:
+            if t in CODE_TERMS and not (t in ("code", "codes") and prev in CODE_OK_PREFIX):
+                return True
+            prev = t
+    return False
+
+
 def check_spec(spec: dict, count: Callable[[str], int] = approx_tokens) -> None:
     if tuple(spec) != SPEC_KEYS:
         raise Drop("spec_keys")
@@ -189,7 +208,7 @@ def check_spec(spec: dict, count: Callable[[str], int] = approx_tokens) -> None:
             raise Drop("format")
         if "enum" in v and (t != "string" or not v["enum"] or not all(isinstance(e, str) for e in v["enum"])):
             raise Drop("enum")
-    if CODE_TOOL_RE.search(spec["name"]) or CODE_TOOL_RE.search(d) or CODE_PARAMS & {k.lower() for k in props}:
+    if is_code_tool(spec["name"], d) or CODE_PARAMS & {k.lower() for k in props}:
         raise Drop("code_tool")
     if count(dumps(spec)) > MAX_SPEC_TOKENS:
         raise Drop("spec_tokens")
@@ -387,6 +406,8 @@ def make_record(rid: str, kind: str, behaviour: str, tools: list, messages: list
     pin = PINS.get(source)
     prov = {"source": pin["repo"] if pin else source, "revision": pin["revision"] if pin else None,
             "licence": pin["licence"] if pin else "lab-generated", "generator": generator or (pin["generator"] if pin else source), "mt_nllb": False}
+    if kind == "tool":                  # RFC-0005 3.5: tool order shuffled per item by seeded hash (the renderer keeps record order)
+        tools = sorted(tools, key=lambda t: stable_hash("tool-order", rid, t["name"]))
     return assign_system({"id": rid, "kind": kind, "lang": "en", "behaviour": behaviour, "split": "train", "system": None,
                           "tools": tools, "messages": messages, "provenance": prov, "meta": meta})
 

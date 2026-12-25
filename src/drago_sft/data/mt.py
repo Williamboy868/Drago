@@ -138,6 +138,11 @@ def looping(text: str) -> bool:
     return False
 
 
+def free_text_bad(en: str, tw: str) -> bool:
+    """Addendum 1 R4 sanity guard on a separately translated free-text value."""
+    return len(tw) > 3 * len(en) + 10 or "{{" in tw or "}}" in tw or "\n" in tw or looping(tw)
+
+
 def _plan(rec: dict, stratum: str, frames: list[dict]) -> dict:
     """What must be translated for one source record."""
     keep, free = arg_values(rec) if rec["kind"] == "tool" else ([], [])
@@ -192,8 +197,13 @@ def derive(records: list[tuple[str, dict]], translate: Callable[[list[str]], lis
         rec = copy.deepcopy(src)
         free_tw = {v: done[p["free_at"] + k].rstrip(" .") for k, v in enumerate(p["free"])}
         why, pairs = None, []
+        unchanged = 0
         if any(not x for x in free_tw.values()):
             why = "empty_translation"
+        elif any(free_text_bad(v, tw) for v, tw in free_tw.items()):
+            why = "free_text_bad"
+        else:
+            unchanged = sum(tw.lower() == v.rstrip(" .").lower() for v, tw in free_tw.items())
         for t in p["turns"] if not why else []:
             parts = [done[t["at"] + k] + joiner for k, (_, joiner) in enumerate(t["segs"])]
             if any(not done[t["at"] + k] for k in range(len(t["segs"]))):
@@ -229,6 +239,8 @@ def derive(records: list[tuple[str, dict]], translate: Callable[[list[str]], lis
         rec["id"] = f"{'cs' if cs else 'twi'}-{src['id']}"
         rec["lang"] = "cs" if cs else "twi"
         rec["meta"]["en_source_id"] = src["id"]
+        if unchanged:
+            rec["meta"]["free_unchanged"] = unchanged      # Addendum 1 R4: kept, counted in the build report
         rec["meta"].pop("protected", None)
         rec["meta"].pop("free_text", None)
         if pairs:

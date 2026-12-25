@@ -1,0 +1,7 @@
+block: b1b   status: complete   session GPU-h (wall): 1.31
+hub: williamboy868/drago-p1-data  (private dataset)  path: sft/rfc0005/v2/b1b/
+manifest sha256: 7e240fe9c0d2dc86e6ec3c72eef1bfc7f8de9a701891e2ed9f468bbf639cba6d
+code bundle sha256: 97e04b7825697e67fa255f9fef7ae63fd5195fc738dd47effd195b7cd0e54f41
+teacher: Qwen/Qwen2.5-7B-Instruct@a09a35458c702b33eeacc393d103063234e8bc28  engine: hf
+accepted: 3100 / 3000
+drops: {'request_value_missing': 279, 'request_not_english': 183, 'follow_not_english': 31, 'reply_number_check': 7, 'accepted': 3100, 'jobs': 3648, 'request_bool_not_mentioned': 23, 'reply_not_english': 19, 'reply_reference_missing': 6}

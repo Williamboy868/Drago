@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
-from .common import (MAX_TOOLS, PINS, Drop, assert_allowed, check_record, check_spec, approx_tokens, looks_english, make_record,
+from .common import (MAX_TOOLS, PINS, Drop, assert_allowed, check_record, check_spec, approx_tokens, dumps, looks_english, make_record,
                      maths_or_code, stable_hash)
 
 TYPE_MAP = {"str": "string", "string": "string", "int": "integer", "integer": "integer", "float": "number", "number": "number",
@@ -58,20 +58,24 @@ def convert_prop(name: str, raw: Any) -> tuple[dict, bool]:
     return out, optional
 
 
+def raw_params(raw: dict) -> tuple[dict, bool, dict]:
+    """(parameter map, is JSON-schema style, parameters object) of one raw spec that is already unwrapped."""
+    p = raw.get("parameters") or {}
+    if not isinstance(p, dict):
+        raise Drop("params_shape")
+    schema = isinstance(p.get("properties"), dict)
+    if not schema and str(p.get("type", "")) in ("object", "dict"):
+        return {}, schema, p
+    return (p["properties"] if schema else p), schema, p
+
+
 def convert_spec(raw: Any) -> dict:
     """Both the flat xLAM style ({param: {...}}) and the JSON-schema style ({properties, required})."""
     if isinstance(raw, dict) and "function" in raw:
         raw = raw["function"]
     if not isinstance(raw, dict) or "name" not in raw:
         raise Drop("spec_shape")
-    p = raw.get("parameters") or {}
-    if not isinstance(p, dict):
-        raise Drop("params_shape")
-    schema = isinstance(p.get("properties"), dict)
-    if not schema and str(p.get("type", "")) in ("object", "dict"):
-        src = {}
-    else:
-        src = p["properties"] if schema else p
+    src, schema, p = raw_params(raw)
     props, required = {}, []
     for k, v in src.items():
         props[k], optional = convert_prop(k, v)
@@ -83,22 +87,52 @@ def convert_spec(raw: Any) -> dict:
             "parameters": {"type": "object", "properties": props, "required": required}}
 
 
-def prune_tools(raw_tools: list, called: set[str], key: str, strict: bool = False, count: Callable = approx_tokens) -> list[dict]:
+def _unwrap(raw: Any) -> Any:
+    return raw["function"] if isinstance(raw, dict) and "function" in raw else raw
+
+
+def check_name_collisions(raw_tools: list) -> None:
+    """Addendum 1 R1: two raw specs with one normalised name must be identical after conversion, else the item is dropped."""
+    seen: dict[str, str] = {}
+    for t in raw_tools:
+        u = _unwrap(t)
+        if not isinstance(u, dict) or "name" not in u:
+            continue
+        try:
+            form = dumps(convert_spec(t))
+        except Drop:                                  # unconvertible: identical only if the raw specs are identical
+            form = "raw:" + json.dumps(u, ensure_ascii=False, default=str)
+        if seen.setdefault(norm_name(u["name"]), form) != form:
+            raise Drop("name_collision")
+
+
+def filled_descriptions(raw: Any) -> int:
+    """Properties whose description convert_prop had to take from the parameter name (Addendum 1 R3)."""
+    return sum(isinstance(v, dict) and not v.get("description") for v in raw_params(_unwrap(raw))[0].values())
+
+
+def prune_tools(raw_tools: list, called: set[str], key: str, strict: bool = False, count: Callable = approx_tokens,
+                tally: dict | None = None) -> list[dict]:
     """Convert specs. Called tools must survive; a distractor that breaks a limit is dropped (never truncated); at most 5 kept.
     strict=True (no-call / clarify rows): every spec must survive and there are at most 5, else the item is dropped."""
+    check_name_collisions(raw_tools)
     good: list[dict] = []
     names: set[str] = set()
+    filled: dict[str, int] = {}
+    code_dropped = 0
     for t in raw_tools:
         try:
             s = convert_spec(t)
             if s["name"] in names:
                 continue
             check_spec(s, count)
-        except Drop:
+        except Drop as e:
             if strict or (isinstance(t, dict) and norm_name(t.get("function", t).get("name", "")) in called):
                 raise
+            code_dropped += str(e) == "code_tool"
             continue
         names.add(s["name"])
+        filled[s["name"]] = filled_descriptions(t)
         good.append(s)
     if not called <= names:
         raise Drop("call_unknown_tool")
@@ -111,6 +145,9 @@ def prune_tools(raw_tools: list, called: set[str], key: str, strict: bool = Fals
         good = [s for s in good if s["name"] in chosen]
     if not good:
         raise Drop("tool_count")
+    if tally is not None:
+        tally["filled_desc"] = sum(filled[s["name"]] for s in good)
+        tally["code_distractors_dropped"] = code_dropped
     return good
 
 
@@ -144,7 +181,8 @@ def behaviour_of(msgs: list[dict]) -> str:
 
 def _finish(source: str, rid: str, raw_tools: list, msgs: list[dict], generator: str | None = None, **meta) -> dict:
     called = {m["tool_call"]["name"] for m in msgs if "tool_call" in m}
-    tools = prune_tools(raw_tools, called, rid, strict=not called)
+    tally: dict = {}
+    tools = prune_tools(raw_tools, called, rid, strict=not called, tally=tally)
     if not all(looks_english(m["content"]) for m in msgs if m["role"] == "user" or (m["role"] == "assistant" and "content" in m)):
         raise Drop("not_english")
     calc = any(re.search(r"calc|arithmetic|add|sum|multiply|divide", n) for n in called)
@@ -153,7 +191,7 @@ def _finish(source: str, rid: str, raw_tools: list, msgs: list[dict], generator:
     for m in msgs:
         if m["role"] == "assistant" and "content" in m and ("```" in m["content"] or len(m["content"]) > 2400):
             raise Drop("reply_code_or_long")
-    return check_record(make_record(f"{source}-{rid}", "tool", behaviour_of(msgs), tools, msgs, source, generator=generator, **meta))
+    return check_record(make_record(f"{source}-{rid}", "tool", behaviour_of(msgs), tools, msgs, source, generator=generator, **meta, **tally))
 
 
 def parse_apigen(row: dict, source: str, idx: int) -> dict:
@@ -400,4 +438,7 @@ def scan(source: str, rows: list[dict], quota: int, stats: dict, accept: Callabl
             st["drops"][key] = st["drops"].get(key, 0) + 1
         else:
             st["accepted"] += 1
+            if rec["kind"] == "tool":
+                for k in ("filled_desc", "code_distractors_dropped"):
+                    st[k] = st.get(k, 0) + rec["meta"].get(k, 0)
             yield rec

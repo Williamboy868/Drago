@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-BUNDLE_FILES = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "src" / "drago_sft" / "data").glob("*") if p.suffix in (".py", ".json")) + [
+BUNDLE_FILES = ["src/drago_sft/__init__.py"] + sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "src" / "drago_sft" / "data").glob("*") if p.suffix in (".py", ".json")) + [
     "src/drago_data/__init__.py", "src/drago_data/config.py", "src/drago_data/normalize.py", "src/drago_data/schema.py",
     "configs/data/akan_normalisation.yaml", "configs/data/old_orthography.yaml"]
 
@@ -77,7 +77,7 @@ B1B_MD = """
 **Accelerator: GPU T4 x2. Internet: On. Secret: `HF_TOKEN` (write). No inputs to attach.** Use *Save Version > Save & Run All (Commit)*.
 
 It generates about 3,000 validated English tool conversations and stops itself **3.0 h** after start (partial output is used). Outputs go to the
-private repo under `sft/rfc0005/b1b/` every 15 minutes; **running it again resumes**. At the end, copy the `SEND THIS BLOCK BACK` block.
+private repo under `sft/rfc0005/v2/b1b/` every 15 minutes; **running it again resumes**. At the end, copy the `SEND THIS BLOCK BACK` block.
 """
 
 B1B_SETTINGS = """
@@ -133,13 +133,13 @@ B1A_MD = """
 1. *Accelerator: None (CPU)*, Save & Run All. It downloads and normalises the public sets and builds the pools (about 30-60 min, **no GPU quota**).
 2. *Accelerator: GPU T4 x2*, Save & Run All. It translates (about 1.0-1.5 h). Stops itself **3.0 h** after start; running it again resumes.
 
-A single GPU session also works (the CPU part then costs quota). Outputs: private repo `sft/rfc0005/b1a/`. Copy the `SEND THIS BLOCK BACK` block.
+A single GPU session also works (the CPU part then costs quota). Outputs: private repo `sft/rfc0005/v2/b1a/`. Copy the `SEND THIS BLOCK BACK` block.
 """
 
 B1A_SETTINGS = """
 HUB_REPO = "williamboy868/drago-p1-data"   # the lab's private dataset repo (refused if public)
 MAX_HOURS = 3.0                             # GPU session self-stop. A CPU session is given 6 h
-USE_XLAM = True                             # the human accepted the xlam terms; False skips it (argilla and Toucan fill in)
+USE_XLAM = True                             # the human accepted the xlam terms; False skips it (later sources and programmatic items fill in)
 NUM_BEAMS = 4
 """
 

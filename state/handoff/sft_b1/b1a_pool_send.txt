@@ -1,0 +1,9 @@
+block: b1a   status: pool only (no GPU)   session wall h: 0.20
+hub: williamboy868/drago-p1-data path: sft/rfc0005/v2/b1a/
+manifest sha256: a9624187e91839962fb269af3d42ec7a1898a602a9e663e31a260bc5a5f15fd6
+code bundle sha256: 97e04b7825697e67fa255f9fef7ae63fd5195fc738dd47effd195b7cd0e54f41
+skipped sources: []
+toucan: not loaded (0/100 usable); programmatic per role: {'en_tool': 13703, 'src_twi_tool': 4511, 'src_cs_tool': 2188}
+EN chat: {'aya': 3247, 'smoltalk': 16753}; distinct public EN schemas: 6704
+public tool accepted: xlam 8000, argilla 6000, when2call 2200, toolace 2000, hermes 438, glaive 2062, aya 3247, smoltalk 27553
+MT accepted: None (pool-only run)

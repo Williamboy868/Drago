@@ -4,7 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["drago_data*", "drago_model*", "drago_train*"]
+include = ["drago_data*", "drago_model*", "drago_train*", "drago_sft*"]
+
+[tool.setuptools.package-data]
+"drago_sft.data" = ["*.json"]
 
 [project]
 name = "drago-lab"
