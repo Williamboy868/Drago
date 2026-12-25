@@ -6,7 +6,8 @@ import torch
 from safetensors.torch import save_file
 
 from drago_model import build_model, load_model_config
-from drago_model.generate import _sample, generate, load_milestone
+from drago_model.generate import (CHAT_STOP_IDS, CHAT_SUPPRESSED_IDS, PLAIN_STOP_IDS, PLAIN_SUPPRESSED_IDS, _sample, generate,
+                                  generate_chat, generate_reply, load_milestone)
 
 PROMPT = [7, 300, 12, 45, 99]
 EXCLUDED = [0, 1, 3, 4, *range(5, 256)]
@@ -154,3 +155,58 @@ def test_sha_mismatch_refused_before_parsing(tmp_path, monkeypatch):
         load_milestone(p, "0" * 64, "tiny")
     with pytest.raises(ValueError, match="64 hex"):
         load_milestone(p, "abc", "tiny")
+
+
+# ---- chat generation (RFC-0005 2.4) --------------------------------------------------------------------------------------------
+CHAT_PROMPT = [1, 10, 600, 601, 12, 11]
+
+
+@pytest.fixture(scope="module")
+def chat_model():
+    return build_model(load_model_config("tiny").with_overrides(vocab_size=640), 3).eval()
+
+
+def test_chat_suppressed_and_stop_sets():
+    assert CHAT_STOP_IDS == (12, 2) and PLAIN_STOP_IDS == (2,)
+    assert set(range(512)) - set(CHAT_SUPPRESSED_IDS) == {2, 12, 13, 14} and max(CHAT_SUPPRESSED_IDS) == 511
+    assert set(range(512)) - set(PLAIN_SUPPRESSED_IDS) == {2}
+
+
+@pytest.mark.parametrize("mode", ["greedy", "sampled"])
+def test_chat_modes_match_generate(chat_model, mode):
+    kw = {"temperature": 0.0} if mode == "greedy" else {"temperature": 0.7, "top_p": 0.9}
+    out = generate_chat(chat_model, CHAT_PROMPT, 11, mode=mode, max_new_tokens=24, stop_ids=())
+    assert out.ids == generate(chat_model, CHAT_PROMPT, 11, max_new_tokens=24, excluded_ids=CHAT_SUPPRESSED_IDS, **kw)
+    assert not out.ended and out.stop_id is None
+
+
+def test_chat_stops_at_any_stop_id(chat_model):
+    full = generate_chat(chat_model, CHAT_PROMPT, 5, mode="sampled", max_new_tokens=20, stop_ids=()).ids
+    stops = (full[9], full[4])
+    out = generate_chat(chat_model, CHAT_PROMPT, 5, mode="sampled", max_new_tokens=20, stop_ids=stops)
+    first = next(i for i, t in enumerate(full) if t in stops)
+    assert out.ids == full[:first + 1] and out.stop_id == full[first] and out.ended
+
+
+def test_chat_never_emits_suppressed_ids(chat_model):
+    for s in range(5):
+        out = generate_chat(chat_model, CHAT_PROMPT, s, mode="sampled", temperature=5.0, top_p=1.0, max_new_tokens=30)
+        assert all(t >= 512 or t in (2, 12, 13, 14) for t in out.ids)
+
+
+def test_chat_bad_mode(chat_model):
+    with pytest.raises(ValueError):
+        generate_chat(chat_model, CHAT_PROMPT, 0, mode="beam")
+    with pytest.raises(ValueError):
+        generate_chat(chat_model, CHAT_PROMPT, 0, mode="sampled", temperature=0.0)
+
+
+def test_generate_reply_renders_the_template():
+    from drago_data.tok import build, smoke
+    from drago_sft.template import render
+
+    tk = build.train([" ".join(smoke.EN_WORDS + smoke.TWI_WORDS)] * 50, 800, strict=False)
+    m = build_model(load_model_config("tiny").with_overrides(vocab_size=800), 1).eval()
+    conv = [{"role": "user", "content": "hello"}]
+    ids = render(conv, tk, add_generation_prompt=True).ids
+    assert generate_reply(m, tk, conv, 0, max_new_tokens=6) == generate_chat(m, ids, 0, max_new_tokens=6)
