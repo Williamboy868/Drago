@@ -133,6 +133,9 @@ B1A_MD = """
 1. *Accelerator: None (CPU)*, Save & Run All. It downloads and normalises the public sets and builds the pools (about 30-60 min, **no GPU quota**).
 2. *Accelerator: GPU T4 x2*, Save & Run All. It translates (about 1.0-1.5 h). Stops itself **3.0 h** after start; running it again resumes.
 
+**Dev top-up (after a finished B1a run):** `DEV_TOPUP_TWI_NO` adds fresh Twi no-call dev sources as new chunk files; finished chunks are not
+translated again and the training splits do not change. One GPU T4 x2 session, about 10-15 min.
+
 A single GPU session also works (the CPU part then costs quota). Outputs: private repo `sft/rfc0005/v2/b1a/`. Copy the `SEND THIS BLOCK BACK` block.
 """
 
@@ -141,6 +144,7 @@ HUB_REPO = "williamboy868/drago-p1-data"   # the lab's private dataset repo (ref
 MAX_HOURS = 3.0                             # GPU session self-stop. A CPU session is given 6 h
 USE_XLAM = True                             # the human accepted the xlam terms; False skips it (later sources and programmatic items fill in)
 NUM_BEAMS = 4
+DEV_TOPUP_TWI_NO = 96                       # fresh Twi no-call dev sources (dev only); 0 = off
 """
 
 B1A_RUN = """
@@ -149,7 +153,8 @@ if run([sys.executable, "-m", "pip", "install", "-q", "datasketch"], 300) != 0:
     raise RuntimeError("could not install datasketch (needed for the 13-gram MinHash dedup)")
 hours = MAX_HOURS if gpus else 6.0
 args = [sys.executable, "-m", "drago_sft.data.run_b1a", "--out", "/kaggle/working/b1a", "--hub-repo", HUB_REPO, "--start", T0, "--max-hours", hours,
-        "--beams", NUM_BEAMS, "--bundle-sha", BUNDLE_SHA256] + ([] if USE_XLAM else ["--no-xlam"])
+        "--beams", NUM_BEAMS, "--bundle-sha", BUNDLE_SHA256,
+        "--dev-topup-twi-no", DEV_TOPUP_TWI_NO] + ([] if USE_XLAM else ["--no-xlam"])
 rc = run(args, hours * 3600 + 1200)
 if rc != 0:
     raise RuntimeError(f"B1a ended with exit code {rc}: send the log above back (chunks already on the hub are kept; run again to resume)")

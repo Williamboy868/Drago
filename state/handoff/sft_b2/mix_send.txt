@@ -1,0 +1,14 @@
+block: mix   status: frozen   session GPU-h (wall): 0.00
+hub: williamboy868/drago-p1-data  (private dataset)  path: sft/rfc0005/v2/mix/
+manifest sha256: 31e4a4e52f5843dab8a6066de25c5c2476477c819c967958b3a9c49b36222409
+code bundle sha256: ad7768841bda4a03948bfabcac7ead87fce20ad2244242f337ebb01b74ca0138
+items: {'en_tool_public': 7617, 'en_tool_prog': 15555, 'en_tool_teacher': 1828, 'twi_tool': 5000, 'cs_tool': 2827, 'en_chat': 9923, 'twi_chat': 4919, 'cs_chat': 1260}
+twi+cs share: 0.261  nocall en/twi: 0.232/0.300
+replay: 8604 docs, share 0.08
+decontam gaps: []
+twi_nocall_ladder_step: 0  user_only: None
+dev frozen: n 600 sha256 f7afe1ab77dff2548ca2547d4f031b3b6033ccf8bd1c30ec80e32a948b623330
+checks: twi_cs 0.26085, nocall_en 0.23248, nocall_twi_cs 0.29999 (step T ran: removed no_fit 3), chat_le_300 0.8 (after step B, removed 10046, 1112 long left), multi 0.173, sequential 0.112, error 0.089, failures []
+tokens_after: conv 23,942,250/epoch, with replay 26,024,185, 398 steps, B3 est 2.56 h
+B1a identity: 97 files equal to 0cf700f6, draw list a614ef84
+(full log pasted by human 2026-12-28; abbreviated here)

@@ -1,0 +1,22 @@
+notebook kaggle_benchmarks_d138_gpu 1.1.0  tool 1.0.0 abbd9385d5af914a  job e0ca0959ebeda5da  TEST_RUN_NOT_VALID=False
+results_benchmarks_d138.json sha256 c2809f206d9ddfcc3ca8c482a4dcbe5d34a259bea35c60818dc6661e920f8c54
+drago weights 15a54e4bea0969cd  smollm2 80521b40281d6ce7  pythia 29d2e457a664e41c
+GPU-h (wall, T4 x1) 0.63
+bece_asante_p1         n    265 acc_norm      drago 0.2830  smollm2 0.2340  pythia 0.2226
+afrimmlu_twi           n    497 acc_norm      drago 0.2273  smollm2 0.2232  pythia 0.2474
+afrisenti_twi_sent     n    949 macro_f1      drago 0.1572  smollm2 0.2644  pythia 0.2704
+afrisenti_twi_loss     n    949 nats_per_byte drago 2.5869  smollm2 2.7149  pythia 2.8175
+asantetwisenti_sent    n    936 macro_f1      drago 0.3248  smollm2 0.2463  pythia 0.3349
+asantetwisenti_loss    n   1047 nats_per_byte drago 2.1069  smollm2 2.1349  pythia 2.1937
+afrixnli_twi           n    600 acc           drago 0.3200  smollm2 0.3133  pythia 0.3317
+sib200_twi             n    204 acc           drago 0.1373  smollm2 0.2990  pythia 0.1520
+sib200_aka             n    204 acc           drago 0.1814  smollm2 0.2647  pythia 0.1422
+arc_easy               n   2375 acc_norm      drago 0.4674  smollm2 0.5827  pythia 0.4034
+afrimmlu_en            n    497 acc_norm      drago 0.2433  smollm2 0.2653  pythia 0.2271
+afrixnli_eng           n    600 acc           drago 0.3283  smollm2 0.3350  pythia 0.3333
+sciq                   n   1000 acc_norm      drago 0.6880  smollm2 0.8080  pythia 0.7125
+piqa                   n   1838 acc_norm      drago 0.6132  smollm2 0.6877  pythia 0.6197
+winogrande             n   1267 acc           drago 0.5304  smollm2 0.5343  pythia 0.5249
+lambada_openai         n   5153 acc           drago 0.2752  smollm2 0.4359  pythia 0.3573
+hellaswag              n  10042 acc_norm      drago 0.3192  smollm2 0.4375  pythia 0.3067
+missing 0:

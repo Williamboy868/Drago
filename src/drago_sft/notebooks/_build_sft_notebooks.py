@@ -1,14 +1,17 @@
 """Regenerates the Kaggle notebooks of RFC-0005 tasks 8-11: assembly (CPU), B2, baseline, B3, B4.
 
-    uv run python src/drago_sft/notebooks/_build_sft_notebooks.py
+    uv run python src/drago_sft/notebooks/_build_sft_notebooks.py --bundle-out <staging folder>
 
-Same scheme as the B1 builder: the code is embedded as a base64 zip and the output is deterministic."""
-import base64
+The code is too large to embed (Kaggle's CommitAndRun rejects notebooks of this size), so it is one tar.xz on the lab's private hub repo at
+CODE_DIR/<name>; each notebook downloads it, checks the pinned sha256 and unpacks it. Upload the staged file there before running a notebook.
+The output is deterministic, and the file name carries the sha256, so a new bundle never overwrites an old one."""
+import argparse
 import hashlib
 import importlib.util
 import io
 import json
-import zipfile
+import lzma
+import tarfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -22,7 +25,8 @@ _s = importlib.util.spec_from_file_location("_scorer", ROOT / "src/drago_sft/sco
 SCORER = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(SCORER)
 
-MAX_BYTES = 1_000_000
+MAX_BYTES = 100_000
+CODE_DIR = "sft/rfc0005/v2/code"
 
 
 def bundle_files() -> list[str]:
@@ -40,21 +44,68 @@ def bundle_files() -> list[str]:
     return sorted(set(out))
 
 
-def bundle() -> tuple[str, str]:
+def bundle() -> tuple[bytes, str]:
+    """(tar.xz bytes, their sha256). Fixed order, times, owners and modes, so the same sources give the same bytes."""
+    files = {name: (ROOT / name).read_bytes().replace(b"\r\n", b"\n") for name in bundle_files()}
+    scorer = (ROOT / SCORER.SCORER_REL).read_bytes()          # the sealed scorer goes in byte for byte
+    if hashlib.sha256(scorer).hexdigest() != SCORER.SCORER_SHA256:
+        raise RuntimeError("the scorer in state/handoff is not the sealed one")
+    files[SCORER.SCORER_REL] = scorer
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for name in bundle_files():
-            info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
-            z.writestr(info, (ROOT / name).read_bytes().replace(b"\r\n", b"\n"), compresslevel=9)
-        data = (ROOT / SCORER.SCORER_REL).read_bytes()          # the sealed scorer goes in byte for byte
-        if hashlib.sha256(data).hexdigest() != SCORER.SCORER_SHA256:
-            raise RuntimeError("the scorer in state/handoff is not the sealed one")
-        info = zipfile.ZipInfo(SCORER.SCORER_REL, date_time=(2026, 1, 1, 0, 0, 0))
-        info.compress_type = zipfile.ZIP_DEFLATED
-        z.writestr(info, data, compresslevel=9)
-    raw = buf.getvalue()
-    return base64.b64encode(raw).decode("ascii"), hashlib.sha256(raw).hexdigest()
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as t:
+        for name, data in files.items():
+            info = tarfile.TarInfo(name)                       # uid, gid, owner names: zero and empty
+            info.size, info.mtime, info.mode = len(data), 1767225600, 0o644
+            t.addfile(info, io.BytesIO(data))
+    raw = lzma.compress(buf.getvalue(), preset=9)
+    return raw, hashlib.sha256(raw).hexdigest()
+
+
+def bundle_name(sha: str) -> str:
+    return f"sft_code_bundle_{sha[:12]}.tar.xz"
+
+
+FETCH = """ROOT = Path("/kaggle/working/code")
+os.environ.update(HF_HOME="/kaggle/tmp/hf", HF_HUB_DOWNLOAD_TIMEOUT="60")   # before huggingface_hub is imported
+from huggingface_hub import HfApi, hf_hub_download
+if HfApi(token=os.environ["HF_TOKEN"]).repo_info(HUB_REPO, repo_type="dataset").private is not True:
+    raise RuntimeError(f"{HUB_REPO} is not private: nothing is downloaded or run")
+BLOB = None
+for attempt in range(3):
+    try:
+        BLOB = Path(hf_hub_download(HUB_REPO, BUNDLE_PATH, repo_type="dataset", token=os.environ["HF_TOKEN"], local_dir="/kaggle/tmp/code_dl")).read_bytes()
+        break
+    except Exception as e:
+        print("code bundle download failed:", type(e).__name__, str(e)[:200])
+        time.sleep(10)
+if BLOB is None:
+    raise RuntimeError(f"could not download {BUNDLE_PATH} from {HUB_REPO}: has it been uploaded, and can HF_TOKEN read the repo?")
+got = hashlib.sha256(BLOB).hexdigest()
+if got != BUNDLE_SHA256:
+    raise RuntimeError(f"code bundle sha256 mismatch for {BUNDLE_PATH}: got {got}, this notebook expects {BUNDLE_SHA256}")
+with tarfile.open(fileobj=io.BytesIO(BLOB), mode="r:xz") as t:
+    t.extractall(ROOT, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+os.environ.update(PYTHONPATH=str(ROOT / "src"), TOKENIZERS_PARALLELISM="false", PYTHONUNBUFFERED="1")
+print("code bundle", BUNDLE_SHA256)
+"""
+
+
+def setup_cell(gpu_check: str) -> str:
+    """The B1 setup cell with its embedded-zip unpack replaced by the hub download."""
+    s = B1.SETUP
+    a, z = s.index('ROOT = Path("/kaggle/working/code")'), s.index("def run(cmd, timeout):")
+    s = s[:a] + FETCH + "\n" + s[z:]
+    old = "import base64, hashlib, io, os, shutil, socket, subprocess, sys, time, zipfile"
+    if old not in s:
+        raise RuntimeError("the B1 setup cell changed: update setup_cell")
+    return s.replace(old, "import hashlib, io, os, shutil, socket, subprocess, sys, tarfile, time").replace("@@GPU_CHECK@@", gpu_check)
+
+
+def notebook(title_md: str, settings: str, gpu_check: str, run_cells: list, sha: str) -> dict:
+    nb = B1.notebook(title_md, settings, gpu_check, run_cells, "", sha)
+    nb["cells"][2] = B1.code(f'BUNDLE_SHA256 = "{sha}"\nBUNDLE_PATH = "{CODE_DIR}/{bundle_name(sha)}"')
+    nb["cells"][3] = B1.code(setup_cell(gpu_check))
+    return nb
 
 
 REPO = 'HUB_REPO = "williamboy868/drago-p1-data"   # the lab\'s private dataset repo (refused if public)\n'
@@ -78,6 +129,8 @@ args = [sys.executable, "-m", "drago_sft.assemble", "--hub-repo", HUB_REPO, "--b
         "--rejected-frames", REJECTED_CS_FRAMES, "--teacher", TEACHER, "--bundle-sha", BUNDLE_SHA256]
 if USER_ONLY_AMENDMENT:
     args += ["--user-only-amendment", USER_ONLY_AMENDMENT, "--user-only-amendment-sha", USER_ONLY_AMENDMENT_SHA256]
+if run([sys.executable, "-m", "pip", "install", "-q", "datasketch"], 300) != 0:
+    raise RuntimeError("could not install datasketch (13-gram MinHash dedup of the EN tool refill)")
 if run(args, 4 * 3600) != 0:
     raise RuntimeError("the assembly stopped: send the log above back")
 """
@@ -115,9 +168,12 @@ BOOKS = {
 }
 
 
-def build(out_dir: Path = HERE) -> dict:
-    b64, sha = bundle()
-    books = {"kaggle_sft_assemble.ipynb": B1.notebook(ASSEMBLE_MD, ASSEMBLE_SETTINGS, 'print("CPU session")', [ASSEMBLE_RUN], b64, sha)}
+def build(out_dir: Path = HERE, bundle_dir: Path | None = None) -> dict:
+    raw, sha = bundle()
+    if bundle_dir is not None:
+        Path(bundle_dir).mkdir(parents=True, exist_ok=True)
+        (Path(bundle_dir) / bundle_name(sha)).write_bytes(raw)
+    books = {"kaggle_sft_assemble.ipynb": notebook(ASSEMBLE_MD, ASSEMBLE_SETTINGS, 'print("CPU session")', [ASSEMBLE_RUN], sha)}
     for name, (block, md, settings, extra) in BOOKS.items():
         need = "" if block == "baseline" else " or not SEAL_SHA256"
         check = ""
@@ -126,17 +182,23 @@ def build(out_dir: Path = HERE) -> dict:
             settings += STORAGE
             check = '\nif HUB_FREE_GB is None:\n    raise RuntimeError("fill in HUB_FREE_GB in the settings cell")'
         cell = RUN.replace("@@STORAGE_CHECK@@", check).replace("@@BLOCK@@", block).replace("@@NEED@@", need).replace("@@EXTRA@@", extra)
-        books[name] = B1.notebook(md, REPO + settings, GPU_CHECK, [cell], b64, sha)
+        books[name] = notebook(md, REPO + settings, GPU_CHECK, [cell], sha)
     sizes = {}
     for name, nb in books.items():
         data = (json.dumps(nb, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
         if len(data) >= MAX_BYTES:
-            raise RuntimeError(f"{name} is {len(data)} bytes, over 1 MB")
+            raise RuntimeError(f"{name} is {len(data)} bytes, over {MAX_BYTES}")
         (out_dir / name).write_bytes(data)
         sizes[name] = (len(data), hashlib.sha256(data).hexdigest())
     return sizes
 
 
 if __name__ == "__main__":
-    for name, (n, sha) in build().items():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bundle-out", type=Path, required=True, help="folder to stage the code bundle in (outside the repo)")
+    out = ap.parse_args().bundle_out
+    for name, (n, sha) in build(bundle_dir=out).items():
         print(name, n, sha)
+    raw, sha = bundle()
+    print("bundle", out / bundle_name(sha), len(raw), sha)
+    print("upload to", f"{CODE_DIR}/{bundle_name(sha)}")

@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-from .assemble import TOKENIZER_PATH, TOKENIZER_SHA256
+from .assemble import TOKENIZER_PATH, load_tokenizer
 from .data.common import file_sha256, read_jsonl
 from .hubstore import FREE_FLOOR_GB, namespace_private_gb
 from .train import load_config
@@ -72,8 +72,7 @@ def fetch(a, cfg: dict, model_key: str, work: Path, need_seal: bool = True) -> d
     if file_sha256(mix / "manifest.json") != a.mix_sha:
         raise SystemExit("the mixture on the hub does not have the manifest sha256 named in the settings")
     tkp = Path(hf_hub_download(a.hub_repo, TOKENIZER_PATH, repo_type="dataset", local_dir=str(work / "tok"), token=token))
-    if file_sha256(tkp) != TOKENIZER_SHA256:
-        raise SystemExit("tokenizer sha256 differs")
+    load_tokenizer(tkp)                                  # stops on another vocabulary
     base = cfg["base"][model_key]
     api = HfApi(token=token)
     path = find_by_sha(api, a.hub_repo, base["prefix"], base["sha256"])

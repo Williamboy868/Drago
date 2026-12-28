@@ -34,7 +34,7 @@ from . import packing as P
 from . import template as T
 from .assemble import TWI_STRATA, to_messages, unique_twi_targets
 from .data.common import file_sha256, read_jsonl, stable_hash
-from .hubstore import FREE_FLOOR_GB, ResumeReader, SftBackend, SftUploader, projected_peak_gb, prune_resume, storage_check
+from .hubstore import FREE_FLOOR_GB, ResumeReader, SftBackend, SftUploader, projected_peak_gb, prune_resume, purge_ledger, purge_proven, storage_check
 from .reinit import reinit_special_rows
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -170,22 +170,21 @@ def printout(rows: list[tuple[str, bool, str]], out=print) -> bool:
 
 
 def retire_resume_states(backend, prefix: str, out: Path, delete: bool, uploads_done: bool, log) -> dict:
-    """After a finished run (Addendum 2 R4.3): delete all its resume states, only with the explicit flag, only when no upload is still
-    in flight and result.json is verified on the hub (the final weights were verified before). Writes storage.json with the hub's
-    used-storage figure before and after, which shows whether a plain delete frees storage (R4.7)."""
+    """After a finished run (Addendum 2 R4.3): delete and purge all its resume states, only with the explicit flag, only when no upload is
+    still in flight and result.json is verified on the hub (the final weights were verified before). Writes storage.json with the
+    purged count and bytes of the whole process (R4.7) and the hub's used-storage figure before and after."""
     rep: dict = {"delete_resume_states": delete, "used_bytes_before": backend.used_storage(), "used_bytes_after": None, "deleted": 0}
     if not delete:
-        rep["note"] = "deletion not enabled: nothing deleted; whether a plain delete frees storage is not tested"
+        rep["note"] = "deletion not enabled: nothing deleted or purged"
     elif not uploads_done or backend.remote_sha256(prefix + "result.json") != file_sha256(out / "result.json"):
         rep["note"] = "uploads not finished or result.json not verified on the hub: nothing deleted"
     else:
         try:
             rep["deleted"] = len(prune_resume(backend, prefix, 0, log))
             rep["used_bytes_after"] = backend.used_storage()
-            before, after = rep["used_bytes_before"], rep["used_bytes_after"]
-            rep["plain_delete_frees_storage"] = None if before is None or after is None or not rep["deleted"] else after < before
         except Exception as e:  # noqa: BLE001  (the run itself is complete)
             rep["note"] = f"deletion failed: {type(e).__name__}: {str(e)[:200]}"
+    rep.update(purge_ledger(backend).report())
     (out / "storage.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
     log({"event": "storage", **rep})
     return rep
@@ -359,14 +358,20 @@ def main(argv=None) -> int:
             storage_ok, storage = False, "no free-storage figure (--free-gb)"
         else:
             params = sum(p.numel() for p in model.parameters())
-            peak = lambda up: projected_peak_gb(params, projected, cfg["ckpt_interval_s"], n_runs, a.delete_resume_states, up)
-            if a.block == "b4" and resume_uploads and not a.delete_resume_states and not storage_check(a.free_gb, peak(True)):
+            freed = False                                   # deleted states count as freed only once a purge has worked (R4.7)
+            if a.delete_resume_states and backend:
+                from drago_train.hubio import HfReader
+                freed = purge_proven(backend, HfReader(a.hub_repo), out / "prior_storage")
+            freed = bool(R.sum(float(freed))[0] > 0)        # rank 0 reads the hub; every rank must decide alike
+            peak = lambda up: projected_peak_gb(params, projected, cfg["ckpt_interval_s"], n_runs, freed, up)
+            if a.block == "b4" and resume_uploads and not storage_check(a.free_gb, peak(True)):
                 resume_uploads = False                  # Addendum 2 R4.8: B4 runs with resume uploads off rather than break the floor
                 if uploader:
                     uploader.resume_uploads = False
             storage_ok = storage_check(a.free_gb, peak(resume_uploads))
             storage = (f"block uploads peak {peak(resume_uploads):.1f} GB + {FREE_FLOOR_GB:.0f} GB floor vs {a.free_gb:.1f} GB free; "
-                       f"resume uploads {'on' if resume_uploads else 'OFF'}, resume deletion {'on' if a.delete_resume_states else 'OFF'}")
+                       f"resume uploads {'on' if resume_uploads else 'OFF'}, resume deletion {'on' if a.delete_resume_states else 'OFF'}, "
+                       f"deleted states counted as {'freed (earlier purge worked)' if freed else 'kept (no successful purge on record)'}")
     seal_ok = bool(a.seal and a.seal_sha and Path(a.seal).is_file() and file_sha256(a.seal) == a.seal_sha)
     rows = [("P1", True, f"base sha256 {base_sha}; pretraining z-loss coefficient {mcfg.z_loss} on target tokens (reported losses are cross-entropy only)"),
             ("P2", p2_ok, f"{p2}; code bundle {a.bundle_sha or '(not from a notebook)'}"),

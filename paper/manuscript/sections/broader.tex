@@ -1,0 +1,23 @@
+\section{Broader impact, safeguards and release}\label{sec:impact}
+\paragraph{Benefits.} A small model for Akan and everyday English--Twi mixing can support local research and software on
+affordable hardware, and the measurements here, including the failures, can inform work on other low-resource languages.
+
+\paragraph{Risks.} The base model has no safety tuning. It can produce false, offensive or repetitive text; may
+reproduce training passages, including copyrighted or religious text; reflects the religious and web skew of Akan data;
+and may be weaker for Fante speakers, for whom it is untested. Personal-information filtering is automatic and
+incomplete.
+
+\paragraph{Safeguards.} Release is gated on a safety review that is not yet complete and on a regurgitation probe.
+The training corpus and evaluation items stay private. The model card states the failed and uncounted checks near the
+top. The base model is intended to be released openly; a later chat model trained with machine-translated data would be
+released non-commercially.
+
+\paragraph{Ethics and consent.} The only human participant is the project owner, rating text. Source licences are
+recorded per document; some sources carry copyright risk that the project owner accepted for non-commercial research
+(Section~\ref{sec:data}).
+
+\paragraph{Use of language models.} The work was carried out by an agent-run research lab: language-model agents wrote
+code, searched literature, drafted design documents and this manuscript, and audited results, under written
+pre-registrations, role-based write permissions and human approval of key decisions. The human owners made the key
+decisions, ran the compute notebooks and did the native-speaker rating. Part of the English pretraining data is
+synthetic (Cosmopedia).

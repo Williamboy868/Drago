@@ -1,0 +1,59 @@
+\section{Model and training}\label{sec:model}
+
+\subsection{Tokenizer}
+A byte-level BPE tokenizer~\citep{tk_sennrich2016bpe} with \SummaryDesignVocabSize{} entries, of which
+\SummaryDesignSpecialIds{} are reserved special identifiers, so no Akan character is out of vocabulary. Akan text is
+up-weighted when the merges are learned, following concerns about unequal tokenizer cost across
+languages~\citep{tk_petrov2023unfair,tk_foroutan2025parity}. It encodes \SummaryDesignBytesPerTokenEn{} bytes per token
+on English and \SummaryDesignBytesPerTokenAkan{} on Akan.
+
+\subsection{Architecture}
+A plain (non-looped) causal decoder with \SummaryDesignLayers{} layers, width \SummaryDesignModelDim, grouped-query
+attention~\citep{cp_gqa2023} with \SummaryDesignQueryHeads{} query and \SummaryDesignKvHeads{} key--value heads, SwiGLU
+feed-forward layers~\citep{cp_gluvariants2020} of width \SummaryDesignFfnDim, RMSNorm~\citep{cp_rmsnorm2019},
+query--key normalisation~\citep{cp_qknorm2020}, rotary position embeddings and tied input and output embeddings. It has
+\MetricsTrainRunUniqueParams{} unique parameters and a context of \SummaryDesignContextLen{} tokens.
+
+The project first planned a looped (recurrent-depth) transformer~\citep{lp_dehghani2018ut,lp_zhu2025ouro}. Under the
+project deadline it was not built, and the dense twin was trained instead. Nothing in this report tests the looped
+design: that hypothesis is deferred, neither supported nor failed.
+
+\subsection{Training}
+We used fp16 mixed precision~\citep{st_micikevicius2017mixed} with fp32 master weights on two free Kaggle T4 GPUs;
+AdamW with weight decay \SummaryDesignWeightDecay{} and gradient clipping at \SummaryDesignGradClip; batches of
+\SummaryDesignBatchTokens{} tokens; and a warmup--stable--decay schedule of the kind used
+in~\citep{cp_minicpm2024}: the learning rate is held until \rd{1}{\MetricsTrainRunDecayStartTokensBillion} billion
+tokens, then decays linearly to \frpct{\MetricsTrainRunFinalLrFractionOfPeak} of its peak. One seed
+(\SummaryDesignSeed) was used, over \MetricsTrainRunSteps{} steps and \MetricsTrainRunSessions{} sessions with exact
+resume.
+
+\paragraph{Learning rate.} Three runs of \MetricsLronethreeeightATokens{} tokens each, at peak rates of
+\SummaryLrPeakMicroLow, \SummaryLrPeakMicroMid{} and \SummaryLrPeakMicroHigh{} millionths, were scored by the mean of
+English and Twi-clean validation loss: \rd{4}{\MetricsLronethreeeightAEoneTclean},
+\rd{4}{\MetricsLronethreeeightBEoneTclean} and \rd{4}{\MetricsLronethreeeightCEoneTclean} nats per byte. The first two
+were within the pre-set margin of \rd{2}{\MetricsLronethreeeightAMargin}, and the rule chose the lower rate. This checks
+for a badly wrong setting; it does not find the best one. The schedule shape, warmup and weight decay were fixed and not
+tuned.
+
+\paragraph{Stability.} The run had \MetricsTrainRunSkippedSteps{} skipped optimiser steps (fp16 overflow) and
+\MetricsTrainRunSpikeCount{} loss spikes. Logged training loss fell from \rd{2}{\MetricsTrainRunFirstLoggedTrainLoss} to
+\rd{2}{\MetricsTrainRunFinalLoggedTrainLoss} nats per token. Steady throughput by session was
+\rd{0}{\MetricsTrainSessionsSoneSteadyTokensPerS}, \rd{0}{\MetricsTrainSessionsStwoSteadyTokensPerS},
+\rd{0}{\MetricsTrainSessionsSthreeSteadyTokensPerS} and \rd{0}{\MetricsTrainSessionsSfourSteadyTokensPerS} tokens per
+second; the cause of the variation is unknown. The released weights are the final fp32 milestone (\hashbase).
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.48\linewidth}\planfig{fig1_smooth_run}\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\planfig{fig3_lr_schedule}\end{minipage}
+\caption{Left: training loss and throughput by session; the loss is mostly English and says little about Twi. Right:
+the learning-rate schedule (from the configuration).}
+\label{fig:run}
+\end{figure}
+
+\subsection{The comparison model}
+Checks of held-out loss compare with a smaller dense model (\SummaryDesignSafetyNetParamsMillion{} million parameters,
+\MetricsNfoneonezerooneValTokens{} tokens, peak rate \num{\MetricsNfoneonezerooneValPeakLr}, one seed). Its data
+predate the religious-site exclusions of the main run, its learning rate was chosen by its own short sweep, and it is a
+private fallback model. The two models differ in size, tokens and data mixture at once, so their difference compares two
+checkpoints and supports no causal reading.

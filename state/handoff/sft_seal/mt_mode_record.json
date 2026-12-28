@@ -1,0 +1,64 @@
+{
+ "W": 35,
+ "addendum_sha256": "8c4a06f2edc2d37f92d1e842fd584f6d1d19a21b50e29c816b1f831a9d23a50a",
+ "amendment": "RFC-0005-ADDENDUM-7 (2026-12-26, after the spot-check return, before assembly, sealing, training or any model output): spot-check per-row 34 YES / 1 NO / 165 blank (pre-registered reading 34/200 -> USER-ONLY); the 165 blanks recorded YES by the reviewer's attestation (199/200 -> FULL) only as a human-approved protocol deviation from ADDENDUM-4 A3, disclosed in main text; threshold 150/200 unchanged; error A (Wɔa-/Wobetumi/Wubetumi where the English is a subjectless self-report or first person) fixed by a closed prefix table in assistant turns of all mt_nllb records and eval drafts; error B (structure-token mismatch) restored from the English span when pure, else item dropped (>10% of a stratum or dev cell dropped = stop); an automatic gate replaces the human fix sample; sets T/C Twi/CS = draft_1 + fixes A/B, items failing gold-value/placeholder checks dropped, count thresholds kept at the same rate of the kept size, a group under 75% of plan = not tested; 40 CS frames accepted by attestation; S5 and the ship rule unchanged; if not approved: USER-ONLY (ADDENDUM-2/R1), CS strata dropped, Twi/CS eval groups not tested.",
+ "attestation_reading": {
+  "mode": "FULL",
+  "of": 200,
+  "rule": "per-row entries + the reviewer's attestation that the 165 blank rows were read and acceptable",
+  "yes": 199
+ },
+ "basis": "by attestation (protocol deviation from ADDENDUM-4 A3), approved by the human 2026-12-26",
+ "disclosure_r6": "must appear in the main text next to the mode: one reviewer (project owner and author); per-row records for 35 (34 acceptable, 1 not); the other 165 attested afterwards; pre-registered reading 34/200 -> USER-ONLY; FULL used as an approved protocol deviation. Never 'no human rating', 'unsupervised' or 'human-verified' for individual items.",
+ "format": "drago-sft-mt-mode",
+ "mt_mode": "FULL",
+ "per_row_records": {
+  "blank": 165,
+  "blank_runs": [
+   "M017-M119",
+   "M121-M182"
+  ],
+  "descriptive_only": "34/35 YES; not a pre-registered statistic",
+  "no": 1,
+  "no_rows": [
+   "M189"
+  ],
+  "rows_with_entry": 35,
+  "yes": 34
+ },
+ "per_stratum_descriptive_pre_registered": {
+  "cs_chat": {
+   "rows": 13,
+   "yes": 2
+  },
+  "cs_tool": {
+   "rows": 33,
+   "yes": 6
+  },
+  "twi_chat": {
+   "rows": 74,
+   "yes": 13
+  },
+  "twi_tool": {
+   "rows": 80,
+   "yes": 13
+  }
+ },
+ "pre_registered_reading": {
+  "mode": "USER-ONLY",
+  "of": 200,
+  "rule": "blank = NO (ADDENDUM-4 A3)",
+  "yes": 34
+ },
+ "rated_items_n": 200,
+ "rated_items_rule": "all 200 drawn ids removed from training in both modes (ADDENDUM-4 A4, ADDENDUM-7 R3)",
+ "rated_items_sha256": "606ba9b82453b8e5155bb5d0e8101b3944a07e91cee334ed3a3ef7994ee18c09",
+ "rater": "one native-speaker reviewer (project owner and author); no second rater",
+ "returned_workbook_kept_as_returned": true,
+ "returned_workbook_sha256": "79f3ad5041827b05abab8eb19699311164d0c0f13ce64531a432a5dec66fa09c",
+ "rfc": "RFC-0005 4.5 as amended by ADDENDUM-4 A3/A4 and ADDENDUM-7 R1",
+ "robustness_r3": "if all 25 tool rows with error A were NO, the attestation total would be 174/200 (still >= 150)",
+ "spotcheck_key_sha256": "781eb48f4751050137d729fde643b2ddf0cbbe0b7169267151a6d3578624718d",
+ "threshold": "FULL iff >= 150/200 YES (unchanged)",
+ "version": 1
+}

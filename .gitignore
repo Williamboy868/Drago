@@ -30,3 +30,7 @@ eval_vault/splits/*
 state/handoff/blocklist_*.txt
 state/handoff/jw_check/out.txt
 !eval_vault/gates/
+
+# Local pytest temp folders and private SFT blocklists (never committed)
+.tmp_pytest*/
+state/handoff/sft_blocklists/

@@ -1,0 +1,67 @@
+\section{The decay phase made held-out Akan worse in this run}\label{sec:decay}
+The recipe concentrated clean, mostly pure Akan text in the final decay phase. Between the stable and decay phases the
+planned share of pure Akan among Akan tokens went from \frpct{\MetricsMixByPhaseAkanPureStable} to
+\frpct{\MetricsMixByPhaseAkanPureDecay}, and bilingual reference text from
+\frpct{\MetricsMixByPhaseBilingualReferenceStable} to \frpct{\MetricsMixByPhaseBilingualReferenceDecay}, while Akan's
+share of all tokens stayed at \frpct{\MetricsMixByPhaseAkanShareOfAllTokensDecay}. English validation loss kept falling,
+from \rd{3}{\MetricsValEnFzeroeight} at the start of the decay to \rd{3}{\MetricsValEnFonezero} at the end. Held-out
+Akan loss rose (Table~\ref{tab:decay}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrl}
+\toprule
+Validation block, decay start to end & Documents & Change (nats per byte) & Relative change [\ci{} interval] \\
+\midrule
+Twi-clean (registered) & \MetricsDiagDecayTCleanNDocs & \rd{4}{\MetricsDiagDecayTCleanDelta} &
+\pct{\MetricsDiagDecayTCleanRelPct} [\rd{1}{\MetricsDiagDecayTCleanRelCiLowPct}, \rd{1}{\MetricsDiagDecayTCleanRelCiHighPct}] \\
+Twi, all & \MetricsDiagDecayTNDocs & \rd{4}{\MetricsDiagDecayTDelta} &
+\pct{\MetricsDiagDecayTRelPct} [\rd{1}{\MetricsDiagDecayTRelCiLowPct}, \rd{1}{\MetricsDiagDecayTRelCiHighPct}] \\
+Source-labelled Fante & \MetricsDiagDecayFNDocs & \rd{4}{\MetricsDiagDecayFDelta} &
+\pct{\MetricsDiagDecayFRelPct} [\rd{1}{\MetricsDiagDecayFRelCiLowPct}, \rd{1}{\MetricsDiagDecayFRelCiHighPct}] \\
+Pure Akan (both blocks) & \MetricsDiagDecayRegisterAkanPureNDocs & \rd{4}{\MetricsDiagDecayRegisterAkanPureDelta} &
+\pct{\MetricsDiagDecayRegisterAkanPureRelPct} [\rd{1}{\MetricsDiagDecayRegisterAkanPureRelCiLowPct},
+\rd{1}{\MetricsDiagDecayRegisterAkanPureRelCiHighPct}] \\
+\bottomrule
+\end{tabular}
+\caption{Paired change over documents between the milestone at the start of the decay and the final model.}
+\label{tab:decay}
+\end{table}
+
+Over the last part of the stable phase the Twi-clean change was \rd{4}{\MetricsDiagStableTCleanDelta}
+[\rd{4}{\MetricsDiagStableTCleanCiLow}, \rd{4}{\MetricsDiagStableTCleanCiHigh}], that is, flat. In contrast, loss on
+\MetricsDiagDrawnDecayHeavyNPieces{} pieces of \emph{training} text from the strata that the decay repeated most fell from
+\rd{3}{\MetricsDiagDrawnDecayHeavyFzeroeight} to \rd{3}{\MetricsDiagDrawnDecayHeavyFonezero}
+(\pct{\MetricsDiagDrawnDecayHeavyDecayRelPct}).
+
+\paragraph{Diagnosis.} A diagnosis with its readings frozen before any number was seen gave this verdict: in this run,
+held-out Akan loss rose during the low-learning-rate decay while loss on repeated Akan training text fell sharply, which
+matches the pre-registered memorisation reading. The re-scored curve reproduces the logged one (largest deviation
+\rd{4}{\MetricsDiagSummaryReproductionMaxAbsDev} nats per byte), and neither a change of evaluation mixture nor storage
+precision explains the rise. The decay gave the most repeated small pure-Akan strata about
+\SummaryDiagDecayRateRatio{} times their stable-phase rate, over a pool read
+\SummaryDiagAkanEpochsLow{} to \SummaryDiagAkanEpochsHigh{} times. One run and one seed cannot separate repetition
+packed into the decay from any learning-rate anneal over such a pool. The observation that the rise is largest where
+repeated text was added (source-labelled Fante and pure Akan) and smallest where it was not was made after the fact.
+
+We keep the final model, as registered before the run: choosing an earlier milestone because its Akan validation loss is
+lower would be post-hoc selection. That repetition in a decay phase should be capped is a hypothesis for a later run,
+not a result.
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.48\linewidth}\planfig{fig4_heldout_loss}\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\planfig{fig5_last_fifth}\end{minipage}
+\caption{Validation loss by milestone and change over the decay, consistent with memorisation of repeated text
+(pre-registered diagnosis, one run). The full Twi and Fante sets shown are about half religious-site text that training
+mostly skipped; Twi-clean was scored only for late milestones.}
+\label{fig:curve}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.48\linewidth}\planfig{fig6_data_mix}\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\planfig{fig7_repetition}\end{minipage}
+\caption{Left: Akan mixture by phase (planned values). Right: cumulative reads per stratum.}
+\label{fig:mix}
+\end{figure}

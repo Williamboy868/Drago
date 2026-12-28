@@ -1,0 +1,15 @@
+\begin{abstract}
+Akan is scarce in open text, and much of what exists is religious. We report a small dense bilingual English--Akan
+base model (\MetricsTrainRunUniqueParams{} unique parameters, \rd{1}{\MetricsTrainRunTokensSeenBillion} billion training
+tokens, one training run), together with its data pipeline, its Akan-aware tokenizer and a set of acceptance checks
+fixed before the model was scored. On held-out data, BLiMP accuracy is \pct{\MetricsWtwoBlimpAccPct}, and loss per byte on English and on Twi (excluding listed
+religious websites) are lower than those of a smaller comparison model that differs in size, training tokens
+and data mixture, so the difference is not attributed to any one of them. \textbf{The model does not pass its own
+definition of a working model.} The check for broken generations \textbf{failed}: \MetricsWsixBroken{} of
+\MetricsWsixN{} continuations broke down (limit \MetricsWsixLimit{}), mostly by repetition. The native-speaker fluency
+rating \textbf{was not counted}: the rater accepted only \MetricsWfourControlsYes{} of \MetricsWfourControlsN{}
+human-written controls, repeat agreement was too low, and the repeat sheet was rated on the same day as the main one.
+Native acceptability of the model's Twi is therefore not shown. Fante was not tested. We also report a negative result
+from the training recipe: held-out Akan loss rose during the final learning-rate decay, in a pattern consistent with
+memorisation of repeated text.
+\end{abstract}

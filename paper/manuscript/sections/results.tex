@@ -1,0 +1,108 @@
+\section{Results}\label{sec:results}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{clp{0.5\linewidth}l}
+\toprule
+ID & Check & Result & Verdict \\
+\midrule
+W1 & runs on GPU and CPU & relative loss difference of \rd{1}{\MetricsWoneRelativeDifferencePpb} parts per billion;
+\MetricsWoneGenerationsIdentical{} of \MetricsWoneGenerationsN{} generations token-identical & PASS \\
+W2 & English & BLiMP \pct{\MetricsWtwoBlimpAccPct}; test loss change \pct{\MetricsWtwoEnRelPct} & PASS \\
+W3 & Twi loss & Twi-clean change \pct{\MetricsWthreeTwiRelPct} & PASS \\
+W3 & Fante loss & descriptive only & not tested \\
+W4 & native rating & \MetricsWfourYes{} of \MetricsWfourN{} acceptable (pass mark \MetricsWfourPassMark); controls
+\MetricsWfourControlsYes{} of \MetricsWfourControlsN; repeats \MetricsWfourRepeatsAgree{} of \MetricsWfourRepeatsN &
+\textbf{NOT COUNTED} \\
+W5 & register control & mixing control not shown & report only \\
+W6 & broken generations & \MetricsWsixBroken{} of \MetricsWsixN{} broken (limit \MetricsWsixLimit);
+\MetricsWsixCopied{} copied & \textbf{FAIL} \\
+\bottomrule
+\end{tabular}
+\caption{Acceptance results of the base model. Two must-pass checks are not passed, so under the pre-registered
+definition it is \textbf{not a working model}.}
+\label{tab:acceptance}
+\end{table}
+
+\subsection{Loading, English and held-out loss (W1--W3)}
+BLiMP accuracy is \pct{\MetricsWtwoBlimpAccPct} (\ci{} interval \rd{1}{\MetricsWtwoBlimpCiLowPct} to
+\pct{\MetricsWtwoBlimpCiHighPct}) over \MetricsWtwoBlimpItems{} items in \MetricsWtwoBlimpParadigms{} paradigms;
+\MetricsWtwoBlimpFlaggedSkipped{} items with identical sentence pairs were skipped.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrl}
+\toprule
+Test block & Documents & This model & Comparison & Relative change [\ci{} interval] \\
+\midrule
+English & \MetricsWtwoEnDocs & \rd{3}{\MetricsWtwoEnTestDonethreeeight} & \rd{3}{\MetricsWtwoEnTestNfoneonezeroone} &
+\pct{\MetricsWtwoEnRelPct} [\rd{1}{\MetricsWtwoEnRelCiLowPct}, \rd{1}{\MetricsWtwoEnRelCiHighPct}] \\
+Twi-clean (registered) & \MetricsWthreeTwiDocs & \rd{3}{\MetricsWthreeTwiTcleanTestDonethreeeight} &
+\rd{3}{\MetricsWthreeTwiTcleanTestNfoneonezeroone} & \pct{\MetricsWthreeTwiRelPct}
+[\rd{1}{\MetricsWthreeTwiRelCiLowPct}, \rd{1}{\MetricsWthreeTwiRelCiHighPct}] \\
+Twi, all (descriptive) & \MetricsHeldoutTestTFullDocs & \rd{3}{\MetricsHeldoutTestTFullTTestDonethreeeight} &
+\rd{3}{\MetricsHeldoutTestTFullTTestNfoneonezeroone} & \pct{\MetricsHeldoutTestTFullRelPct}
+[\rd{1}{\MetricsHeldoutTestTFullRelCiLowPct}, \rd{1}{\MetricsHeldoutTestTFullRelCiHighPct}] \\
+Source-labelled Fante (not tested) & \MetricsWthreeFanteFullDocs & \rd{3}{\MetricsWthreeFanteFullFTestDonethreeeight} &
+\rd{3}{\MetricsWthreeFanteFullFTestNfoneonezeroone} & \pct{\MetricsWthreeFanteFullRelPct}
+[\rd{1}{\MetricsWthreeFanteFullRelCiLowPct}, \rd{1}{\MetricsWthreeFanteFullRelCiHighPct}] \\
+\bottomrule
+\end{tabular}
+\caption{Held-out test loss in nats per byte; lower is better. One run of each model.}
+\label{tab:loss}
+\end{table}
+
+Without its largest document, the Twi-clean difference is \rd{3}{\MetricsWthreeTwiWithoutLargestDelta} nats per byte
+[\rd{3}{\MetricsWthreeTwiWithoutLargestCiLow}, \rd{3}{\MetricsWthreeTwiWithoutLargestCiHigh}]. Religious-site pages hold
+\frpct{\MetricsWthreeFanteFullReligiousBytesShare} of the Fante test bytes, too little other text remains, and the
+interval for the whole block includes zero: nothing is claimed about Fante.
+
+\subsection{Native rating (W4): not counted}
+The rating does not count, for three independent reasons: the rater accepted \MetricsWfourControlsYes{} of
+\MetricsWfourControlsN{} human-written controls (required \MetricsWfourControlsRequired); \MetricsWfourRepeatsAgree{} of
+\MetricsWfourRepeatsN{} repeated items agreed (required \MetricsWfourRepeatsRequired); and the days between the main and
+repeat sheets were \MetricsWfourDaysBetweenSheets{} (required \MetricsWfourDaysRequired). For transparency, the model's
+continuations received \MetricsWfourYes{} of \MetricsWfourN{} acceptable judgements (\pct{\MetricsWfourRatePct};
+document-clustered \ci{} interval \rd{1}{\MetricsWfourDocClusteredLowPct} to
+\pct{\MetricsWfourDocClusteredHighPct}), below the pass mark: had it counted, the check would have failed. No re-rating
+was allowed, because it could not change the verdict and would have been a selective re-run. The control failure also
+shows that the instrument rejects a large part of held-out human text, so the model's score is not interpretable as
+registered. \textbf{Native acceptability of the model's Twi is not shown.}
+
+\subsection{Broken generations (W6): failed}
+\MetricsWsixBroken{} of \MetricsWsixN{} continuations were broken (\pct{\MetricsWsixBrokenPct}; exact \ci{} interval
+\rd{1}{\MetricsWsixBrokenCiLowPct} to \pct{\MetricsWsixBrokenCiHighPct}): \MetricsWsixBrokenTwi{} of \MetricsWsixNTwi{}
+Twi and \MetricsWsixBrokenEn{} of \MetricsWsixNEn{} English. Repetition loops account for \MetricsWsixReasonLoopEn{}
+English and \MetricsWsixReasonLoopTwi{} Twi cases; \MetricsWsixReasonEnShareTwi{} Twi continuations were mostly English,
+and \MetricsWsixReasonLtfiveWordsEn{} English ones were too short (an audit confirmed these are real early
+end-of-text choices). Without the non-repetition cases the count, \MetricsWsixBrokenWithoutNonLoop, is still above the
+limit. \MetricsWsixCopied{} continuations met the copied criterion (largest matching share
+\frpct{\MetricsWsixMaxCopiedShare}). This does not show that the model does not memorise: shorter verbatim recall is
+not excluded, and a regurgitation probe is still owed.
+
+\subsection{Register control (W5): mixing control not shown}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+English share of generated words & \tagtwi & \tagmix & untagged \\
+\midrule
+Pure-Twi prompts & \frpct{\MetricsWfiveConditionsPTwiTwiEnRate} & \frpct{\MetricsWfiveConditionsPTwiTwiEnEnRate} &
+\frpct{\MetricsWfiveConditionsPTwiUntaggedEnRate} \\
+Code-switched prompts & \frpct{\MetricsWfiveConditionsPCsTwiEnRate} & \frpct{\MetricsWfiveConditionsPCsTwiEnEnRate} &
+\frpct{\MetricsWfiveConditionsPCsUntaggedEnRate} \\
+\bottomrule
+\end{tabular}
+\caption{Register control on \MetricsWfiveConditionsPTwiTwiN{} pure-Twi and \MetricsWfiveConditionsPCsTwiN{}
+code-switched prompts. One run; report only.}
+\label{tab:register}
+\end{table}
+
+On pure prompts under \tagtwi{}, the English share is \frpct{\MetricsWfiveMPure} (\ci{} interval
+\frpct{\MetricsWfiveMPureCiLow} to \frpct{\MetricsWfiveMPureCiHigh}). The target is
+\frpct{\MetricsWfiveMPureTargetPrimary} under the registered human reference rate and
+\frpct{\MetricsWfiveMPureTargetOffsite} under a secondary reference that excludes religious sites, so the verdict
+depends on the reference; most documents behind the registered one are religious-site pages that training skipped. The
+tags shift register, but \tagmix{} does not give more English than \tagtwi{}: the paired difference is
+\rd{3}{\MetricsWfiveMCtrl} [\rd{3}{\MetricsWfiveMCtrlCiLow}, \rd{3}{\MetricsWfiveMCtrlCiHigh}] against a target of
+\rd{3}{\MetricsWfiveMCtrlHsixThreshold}. The requested mixing control was therefore not shown.

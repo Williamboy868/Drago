@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 from .common import (PINS, Drop, check_record, file_sha256, load_counter, read_jsonl, write_jsonl)
+from .devfix import repair_dev, stratum_of, topup_twi_no
 from .mt import derive
 from .pool import build_pools, mix_class
 from .session import HUB_PREFIX, Deadline, Hub, send_block, write_manifest
@@ -20,6 +21,7 @@ BATCH_TOKENS = 3500
 TOKENIZER_PATH = "tokenizer/v0/vocab=40960/tokenizer.json"
 GROUPS = {"dev_src_twi": "dev_twi", "dev_src_cs": "dev_cs"}
 SOURCES = {"dev_twi": "dev_twi", "dev_cs": "dev_cs", "src_twi_tool": "twi_tool", "src_cs_tool": "cs_tool", "src_twi_chat": "twi_chat", "src_cs_chat": "cs_chat"}
+TOPUP_FILE = "dev_twi_topup.jsonl.gz"
 DEV_NEED = {"twi": {"call": 97, "no": 30, "clarify": 23}, "cs": {"call": 98, "no": 30, "clarify": 22}}
 
 
@@ -33,13 +35,32 @@ def work_list(pool_dir: Path) -> list[tuple[str, dict]]:
     return [(s, r) for part in (dev, rest) for _, s, r in sorted(part, key=lambda x: (x[0], x[1]))]
 
 
+def work_chunks(pool_dir: Path) -> list[list[tuple[str, dict]]]:
+    """The original chunks, unchanged, then the dev top-up (if built) as further chunk numbers."""
+    work = work_list(pool_dir)
+    chunks = [work[a: a + CHUNK] for a in range(0, len(work), CHUNK)]
+    if (pool_dir / TOPUP_FILE).exists():
+        top = [("dev_twi", r) for r in read_jsonl(pool_dir / TOPUP_FILE)]
+        chunks += [top[a: a + CHUNK] for a in range(0, len(top), CHUNK)]
+    return chunks
+
+
+def build_topup(out: Path, n: int, count) -> dict:
+    """Writes pool/dev_twi_topup.jsonl.gz (dev only; it reuses existing dev tool lists, so no training item can be affected)."""
+    pool = out / "pool"
+    sources = [r for name in ("dev_en", "dev_twi", "dev_cs") for r in read_jsonl(pool / f"{name}.jsonl.gz")]
+    recs, report = topup_twi_no(n, sources, count)
+    write_jsonl(pool / TOPUP_FILE, recs)
+    (pool / "dev_topup_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
 def process_chunk(items: list[tuple[str, dict]], translate, normalise, seg_count, count) -> dict:
     mapped = [(("cs_dev" if s == "dev_cs" else s), r) for s, r in items]
     recs, rows, drops = derive(mapped, translate, normalise, seg_count)
     keep, ids = [], set()
-    by_en = {r["id"]: s for s, r in items}
     for rec in recs:
-        stratum = by_en[rec["meta"]["en_source_id"]]
+        stratum = stratum_of(rec)
         try:
             if rec["kind"] == "chat" and any(count(m["content"]) > 600 for m in rec["messages"] if m["role"] == "assistant"):
                 raise Drop("reply_over_600")
@@ -51,8 +72,8 @@ def process_chunk(items: list[tuple[str, dict]], translate, normalise, seg_count
         rec["meta"]["stratum"] = stratum
         keep.append(rec)
         ids.add(rec["id"])
-    stratum_of = {r["id"]: r["meta"]["stratum"] for r in keep}
-    rows = [dict(r, stratum=stratum_of[r["item_id"]]) for r in rows if r["item_id"] in ids]
+    by_id = {r["id"]: r["meta"]["stratum"] for r in keep}
+    rows = [dict(r, stratum=by_id[r["item_id"]]) for r in rows if r["item_id"] in ids]
     tried: dict = {}
     for s, _ in items:
         tried[s] = tried.get(s, 0) + 1
@@ -97,9 +118,9 @@ def worker(a) -> int:
     normalise = lambda s: norm.normalize_text(s, True)
     count, _ = load_counter(out / "tokenizer.json" if (out / "tokenizer.json").exists() else None)
     translate, seg_count = nllb_translator(a.beams)
-    work = work_list(out / "pool")
+    work = work_chunks(out / "pool")
     longest = 0.0
-    for k in range(a.rank, (len(work) + CHUNK - 1) // CHUNK, a.nworkers):
+    for k in range(a.rank, len(work), a.nworkers):
         path = out / "mt" / "chunks" / f"chunk_{k:04d}.jsonl.gz"
         if path.exists():
             continue
@@ -107,7 +128,7 @@ def worker(a) -> int:
             print(f"[mt {a.rank}] self-stop before chunk {k}", flush=True)
             break
         t = time.time()
-        res = process_chunk(work[k * CHUNK: (k + 1) * CHUNK], translate, normalise, seg_count, count)
+        res = process_chunk(work[k], translate, normalise, seg_count, count)
         write_jsonl(path, [res])
         longest = max(longest, time.time() - t)
         print(f"[mt {a.rank}] chunk {k}: {len(res['records'])}/{sum(res['tried'].values())} kept, {time.time() - t:.0f} s, drops {res['drops']}", flush=True)
@@ -123,11 +144,13 @@ def assemble(out: Path) -> dict:
     for p in sorted((out / "mt" / "chunks").glob("chunk_*.jsonl.gz")):
         res = read_jsonl(p)[0]
         for r in res["records"]:
+            r["meta"]["stratum"] = stratum_of(r)          # the stored label of a dev record can be wrong (duplicate ids)
             records.setdefault(r["meta"]["stratum"], []).append(r)
             if r["meta"].get("free_unchanged"):
                 unchanged[r["meta"]["stratum"]] = unchanged.get(r["meta"]["stratum"], 0) + r["meta"]["free_unchanged"]
         items += res["items"]
         for s, d in res["drops"].items():
+            s = "dev_cs" if s == "cs_dev" else s
             for k, v in d.items():
                 drops.setdefault(s, {})[k] = drops.get(s, {}).get(k, 0) + v
         for s, v in res["tried"].items():
@@ -136,21 +159,25 @@ def assemble(out: Path) -> dict:
     for s in ("twi_tool", "cs_tool", "twi_chat", "cs_chat"):
         write_jsonl(mt_dir / f"{s}.jsonl.gz", records.get(s, []))
     write_jsonl(mt_dir / "mt_items.jsonl.gz", [r for r in items if r["split"] == "train"])
-    dev = read_jsonl(out / "pool" / "dev_en.jsonl.gz")
-    short = {}
+    # every translated dev record is written (spares included): the assembly caps at DEV_NEED after its own removals
+    dev = read_jsonl(out / "pool" / "dev_en.jsonl.gz") + records.get("dev_twi", []) + records.get("dev_cs", [])
+    cs_sources = read_jsonl(out / "pool" / "dev_cs.jsonl.gz") if records.get("dev_cs") else []
+    dev, repaired = repair_dev(dev, cs_sources)
+    short, available, capped = {}, {}, sum(r["lang"] == "en" for r in dev)
     for group, need in DEV_NEED.items():
         have = {"call": 0, "no": 0, "clarify": 0}
-        for r in records.get(f"dev_{group}", []):
-            k = mix_class(r)
-            if have[k] < need[k]:
-                dev.append(r)
-                have[k] += 1
+        for r in dev:
+            if r["lang"] == group:
+                have[mix_class(r)] += 1
+        available[group] = have
+        capped += sum(min(have[k], need[k]) for k in need)
         short[group] = {k: need[k] - have[k] for k in need if have[k] < need[k]}
     write_jsonl(mt_dir / "dev.jsonl.gz", dev)
     yields = {s: round(len(records.get(s, [])) / tried[s], 3) for s in tried}
     report = {"accepted": {s: len(v) for s, v in records.items()}, "tried": tried, "yield": yields, "drops": drops,
               "free_text_values_unchanged": unchanged,
-              "mt_train_items": sum(r["split"] == "train" for r in items), "dev_total": len(dev), "dev_shortfall": short}
+              "mt_train_items": sum(r["split"] == "train" for r in items), "dev_total": capped, "dev_available": available,
+              "dev_shortfall": short, "dev_repair": repaired}
     (mt_dir / "mt_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
@@ -164,6 +191,7 @@ def main(argv=None) -> int:
     ap.add_argument("--max-hours", type=float, default=3.0)
     ap.add_argument("--beams", type=int, default=4)
     ap.add_argument("--no-xlam", action="store_true")
+    ap.add_argument("--dev-topup-twi-no", type=int, default=0, help="add this many fresh Twi no-call dev sources (0 = off)")
     ap.add_argument("--rank", type=int, default=None)
     ap.add_argument("--nworkers", type=int, default=1)
     ap.add_argument("--bundle-sha", default="")
@@ -192,13 +220,17 @@ def main(argv=None) -> int:
     elif not (out / "tokenizer.json").exists():
         hub.pull(out, "tokenizer.json")
     pool_report = json.loads((out / "pool" / "pool_report.json").read_text(encoding="utf-8"))
+    if a.dev_topup_twi_no and not (out / "pool" / TOPUP_FILE).exists():
+        count, _ = load_counter(out / "tokenizer.json" if (out / "tokenizer.json").exists() else None)
+        print("dev top-up:", build_topup(out, a.dev_topup_twi_no, count), flush=True)
+        hub.push(out, "b1a Twi no-call dev top-up sources")
 
     try:
         import torch
         ngpu = torch.cuda.device_count()
     except ImportError:
         ngpu = 0
-    status, report = "pool only (no GPU): run again with GPU T4 x2 for the translation", {}
+    status, report, codes = "pool only (no GPU): run again with GPU T4 x2 for the translation", {}, []
     if ngpu:
         args = [sys.executable, "-m", "drago_sft.data.run_b1a", "--out", str(out), "--start", str(a.start), "--max-hours", str(a.max_hours),
                 "--beams", str(a.beams), "--nworkers", str(ngpu)]
@@ -213,9 +245,10 @@ def main(argv=None) -> int:
                 hub.push(out, "b1a MT chunks (in progress)")
                 last = time.time()
         codes = [p.wait() for p in procs]
+    done = len(list((out / "mt" / "chunks").glob("chunk_*.jsonl.gz")))
+    if ngpu or done:                                   # a CPU session re-assembles finished chunks without translating
         report = assemble(out)
-        total = (len(work_list(out / "pool")) + CHUNK - 1) // CHUNK
-        done = len(list((out / "mt" / "chunks").glob("chunk_*.jsonl.gz")))
+        total = len(work_chunks(out / "pool"))
         status = "complete" if done == total else f"partial: {done}/{total} chunks (worker exit codes {codes}); run again to continue"
     man = write_manifest(out, "b1a", {"status": status, "bundle_sha256": a.bundle_sha, "gpu_hours": deadline.hours_used(), "num_beams": a.beams,
                                       "nllb": {k: PINS["nllb"][k] for k in ("repo", "revision", "licence")},
@@ -226,6 +259,7 @@ def main(argv=None) -> int:
              f"EN chat: {pool_report['en_chat']}; distinct public EN schemas: {pool_report['schemas_distinct_public_en']}",
              "public tool accepted: " + ", ".join(f"{k} {v['accepted']}" for k, v in pool_report["sources"].items()),
              f"MT accepted: {report.get('accepted')}", f"MT yield: {report.get('yield')}", f"dev total: {report.get('dev_total')} shortfall: {report.get('dev_shortfall')}",
+             f"dev available: {report.get('dev_available')}; repair: {report.get('dev_repair')}",
              f"statistician draw list: {HUB_PREFIX}/b1a/mt/mt_items.jsonl.gz ({report.get('mt_train_items', 0)} items)"]
     send_block(man, out, a.hub_repo, lines)
     return 0

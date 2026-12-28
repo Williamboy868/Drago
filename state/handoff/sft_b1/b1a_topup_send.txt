@@ -1,0 +1,8 @@
+block: b1a   status: complete   session GPU-h (wall): 0.05
+hub: williamboy868/drago-p1-data  (private dataset)  path: sft/rfc0005/v2/b1a/
+manifest sha256: 4a4a5a556f558df94e5b0aab510b8c40bc741de106f9bd17fb27630b9c7b427e
+code bundle sha256: 5d1369d8a9475f60f3b33b5729dd7c8284e13ead6c4a543f69e6886f796c0350
+MT accepted: {'dev_twi': 220, 'dev_cs': 180, 'twi_tool': 5545, 'cs_tool': 3206, 'twi_chat': 5327, 'cs_chat': 1332}
+dev total: 600 shortfall: {'twi': {}, 'cs': {}}
+dev available: {'twi': {'call': 137, 'no': 50, 'clarify': 33}, 'cs': {'call': 120, 'no': 30, 'clarify': 30}}; repair: {'ids_repaired': 138, 'cs_frames_redrawn': 60}
+statistician draw list: sft/rfc0005/v2/b1a/mt/mt_items.jsonl.gz (14461 items)

@@ -59,7 +59,7 @@ The base model was tested against acceptance checks fixed before it was scored:
 | Check | Result |
 |---|---|
 | W1: English and Akan held-out loss | PASS |
-| W2: English benchmarks | PASS |
+| W2: English grammar (BLiMP) and English held-out loss | PASS |
 | W3: Twi held-out loss (non-religious text) | PASS. Fante: **not tested**, so no claim that the model works in Fante |
 | W4: native-speaker fluency rating | **Not counted**: the rating checks did not meet their pre-set thresholds, so the score is reported but not used |
 | W5: register control (pure vs mixed Twi) | Reported only |

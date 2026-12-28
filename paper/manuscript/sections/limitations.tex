@@ -1,0 +1,24 @@
+\section{Limitations}\label{sec:limitations}
+\begin{itemize}
+\item \textbf{One training seed.} No seed-variance estimate, no multi-seed statistics and no claim-grade comparison. The
+planned ten-seed noise floor was deferred.
+\item \textbf{The model fails W6} and loops under the registered decoding.
+\item \textbf{W4 was not counted.} There is no evidence that a native speaker finds the model's Twi acceptable.
+\item \textbf{Fante was not tested.} The rater cannot judge Fante as a native speaker, and too little non-religious Fante
+test text exists.
+\item \textbf{One rater, who is the project owner.} No inter-rater agreement.
+\item \textbf{Small Akan test blocks.} Twi-clean has \MetricsWthreeTwiDocs{} test documents. Variety-level results are
+not interpretable.
+\item \textbf{Weak comparison.} The loss comparison is against a smaller model that differs in several ways. No public
+model was scored.
+\item \textbf{Narrow evaluation.} The downstream benchmarks prepared for English and Twi have not been scored on this
+model.
+\item \textbf{Memorisation.} The model fitted repeated Akan strata closely; near-verbatim recall is a risk that the
+copied-output check does not exclude. The sources involved include school curriculum text, Wikipedia, speech
+transcripts and web Twi.
+\item \textbf{Contamination.} The behavioural check is uninformative for English and detects only repeated exposure for
+Akan.
+\item \textbf{Register labels} come from an unvalidated lexicon detector.
+\item \textbf{Scope.} A base model: no instruction following, tool use, safety tuning or factual reliability is claimed.
+Target edge devices were not measured.
+\end{itemize}

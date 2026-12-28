@@ -1,0 +1,75 @@
+\section{Data}\label{sec:data}
+
+\subsection{Pipeline}
+Each document passes through: ingestion; text extraction; Unicode normalisation with Akan look-alike mapping
+(so that \openE{} and \openO{} are encoded consistently); language identification with
+GlotLID~\citep{da_kargaran2023glotlid}; foreign-script line removal; per-language quality filters; machine-translation
+junk and personal-information filters; religious-domain tagging and verse-number stripping; held-out routing;
+evaluation decontamination; exact, near-duplicate, chapter and paragraph deduplication; register tagging; and sharding.
+Every document keeps its source, variety, licence string and risk tag.
+
+\paragraph{Decontamination.} Training documents and paragraphs that share a
+\SummaryDesignDecontamNgram-gram with an evaluation item are cut or dropped, using hashed blocklists. Stricter shorter
+and number-masked scans are used for auditing (Section~\ref{sec:contam}).
+
+\subsection{Sources}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llll}
+\toprule
+Language & Source & Kind & Token pool (millions) \\
+\midrule
+English & FineWeb-Edu~\citep{de_fineweb2024} & web & \SummaryDataEnglishFineweb \\
+English & FineMath~\citep{dm_card_finemath} & mathematical web & \SummaryDataEnglishFinemath \\
+English & Cosmopedia~\citep{de_doc_cosmopedia_ds} & synthetic textbooks & \SummaryDataEnglishCosmopedia \\
+Akan & FineWeb2 Twi~\citep{da_penedo2025fineweb2} & web & \SummaryDataAkanFinewebTwi \\
+Akan & FineWeb2 Fante~\citep{da_penedo2025fineweb2} & web & \SummaryDataAkanFinewebFante \\
+Akan & Internet Archive books & old and modern books & \SummaryDataAkanArchive \\
+Akan & Ministry of Education curriculum & school text & \SummaryDataAkanCurriculum \\
+Akan & WAXAL~\citep{das_diack2026waxal} & human-transcribed speech & \SummaryDataAkanWaxal \\
+Akan & KasaSpeech~\citep{das_kasaspeech_hf} & code-switched transcripts & \SummaryDataAkanKasaspeech \\
+Akan & Twi Wikipedia, GhanaNLP, GlotStoryBook & added increment & \SummaryDataAkanIncrement \\
+\bottomrule
+\end{tabular}
+\caption{Sources of the training mixture. Pool sizes are before repetition. Akan is up-sampled by repetition within
+per-source epoch caps; English is a subset of a much larger pool. Akan was
+\frpct{\MetricsMixByPhaseAkanShareOfAllTokensStable} of training tokens.}
+\label{tab:sources}
+\end{table}
+
+Akan gold text is human-written or human-transcribed. Machine-transcribed speech was prepared but not used in this run.
+The mixture gave each gold stratum up to \SummaryDataAkanEpochCap{} epochs, capped religious strata at
+\SummaryDataReligiousEpochCap{} epochs, and capped religious text at \SummaryDataReligiousCapPct\% of Akan tokens.
+Mathematical text was part of this pretraining mixture; mathematics was later dropped as a goal of the project.
+
+\subsection{Exclusions}
+\begin{itemize}
+\item jw.org and other listed religious websites were skipped at load time in the main run. They had entered through the
+web crawl subsets.
+\item Goldfish Twi (shuffled unrelated lines), Glot500 Akan (apparent overlap with FLORES-200 sentences) and % lint-ok: dataset name
+MADLAD-400 Akan (largely religious pages) were excluded. % lint-ok: dataset name
+\item MAFAND-MT training text was excluded because it shares articles with the evaluation
+set~\citep{da_adelani2022mafand}.
+\item Twi tweet corpora are evaluation-only.
+\item Selected curriculum learner sections, and their near-duplicates, were held out.
+\end{itemize}
+Held-out routing and blocklists also removed more training text than intended in some strata, notably English
+mathematics and Twi web text. This is data loss, not leakage.
+
+\subsection{Register tags and the Twi/Fante grouping}
+Every Akan document is labelled by the share of its words that are English: \emph{pure}, \emph{lightly mixed},
+\emph{mixed} or \emph{English-dominant}; dictionaries and bilingual editions form a separate \emph{bilingual
+reference} class. Pure documents are prefixed with \tagtwi{} and mixed documents with \tagmix{}; lightly mixed ones are
+left untagged, and the tag is dropped on a fraction of eligible documents. The labels come from a word-lexicon detector
+and have not been validated at scale.
+
+Variety labels are missing for almost all Akan web documents. We therefore measure two blocks: \emph{Twi}
+(all non-Fante gold held-out text, including unlabelled) and \emph{source-labelled Fante}. A further block,
+\emph{Twi-clean}, is the Twi block without pages from the listed religious sites; it is the registered Twi measure.
+
+\subsection{Licences and provenance}
+Licence and copyright risk was accepted by the project owner for this non-commercial research project; licences are
+recorded per source rather than used to filter. The FineWeb-Edu card states ODC-By~\citep{de_doc_fineweb_edu} and the
+Cosmopedia card Apache-2.0~\citep{de_doc_cosmopedia_ds}. No open licence was found for the Ministry of Education % lint-ok: licence identifier
+curriculum, and some modern Internet Archive books carry copyright risk; both are tagged. The training corpus is not
+released.
