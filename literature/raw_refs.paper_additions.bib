@@ -1,0 +1,111 @@
+% raw_refs.paper_additions.bib -- sources for mentions in paper/manuscript/ that had no bib key
+% (see paper/manuscript/CITES_USED.md). All metadata live-retrieved 2026-12-25; log: prisma_log.paper_additions.json.
+% Entries marked "docs" are dataset, web or archive pages with no persistent ID; verify_citations.py is not
+% expected to return VERIFIED for them.
+
+% ---- papers ----
+@article{de_warstadt2020blimp,
+  author = {Warstadt, Alex and Parrish, Alicia and Liu, Haokun and Mohananey, Anhad and Peng, Wei and Wang, Sheng-Fu and Bowman, Samuel R.},
+  title = {{BLiMP}: The Benchmark of Linguistic Minimal Pairs for {English}},
+  journal = {Transactions of the Association for Computational Linguistics}, volume = {8}, pages = {377--392},
+  year = {2020}, doi = {10.1162/tacl_a_00321}, eprint = {1912.00582}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-25 via Crossref API and arXiv export API}
+}
+@misc{de_cobbe2021gsm8k,
+  author = {Cobbe, Karl and Kosaraju, Vineet and Bavarian, Mohammad and Chen, Mark and Jun, Heewoo and Kaiser, {\L}ukasz and Plappert, Matthias and Tworek, Jerry and Hilton, Jacob and Nakano, Reiichiro and Hesse, Christopher and Schulman, John},
+  title = {Training Verifiers to Solve Math Word Problems},
+  year = {2021}, eprint = {2110.14168}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-25 via arXiv export API; introduces GSM8K}
+}
+@misc{cp_loshchilov2017adamw,
+  author = {Loshchilov, Ilya and Hutter, Frank},
+  title = {Decoupled Weight Decay Regularization},
+  year = {2017}, eprint = {1711.05101}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-25 via arXiv export API; published at ICLR 2019 (iclr.cc listing)}
+}
+@article{cp_su2024rope,
+  author = {Su, Jianlin and Ahmed, Murtadha and Lu, Yu and Pan, Shengfeng and Bo, Wen and Liu, Yunfeng},
+  title = {{RoFormer}: Enhanced Transformer with Rotary Position Embedding},
+  journal = {Neurocomputing}, volume = {568}, pages = {127063},
+  year = {2024}, doi = {10.1016/j.neucom.2023.127063}, eprint = {2104.09864}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-25 via Crossref API and arXiv export API}
+}
+@misc{de_holtzman2020nucleus,
+  author = {Holtzman, Ari and Buys, Jan and Du, Li and Forbes, Maxwell and Choi, Yejin},
+  title = {The Curious Case of Neural Text Degeneration},
+  year = {2020}, eprint = {1904.09751}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-25 via arXiv export API; ICLR 2020 (iclr.cc listing); source of nucleus (top-p) sampling}
+}
+@misc{de_zhang2025minkpp,
+  author = {Zhang, Jingyang and Sun, Jingwei and Yeats, Eric and Ouyang, Yang and Kuo, Martin and Zhang, Jianyi and Yang, Hao Frank and Li, Hai},
+  title = {{Min-K\%++}: Improved Baseline for Detecting Pre-Training Data from Large Language Models},
+  year = {2025}, eprint = {2404.02936}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-25 via arXiv export API; ICLR 2025 proceedings title reads "... Baseline for Pre-Training Data Detection from ..."}
+}
+@article{da_goyal2022flores101,
+  author = {Goyal, Naman and Gao, Cynthia and Chaudhary, Vishrav and Chen, Peng-Jen and Wenzek, Guillaume and Ju, Da and Krishnan, Sanjana and Ranzato, Marc'Aurelio and Guzm{\'a}n, Francisco and Fan, Angela},
+  title = {The {FLORES-101} Evaluation Benchmark for Low-Resource and Multilingual Machine Translation},
+  journal = {Transactions of the Association for Computational Linguistics}, volume = {10}, pages = {522--538},
+  year = {2022}, doi = {10.1162/tacl_a_00474}, eprint = {2106.03193}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-25 via Crossref API and arXiv export API; FLORES-200 extension is in da_nllb2022}
+}
+
+% ---- docs: Ghana Ministry of Education curriculum ----
+@techreport{da_nacca2023curriculum,
+  author = {{National Council for Curriculum and Assessment (NaCCA)}},
+  title = {{Ghanaian Language} Curriculum for Secondary Education ({SHS} 1--3)},
+  institution = {Ministry of Education, Republic of Ghana}, month = sep, year = {2023},
+  url = {https://curriculumresources.edu.gh/wp-content/uploads/2024/11/GHANAIAN-LANGUAGE-Curriculum.pdf},
+  note = {docs; retrieved 2026-12-25 via the official PDF; all rights reserved. Curriculum framework, not the teacher/learner manuals}
+}
+@misc{da_moe_shs_materials,
+  author = {{Ministry of Education, Ghana}},
+  title = {Curriculum resources for {SHS}, {SHTS} and {STEM} (teacher and learner materials)},
+  howpublished = {\url{https://curriculumresources.edu.gh/}}, year = {2026},
+  note = {docs; retrieved 2026-12-25 via WebFetch; footer copyright Ministry of Education}
+}
+
+% ---- docs: dataset pages ----
+@misc{da_wikipedia_hf_card,
+  author = {{Wikimedia}},
+  title = {wikimedia/wikipedia dataset card (configuration 20231101.tw)},
+  howpublished = {\url{https://huggingface.co/datasets/wikimedia/wikipedia}}, year = {2023},
+  note = {docs; retrieved 2026-12-25 via WebFetch; CC BY-SA 3.0 and GFDL; year is that of the dump used}
+}
+@misc{da_glotstorybook_card,
+  author = {{CIS, LMU Munich}},
+  title = {cis-lmu/{GlotStoryBook} dataset card},
+  howpublished = {\url{https://huggingface.co/datasets/cis-lmu/GlotStoryBook}}, year = {2026},
+  note = {docs; retrieved 2026-12-25 via WebFetch; year is the access year; licence field reads "cc" (version not captured)}
+}
+@misc{da_ghananlp_twi_parallel_card,
+  author = {{Ghana-NLP}},
+  title = {Ghana-NLP/{TWI\_ENGLISH\_PARALLEL\_TEXT} dataset card},
+  howpublished = {\url{https://huggingface.co/datasets/Ghana-NLP/TWI_ENGLISH_PARALLEL_TEXT}}, year = {2024},
+  note = {docs; retrieved 2026-12-25 via WebFetch; card lists Google LLC as publisher/funder; licence field reads N/A}
+}
+
+% ---- docs: Internet Archive items (others: da_archive_christaller, da_archive_rattray1916, da_archive_anyamesem) ----
+@book{da_archive_bellon1911,
+  author = {Bellon, Immanuel},
+  title = {Tshi lessons for beginners: including a grammatical guide and numerous idioms \& phrases},
+  year = {1911}, howpublished = {\url{https://archive.org/details/tshilessonsforbe00belliala}},
+  note = {docs; retrieved 2026-12-25 via archive.org metadata API; marked NOT\_IN\_COPYRIGHT}
+}
+@book{da_archive_rattray1930,
+  author = {Rattray, R. S.},
+  title = {Akan-{Ashanti} folk-tales},
+  publisher = {Clarendon Press}, address = {Oxford}, year = {1930},
+  howpublished = {\url{https://archive.org/details/akanashantifolkt0000ratt}},
+  note = {docs; retrieved 2026-12-25 via archive.org metadata API; no rights statement in metadata}
+}
+@misc{da_archive_akuapem_nt1870,
+  title = {Akuapem -- New Testament (1870)},
+  year = {1870}, howpublished = {\url{https://archive.org/details/AKANTB_DBS_HS}},
+  note = {docs; retrieved 2026-12-25 via archive.org metadata API; Digital Bible Society is unaware of copyright restrictions}
+}
+@misc{da_archive_asante_nt1905,
+  title = {Asante (1905) New Testament (Fante -- Tshi)},
+  year = {1905}, howpublished = {\url{https://archive.org/details/AKA1905_DBS_HS}},
+  note = {docs; retrieved 2026-12-25 via archive.org metadata API; title as catalogued; Digital Bible Society is unaware of copyright restrictions}
+}

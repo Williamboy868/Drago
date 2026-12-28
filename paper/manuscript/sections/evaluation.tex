@@ -1,0 +1,71 @@
+\section{Evaluation design}\label{sec:evaluation}
+
+\subsection{Acceptance checks, fixed before scoring}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{clp{0.62\linewidth}}
+\toprule
+ID & Must pass & Rule \\
+\midrule
+W1 & yes & A fresh environment loads the checkpoint and generates on GPU and on CPU; held-out losses agree within a
+relative limit of \rd{2}{\MetricsWoneLimitRelative} \\
+W2 & yes & BLiMP accuracy at least \rd{2}{\MetricsWtwoBlimpLimit}, and English test loss below the comparison model with
+a paired document-bootstrap interval excluding zero \\
+W3 & yes & The same for loss on Twi-clean; the sign must hold without the largest document. Fante: not tested \\
+W4 & yes (Twi) & One native speaker judges \MetricsWfourN{} continuations; at least \MetricsWfourPassMark{} acceptable.
+The rating counts only if at least \MetricsWfourControlsRequired{} of \MetricsWfourControlsN{} human-written controls
+are accepted, at least \MetricsWfourRepeatsRequired{} of \MetricsWfourRepeatsN{} repeated items agree, and the repeat
+sheet is rated at least \MetricsWfourDaysRequired{} day later \\
+W5 & report only & Register control: English share under \tagtwi{} and \tagmix{} \\
+W6 & yes & At most \MetricsWsixLimit{} of \MetricsWsixN{} continuations broken, and at most \MetricsWsixCopiedLimit{}
+copied from training data \\
+\bottomrule
+\end{tabular}
+\caption{Acceptance checks. The model is called a \emph{working model} only if every must-pass check passes; a failed
+check is reported as failed and its threshold is not lowered.}
+\label{tab:checks}
+\end{table}
+
+A continuation is \emph{broken} if it has fewer than \SummaryDesignBrokenMinWords{} words, if fewer than
+\SummaryDesignBrokenDistinctPct\% of its word four-grams are distinct, or if a Twi-prompted continuation is more than
+\SummaryDesignBrokenEnglishPct\% English. It is \emph{copied} if at least \frpct{\MetricsWsixCopiedCutoff} of its
+\SummaryDesignDecontamNgram-grams occur in the training shards. Generation used temperature
+\SummaryDesignTemperature, nucleus sampling at \SummaryDesignTopP, at most \SummaryDesignMaxNewTokens{} new tokens, one
+sample per prompt and a seed derived from the prompt identifier. Prompts and the rating question were sealed by hash
+before generation. The broken-output rule flagged \MetricsWsixCalibHumanWindowsBroken{} of
+\MetricsWsixCalibHumanWindowsN{} human-written continuations and \MetricsWsixCalibControlsBroken{} of
+\MetricsWsixCalibControlsN{} controls.
+
+\paragraph{Changes before generation.} The first W4 prompt set was found, before any model output existed, to contain
+many scanned dictionary and proverb-list items that are not running prose. It was replaced by a sealed repaired set
+with the same pass mark, question and decoding. The repaired set draws its \MetricsWfourN{} prompts from only
+\MetricsWfourNDocuments{} documents, with \MetricsWfourNMoeCurriculum{} prompts from school curriculum text.
+
+\subsection{Held-out loss}
+Loss is in nats per byte on test documents disjoint from training, scored in fp32 with the same windows for both
+models. Intervals are \ci{} paired bootstraps over documents. Religious-site pages are reported separately.
+
+\subsection{Rater}
+The only rater is the project owner, a native Akan speaker, blind to the source of each item. This design supports no
+statement about agreement between raters.
+
+\subsection{Contamination audit}\label{sec:contam}
+\paragraph{N-gram scans.} After filtering, the training shards have no
+\SummaryDesignDecontamNgram-gram hit against the evaluation blocklists. Shorter and number-masked scans flagged
+\SummaryAuditFlaggedTestItems{} test items; any affected benchmark must be reported on both the full and the clean
+subset, and \SummaryAuditSkippedDocs{} training documents were skipped. Short items, including
+\SummaryAuditBlimpShortPairs{} BLiMP pairs, have no \SummaryDesignDecontamNgram-gram and are not covered.
+
+\paragraph{Behavioural check.} On the final model we compared a membership score (Min-K\%++) on benchmark items and
+edited controls, with a positive control made of training and held-out documents. For Akan the positive control
+separates them (AUROC \rd{4}{\MetricsContamPositiveControlAkanAuroc}, \ci{} interval
+\rd{4}{\MetricsContamPositiveControlAkanCiLow} to \rd{4}{\MetricsContamPositiveControlAkanCiHigh}); it shows that text
+read many times is detected, not that a single read would be. No Akan benchmark was flagged. For English the positive
+control is uninformative (AUROC \rd{4}{\MetricsContamPositiveControlEnglishAuroc},
+\rd{4}{\MetricsContamPositiveControlEnglishCiLow} to \rd{4}{\MetricsContamPositiveControlEnglishCiHigh}), so the English
+result is not evidence that any English benchmark is clean; English rests on the n-gram scans. On GSM8K the score is
+\rd{4}{\MetricsContamBenchmarksGsmeightkMinkAuroc} (\rd{4}{\MetricsContamBenchmarksGsmeightkMinkCiLow} to
+\rd{4}{\MetricsContamBenchmarksGsmeightkMinkCiHigh}), just below the pre-registered threshold of
+\rd{2}{\MetricsContamPositiveControlThresholdMink}, against
+\rd{3}{\MetricsContamBenchmarksGsmeightkMinkAurocNfoneonezeroone} on the comparison model. These are contamination
+scores only: no downstream benchmark other than BLiMP has been scored on this model.

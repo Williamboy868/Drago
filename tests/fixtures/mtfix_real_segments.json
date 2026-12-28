@@ -1,0 +1,286 @@
+{
+ "A": [
+  {
+   "item_id": "cs-prog-1303-025160",
+   "tool": true,
+   "en": "All set. The request request is processed; the reference is KW-7090. Keep the reference safe.",
+   "before": "Wɔasiesie biribiara. Wɔyɛ asɛmmisa no ho adwuma; asɛmmisa no ne KW-7090. Fa nhoma no sie.",
+   "after": "M'asiesie biribiara. Wɔyɛ asɛmmisa no ho adwuma; asɛmmisa no ne KW-7090. Fa nhoma no sie."
+  },
+  {
+   "item_id": "twi-prog-1303-027507",
+   "tool": true,
+   "en": "Done. Your receipt is completed. Reference: DM-2856. Keep the reference safe.",
+   "before": "Wɔawie. Wo nsa aka no awie. Reference: DM-2856. Fa nhoma no sie.",
+   "after": "M'awie. Wo nsa aka no awie. Reference: DM-2856. Fa nhoma no sie."
+  },
+  {
+   "item_id": "twi-prog-1303-018302",
+   "tool": true,
+   "en": "Done. The system reports the delivery as confirmed under reference KZ-9520.",
+   "before": "Wɔawie. Nhyehyɛe no bɔ amanneɛ sɛ wɔde nneɛma no aba sɛnea wɔaka ho asɛm wɔ KZ-9520 ase.",
+   "after": "M'awie. Nhyehyɛe no bɔ amanneɛ sɛ wɔde nneɛma no aba sɛnea wɔaka ho asɛm wɔ KZ-9520 ase."
+  },
+  {
+   "item_id": "cs-prog-1303-016991",
+   "tool": true,
+   "en": "All set. Your reminder is completed. Reference: BA-8689. Let me know if you need more.",
+   "before": "Wɔasiesie biribiara. Wo nkaesɛm no aba mu. Reference: BA-8689. Sɛ wohia pii a, ma minhu.",
+   "after": "M'asiesie biribiara. Wo nkaesɛm no aba mu. Reference: BA-8689. Sɛ wohia pii a, ma minhu."
+  },
+  {
+   "item_id": "twi-prog-1303-017131",
+   "tool": true,
+   "en": "Sorted. The reminder request is completed; the reference is MH-2914. Let me know if you need more.",
+   "before": "Wɔahyehyɛ mu. Wɔawie nkae abisade no; asɛm no ne MH-2914. Sɛ wohia pii a, ma minhu.",
+   "after": "M'ahyehyɛ mu. Wɔawie nkae abisade no; asɛm no ne MH-2914. Sɛ wohia pii a, ma minhu."
+  },
+  {
+   "item_id": "cs-prog-1303-018363",
+   "tool": true,
+   "en": "All set. The system reports the summary as accepted under reference PC-9752. Let me know if you need more.",
+   "before": "Wɔasiesie biribiara. Nhyehyɛe no bɔ amanneɛ sɛ wɔagye no atom wɔ asɛmfua PC-9752 ase. Sɛ wohia pii a, ma minhu.",
+   "after": "M'asiesie biribiara. Nhyehyɛe no bɔ amanneɛ sɛ wɔagye no atom wɔ asɛmfua PC-9752 ase. Sɛ wohia pii a, ma minhu."
+  },
+  {
+   "item_id": "twi-prog-1303-029122",
+   "tool": true,
+   "en": "Sorted. Your delivery is queued. Reference: HP-6989. Let me know if you need more.",
+   "before": "Wɔahyehyɛ mu. Wɔahyehyɛ nneɛma a wɔde bɛma wo no wɔ ɔkwampa so. Reference: HP-6989. Sɛ wohia pii a, ma minhu.",
+   "after": "M'ahyehyɛ mu. Wɔahyehyɛ nneɛma a wɔde bɛma wo no wɔ ɔkwampa so. Reference: HP-6989. Sɛ wohia pii a, ma minhu."
+  },
+  {
+   "item_id": "cs-prog-1303-009634",
+   "tool": true,
+   "en": "Done. I have handled the alert: status accepted, reference VH-7149. Keep the reference safe.",
+   "before": "Wɔawie. Meyɛɛ kɔkɔbɔ no ho adwuma: wɔagye tebea no atom, wɔde VH-7149 na edii dwuma. Fa nhoma no sie.",
+   "after": "M'awie. Meyɛɛ kɔkɔbɔ no ho adwuma: wɔagye tebea no atom, wɔde VH-7149 na edii dwuma. Fa nhoma no sie."
+  },
+  {
+   "item_id": "cs-prog-1303-022766",
+   "tool": true,
+   "en": "Sorted. Your alert is queued. Reference: DU-3110. Let me know if you need more.",
+   "before": "Wɔahyehyɛ mu. Wɔahyehyɛ wo kɔkɔbɔ no. Reference: DU-3110. Sɛ wohia pii a, ma minhu.",
+   "after": "M'ahyehyɛ mu. Wɔahyehyɛ wo kɔkɔbɔ no. Reference: DU-3110. Sɛ wohia pii a, ma minhu."
+  },
+  {
+   "item_id": "twi-prog-1303-013931",
+   "tool": true,
+   "en": "Done. Your pass is confirmed. Reference: WX-6205.",
+   "before": "Wɔawie. W'ahyɛde no aba mu. Reference: WX-6205.",
+   "after": "M'awie. W'ahyɛde no aba mu. Reference: WX-6205."
+  },
+  {
+   "item_id": "twi-prog-1303-035440",
+   "tool": true,
+   "en": "All set. I have handled the enrolment: status accepted, reference PE-1147. Let me know if you need more.",
+   "before": "Wɔasiesie biribiara. Me na meyɛɛ adesua no ho nhyehyɛe: wɔagye asɛm no atom, wɔde PE-1147 na edii dwuma. Sɛ wohia pii a, ma minhu.",
+   "after": "M'asiesie biribiara. Me na meyɛɛ adesua no ho nhyehyɛe: wɔagye asɛm no atom, wɔde PE-1147 na edii dwuma. Sɛ wohia pii a, ma minhu."
+  },
+  {
+   "item_id": "cs-prog-1303-025828",
+   "tool": true,
+   "en": "All set. I have handled the permit: status accepted, reference LT-4133.",
+   "before": "Wɔasiesie biribiara. Meyɛɛ m'adwene wɔ tumi krataa no ho: wɔpene so, wɔde LT-4133 dii dwuma.",
+   "after": "M'asiesie biribiara. Meyɛɛ m'adwene wɔ tumi krataa no ho: wɔpene so, wɔde LT-4133 dii dwuma."
+  },
+  {
+   "item_id": "twi-prog-1303-004629",
+   "tool": true,
+   "en": "All set. Your booking is confirmed. Reference: NJ-7895. Let me know if you need more.",
+   "before": "Wɔasiesie biribiara. W'ahosiesie no aba mu. Reference: NJ-7895. Sɛ wohia pii a, ma minhu.",
+   "after": "M'asiesie biribiara. W'ahosiesie no aba mu. Reference: NJ-7895. Sɛ wohia pii a, ma minhu."
+  },
+  {
+   "item_id": "twi-prog-1303-010675",
+   "tool": true,
+   "en": "Done. I have handled the summary: status processed, reference UM-6164. Keep the reference safe.",
+   "before": "Wɔawie. Mayɛ kratafa no: status processed, reference UM-6164. Fa nhoma no sie.",
+   "after": "M'awie. Mayɛ kratafa no: status processed, reference UM-6164. Fa nhoma no sie."
+  },
+  {
+   "item_id": "twi-prog-1303-005707",
+   "tool": true,
+   "en": "Sorted. I have handled the receipt: status queued, reference SJ-2441. Keep the reference safe.",
+   "before": "Wɔahyehyɛ mu. Me na meyɛɛ m'adwuma: status queued, reference SJ-2441. Fa nhoma no sie.",
+   "after": "M'ahyehyɛ mu. Me na meyɛɛ m'adwuma: status queued, reference SJ-2441. Fa nhoma no sie."
+  },
+  {
+   "item_id": "twi-prog-1303-017181",
+   "tool": true,
+   "en": "Done. Your reminder is processed. Reference: NJ-7059. Let me know if you need more.",
+   "before": "Wɔawie. Wɔayɛ wo nkaesɛm no ho adwuma. Reference: NJ-7059. Sɛ wohia pii a, ma minhu.",
+   "after": "M'awie. Wɔayɛ wo nkaesɛm no ho adwuma. Reference: NJ-7059. Sɛ wohia pii a, ma minhu."
+  },
+  {
+   "item_id": "cs-prog-1303-010171",
+   "tool": true,
+   "en": "Done. The system reports the order as completed under reference LV-2984. Keep the reference safe.",
+   "before": "Wɔawie. Nhyehyɛe no bɔ amanneɛ sɛ wɔawie adwuma no wɔ LV-2984 ase. Fa nhoma no sie.",
+   "after": "M'awie. Nhyehyɛe no bɔ amanneɛ sɛ wɔawie adwuma no wɔ LV-2984 ase. Fa nhoma no sie."
+  },
+  {
+   "item_id": "twi-prog-1303-021088",
+   "tool": true,
+   "en": "All set. I have handled the alert: status accepted, reference BB-4436. Keep the reference safe.",
+   "before": "Wɔasiesie biribiara. Meyɛɛ kɔkɔbɔ no ho adwuma: wɔagye tebea no atom, wɔde BB-4436 na edii dwuma. Fa nhoma no sie.",
+   "after": "M'asiesie biribiara. Meyɛɛ kɔkɔbɔ no ho adwuma: wɔagye tebea no atom, wɔde BB-4436 na edii dwuma. Fa nhoma no sie."
+  },
+  {
+   "item_id": "twi-prog-1303-019627",
+   "tool": true,
+   "en": "All set. The system reports the record as queued under reference TE-4145.",
+   "before": "Wɔasiesie biribiara. Nhyehyɛe no de kyerɛwtohɔ no di dwuma wɔ TE-4145 ase.",
+   "after": "M'asiesie biribiara. Nhyehyɛe no de kyerɛwtohɔ no di dwuma wɔ TE-4145 ase."
+  },
+  {
+   "item_id": "twi-prog-1303-019019",
+   "tool": true,
+   "en": "Sorted. The order request is accepted; the reference is RM-6896. Keep the reference safe.",
+   "before": "Wɔahyehyɛ mu. Wɔagye ɔhyɛde no atom; asɛm no ne RM-6896. Fa nhoma no sie.",
+   "after": "M'ahyehyɛ mu. Wɔagye ɔhyɛde no atom; asɛm no ne RM-6896. Fa nhoma no sie."
+  }
+ ],
+ "B": [
+  {
+   "item_id": "twi-xlam-45400",
+   "tool": true,
+   "en": "Merge the sorted lists [1, 3, 5] and [2, 4, 6] into a single sorted list.",
+   "before": "Hyɛ [1, 3, 5] ne [2, 4, 6 a wɔahyehyɛ no no mu biako.",
+   "after": "Hyɛ [1, 3, 5] ne [2, 4, 6] a wɔahyehyɛ no no mu biako."
+  },
+  {
+   "item_id": "twi-xlam-8448",
+   "tool": true,
+   "en": "Find the equilibrium index for the array [3, 3, 3, 3, 3].",
+   "before": "Hwehwɛ equilibrium index a ɛwɔ array [3, 3, 3, 3, 3 no mu.",
+   "after": "Hwehwɛ equilibrium index a ɛwɔ array [3, 3, 3, 3, 3] no mu."
+  },
+  {
+   "item_id": "twi-xlam-50913",
+   "tool": true,
+   "en": "Given the list [-2, 3, 5, 1, 0, 10, -1], how can I find a peak element?",
+   "before": "Sɛ yɛhwɛ [-2, 3, 5, 1, 0, 10, -1 no a, mɛyɛ dɛn anya peak element?",
+   "after": "Sɛ yɛhwɛ [-2, 3, 5, 1, 0, 10, -1] no a, mɛyɛ dɛn anya peak element?"
+  },
+  {
+   "item_id": "twi-xlam-12975",
+   "tool": true,
+   "en": "Determine the next greater element for the sequence [10, 20, 15, 30, 40].",
+   "before": "Hwehwɛ ade kɛse a edi hɔ a ɛwɔ [10, 20, 15, 30, 40 no mu.",
+   "after": "Hwehwɛ ade kɛse a edi hɔ a ɛwɔ [10, 20, 15, 30, 40] no mu."
+  },
+  {
+   "item_id": "twi-xlam-56291",
+   "tool": true,
+   "en": "Identify the five largest numbers in the list [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000].",
+   "before": "Kyerɛw dodow a ɛsen biara anum a ɛwɔ [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000 no mu.",
+   "after": "Kyerɛw dodow a ɛsen biara anum a ɛwɔ [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] no mu."
+  },
+  {
+   "item_id": "twi-xlam-44351",
+   "tool": true,
+   "en": "Merge the lists [1, 3, 5] and [2, 4, 6] into a single sorted list.",
+   "before": "Monhyehyɛ [1, 3, 5] ne [2, 4, 6 din ahorow no mu biako.",
+   "after": "Monhyehyɛ [1, 3, 5] ne [2, 4, 6] din ahorow no mu biako."
+  },
+  {
+   "item_id": "twi-xlam-30280",
+   "tool": true,
+   "en": "List the two largest numbers from the sequence [12, 45, 67, 23, 89, 34, 56]",
+   "before": "Kyerɛw dodow a ɛsen biara mmienu a ɛwɔ [12, 45, 67, 23, 89, 34, 56 no mu",
+   "after": "Kyerɛw dodow a ɛsen biara mmienu a ɛwɔ [12, 45, 67, 23, 89, 34, 56] no mu"
+  },
+  {
+   "item_id": "twi-when2call-12834",
+   "tool": true,
+   "en": "Find the largest numbers in the list [10, 23, 45, 67, 89, 34, 56, 78].",
+   "before": "Hwehwɛ dodow a ɛsen biara wɔ [10, 23, 45, 67, 89, 34, 56, 78 no mu.",
+   "after": "Hwehwɛ dodow a ɛsen biara wɔ [10, 23, 45, 67, 89, 34, 56, 78] no mu."
+  },
+  {
+   "item_id": "twi-xlam-24884",
+   "tool": true,
+   "en": "Find the repeating number in the array [1, 1, 2, 2, 3].",
+   "before": "Hwehwɛ mpɛnsɛnpɛnsɛn a ɛwɔ [1, 1, 2, 2, 3 no mu.",
+   "after": "Hwehwɛ mpɛnsɛnpɛnsɛn a ɛwɔ [1, 1, 2, 2, 3] no mu."
+  },
+  {
+   "item_id": "twi-xlam-52589",
+   "tool": true,
+   "en": "Find the majority element in the list [1, 2, 3, 2, 2, 4, 2, 1, 2, 3, 2, 2, 4, 2, 5, 2, 6, 2, 7, 2, 8, 2, 9, 2].",
+   "before": "Hwehwɛ dodow no ara wɔ [1, 2, 3, 2, 2, 4, 2, 1, 2, 3, 2, 2, 4, 2, 5, 2, 6, 2, 7, 2, 8, 2, 9, 2 no mu.",
+   "after": "Hwehwɛ dodow no ara wɔ [1, 2, 3, 2, 2, 4, 2, 1, 2, 3, 2, 2, 4, 2, 5, 2, 6, 2, 7, 2, 8, 2, 9, 2] no mu."
+  },
+  {
+   "item_id": "twi-xlam-31554",
+   "tool": true,
+   "en": "Locate the smallest element in a rotated sorted array [2, 3, 1].",
+   "before": "Hwehwɛ ade ketewaa a ɛwɔ array a wɔakyekyere mu [2, 3, 1 no mu.",
+   "after": "Hwehwɛ ade ketewaa a ɛwɔ array a wɔakyekyere mu [2, 3, 1] no mu."
+  },
+  {
+   "item_id": "twi-xlam-59657",
+   "tool": true,
+   "en": "Sort a list of numbers in ascending order: [10, 2, 15, 6, 1].",
+   "before": "Kyerɛw nkwammoaa a edidi so no mu: [10, 2, 15, 6, 1.",
+   "after": "Kyerɛw nkwammoaa a edidi so no mu: [10, 2, 15, 6, 1]."
+  },
+  {
+   "item_id": "twi-xlam-39942",
+   "tool": true,
+   "en": "Calculate the weighted average grade for the scores [85.5, 90.5, 93.5] with weights [0.3, 0.4, 0.3].",
+   "before": "Fa [85.5, 90.5, 93.5 a wɔde [0.3, 0.4, 0.3 asisi so.",
+   "after": "Fa [85.5, 90.5, 93.5] a wɔde [0.3, 0.4, 0.3] asisi so."
+  },
+  {
+   "item_id": "twi-when2call-10294",
+   "tool": true,
+   "en": "Calculate the cosine similarity between vectors [1.0, 2.0, 3.0] and [4.0, 5.0, 6.0].",
+   "before": "Susuw cosine nsɛsode a ɛwɔ [1.0, 2.0, 3.0 ne [4.0, 5.0, 6.0 no ntam.",
+   "after": "Susuw cosine nsɛsode a ɛwɔ [1.0, 2.0, 3.0] ne [4.0, 5.0, 6.0] no ntam."
+  },
+  {
+   "item_id": "twi-xlam-52912",
+   "tool": true,
+   "en": "Calculate the average of the following set of numbers: [2.5, 3.7, 4.1, 6.2, 5.9].",
+   "before": "Susuw nea edidi so yi ho: [2.5, 3.7, 4.1, 6.2, 5.9.",
+   "after": "Susuw nea edidi so yi ho: [2.5, 3.7, 4.1, 6.2, 5.9]."
+  },
+  {
+   "item_id": "twi-xlam-11937",
+   "tool": true,
+   "en": "Identify the 3 largest numbers in the list: [5, 2, 9, 1, 10, 4].",
+   "before": "Kyerɛw 3 dodow a ɛsen biara wɔ din no mu: [5, 2, 9, 1, 10, 4.",
+   "after": "Kyerɛw 3 dodow a ɛsen biara wɔ din no mu: [5, 2, 9, 1, 10, 4]."
+  },
+  {
+   "item_id": "twi-xlam-58890",
+   "tool": true,
+   "en": "Given the list [-1, 3, -5, 8, 6, -2, 1], is there an equilibrium index? If so, what is it?",
+   "before": "Sɛ yɛhwɛ [-1, 3, -5, 8, 6, -2, 1 no a, so nsusuwso bi wɔ hɔ? Sɛ ɛte saa a, dɛn ne no?",
+   "after": "Sɛ yɛhwɛ [-1, 3, -5, 8, 6, -2, 1] no a, so nsusuwso bi wɔ hɔ? Sɛ ɛte saa a, dɛn ne no?"
+  },
+  {
+   "item_id": "twi-xlam-14665",
+   "tool": true,
+   "en": "Find the index of the number 7 in the sorted list [1, 3, 5, 7, 9, 11]",
+   "before": "Hwehwɛ nkyekyɛm 7 no ho nkyerɛwde wɔ [1, 3, 5, 7, 9, 11 no mu",
+   "after": "Hwehwɛ nkyekyɛm 7 no ho nkyerɛwde wɔ [1, 3, 5, 7, 9, 11] no mu"
+  },
+  {
+   "item_id": "twi-xlam-30888",
+   "tool": true,
+   "en": "Locate the minimum element in a rotated sorted array that was created from the list [2, 4, 6, 8, 10] after it was rotated 7 times to the right.",
+   "before": "Hwehwɛ ɔfã a ɛkorɔn a ɛwɔ array a wɔakyekyere no mu a wɔakyekyere no wɔ list [2, 4, 6, 8, 10 mu bere a wɔakyekyere no mpɛn 7 kɔɔ nifa no.",
+   "after": "Hwehwɛ ɔfã a ɛkorɔn a ɛwɔ array a wɔakyekyere no mu a wɔakyekyere no wɔ list [2, 4, 6, 8, 10] mu bere a wɔakyekyere no mpɛn 7 kɔɔ nifa no."
+  },
+  {
+   "item_id": "twi-xlam-22944",
+   "tool": true,
+   "en": "What is the minimum element in the rotated array [7, 8, 9, 1, 2, 3, 4, 5, 6]?",
+   "before": "Dwumadibea a wɔakyekyere no [7, 8, 9, 1, 2, 3, 4, 5, 6 no mu nkyekyɛm ketewa ne sɛn?",
+   "after": "Dwumadibea a wɔakyekyere no [7, 8, 9, 1, 2, 3, 4, 5, 6] no mu nkyekyɛm ketewa ne sɛn?"
+  }
+ ]
+}

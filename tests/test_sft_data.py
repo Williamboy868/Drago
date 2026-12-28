@@ -470,3 +470,81 @@ def test_notebook_is_small_current_and_self_contained(name, tmp_path):
     assert got.returncode == 0 and str(tmp_path.name) in got.stdout, got.stderr
     text = "\n".join(cells)
     assert "UserSecretsClient" in text and "MAX_HOURS = 3.0" in text and "hf_" not in re.sub(r'BUNDLE_B64 = "[^"]*"', "", text)
+
+
+# ------------------------------------------------------------ dev repair (argilla `id: null`) and dev top-up
+def test_null_row_id_falls_back_to_row_index():
+    ids = [public.parse_apigen({**apigen_row(city=c), "id": None}, "argilla", i)["id"] for i, c in enumerate(("Accra", "Kumasi"))]
+    assert ids == ["argilla-0", "argilla-1"]
+
+
+def _null_id_dev(n_per_group=3):
+    """Dev sources as B1a wrote them: every argilla record is `argilla-None`."""
+    out = {}
+    for k, group in enumerate(("twi", "cs")):
+        recs = []
+        for i in range(n_per_group):
+            city = f"Town{chr(97 + k)}{chr(97 + i)}"
+            r = public.parse_apigen(apigen_row(10 * k + i, city=city), "argilla", 10 * k + i)
+            r.update(id="argilla-None", split="dev")
+            recs.append(r)
+        out[group] = recs
+    return out
+
+
+def test_dev_records_keep_their_language_and_get_unique_ids_despite_duplicate_source_ids(tmp_path):
+    src = _null_id_dev()
+    count = C.approx_tokens
+    items = [("dev_twi", r) for r in src["twi"]] + [("dev_cs", r) for r in src["cs"]]
+    res = run_b1a.process_chunk(items, fake_translate, lambda s: s, count, count)
+    assert sorted((r["lang"], r["meta"]["stratum"]) for r in res["records"]) == [("cs", "dev_cs")] * 3 + [("twi", "dev_twi")] * 3
+    for r in res["records"]:                                        # a chunk already on the hub carries the wrong label
+        r["meta"]["stratum"] = "dev_twi"
+    out = tmp_path / "out"
+    C.write_jsonl(out / "mt" / "chunks" / "chunk_0000.jsonl.gz", [res])
+    C.write_jsonl(out / "pool" / "dev_en.jsonl.gz", [])
+    C.write_jsonl(out / "pool" / "dev_cs.jsonl.gz", src["cs"])
+    rep = run_b1a.assemble(out)
+    dev = C.read_jsonl(out / "mt" / "dev.jsonl.gz")
+    assert rep["accepted"] == {"dev_twi": 3, "dev_cs": 3}
+    assert rep["dev_available"] == {g: {"call": 3, "no": 0, "clarify": 0} for g in ("twi", "cs")} and rep["dev_total"] == 6
+    assert len({r["id"] for r in dev}) == 6 and not any(r["id"].endswith("-None") for r in dev)
+    assert rep["dev_repair"] == {"ids_repaired": 6, "cs_frames_redrawn": 3}
+    frames = {f["id"]: f for f in mt.load_frames()}
+    english = [s["messages"][0]["content"] for s in src["cs"]]
+    for r in (r for r in dev if r["lang"] == "cs"):
+        assert r["messages"][0]["content"] in [mt.apply_frame(e, frames[r["meta"]["frame_id"]]) for e in english]
+    first = (out / "mt" / "dev.jsonl.gz").read_bytes()
+    run_b1a.assemble(out)
+    assert (out / "mt" / "dev.jsonl.gz").read_bytes() == first
+
+
+def test_dev_file_keeps_spares_and_counts_are_capped(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_b1a, "DEV_NEED", {"twi": {"call": 2, "no": 0, "clarify": 0}})
+    res = run_b1a.process_chunk([("dev_twi", r) for r in _null_id_dev()["twi"]], fake_translate, lambda s: s, C.approx_tokens, C.approx_tokens)
+    C.write_jsonl(tmp_path / "mt" / "chunks" / "chunk_0000.jsonl.gz", [res])
+    C.write_jsonl(tmp_path / "pool" / "dev_en.jsonl.gz", [])
+    rep = run_b1a.assemble(tmp_path)
+    assert rep["dev_total"] == 2 and len(C.read_jsonl(tmp_path / "mt" / "dev.jsonl.gz")) == 3
+
+
+def test_dev_topup_appends_chunks_and_adds_no_tool(tmp_path):
+    from drago_sft.data import generator as G
+    pdir = tmp_path / "pool"
+    sources = [r for r in G.generate(400, pool.DEV_SEED, G.DEV_MIX, "dev") if r["behaviour"] == "no_call"][:5]
+    for name in run_b1a.SOURCES:
+        C.write_jsonl(pdir / f"{name}.jsonl.gz", [])
+    for name, recs in (("dev_en", sources[:2]), ("dev_twi", sources[2:]), ("dev_cs", [])):
+        C.write_jsonl(pdir / f"{name}.jsonl.gz", [dict(r, split="dev") for r in recs])
+    before = run_b1a.work_chunks(pdir)
+    run_b1a.build_topup(tmp_path, 12, C.approx_tokens)
+    first = (pdir / run_b1a.TOPUP_FILE).read_bytes()
+    run_b1a.build_topup(tmp_path, 12, C.approx_tokens)
+    assert (pdir / run_b1a.TOPUP_FILE).read_bytes() == first
+    top = C.read_jsonl(pdir / run_b1a.TOPUP_FILE)
+    after = run_b1a.work_chunks(pdir)
+    assert after[: len(before)] == before and [s for s, _ in after[-1]] == ["dev_twi"] * 12
+    assert all(r["split"] == "dev" and r["behaviour"] == "no_call" and json.dumps(r["tools"], sort_keys=True) in
+               [json.dumps(s["tools"], sort_keys=True) for s in sources] for r in top)
+    assert len({r["id"] for r in top}) == 12 and not {r["id"] for r in top} & {r["id"] for r in sources}
+    assert not {r["messages"][0]["content"] for r in top} & {r["messages"][0]["content"] for r in sources}

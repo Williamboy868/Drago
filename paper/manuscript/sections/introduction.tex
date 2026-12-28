@@ -1,0 +1,25 @@
+\section{Introduction}
+Audits of web-crawled multilingual data report serious quality problems for low-resource
+languages~\citep{da_kreutzer2021quality}, and a survey of language technology for Ghanaian languages describes a
+shortage of resources~\citep{da_issaka2024ghanaian}. We ask a practical question: what does a small model that treats
+Akan as a first-class language look like when it is built on free compute, and what can honestly be said about it after
+one training run?
+
+The model is meant for modest hardware and for two registers: pure Twi, and the English--Twi mix used in everyday
+Ghanaian speech. It is a base model that continues text, not an assistant.
+
+\paragraph{Contributions.} These are resources and measurements, not a claim that one method beats another.
+\begin{itemize}
+\item A provenance-tagged English--Akan pretraining pipeline with register labels, held-out routing and evaluation
+decontamination (Section~\ref{sec:data}).
+\item A byte-level tokenizer and a dense \MetricsTrainRunUniqueParams-parameter model trained on free GPUs
+(Section~\ref{sec:model}).
+\item Acceptance checks fixed before scoring, reported in full, including a failed check and a rating that did not
+count (Sections~\ref{sec:evaluation} and~\ref{sec:results}).
+\item A diagnosed negative result: concentrating repeated Akan text in the learning-rate decay made held-out Akan
+worse in this run (Sections~\ref{sec:decay} and~\ref{sec:failed}).
+\end{itemize}
+
+\paragraph{What we do not claim.} There is one training seed. All intervals are over test items or documents and say
+nothing about seed variance. No score is credited to the data recipe, tokenizer, tags or model size. No statement is
+made about Fante ability, and Akuapem and Asante are not reported separately.

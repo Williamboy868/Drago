@@ -1683,9 +1683,21 @@
   },
   "eval_vault/specs/sft_acceptance_rfc0005.md": {
    "dataset": "sft_acceptance_rfc0005",
-   "sha256": "a8c5a096796030c73e2bba02f24cc27996b9a9ab26272a001c23bf43c43f0dfa",
-   "version": "1.0.0",
-   "note": "definitions and harness rulings pinned before any set is built or any output exists; NOT SEALED; harness pin provisional (tool_harness.py LF sha 363d6ef3...)"
+   "sha256": "d985322a7880ac65ed2c2e2ad890e81492f5bb23f85e55a2ade50018284a0ed6",
+   "version": "1.4.0",
+   "note": "v1.4.0: ADDENDUM-8 (78f4d88d...) amendment string, section 16 (pinned infra fix code, kept/dropped, thresholds on kept n, item diff vs c2bbe791, R5 count, NOTE-1/NOTE-2 notes); SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)",
+   "previous": {
+    "version": "1.3.0",
+    "sha256": "122287edc7232359047ce3d7b3e20418353479f53da9f39de2b4a3005ed04a4c",
+    "previous": {
+     "version": "1.2.0",
+     "sha256": "0d4107615f93617c60ac0820cee93d5fd5147b3a3e6ccafc78e027283089d01b",
+     "previous": {
+      "version": "1.1.1",
+      "sha256": "f11f0c58eb2ce3a00409e3fdbdc8d49351f23f51e4bbb61c288d486b7ab5074b"
+     }
+    }
+   }
   },
   "eval_vault/decoding_study/run/gen.jsonl": {
    "dataset": "decoding_study_d138",
@@ -1722,6 +1734,392 @@
    "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f",
    "version": "1.0.0",
    "note": "model-card summary of the post-hoc decoding study; Twi prompts religious register, not comparable with W6; W6 FAIL 14/140 unchanged; signs no gate"
+  },
+  "eval_vault/tools/build_sft_sets.py": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "7823c3b780d5bbf5c85d78132d1f034efe986d3153ada1c4ca21b6cea1bcd619",
+   "version": "1.2.0",
+   "note": "builder 1.2.0: a8-record; A8 attestation uses pinned tools/sft_mtfix_a8/ (fix_person, fix_structure; tool=True for set T); seal requires A8; SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "8fdacfda45cf32223406069f5a0df6e962798c0c2760a1dac7438fedfc2258bd",
+    "previous": {
+     "version": "1.0.1",
+     "sha256": "fab4665339d0dfddc86973ab2d54525817fb73b43a52a5b25d09d371c7e6fcc6"
+    }
+   }
+  },
+  "eval_vault/tools/sft_packet.py": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "01713551c477c90d48445d050e36a9cc07f063f69888237cb8fdb02294e134fd",
+   "version": "1.1.0",
+   "note": "packet tool 1.1.0: ADDENDUM-4 spot-check unit (tool rows full; chat rows English first user turn + hash-placed window of whole NLLB segments, W=50 or 35 by upper time estimate), protected sheet, continue/done tally; main packet note sheet; 1.0.2 (26a35735...) built the unissued v1.0.2 spot-check; NOT SEALED",
+   "previous": {
+    "version": "1.0.2",
+    "sha256": "26a3573564ce2953beb35380e0cfab4f96a50b7c755b09726867ef5c152b93c3",
+    "previous": {
+     "version": "1.0.1",
+     "sha256": "cabbb8cc1289d895cfcdc3a071554032a0a9c354da9e3da2fd73edd6e9c0c440"
+    }
+   }
+  },
+  "eval_vault/sft_acceptance/mt/sft_eval_mt_drafts.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "1ff40c264df16f124dceeea2c74a0dd130443d0daf6ca53f76e6584cfaf733da",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) NLLB drafts, 275 segments x 2 hypotheses, job df9184d8... = mt_input.jsonl b93e711c...; T4, 114.7 s"
+  },
+  "eval_vault/sft_acceptance/packet_2026-12-27/packet_27dec_items_and_frames.xlsx": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "c8dae8bde79b22304a112563c33fbe03fcf45eb692c1326ccd76aa877a78219a",
+   "version": "1.1.0",
+   "note": "PRIVATE (git-ignored) 27 Dec packet: 180 request rows + 40 CS frames, item and frame content and locked-cell hash (e0c4239e...) unchanged from 1.0.1; only the MT spot-check note sheet (now mt_spotcheck_NOTE) and READ_ME time line changed; a filled 1.0.1 copy merges identically; NOT FILLED (human decision 2026-12-25); superseded for sets T/C by ADDENDUM-7 R4 (draft_1 by attestation)",
+   "previous": {
+    "version": "1.0.1",
+    "sha256": "205221af5844096ae0196f7cbd79eb7a5d1833d804330ebc053dc5f054d668e1"
+   }
+  },
+  "eval_vault/sft_acceptance/packet_2026-12-27/packet_key.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "887a0143e9eec66b9a328a7c555f4a7cad9fa2682c7b2e7aca1b5dcc320759ec",
+   "version": "1.1.0",
+   "note": "PRIVATE (git-ignored) row key of the 27 Dec packet (statistician only); rows and locked_cells_sha256 unchanged; links the spot-check workbook and key",
+   "previous": {
+    "version": "1.0.1",
+    "sha256": "2a01c4560fefa4f102e9d5db0bf03fa80236dca78679992654a9410962ce738f"
+   }
+  },
+  "eval_vault/tools/build_results_canonical.py": {
+   "dataset": "results_canonical",
+   "sha256": "9e8ac4511bf45575c044c47dced064bda7646e14544c9109e7146040b3d4e4a1",
+   "version": "1.1.0",
+   "previous": {
+    "version": "1.0.0",
+    "sha256": "c047c45fcaa25481c3492e227f79278b5e0f571ca1aa9fa01d376458e433e740"
+   },
+   "note": "builder of results_canonical.json; 1.1.0 adds descriptive bench_* groups (downstream benchmarks, 3 models); existing groups unchanged"
+  },
+  "eval_vault/results_canonical.json": {
+   "dataset": "results_canonical",
+   "sha256": "69ae24f1f1c9c1b286e45465d2ce609e5427bd2d878a4ad4b1193991547a4141",
+   "version": "1.1.0",
+   "previous": {
+    "version": "1.0.0",
+    "sha256": "b94ce196b3157cebcfd9a2b2aa5a62acf7c939627b6a823235e7bd0903d745bc"
+   },
+   "note": "base model d138-main-a fp32 1.0; adds bench_* (17 entries x Drago/SmolLM2-135M/Pythia-160m, descriptive single-seed, post-acceptance); G3 closed, G4 partly; SFT pending"
+  },
+  "eval_vault/RESULTS_CANONICAL_NOTES.md": {
+   "dataset": "results_canonical",
+   "sha256": "ec93057b3845b801d3a6802edc5c458c0c25c1b96706faa8ceb20655d169dfb0",
+   "version": "1.0.0",
+   "note": "companion notes"
+  },
+  "eval_vault/sft_acceptance/packet_2026-12-27/packet_27dec_mt_spotcheck.xlsx": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "79f3ad5041827b05abab8eb19699311164d0c0f13ce64531a432a5dec66fa09c",
+   "version": "1.1.0-returned",
+   "note": "PRIVATE (git-ignored) RETURNED spot-check workbook as returned (grey cells intact, c57bd600... = key): 34 YES, 1 NO (M189), 165 blank; kept exactly as returned (ADDENDUM-7 R1); issued file was 20e7c133",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "20e7c133f2f65ea4bef35066f50f07a8974e20c8118a20d40e2e1074b70f02b2",
+    "previous": {
+     "version": "1.0.2",
+     "sha256": "fb74384c74e6ef430d2614bee38f9cf040ffe4e2154e2cf49e2a6d8c57dce8f5",
+     "note": "built, never issued (full-reading unit, 11.5-17.2 h)"
+    }
+   }
+  },
+  "eval_vault/sft_acceptance/packet_2026-12-27/mt_spotcheck_key.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "781eb48f4751050137d729fde643b2ddf0cbbe0b7169267151a6d3578624718d",
+   "version": "1.1.0",
+   "note": "PRIVATE (git-ignored) spot-check key (row -> mt_id, strata, windows, W, estimates, locked-cell hash); statistician only",
+   "previous": {
+    "version": "1.0.2",
+    "sha256": "43d4fb0b945aa5458c8e273d2f33c584db74ff484fe46844accbf8f042a9a745"
+   }
+  },
+  "eval_vault/sft_acceptance/packet_2026-12-27/rated_items.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "606ba9b82453b8e5155bb5d0e8101b3944a07e91cee334ed3a3ef7994ee18c09",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) removal list for infra: exactly the 200 drawn mt_ids (ids only); byte-identical in the 1.0.2 and 1.1.0 builds; stays the removal list in both modes (ADDENDUM-4 A4)"
+  },
+  "hf://datasets/williamboy868/drago-p1-data/sft/rfc0005/v2/b1a/manifest.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "0cf700f6aaecf710ef37f87076077cde22abcf7f026088b1af170920b8f62137",
+   "version": "b1a-v2",
+   "note": "EXTERNAL (private hub) B1a v2 manifest, block b1a status complete, bundle 97e04b78..., NLLB 1.3B 7be3e246..., beams 4; verified by the statistician before the draw"
+  },
+  "hf://datasets/williamboy868/drago-p1-data/sft/rfc0005/v2/b1a/mt/mt_items.jsonl.gz": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "a614ef840b1c32aa62c75a5a5bcc8cb84bcf19a17e95f7a0bec3f2c92988cbaa",
+   "version": "b1a-v2",
+   "note": "EXTERNAL (private hub) MT spot-check draw list, 14,461 mt_nllb train items (twi_tool 5545, twi_chat 5327, cs_tool 2257, cs_chat 1332), 17,283,825 bytes, equal to the B1a manifest entry; complete per ADDENDUM-5"
+  },
+  "hf://datasets/williamboy868/drago-p1-data/sft/rfc0005/v2/b1a/mt/cs_chat.jsonl.gz": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "6e713dd3672b0b9dbbaea6e9f64675fc83a76391003c4535dcf5f9cf3f35de7d",
+   "version": "b1a-v2",
+   "note": "EXTERNAL (private hub) B1a cs_chat records, equal to the B1a manifest entry; source of the cs_chat context (frame + English core) in the spot-check"
+  },
+  "eval_vault/specs/benchmarks_d138.md": {
+   "dataset": "benchmarks_d138",
+   "sha256": "2d5afaac6c3936f954a2b5cb6a873f627258a2889f9d04f9f5ac945241452cab",
+   "version": "1.0.0",
+   "note": "spec of the downstream benchmark study, hashed before any score; descriptive, post-acceptance, single seed"
+  },
+  "eval_vault/BENCHMARKS_D138_RESULT.md": {
+   "dataset": "benchmarks_d138",
+   "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c",
+   "version": "1.0.0",
+   "note": "signed result note; signs no gate; calibrated tasks degenerate (label collapse); Twi MCQ at chance for all models"
+  },
+  "eval_vault/tools/benchmarks_d138.py": {
+   "dataset": "benchmarks_d138",
+   "sha256": "abbd9385d5af914acd3dc2fad624cebf9c52cde9da25eb165d2b412b5a4cd9bc",
+   "version": "1.0.0",
+   "note": "scoring tool (option log-likelihood harness); PRIVATE (git-ignored)"
+  },
+  "eval_vault/tools/benchmarks_d138_pins.json": {
+   "dataset": "benchmarks_d138",
+   "sha256": "e0e55f3cb88e56af322b0b8d12a79baba918fbb9cf5f4b1586d22889624745a0",
+   "version": "1.0.0",
+   "note": "item seals, public file shas, lab items sha, spec sha"
+  },
+  "eval_vault/tools/build_benchmarks_d138_notebook.py": {
+   "dataset": "benchmarks_d138",
+   "sha256": "204bba9d475de0f0c5a4da9148252bb77ee5bb3e16dd96b4d7f120b2a58b8760",
+   "version": "1.1.0",
+   "note": "notebook builder; 1.1.0 = payload on the private hub (packaging only)"
+  },
+  "eval_vault/tools/bench_new_twi_scan.py": {
+   "dataset": "benchmarks_d138",
+   "sha256": "c1ed10e92bd7822163d71a2c127269225b4bc5833173de7c49838961d1961844",
+   "version": "1.0.0",
+   "note": "13/8-gram scan of AfriXNLI-twi and SIB-200 twi/aka vs main-run Akan text"
+  },
+  "eval_vault/contamination/overlap_new_twi_bench_d138.json": {
+   "dataset": "benchmarks_d138",
+   "sha256": "a6ccf779496f0da1f6cedb9bfa1f754232a8419c454d4ca8e1c520bf96ad4cb7",
+   "version": "1.0.0",
+   "note": "0/600, 0/204, 0/204 contaminated; English not audited"
+  },
+  "eval_vault/benchmarks_d138/items/lab_items.json": {
+   "dataset": "benchmarks_d138",
+   "sha256": "63901b0244d14978d2b343424bb20342809a307e523d36d45ca0b1b731686f5c",
+   "version": "1.0.0",
+   "note": "PRIVATE: reduced locked test items (BECE P1, AfriMMLU, ARC, AfriSenti, AsanteTwiSenti) + exemplars + flags; never to Pod C"
+  },
+  "eval_vault/benchmarks_d138/hub_payload/payload_v1.1.0.tar.xz": {
+   "dataset": "benchmarks_d138",
+   "sha256": "ea30fb1fcfe3b4a902f08997adfb84f34fb950d624b3cac52a65d6210a33478a",
+   "version": "1.1.0",
+   "note": "PRIVATE: = hub williamboy868/drago-p1-data eval_private/benchmarks_d138/payload_v1.1.0.tar.xz (commit 4e7f6938)"
+  },
+  "eval_vault/benchmarks_d138/kaggle_private/kaggle_benchmarks_d138_gpu.ipynb": {
+   "dataset": "benchmarks_d138",
+   "sha256": "fb239bbd7d23aabc8f1c60efa01785a86a30c6125b2a7495e12e32e2fb273a4f",
+   "version": "1.1.0",
+   "note": "PRIVATE Kaggle notebook as run (job e0ca0959ebeda5da)"
+  },
+  "eval_vault/benchmarks_d138/benchmarks_d138/results_benchmarks_d138.json": {
+   "dataset": "benchmarks_d138",
+   "sha256": "c2809f206d9ddfcc3ca8c482a4dcbe5d34a259bea35c60818dc6661e920f8c54",
+   "version": "1.0.0",
+   "note": "Kaggle output as downloaded; sha equals the SEND block; ids and numbers only"
+  },
+  "eval_vault/benchmarks_d138/benchmarks_d138/inputs.json": {
+   "dataset": "benchmarks_d138",
+   "sha256": "ffb25bb98da0139afec554ec640e9301955382a01328bedb8cecc36662925c93",
+   "version": "1.0.0",
+   "note": "Kaggle output: counts, seals, file shas (all equal the pins)"
+  },
+  "eval_vault/tools/sft_a7.py": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "d38380ec79cb7a180c94099cef756382e6a0fe6db32f2e85b7a9fcad6def4505",
+   "version": "1.0.0",
+   "note": "RETIRED 2026-12-26 for fixes A/B by RFC-0005-ADDENDUM-8 R4 (replaced by the pinned infra code tools/sft_mtfix_a8/); kept only because the superseded seal c2bbe791 names it",
+   "status": "retired"
+  },
+  "eval_vault/sft_acceptance/set_T.jsonl": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "3745c4297f74aa97d965f2d64a7abdbd08cc6fc5f5f089cb82588d0fb1cab4d0",
+   "version": "1.2.0",
+   "note": "PRIVATE (git-ignored) set T, 247 items (EN 150, TW 57, CS 40; 3 TW dropped under ADDENDUM-7 R4 with the ADDENDUM-8 fix rule); SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "703cf9ab1bb4b9b7b7b28b130197f5d22fa4eddb09c0691b4287eaff5d4bc7ce"
+   }
+  },
+  "eval_vault/sft_acceptance/set_C.jsonl": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "5322d0bd8f1ee96523f87fdc8ce3f9f0fd6fb1bc0b88d09a4d8dd404b2df54bd",
+   "version": "1.2.0",
+   "note": "PRIVATE (git-ignored) set C, 160 items (EN 100, TW 40, CS 20; none dropped); SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "e8fbb72091bfe5c1d7f00b3fd7b60ecb799411ad9017b286258732e427448f24"
+   }
+  },
+  "eval_vault/sft_acceptance/s5_controls.jsonl": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "f8b9b6c276f64ba7bca3d98fda0ea325adc72799982caaada6b425995b645bc6",
+   "version": "1.2.0",
+   "note": "PRIVATE (git-ignored) 20 S5 controls (bytes unchanged from c2bbe791; requests pass the ADDENDUM-8 fix B); SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)"
+  },
+  "eval_vault/sft_acceptance/set_T_meta.jsonl": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "25625182889ac1bdb7a0ee1ff839470ae577413823345dd1f07d3f572d4da7a0",
+   "version": "1.2.0",
+   "note": "PRIVATE (git-ignored) set T meta; SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "edf81047c147c8488b4f2be498f984ff205b4c4bcc80c067cc3d22447cea7b8e"
+   }
+  },
+  "eval_vault/sft_acceptance/set_C_meta.jsonl": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "3fde1452c6391e8e81b11ec19364ee728b7f06d204b053c49009bec2ee61b7e2",
+   "version": "1.2.0",
+   "note": "PRIVATE (git-ignored) set C meta; SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "8b88c015ef2428962d6815f2a376a7a5f1e8d3698020784512d9bb8673c10373"
+   }
+  },
+  "eval_vault/sft_acceptance/eval_tool_pool.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "fcf43a6d2e654f55ede11d04d24fdfb763c34579e6c85015c798260e96d2ad20",
+   "version": "1.0.0",
+   "note": "PRIVATE (git-ignored) 70-tool set-T pool (unchanged content); SEALED 2026-12-26 under RFC-0005-ADDENDUM-7 (seal sft_acceptance/seal/sft_seal.json)"
+  },
+  "eval_vault/sft_acceptance/build_report.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "e80747ef1212e9e540b99ed2b4f18d5b07129e036cbd820bf6304c2de3200d27",
+   "version": "1.2.0",
+   "note": "PRIVATE (git-ignored) build report 1.2.0, 0 failing checks, fix rule A8, addendum7 + addendum8 blocks; SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "bab9816ab55aef86ed7aecb0b6d565458154210e024d5fc50fe58cfba537bccd"
+   }
+  },
+  "eval_vault/sft_acceptance/a7/attestation.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "8975ec12a06ca40ba8f5cbdc00fcd35b629793f463733e72d23bbd892b4bdb95",
+   "version": "1.1.0",
+   "note": "ADDENDUM-7 attestation record (input sha256s, records, fix-module self-test); hashes only; SEALED 2026-12-26 under RFC-0005-ADDENDUM-7 (seal sft_acceptance/seal/sft_seal.json)"
+  },
+  "eval_vault/sft_acceptance/a7/mt_mode_record.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "658f5d46312123dc95c5c492ddca462af389d99594a21e3de9bf00ae83736e6c",
+   "version": "1.1.0",
+   "note": "MT mode record: FULL by attestation (declared deviation from ADDENDUM-4 A3); pre-registered reading 34/200 USER-ONLY; 35 per-row records (34 YES, 1 NO), 165 attested; rated_items 606ba9b8 unchanged; SEALED 2026-12-26 under RFC-0005-ADDENDUM-7 (seal sft_acceptance/seal/sft_seal.json)"
+  },
+  "eval_vault/sft_acceptance/a7/cs_frames_accepted.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "24cf7c0d7b4a0bbf700838ea4c6bb104f813b0fc2f7da71ebc80e9c1a5af1e89",
+   "version": "1.1.0",
+   "note": "40 CS frames accepted by attestation (cs_frames.json 9dff1cd9...), none rejected; SEALED 2026-12-26 under RFC-0005-ADDENDUM-7 (seal sft_acceptance/seal/sft_seal.json)"
+  },
+  "eval_vault/sft_acceptance/a7/eval_fix_log.jsonl": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "00539475f852f38be2429fb121d589c96fdfae471b4b3ee96e2e1398b1453fed",
+   "version": "1.2.0",
+   "note": "PRIVATE (git-ignored) fix events and the 3 dropped items (A8 rule build); SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "7ea5ecd8b9f4326897fccb77850f920beed2593e5f8d8695f2c3b4b1bb853400"
+   }
+  },
+  "eval_vault/sft_acceptance/blocklists/MANIFEST.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "ad8488e4d0c3a98997e45b39cff56979922c4a1ad4ef355bdf93d35578494894",
+   "version": "1.2.0",
+   "note": "SFT blocklists re-exported under ADDENDUM-8 (grow-only verified vs c2bbe791 lists: 0 lost); SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "09fb5b5c008e2cebdd72bd5838f131fda3630f596180da143a1866d43845a10e"
+   }
+  },
+  "eval_vault/sft_acceptance/seal/sft_seal.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "c299e9348b57753ee2003b028264ddb7d8296ad48c1dd365e73acedb876f4295",
+   "version": "1.2.0",
+   "note": "SEAL RECORD (spec 12/16.5); SEAL_SHA256 c299e934...; orchestrator copies to state/handoff/sft_seal/; SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "c2bbe7912ec08a902c5991e326bd090b256a112f5b17de7b2788cd7e5c35fbad"
+   }
+  },
+  "eval_vault/sft_acceptance/packet_2026-12-27/mt_spotcheck_tally_note.md": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "2a1abac2c2635a7750c27123d4c39c9e88e58dfb320dd58aa30cc869f3e7adda",
+   "version": "1.0.0",
+   "note": "statistician tally of the returned spot-check (count only, both readings) and the pronoun audit"
+  },
+  "eval_vault/tools/sft_mtfix_a8/__init__.py": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "fe7ce8b703e52ef76e732540a579fcbbe11af7dd5887700619ecd0bf35f622bd",
+   "version": "a8",
+   "note": "package marker for the byte copies (statistician-written; holds only a docstring)"
+  },
+  "eval_vault/tools/sft_mtfix_a8/mtfix.py": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "29a979661ab3a9342ba6ee3f73b1115dac68713594e5610041ad1522af77cc8e",
+   "version": "a8",
+   "note": "byte copy of src/drago_sft/data/mtfix.py via state/handoff/sft_mtfix/ (ADDENDUM-8 R1/R2 fixes), pinned"
+  },
+  "eval_vault/tools/sft_mtfix_a8/mt.py": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "ee9e10a112ad258bcde4cb69eadd6972ba382efcc6812b56b593a1874229501d",
+   "version": "a8",
+   "note": "byte copy of src/drago_sft/data/mt.py via state/handoff/sft_mtfix/, pinned"
+  },
+  "eval_vault/tools/sft_mtfix_a8/common.py": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "f279c574b1392a3977e399287b8d93d2406a9aa4670d029a2d0368d6b918ad96",
+   "version": "a8",
+   "note": "byte copy of src/drago_sft/data/common.py via state/handoff/sft_mtfix/, pinned"
+  },
+  "eval_vault/sft_acceptance/a8/attestation.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "cd3343796bad2a3a63958145a14130694e5482066730983710ed3b45ca806e4e",
+   "version": "1.0.0",
+   "note": "ADDENDUM-8 attestation record (same human inputs as a7, fix_rule A8, fix-code pins, superseded seal); SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)"
+  },
+  "eval_vault/sft_acceptance/a8/mt_mode_record.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "658f5d46312123dc95c5c492ddca462af389d99594a21e3de9bf00ae83736e6c",
+   "version": "1.0.0",
+   "note": "MT mode record, byte copy of a7/ (FULL by attestation; pre-registered 34/200 USER-ONLY); SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)"
+  },
+  "eval_vault/sft_acceptance/a8/cs_frames_accepted.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "24cf7c0d7b4a0bbf700838ea4c6bb104f813b0fc2f7da71ebc80e9c1a5af1e89",
+   "version": "1.0.0",
+   "note": "40 CS frames accepted, byte copy of a7/; SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)"
+  },
+  "eval_vault/sft_acceptance/a8/here_you_go_spotcheck.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "e79e44f191754c88a486d8fa54b33ec6ee7576bc2171db6b25c63c2973a275d9",
+   "version": "1.0.0",
+   "note": "ADDENDUM-8 R5 descriptive count: 14/113 spot-check tool rows hold 'Ma w'ani nnye' (row ids, no text); SEALED 2026-12-26 under RFC-0005-ADDENDUM-8 R4 (seal c299e934...; supersedes c2bbe791 before any scoring)"
+  },
+  "eval_vault/sft_acceptance/superseded/seal_c2bbe791/sft_seal.json": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "c2bbe7912ec08a902c5991e326bd090b256a112f5b17de7b2788cd7e5c35fbad",
+   "version": "1.1.0-superseded",
+   "note": "SUPERSEDED seal c2bbe791 (ADDENDUM-7 token rule), superseded by ADDENDUM-8 R4 before any scoring; archived with every file it names",
+   "status": "superseded"
+  },
+  "eval_vault/sft_acceptance/superseded/seal_c2bbe791/SUPERSEDED.txt": {
+   "dataset": "sft_acceptance_rfc0005",
+   "sha256": "54ffd6b3de02992fd7888b8ce51f2e0fa7b70438759a915d8b5239b4cb784e46",
+   "version": "1.1.0-superseded",
+   "note": "supersession note",
+   "status": "superseded"
   }
  },
  "schema": "eval_vault manifest v1"

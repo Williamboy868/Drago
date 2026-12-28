@@ -1,14 +1,16 @@
 """RFC-0005 tasks 9-11: packing and masks, batched decoding, dev metrics, the selection rule, the trainer end to end on CPU and the
 notebooks (tiny model, toy tokenizer)."""
-import base64
 import copy
 import hashlib
 import io
 import json
+import os
 import subprocess
 import sys
-import zipfile
+import tarfile
+import types
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -205,28 +207,76 @@ def test_steps_fill_the_last_step_of_each_epoch():
     assert steps == [[[0], [1]], [[2], []], [[3], []]]
 
 
-def test_notebooks_are_current_small_and_importable(tmp_path):
+def _sft_builder():
     import importlib.util
     spec = importlib.util.spec_from_file_location("b", ROOT / "src/drago_sft/notebooks/_build_sft_notebooks.py")
     B = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(B)
-    sizes = B.build(tmp_path)
+    return B
+
+
+def test_notebooks_are_current_small_and_importable(tmp_path):
+    B = _sft_builder()
+    sizes = B.build(tmp_path, bundle_dir=tmp_path / "bundle")
     assert len(sizes) == 5
+    raw, bundle_sha = B.bundle()
+    staged = tmp_path / "bundle" / B.bundle_name(bundle_sha)
+    assert staged.read_bytes() == raw and hashlib.sha256(raw).hexdigest() == bundle_sha
     for name, (n, sha) in sizes.items():
         committed = (ROOT / "src/drago_sft/notebooks" / name).read_bytes()
-        assert n < 1_000_000 and hashlib.sha256(committed).hexdigest() == sha, f"{name}: rebuild the notebooks"
+        assert n < 100_000 and hashlib.sha256(committed).hexdigest() == sha, f"{name}: rebuild the notebooks"
         nb = json.loads(committed)
-        for cell in nb["cells"]:
-            if cell["cell_type"] == "code":
-                compile("".join(cell["source"]), name, "exec")
-        assert "SEND" in committed.decode() or name
-    blob, _ = B.bundle()
-    zipfile.ZipFile(io.BytesIO(base64.b64decode(blob))).extractall(tmp_path / "code")
+        cells = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
+        for c in cells:
+            compile(c, name, "exec")
+        assert f'BUNDLE_SHA256 = "{bundle_sha}"' in cells[1] and f'"{B.CODE_DIR}/{staged.name}"' in cells[1]
+        assert "BUNDLE_B64" not in "".join(cells)
+    with tarfile.open(staged, "r:xz") as z:
+        for m in z.getmembers():                                 # the bundle holds the current sources
+            src = (ROOT / m.name).read_bytes()
+            got = z.extractfile(m).read()
+            assert got == (src if m.name.startswith("state/") else src.replace(b"\r\n", b"\n")), m.name
+        z.extractall(tmp_path / "code", filter="data")
     code = ("import sys; sys.path.insert(0, sys.argv[1]); import drago_sft.train, drago_sft.run_block, drago_sft.assemble, drago_train.val_eval, "
             "drago_train.hubio, drago_train.trainer, drago_sft.scorer; drago_sft.scorer.load_scorer(); "
             "from drago_model.config import load_model_config as m; m('p48'); m('twin138_dense'); print('ok')")
     r = subprocess.run([sys.executable, "-I", "-c", code, str(tmp_path / "code" / "src")], capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stderr[-3000:]
+
+
+@pytest.mark.parametrize("case", ["ok", "public", "tampered", "missing"])
+def test_notebook_fetches_its_code_from_the_private_hub(case, tmp_path, monkeypatch):
+    """Runs the settings, pin and setup cells of a built notebook against a stand-in hub."""
+    B = _sft_builder()
+    B.build(tmp_path, bundle_dir=tmp_path / "bundle")
+    raw, sha = B.bundle()
+    served = tmp_path / "bundle" / B.bundle_name(sha)
+    if case == "tampered":
+        served.write_bytes(raw + b"x")
+
+    def download(repo, path, **kw):
+        assert (repo, path, kw["repo_type"]) == ("williamboy868/drago-p1-data", f"sft/rfc0005/v2/code/{served.name}", "dataset")
+        if case == "missing":
+            raise FileNotFoundError(path)
+        return str(served)
+
+    api = types.SimpleNamespace(repo_info=lambda *a, **k: types.SimpleNamespace(private=case != "public"))
+    monkeypatch.setitem(sys.modules, "huggingface_hub", types.SimpleNamespace(HfApi=lambda **k: api, hf_hub_download=download))
+    monkeypatch.setattr("socket.gethostbyname", lambda h: "127.0.0.1")
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.setattr("os.environ", dict(os.environ, HF_TOKEN="stand-in"))
+    cells = ["".join(c["source"]) for c in json.loads((tmp_path / "kaggle_sft_assemble.ipynb").read_bytes())["cells"] if c["cell_type"] == "code"]
+    ns: dict = {}
+    exec(cells[0], ns)
+    exec(cells[1], ns)
+    setup = cells[2].replace("/kaggle/working/code", (tmp_path / "code").as_posix())
+    if case == "ok":
+        exec(setup, ns)
+        assert (tmp_path / "code" / "src" / "drago_sft" / "assemble.py").is_file() and ns["os"].environ["PYTHONPATH"] == str(tmp_path / "code" / "src")
+        return
+    with pytest.raises(RuntimeError, match={"public": "not private", "tampered": "sha256 mismatch", "missing": "could not download"}[case]):
+        exec(setup, ns)
+    assert not (tmp_path / "code").exists()
 
 
 def test_dev_metrics_come_from_the_sealed_scorer(tk, tmp_path, monkeypatch):
@@ -297,8 +347,11 @@ class MockHub:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.deleted: list[str] = []
+        self.blobs: dict[str, tuple[str, int]] = {}      # LFS store: sha256 -> (first filename, size); a plain delete keeps it
+        self.purged: list[str] = []
 
     def put_file(self, local, path_in_repo):
+        self.blobs.setdefault(file_sha256(local), (path_in_repo, Path(local).stat().st_size))
         p = self.root / path_in_repo
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(Path(local).read_bytes())
@@ -322,7 +375,18 @@ class MockHub:
             (self.root / p).unlink()
 
     def used_storage(self):
-        return sum(p.stat().st_size for p in self.root.rglob("*") if p.is_file())
+        return sum(size for _, size in self.blobs.values())
+
+    def tree_lfs(self):
+        return {f: file_sha256(self.root / f) for f in self.list_files("")}
+
+    def list_lfs_files(self):
+        return [SimpleNamespace(file_oid=s, filename=n, size=z) for s, (n, z) in self.blobs.items()]
+
+    def purge_lfs(self, files):
+        for f in files:
+            self.purged.append(f.file_oid)
+            del self.blobs[f.file_oid]
 
 
 PREFIX = "train/sft-rfc0005-x/"
@@ -359,6 +423,63 @@ def test_rolling_resume_slot(tmp_path, delete):
     off = H.SftUploader(MockHub(tmp_path / "hub2"), PREFIX, resume_uploads=False)
     CheckpointManager(tmp_path / "local2", 2, off).save(1, {"w": torch.zeros(2)}, {})
     assert off.drain(60) and off.backend.list_files("") == []
+
+
+def put_bytes(hub, tmp_path, repo_path, data: bytes) -> str:
+    local = tmp_path / "src.bin"
+    local.write_bytes(data)
+    hub.put_file(local, repo_path)
+    return file_sha256(local)
+
+
+def put_state(hub, tmp_path, step: int, weights: bytes | None = None) -> list[str]:
+    base = f"{PREFIX}checkpoints/ckpt-{step:08d}/"
+    return [put_bytes(hub, tmp_path, base + n, weights if weights and n == "model.safetensors" else f"{n}-{step}".encode())
+            for n in ("model.safetensors", "train_state.pt", "meta.json")]
+
+
+def test_purge_name_filter():
+    assert H.is_resume_blob_name(PREFIX + "checkpoints/ckpt-00000001/train_state.pt", PREFIX)
+    for name in (PREFIX + "final/model.safetensors", PREFIX + "checkpoints/ckpt-00000001/other.bin",
+                 PREFIX + "checkpoints/ckpt-00000001/meta.json\n", "train/d138-main-a/ckpt-00000001/model.safetensors",
+                 "train/sft-rfc0005-y/checkpoints/ckpt-00000001/model.safetensors"):
+        assert not H.is_resume_blob_name(name, PREFIX)
+
+
+def test_purge_takes_only_deleted_resume_blobs_and_refuses_shared_ones(tmp_path):
+    hub = MockHub(tmp_path / "hub")
+    old = put_state(hub, tmp_path, 1, weights=b"same-as-final")
+    final = put_bytes(hub, tmp_path, PREFIX + "final/model.safetensors", b"same-as-final")
+    other = put_bytes(hub, tmp_path, "train/d138-main-a/ckpt-00000001/model.safetensors", b"pretraining")
+    stray = put_bytes(hub, tmp_path, "train/d138-main-a/ckpt-00000002/model.safetensors", b"unreferenced")
+    (hub.root / "train/d138-main-a/ckpt-00000002/model.safetensors").unlink()     # unreferenced, but not a resume state of this run
+    new = put_state(hub, tmp_path, 2)
+    H.prune_resume(hub, PREFIX, keep=1)
+    assert old[0] == final and sorted(hub.purged) == sorted(old[1:])
+    assert {final, other, stray, *new} <= set(hub.blobs)
+    rep = H.purge_ledger(hub).report()
+    assert rep["purged_count"] == 2 and rep["purge_refused"] == 1 and rep["space_freed"] is True and rep["purged_bytes"] > 0
+
+
+def test_failed_purge_records_the_deletion_but_no_freed_space(tmp_path):
+    from drago_sft import train as TR
+
+    class Broken(MockHub):
+        def purge_lfs(self, files):
+            raise RuntimeError("503")
+
+    hub = Broken(tmp_path / "hub")
+    put_state(hub, tmp_path, 1)
+    (tmp_path / "result.json").write_text("{}")
+    hub.put_file(tmp_path / "result.json", PREFIX + "result.json")
+    rep = TR.retire_resume_states(hub, PREFIX, tmp_path, True, True, lambda e: None)
+    assert rep["deleted"] == 3 and hub.list_files(PREFIX + "checkpoints/") == [] and hub.purged == []
+    assert rep["space_freed"] is False and rep["purged_count"] == 0 and rep["purge_pending"] == 3 and "503" in rep["purge_error"]
+    hub.put_file(tmp_path / "storage.json", PREFIX + "storage.json")
+    assert not H.purge_proven(hub, hub, tmp_path / "prior")
+    hub.purge_lfs = MockHub.purge_lfs.__get__(hub)                                # a later attempt retries what is pending
+    H.prune_resume(hub, PREFIX)
+    assert len(hub.purged) == 3 and H.purge_ledger(hub).report()["space_freed"] is True
 
 
 def test_storage_projection_and_launch_check():
@@ -412,9 +533,13 @@ def test_rehearsal_with_hub_resume_tie_test_and_retention(tmp_path, tk, capsys, 
     states = [f for f in left if "/checkpoints/" in f]
     storage = json.loads((tmp_path / "run" / "storage.json").read_text())
     if delete:
-        assert states == [] and storage["deleted"] > 0 and storage["plain_delete_frees_storage"] is True
+        assert states == [] and storage["deleted"] > 0 and storage["space_freed"] is True and storage["purge_pending"] == 0
+        assert storage["purged_count"] == len(hub.purged) > 0 and storage["purged_bytes"] > 0
+        assert set(hub.tree_lfs().values()) <= set(hub.blobs)                     # every file left still has its blob
+        assert H.purge_proven(hub, hub, tmp_path / "prior")
     else:
-        assert states and hub.deleted == [] and storage["deleted"] == 0 and "not tested" in storage["note"]
+        assert states and hub.deleted == [] and hub.purged == [] and storage["deleted"] == 0 and storage["space_freed"] is None
+        assert not H.purge_proven(hub, hub, tmp_path / "prior")
 
 
 def test_f2_clarify_is_labelled_and_has_an_info_figure(tk):

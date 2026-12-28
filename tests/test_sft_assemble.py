@@ -1,7 +1,9 @@
 """RFC-0005 tasks 8 and 9: decontamination, mixture assembly, dev split and exemplars (offline, synthetic items, toy tokenizer)."""
 import copy
+import hashlib
 import json
 import random
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -9,9 +11,12 @@ import pytest
 from drago_data.decontam import write_blocklist
 from drago_data.tok import build as tokbuild
 from drago_data.tok import smoke
+from drago_sft import addendum5 as A5
 from drago_sft import assemble as A
 from drago_sft import template as T
 from drago_sft.data import generator as G
+from drago_sft.data import mt
+import re
 from drago_sft.data.common import DEFAULT_SYSTEM, SYSTEM_PARAPHRASES, assign_system, dumps
 from drago_sft.data.mt import derive
 from drago_sft.decontam import EXISTING_LISTS, IDENTITY_FILE, SftDecontam, exact_hash, scannable_system, tool_identity
@@ -52,7 +57,10 @@ def chat(i, reply=None):
 
 
 def fake_translate(texts):
-    return [f"Mmuae {abs(hash(t)) % 10**12} " + " ".join(w for w in t.split() if "{{" in w) + f" asem {len(t)}" for t in texts]
+    # a faithful translator for ADDENDUM-7: words carrying structure tokens or digits survive in order, the rest has no digits
+    code = lambda n: "".join("abcdefghij"[int(d)] for d in str(n))
+    keep = lambda t: " ".join(w.rstrip(".!?") for w in t.split() if "{{" in w or STRUCTURE.search(w))
+    return [f"Mmuae {code(abs(hash(t)) % 10**12)} {keep(t)} asem {code(len(t))}" + (t[-1] if t[-1] in ".!?" else "") for t in texts]
 
 
 def make_pools():
@@ -91,7 +99,7 @@ def pools():
 def run_build(tmp_path, tk, pools, **kw):
     p, dev, items = copy.deepcopy(pools)
     args = dict(mt_mode="FULL", rated=[i["mt_id"] for i in items[:5]], rejected_frames=set(), targets=TARGETS, dev_need=NEED,
-                n_dev_chat={"en": 3, "twi": 3}, n_rated=5, min_schemas=10, log=lambda *a: None)
+                n_dev_chat={"en": 3, "twi": 3}, n_rated=5, min_schemas=10, min_prog_schemas=10, log=lambda *a: None)
     args.update(kw)
     return A.build(p, dev, items, tk, SftDecontam(block_dir(tmp_path)), **args), items
 
@@ -464,3 +472,492 @@ def test_exact_hashes_remove_short_units(tmp_path):
     (d / "sft_set_c.exact.sha256").unlink()
     with pytest.raises(FileNotFoundError, match="exact-hash files missing"):
         SftDecontam(d)
+
+
+# ---- Addendum 5 ------------------------------------------------------------------------------------------------------------
+def test_id_guard_stops_on_duplicates_none_ids_and_dev_collisions():
+    r = lambda i: {"id": i}
+    A5.id_guard({"a": [r("x")], "b": [r("y")]}, [r("d")])
+    for training, dev, why in (({"a": [r("x")], "b": [r("x")]}, [], "duplicate training ids"),
+                               ({"a": [r("argilla-None")]}, [], "-None ids"), ({"a": [r("x")]}, [r("argilla-None")], "-None ids"),
+                               ({"a": [r("x")]}, [r("x")], "training id equal to a dev id"), ({}, [r("d"), r("d")], "duplicate dev ids")):
+        with pytest.raises(A.BuildStop, match=why):
+            A5.id_guard(training, dev)
+
+
+def test_build_stops_on_a_null_id_in_training(tmp_path, tk, pools):
+    p = copy.deepcopy(pools)
+    p[0]["en_tool_public"][0]["id"] = "argilla-None"
+    with pytest.raises(A.BuildStop, match="id guard"):
+        run_build(tmp_path, tk, p)
+
+
+def test_programmatic_schema_floor_stops(tmp_path, tk, pools):
+    with pytest.raises(A.BuildStop, match="EN programmatic schemas"):
+        run_build(tmp_path, tk, pools, min_prog_schemas=10**6)
+    assert A5.MIN_PROG_SCHEMAS == 3000
+
+
+def test_dev_is_frozen_from_dev_records_alone(tmp_path, tk, pools):
+    seen = []
+    res, _ = run_build(tmp_path, tk, pools, on_dev_frozen=seen.append)
+    p = copy.deepcopy(pools)
+    p[0]["en_tool_prog"] = p[0]["en_tool_prog"][:400]                       # other training items: the same dev set
+    p[0]["en_tool_teacher"] = [G.item(i, 4242, prefix="teach") for i in range(5)]
+    res2, _ = run_build(tmp_path, tk, p)
+    frozen = res["report"]["dev_frozen"]
+    assert seen == [frozen] and frozen == res2["report"]["dev_frozen"]
+    assert frozen["sha256"] == A5.dev_sha256(res["dev"]) and frozen["ids"] == [r["id"] for r in res["dev"]]
+
+
+def test_teacher_dropped_only_for_final_dev_tools_and_reported(tmp_path, tk, pools):
+    p = copy.deepcopy(pools)
+    res, _ = run_build(tmp_path, tk, p)
+    on_dev = dict(G.item(0, 4242, prefix="teach"), tools=copy.deepcopy(res["dev"][0]["tools"]))
+    spare = G.item(900, 1304, G.DEV_MIX, "dev")                             # a dev source that is not in the capped set
+    on_spare = dict(G.item(1, 4242, prefix="teach"), tools=copy.deepcopy(spare["tools"]))
+    p[0]["en_tool_teacher"] = [on_dev, on_spare] + [G.item(i, 4242, prefix="teach") for i in range(2, 8)]
+    rep = run_build(tmp_path, tk, p, dev_sources=[spare])[0]["report"]["addendum5"]["teacher_filter"]
+    held = A.ToolIndex([t for r in res["dev"] for t in r["tools"]] + EXEMPLAR_TOOLS)
+    dropped = [r for r in p[0]["en_tool_teacher"] if any(held.matches(t) for t in r["tools"])]
+    assert rep["teacher_items_in"] == 8 and rep["removed_dev_tool"]["total"] + rep["removed_exemplar_tool_only"] == len(dropped) >= 1
+    by = rep["removed_dev_tool"]["by_sub_rule_items_may_match_several"]
+    assert by["i_name"] >= 1 and by["ii_signature"] >= 1 and set(by) == set(A5.SUBRULES)
+    assert rep["kept"] + len(dropped) + rep["removed_4_9"] + sum(rep["removed_other"].values()) == 8
+    assert rep["survive_because_they_match_only_spares"] >= 1 and rep["matching_dev_sources"] >= 1
+
+
+def test_en_tool_refill_uses_indices_from_three_million(tmp_path, tk, pools):
+    p = copy.deepcopy(pools)
+    p[0]["en_tool_public"] = [r for r in p[0]["en_tool_public"] if A.behaviour_class(r) == "call"]   # as on real data: nearly all calls
+    p[0]["en_tool_prog"] = p[0]["en_tool_prog"][:70]                   # and every public item is used
+    n = len(p[0]["en_tool_public"])
+    floor = n + 90
+    res, _ = run_build(tmp_path, tk, p, en_tool_floor=floor, targets=dict(TARGETS, en_tool_public=100, en_tool_prog=130))
+    a5 = res["report"]["addendum5"]
+    refill = a5["en_tool_refill"]
+    assert refill["added"] == floor - refill["en_tool_items_before"] > 0 and refill["indices"][0] == 3_000_000 and a5["en_tool_items"] >= floor
+    ids = [r["id"] for r in res["mix"]["en_tool_prog"]]
+    assert any(i >= "prog-1303-3000000" for i in ids if i.startswith("prog-1303-3")) and len(ids) == len(set(ids))
+    held = A.ToolIndex([t for r in res["dev"] for t in r["tools"]] + EXEMPLAR_TOOLS)
+    assert not any(held.matches(t) for r in res["mix"]["en_tool_prog"] for t in r["tools"])
+
+
+def _dev_item(i, lang, behaviour, **meta):
+    r = G.item(i, 1304, G.DEV_MIX, "dev")
+    while r["behaviour"] != behaviour:
+        i += 1000
+        r = G.item(i, 1304, G.DEV_MIX, "dev")
+    r.update(lang=lang, split="dev", id=f"{lang}-{r['id']}")
+    r["meta"] = dict(r["meta"], en_source_id=r["id"][len(lang) + 1:], **meta)
+    return r
+
+
+def test_dev_fill_order_originals_then_topup_by_hash(tmp_path):
+    dec = SftDecontam(block_dir(tmp_path))
+    orig = [_dev_item(i, "twi", "no_fit") for i in range(2)]
+    top = [_dev_item(100 + i, "twi", "no_call") for i in range(8)]
+    ids = frozenset(r["meta"]["en_source_id"] for r in top)
+    need = {"en": {"call": 0, "no": 0, "clarify": 0}, "twi": {"call": 0, "no": 5, "clarify": 0}}
+    out, rep = A.build_dev(top + orig, dec, set(), need, ids)
+    want = sorted(top, key=lambda r: A.stable_hash("dev-topup-fill", 1304, r["id"]))[:3]
+    assert {r["id"] for r in out[:2]} == {r["id"] for r in orig} and [r["id"] for r in out[2:]] == [r["id"] for r in want]
+    assert out == A.build_dev(orig[::-1] + top[::-1], dec, set(), need, ids)[0]                       # input order is irrelevant
+    cell = rep["cells"]["twi"]["no"]
+    assert cell["available"] == 10 and cell["final"] == 5 and cell["from_topup"] == 3 and cell["by_behaviour"] == {"no_fit": 2, "no_call": 3}
+
+
+def test_rejected_frame_dev_item_is_reframed_not_dropped(tmp_path):
+    frames = mt.load_frames()
+    src = _dev_item(3, "en", "no_call")
+    rec = _dev_item(3, "cs", "no_call", frame_id=frames[10]["id"])
+    english = src["messages"][0]["content"]
+    rec["messages"][0]["content"] = mt.apply_frame(english, frames[10])
+    need = {"en": {"call": 0, "no": 0, "clarify": 0}, "cs": {"call": 0, "no": 1, "clarify": 0}}
+    out, rep = A.build_dev([rec], SftDecontam(block_dir(tmp_path)), {frames[10]["id"]}, need, sources=[src])
+    accepted = [f for f in frames if f["id"] != frames[10]["id"]]
+    new = accepted[A.stable_hash("frame", rec["meta"]["en_source_id"]) % len(accepted)]
+    assert rep["cs_reframed"] == 1 and out[0]["meta"]["frame_id"] == new["id"]
+    assert out[0]["messages"][0]["content"] == mt.apply_frame(english, new) and out[0]["messages"][1:] == rec["messages"][1:]
+    with pytest.raises(A.BuildStop, match="no English source"):
+        A.build_dev([rec], SftDecontam(block_dir(tmp_path)), {frames[10]["id"]}, need, sources=[])
+
+
+def test_argilla_and_corrected_counts_in_report(tmp_path, tk, pools):
+    res, _ = run_build(tmp_path, tk, pools, argilla_accepted=6000)
+    a5 = res["report"]["addendum5"]
+    assert a5["argilla"]["statement"] == "loaded and scanned (6,000 accepted at scan); 0 training items; dev only (n = 0)"
+    assert a5["dev_cells_corrected"]["twi"]["call"]["final"] == 4 and a5["amendment"].startswith("RFC-0005-ADDENDUM-5 (2026-12-25")
+    ruling = (Path(A.__file__).resolve().parents[2] / "rfcs" / "RFC-0005-ADDENDUM-5.md").read_text(encoding="utf-8")
+    assert f"`{A5.AMENDMENT}`" in ruling
+
+
+def test_b1a_identity_check(tmp_path):
+    base = A5.load_baseline()
+    assert base["files"]["mt/mt_items.jsonl.gz"]["sha256"].startswith("a614ef84") and "mt/chunks/chunk_0084.jsonl.gz" in base["files"]
+    files = {"pool/en_tool.jsonl.gz": b"a", "mt/chunks/chunk_0000.jsonl.gz": b"b", "mt/mt_items.jsonl.gz": b"c", "mt/dev.jsonl.gz": b"d"}
+    for rel, data in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes(data)
+    man = lambda: {"files": {p.relative_to(tmp_path).as_posix(): {"sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                             for p in tmp_path.rglob("*") if p.is_file()}}
+    old = man()
+    prefix = old["files"]["mt/mt_items.jsonl.gz"]["sha256"][:8]
+    (tmp_path / "mt/dev.jsonl.gz").write_bytes(b"new dev")
+    (tmp_path / "mt/chunks/chunk_0085.jsonl.gz").write_bytes(b"top-up")
+    ok = A5.check_identity(tmp_path, man(), old, prefix)
+    assert ok["files_compared"] == 3 and ok["new_files"] == ["mt/chunks/chunk_0085.jsonl.gz"]
+    (tmp_path / "mt/chunks/chunk_0086.jsonl.gz").write_bytes(b"x")
+    with pytest.raises(A.BuildStop, match="unexpected new file"):
+        A5.check_identity(tmp_path, man(), old, prefix)
+    (tmp_path / "mt/chunks/chunk_0086.jsonl.gz").unlink()
+    (tmp_path / "pool/en_tool.jsonl.gz").write_bytes(b"changed")
+    with pytest.raises(A.BuildStop, match="en_tool.jsonl.gz: differs"):
+        A5.check_identity(tmp_path, man(), old, prefix)
+    with pytest.raises(A.BuildStop, match="baseline manifest"):
+        A5.load_baseline(sha="0" * 64)
+
+
+def test_tokenizer_is_pinned_by_vocab_sha_not_file_bytes(tmp_path, tk):
+    path = tmp_path / "tokenizer.json"
+    path.write_text(json.dumps(json.loads(tk.to_str()), indent=4), encoding="utf-8")        # same vocabulary, other bytes
+    want = hashlib.sha256(tk.to_str().encode("utf-8")).hexdigest()
+    assert A.load_tokenizer(path, want).to_str() == tk.to_str()
+    with pytest.raises(A.BuildStop, match="tokenizer sha256 differs"):
+        A.load_tokenizer(path)
+
+
+# ---- Addendum 4 B ------------------------------------------------------------------------------------------------------------
+STRUCTURE = re.compile(r"[\[\]{}()<>|=+\-*/^_$\\`]|\d+(?:[.,]\d+)*")          # what the fake translator carries through
+
+
+def _same_tokens(new, old):
+    """`new` with the structure tokens of `old` and no others, or ADDENDUM-7 drops the item before the check under test."""
+    spell = lambda m: "".join("abcdefghij"[int(c)] if c.isdigit() else "x" for c in m.group(0))
+    return " ".join([STRUCTURE.sub(spell, new), *STRUCTURE.findall(old)])
+
+
+def _twi_chats(tk, pools, later_turn, first=None):
+    """The synthetic pools with a second turn pair on every Twi/CS chat item."""
+    p = copy.deepcopy(pools)
+    for s in A.TWI_CHAT:
+        for i, r in enumerate(p[0][s]):
+            if first:
+                old = r["messages"][1]["content"]
+                new = first(s, i, old)
+                if new != old:
+                    r["messages"][1]["content"] = _same_tokens(new, old)
+            r["messages"] = r["messages"][:2] + [{"role": "user", "content": f"Na afei {s} {i}?"}, {"role": "assistant", "content": later_turn}]
+    return p
+
+
+def _long(tk, lo, hi, tag):
+    text = tag
+    while len(tk.encode(text, add_special_tokens=False).ids) <= lo:
+        text += " wo"
+    assert len(tk.encode(text, add_special_tokens=False).ids) <= hi
+    return text
+
+
+def test_twi_chat_cut_to_first_turn_pair_in_full_only(tmp_path, tk, pools):
+    p = _twi_chats(tk, pools, _long(tk, 700, 800, "later"))                 # a long later turn goes with the cut, not the item
+    res, _ = run_build(tmp_path, tk, p)
+    assert all(len(r["messages"]) == 2 for s in A.TWI_CHAT for r in res["mix"][s]) and res["mix"]["twi_chat"]
+    a4 = res["report"]["addendum4"]
+    assert a4["cap_tokens"] == 600 and a4["cap_raised"] == A.CAP_RETIRED and a4["amendment"].startswith("RFC-0005-ADDENDUM-4")
+    for s in A.TWI_CHAT:
+        c = a4["chat"][s]
+        assert c["rule1_items_cut"] == c["items_in"] > 0 and c["rule1_turns_dropped"] == 2 * c["items_in"] and c["rule2_items_dropped"] == 0
+        assert c["kept"] >= c["in_mixture"] > 0 and c["mean_tokens"] < 200
+    ruling = (Path(A.__file__).resolve().parents[2] / "rfcs" / "RFC-0005-ADDENDUM-4.md").read_text(encoding="utf-8")
+    assert f"`{A.ADDENDUM4}`" in ruling
+
+
+def test_long_first_answer_is_dropped_not_truncated(tmp_path, tk, pools):
+    long = _long(tk, 600, 900, "tenten")
+    p = _twi_chats(tk, pools, "short", first=lambda s, i, text: long if s == "twi_chat" and i < 5 else text)
+    res, _ = run_build(tmp_path, tk, p)
+    a4 = res["report"]["addendum4"]
+    assert a4["chat"]["twi_chat"]["rule2_items_dropped"] == 5 and a4["cap_tokens"] == 600
+    assert not any(r["messages"][1]["content"].startswith("tenten") for r in res["mix"]["twi_chat"])
+
+
+def test_stops_when_the_twi_share_cannot_be_reached(tmp_path, tk, pools):
+    over = _long(tk, 900, 1000, "tenten")
+    p = _twi_chats(tk, pools, "short", first=lambda s, i, text: f"{over} {s} {i}")
+    with pytest.raises(A.BuildStop, match="Twi\\+CS token share"):
+        run_build(tmp_path, tk, p, targets=dict(TARGETS, twi_tool=8, cs_tool=4), twi_min_tool_items=1)
+
+
+@pytest.mark.parametrize("kw", [{}, {"mt_mode": "USER_ONLY", "user_only_amendment": A.USER_ONLY_AMENDMENT, "user_only_amendment_sha": "b" * 64}])
+def test_rated_items_never_trained_in_either_mode(tmp_path, tk, pools, kw):
+    items = pools[2]
+    rated = [next(i for i in items if i["stratum"] == s) for s in ("twi_tool", "cs_tool", "twi_chat", "cs_chat")] + [items[-1]]
+    res, _ = run_build(tmp_path, tk, pools, rated=[i["mt_id"] for i in rated], **kw)
+    ids = {r["id"] for v in res["mix"].values() for r in v} | {d["source_id"] for d in res["dev_chat"]}
+    assert not ids & {i["item_id"] for i in rated} and res["report"]["addendum4"]["rated_items_removed"] == len({i["item_id"] for i in rated})
+
+
+# ---- Addendum 6 ------------------------------------------------------------------------------------------------------------
+def _by_class(n_each, call, seed=1303, start=0):
+    """`n_each` programmatic items of each non-call class and `call` call items."""
+    want = {"call": call, "no_call": n_each, "no_fit": n_each, "clarify": n_each}
+    out, i = [], start
+    while any(want.values()):
+        r = G.item(i, seed)
+        i += 1
+        if want[A.behaviour_class(r)]:
+            want[A.behaviour_class(r)] -= 1
+            out.append(r)
+    return out
+
+
+def test_a6_call_refill_makes_the_quotas_act(tmp_path, tk, pools):
+    p = copy.deepcopy(pools)
+    public = [r for r in p[0]["en_tool_public"] if A.behaviour_class(r) == "call"][:60]
+    p[0]["en_tool_public"], p[0]["en_tool_prog"] = public, _by_class(20, 60)           # a pool at the floor, one third non-call
+    targets = dict(TARGETS, en_tool_public=len(public), en_tool_prog=180 - len(public))
+    res, _ = run_build(tmp_path, tk, p, targets=targets)
+    r1 = res["report"]["addendum6"]["r1_en_call_refill"]
+    assert r1["en_group_size"] == 180 and r1["call_slots"] == 180 - (14 + 13 + 13) and r1["deficit"] == r1["added"] > 0
+    assert r1["indices"][0] == 4_000_000 and r1["generated"] == r1["added"] + sum(r1["dropped"].values())
+    en = [r for s in A.EN_TOOL for r in res["mix"][s]]
+    assert len(en) == 180 and abs(res["report"]["shares"]["nocall_share_en"] - 40 / 180) <= 1 / 180 < r1["before"]["nocall_share"] - 40 / 180
+    new = [r for r in res["mix"]["en_tool_prog"] if int(r["id"].rsplit("-", 1)[1]) >= 4_000_000]
+    assert new and all(A.behaviour_class(r) == "call" for r in new)
+    assert sum(A.behaviour_class(r) != "call" for r in en) == r1["after"]["classes"]["no_call"] + r1["after"]["classes"]["no_fit"] + r1["after"]["classes"]["clarify"]
+
+
+def _chat_mix(tk, long_en, short_en, twi=10, en_len=100, twi_len=100):
+    over = _long(tk, 300, 500, "tenten")
+    item = lambda i, reply: {"id": i, "messages": [{"role": "user", "content": "q"}, {"role": "assistant", "content": reply}]}
+    mix = {"en_chat": [item(f"long-{i}", over) for i in range(long_en)] + [item(f"short-{i}", "yes") for i in range(short_en)],
+           "twi_chat": [item(f"twi-{i}", "yiw") for i in range(twi)]}
+    lengths = {r["id"]: twi_len if s == "twi_chat" else en_len for s, v in mix.items() for r in v}
+    return mix, lengths
+
+
+def test_a6_step_b_removes_by_descending_hash_and_stops_at_the_first_pass(tk):
+    mix, lengths = _chat_mix(tk, long_en=30, short_en=50)                         # short share 60/90: 15 removals reach 0.80
+    order = sorted((r["id"] for r in mix["en_chat"] if r["id"].startswith("long")), key=lambda i: A.stable_hash("a6-en-chat", 1301, i), reverse=True)
+    before = [r["id"] for r in mix["en_chat"]]
+    rep = A.trim_en_chat(mix, lengths, tk, share_floor=0.05, min_items=0)
+    assert rep["removed_step_b"] == 15 and rep["removed_step_c"] == 0
+    assert [r["id"] for r in mix["en_chat"]] == [i for i in before if i not in set(order[:15])]
+    assert rep["after_step_b"]["chat_replies_le_300_share"] >= 0.80 > (60 / (90 - 14))
+    mix, lengths = _chat_mix(tk, long_en=30, short_en=200)                        # both pass at once: nothing is removed
+    assert A.trim_en_chat(mix, lengths, tk, share_floor=0.01)["removed_step_b"] == 0 and len(mix["en_chat"]) == 230
+
+
+def test_a6_step_c_only_when_the_share_still_misses_and_stops_at_the_floor(tk):
+    assert A.A6_EN_CHAT_MIN == 12_000 and A.A6_REFILL_BASE == 4_000_000
+    mix, lengths = _chat_mix(tk, long_en=5, short_en=95, twi=10)                  # short share fine; Twi share 10/110
+    order = sorted((r["id"] for r in mix["en_chat"] if r["id"].startswith("short")), key=lambda i: A.stable_hash("a6-en-chat-c", 1301, i), reverse=True)
+    rep = A.trim_en_chat(mix, lengths, tk, share_floor=0.22, min_items=20)
+    kept = {r["id"] for r in mix["en_chat"]}
+    assert rep["removed_step_b"] == 5 and rep["removed_step_c"] == 60 and kept == set(order[60:]) and not rep["floor_bound"]
+    assert rep["after_step_c"]["twi_cs_token_share"] >= 0.22 > 10 / (45 + 1)
+    mix, lengths = _chat_mix(tk, long_en=5, short_en=95, twi=10)
+    rep = A.trim_en_chat(mix, lengths, tk, share_floor=0.22, min_items=60)
+    assert rep["floor_bound"] and len(mix["en_chat"]) == 60 and rep["en_chat_items_kept"] == 60
+
+
+def test_a6_build_stops_at_the_en_chat_floor_and_when_reply_length_is_unreachable(tmp_path, tk, pools):
+    long = _long(tk, 300, 500, "tenten")
+    p = copy.deepcopy(pools)
+    for r in p[0]["twi_chat"] + p[0]["cs_chat"]:
+        r["messages"][1]["content"] = _same_tokens(f"{long} {r['id']}", r["messages"][1]["content"])     # long Twi replies: removing EN chat cannot reach 0.80
+    with pytest.raises(A.BuildStop, match="ADDENDUM-6 R3: chat replies"):
+        run_build(tmp_path, tk, p)
+    over = _long(tk, 600, 900, "tenten")
+    p = _twi_chats(tk, pools, "short", first=lambda s, i, text: f"{over} {s} {i}")          # no Twi chat left
+    with pytest.raises(A.BuildStop, match="EN chat item floor"):
+        run_build(tmp_path, tk, p, targets=dict(TARGETS, twi_tool=8, cs_tool=4), twi_min_tool_items=1, en_chat_min=50)
+
+
+def test_a6_build_never_reruns_at_900(tmp_path, tk, pools, monkeypatch):
+    calls = []
+    real = A.step_s
+    monkeypatch.setattr(A, "step_s", lambda *a: calls.append(1) or real(*a))
+    over = _long(tk, 600, 900, "tenten")
+    p = _twi_chats(tk, pools, "short", first=lambda s, i, text: f"{over} {s} {i}")
+    with pytest.raises(A.BuildStop, match="Twi\\+CS token share"):
+        run_build(tmp_path, tk, p, targets=dict(TARGETS, twi_tool=8, cs_tool=4), twi_min_tool_items=1)
+    assert len(calls) == 1 and not hasattr(A, "TWI_CHAT_CAP_RAISED")
+
+
+def test_a6_r3_changes_only_en_chat(tmp_path, tk, pools, monkeypatch):
+    seen = {}
+    real = A.trim_en_chat
+
+    def spy(mix, *a):
+        seen["before"] = copy.deepcopy(mix)
+        rep = real(mix, *a)
+        seen["after"] = copy.deepcopy(mix)
+        return rep
+
+    monkeypatch.setattr(A, "trim_en_chat", spy)
+    long = _long(tk, 300, 500, "tenten")
+    p = copy.deepcopy(pools)
+    for r in p[0]["en_chat"][:30]:
+        r["messages"][1]["content"] = f"{long} {r['id']}"
+    res, _ = run_build(tmp_path, tk, p)
+    assert res["report"]["addendum6"]["r3_en_chat"]["removed_step_b"] > 0
+    assert all(seen["after"][s] == v for s, v in seen["before"].items() if s != "en_chat")
+    assert len(seen["after"]["en_chat"]) < len(seen["before"]["en_chat"])
+    frozen = res["report"]["dev_frozen"]
+    assert frozen["sha256"] == A5.dev_sha256(res["dev"])
+    ruling = (Path(A.__file__).resolve().parents[2] / "rfcs" / "RFC-0005-ADDENDUM-6.md").read_text(encoding="utf-8")
+    assert f"`{A.ADDENDUM6}`" in ruling and res["report"]["addendum6"]["tokens_after"]["steps"] > 0
+
+
+# ---- Addendum 6 Note 1 -----------------------------------------------------------------------------------------------------
+def _twi_tool_mix(calls, no_call, no_fit, clarify):
+    want = {"call": calls, "no_call": no_call, "no_fit": no_fit, "clarify": clarify}
+    items = [{"id": f"{c}-{i}", "behaviour": "single" if c == "call" else c} for c, n in want.items() for i in range(n)]
+    return {"twi_tool": items[::2], "cs_tool": items[1::2], "en_chat": [{"id": "en", "behaviour": "chat"}]}
+
+
+def test_a6n1_step_t_removes_from_the_largest_class_until_the_ceiling(tk):
+    mix = _twi_tool_mix(calls=60, no_call=20, no_fit=14, clarify=6)              # 40/100 no-call
+    before = copy.deepcopy(mix)
+    rep = A.trim_twi_nocall_ceiling(mix, min_tool_items=10)
+    assert rep["ran"] and rep["stopped"] is None and rep["share_before"] == 0.4 and rep["share_after"] <= 0.30
+    assert rep["tool_items_after"] == 85 and sum(rep["removed_by_class"].values()) == 15         # 25/85 is the first share <= 0.30
+    assert rep["removed_by_class"] == {"no_call": 11, "no_fit": 4}               # ties go to no_call, then no_fit
+    left = {r["id"] for s in A.TWI_TOOL for r in mix[s]}
+    for c, n in rep["removed_by_class"].items():
+        ids = sorted((r["id"] for s in A.TWI_TOOL for r in before[s] if r["behaviour"] == c),
+                     key=lambda i: A.stable_hash("a6n1-twi-ceiling", 1301, i), reverse=True)
+        assert set(ids) - left == set(ids[:n])
+    assert all(mix[s] == [r for r in before[s] if r["id"] in left] for s in A.TWI_TOOL) and mix["en_chat"] == before["en_chat"]
+
+
+def test_a8n1_step_t_ignores_a_small_class_it_does_not_remove_from(tk):
+    mix = _twi_tool_mix(calls=60, no_call=30, no_fit=8, clarify=2)               # clarify is at 2% before anything
+    rep = A.trim_twi_nocall_ceiling(mix, min_tool_items=10)
+    assert rep["stopped"] is None and rep["share_after"] <= 0.30 and rep["classes_under_4pct_before_t"] == ["clarify"]
+    assert set(rep["removed_by_class"]) == {"no_call"}
+
+
+def test_a8n1_step_t_stops_when_the_class_removed_from_would_fall_under_the_minimum(tk, monkeypatch):
+    # with three classes and a 0.30 ceiling the largest is always over 10%, so the guard is reached only with a higher minimum
+    monkeypatch.setattr(A, "TWI_CLASS_MIN", 0.25)
+    mix = _twi_tool_mix(calls=60, no_call=30, no_fit=8, clarify=2)
+    rep = A.trim_twi_nocall_ceiling(mix, min_tool_items=10)
+    assert "no_call under 25%" in rep["stopped"] and rep["share_after"] > 0.30
+
+
+@pytest.mark.parametrize("sizes,min_items,why", [((60, 20, 14, 6), 92, "91 Twi/CS tool items (< 92)")])
+def test_a6n1_step_t_stops_at_each_guard(tk, sizes, min_items, why):
+    mix = _twi_tool_mix(*sizes)
+    rep = A.trim_twi_nocall_ceiling(mix, min_tool_items=min_items)
+    assert rep["ran"] and why in rep["stopped"] and rep["share_after"] > 0.30
+    assert rep["tool_items_after"] == sum(len(mix[s]) for s in A.TWI_TOOL) >= min_items
+
+
+def test_a6n1_step_t_is_idle_at_or_under_the_ceiling_and_in_user_only(tmp_path, tk, pools, monkeypatch):
+    mix = _twi_tool_mix(calls=70, no_call=10, no_fit=10, clarify=10)             # exactly 0.30
+    before = copy.deepcopy(mix)
+    rep = A.trim_twi_nocall_ceiling(mix, min_tool_items=1)
+    assert not rep["ran"] and rep["removed_by_class"] == {} and rep["stopped"] is None and mix == before
+    res, _ = run_build(tmp_path, tk, pools)                                      # FULL, under the ceiling
+    a6 = res["report"]["addendum6"]
+    assert not a6["twi_ceiling_step_t"]["ran"] and a6["twi_ceiling_step_t"]["share_before"] <= 0.30
+    assert a6["en_chat_under_rfc10_12k"] and a6["en_chat_items_kept"] == a6["r3_en_chat"]["en_chat_items_kept"] < 12_000
+    assert a6["en_chat_under_rfc10_12k_reason"] == (A.UNDER_12K_REASON if a6["removed_step_b"] else None)
+    ruling = (Path(A.__file__).resolve().parents[2] / "rfcs" / "RFC-0005-ADDENDUM-6-NOTE-1.md").read_text(encoding="utf-8")
+    assert f"`{A.ADDENDUM6_NOTE1}`" in ruling
+    monkeypatch.setattr(A, "trim_twi_nocall_ceiling", lambda *a, **k: pytest.fail("step T ran in USER_ONLY"))
+    res, _ = run_build(tmp_path, tk, pools, mt_mode="USER_ONLY", user_only_amendment=A.USER_ONLY_AMENDMENT,
+                       user_only_amendment_sha="b" * 64)
+    assert not res["report"]["addendum6"]["twi_ceiling_step_t"]["ran"]
+
+
+def test_a8_fixes_run_before_selection_and_drop_limit_stops_the_build(tmp_path, tk, pools):
+    res, _ = run_build(tmp_path, tk, pools)
+    a7 = res["report"]["addendum8"]
+    assert a7["amendment"].startswith("RFC-0005-ADDENDUM-8") and a7["failures"] == [] and res["mt_fix_changes"] == []
+    p = copy.deepcopy(pools)
+    items = {i["item_id"]: i["turns"] for i in p[2]}
+    for r in p[0]["twi_tool"][::2]:                                     # half the stratum comes back with a stray bracket
+        t = items[r["id"]][0]
+        r["messages"][t["i"]]["content"] += " ["
+    with pytest.raises(A.BuildStop, match=r"ADDENDUM-8 R1 \(A7 B3\): twi_tool"):
+        run_build(tmp_path, tk, p)
+
+
+# ---- Addendum 8 Note 1 --------------------------------------------------------------------------------------------------------
+def _b2_mix(tk, en_long=0, en_short=60, twi_long=3, cs_long=2, twi_short=40, cs_short=5, long_len=100, short_len=100):
+    over = _long(tk, 300, 500, "tenten")
+    make = lambda tag, n, reply: [{"id": f"{tag}-{i}", "messages": [{"role": "user", "content": "q"}, {"role": "assistant", "content": reply}]}
+                                  for i in range(n)]
+    mix = {"en_chat": make("enl", en_long, over) + make("en", en_short, "yes"),
+           "twi_chat": make("twl", twi_long, over) + make("tw", twi_short, "yiw"),
+           "cs_chat": make("csl", cs_long, over) + make("cs", cs_short, "yiw")}
+    lengths = {r["id"]: long_len if "l-" in r["id"] else short_len for v in mix.values() for r in v}
+    return mix, lengths
+
+
+def test_a8n1_b2_removes_long_twi_chat_by_hash_until_the_floor(tk):
+    mix, lengths = _b2_mix(tk, en_short=10, twi_long=4, cs_long=3, twi_short=17, cs_short=4)     # 31/38 short is already passing
+    assert not A.trim_twi_chat_long(mix, lengths, tk)["ran"]
+    mix, lengths = _b2_mix(tk, en_short=10, twi_long=20, cs_long=10, twi_short=200, cs_short=40)  # 250/280 passes too
+    assert not A.trim_twi_chat_long(mix, lengths, tk)["ran"]
+    mix, lengths = _b2_mix(tk, en_short=10, twi_long=50, cs_long=20, twi_short=200, cs_short=40)  # 250/320 = 0.781
+    before = copy.deepcopy(mix)
+    rep = A.trim_twi_chat_long(mix, lengths, tk)
+    removed = rep["removed_twi_chat"] + rep["removed_cs_chat"]
+    assert rep["ran"] and rep["stopped"] is None and removed == 8 and rep["share_before"] < 0.80 <= rep["share_after"]   # 250/312
+    order = sorted((r["id"] for s in A.TWI_CHAT for r in before[s] if "l-" in r["id"]),
+                   key=lambda i: A.stable_hash("a8n1-twi-chat-long", 1301, i), reverse=True)
+    left = {r["id"] for s in A.TWI_CHAT for r in mix[s]}
+    assert {r["id"] for s in A.TWI_CHAT for r in before[s]} - left == set(order[:8]) and mix["en_chat"] == before["en_chat"]
+    assert rep["twi_cs_share_after"] >= 0.22
+
+
+@pytest.mark.parametrize("kw,why", [
+    (dict(en_short=10, twi_long=30, cs_long=0, twi_short=30, cs_short=0), "more than 10%"),
+    (dict(en_short=10, twi_long=20, cs_long=0, twi_short=47, cs_short=0), "Twi+CS token share under 0.22"),
+    (dict(en_short=5, twi_long=0, cs_long=0, twi_short=20, cs_short=0), "no Twi/CS chat item"),
+])
+def test_a8n1_b2_stops(tk, kw, why):
+    mix, lengths = _b2_mix(tk, **kw)
+    if "token share" in why:                              # EN chat long enough in tokens that the first removal would miss 0.22
+        lengths.update({r["id"]: 2360 for r in mix["en_chat"]})
+    if "no Twi" in why:                                   # the long replies left are second turns: B2 judges the first reply only
+        over = _long(tk, 300, 500, "tenten")
+        for r in mix["twi_chat"]:
+            r["messages"] += [{"role": "assistant", "content": over}]
+    rep = A.trim_twi_chat_long(mix, lengths, tk)
+    assert rep["ran"] and why in rep["stopped"] and rep["share_after"] < 0.80
+    assert rep["twi_cs_share_after"] >= 0.22
+
+
+def test_a8n1_b2_never_runs_while_long_en_chat_remains_and_report_fields(tmp_path, tk, pools):
+    mix, lengths = _b2_mix(tk, en_long=30, en_short=10, twi_long=5, cs_long=0, twi_short=5, cs_short=0)
+    before = copy.deepcopy(mix)
+    rep = A.trim_twi_chat_long(mix, lengths, tk)
+    assert not rep["ran"] and rep["share_after"] < 0.80 and rep["stopped"] is None and mix == before
+    mix, lengths = _b2_mix(tk, en_long=30, en_short=10, twi_long=0, cs_long=0, twi_short=5, cs_short=0)     # 15 short: B stops at 3 long
+    assert A.trim_en_chat(mix, lengths, tk, share_floor=0.01, min_items=0)["long_reply_items_after_step_b"] == 3
+    res, _ = run_build(tmp_path, tk, pools)
+    r = res["report"]
+    assert set(r["a8n1_step_b2"]) >= {"ran", "removed_twi_chat", "removed_cs_chat", "share_before", "share_after", "twi_cs_share_after"}
+    assert not r["a8n1_step_b2"]["ran"]
+    assert r["a8n1"]["long_reply_en_chat_left_after_step_b"] == r["addendum6"]["r3_en_chat"]["long_reply_items_after_step_b"]
+    assert r["a8n1"]["classes_under_4pct_before_t"] == r["addendum6"]["twi_ceiling_step_t"]["classes_under_4pct_before_t"]
+    ruling = (Path(A.__file__).resolve().parents[2] / "rfcs" / "RFC-0005-ADDENDUM-8-NOTE-1.md").read_text(encoding="utf-8")
+    assert f"`{A.ADDENDUM8_NOTE1}`" in ruling
+
+
+def test_a8n2_reports_a_cross_sentence_parenthesis_and_removes_nothing(tmp_path, tk, pools):
+    rec = lambda i, twi: {"id": i, "messages": [{"role": "user", "content": "q"}, {"role": "assistant", "content": twi}]}
+    en = "Take one (the red one. It is new) today."
+    mix = {"twi_chat": [rec("bad", "Fa biako (kɔkɔɔ no. Ɛyɛ foforo nnɛ."), rec("ok", "Fa biako (kɔkɔɔ no. Ɛyɛ foforo) nnɛ.")], "en_chat": [rec("en", "(")]}
+    before = copy.deepcopy(mix)
+    items = [{"item_id": i, "turns": [{"i": 1, "role": "assistant", "en": en}]} for i in ("bad", "ok", "en")]
+    rep = A.cross_sentence_paren_residual(mix, items)
+    assert rep == {"count": 1, "items": [{"id": "bad", "stratum": "twi_chat", "role": "assistant"}], "static": False} and mix == before
+    res, _ = run_build(tmp_path, tk, pools)
+    assert res["report"]["a8n2_cross_sentence_paren_residual"]["count"] == 0

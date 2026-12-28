@@ -194,6 +194,12 @@ def _finish(source: str, rid: str, raw_tools: list, msgs: list[dict], generator:
     return check_record(make_record(f"{source}-{rid}", "tool", behaviour_of(msgs), tools, msgs, source, generator=generator, **meta, **tally))
 
 
+def _row_id(row: dict, idx: int) -> str:
+    """argilla carries `id: null`: fall back to the row index, never the string "None"."""
+    rid = row.get("id")
+    return str(idx if rid is None or rid == "" else rid)
+
+
 def parse_apigen(row: dict, source: str, idx: int) -> dict:
     """xLAM and argilla: query, tools (JSON), answers (JSON). Single turn: user -> call."""
     if source == "argilla" and str(row.get("origin", "")).lower().startswith("xlam"):
@@ -202,7 +208,7 @@ def parse_apigen(row: dict, source: str, idx: int) -> dict:
     if not isinstance(answers, list) or len(answers) != 1:
         raise Drop("parallel_calls")
     msgs = [{"role": "user", "content": str(row["query"]).strip()}, {"role": "assistant", "tool_call": _call(answers[0])}]
-    return _finish(source, str(row.get("id", idx)), _loads(row["tools"]), msgs, generator=row.get("model_name") or None)
+    return _finish(source, _row_id(row, idx), _loads(row["tools"]), msgs, generator=row.get("model_name") or None)
 
 
 def parse_when2call(row: dict, idx: int) -> dict:
@@ -293,7 +299,7 @@ def parse_hermes(row: dict, idx: int) -> dict:
                 raise Drop("parallel_calls")
             obj = _loads(got[0].strip())
             msgs.append({"role": "tool", "content": _result(obj.get("content", obj) if isinstance(obj, dict) else obj)})
-    return _finish("hermes", str(row.get("id", idx)), _loads(tools), msgs)
+    return _finish("hermes", _row_id(row, idx), _loads(tools), msgs)
 
 
 def parse_glaive(row: dict, idx: int) -> dict:

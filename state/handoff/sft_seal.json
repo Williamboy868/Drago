@@ -1,0 +1,212 @@
+{
+ "addendum7": {
+  "addendum8": {
+   "addendum_sha256": "78f4d88dbb9cfa68c1acbd7f20f2b41e820c8073b61d52f3fcea83aaa3270d77",
+   "amendment": "RFC-0005-ADDENDUM-8 (2026-12-26, after the ADDENDUM-7 R2 dry-run BUILD STOP, before real assembly, training or any model output; via the pre-registered A7 B3 detector-fault route): fix B redefined once as span checks K1 code verbatim, K2 data-literal skeleton, K3 bracket counts, K4 formulas verbatim (whitespace-free), K5 number lists, K6 parenthesis balance, K7 table pipes, K8 exact numbers in tool items only; hyphens, markdown and prose numbers are not structure; restore only for pure K2/K4/K5 spans, else drop; 10% stop unchanged; fix A row \"I've/I have -> M'a-\" removed and Wɔa- + me left unchanged; self-report list frozen; sets T/C and S5 control requests re-sealed under the same rule (c2bbe791 superseded before scoring); \"Here you go -> Ma w'ani nnye\" left and disclosed; no threshold changed; a further stop allows only USER-ONLY, dropping CS strata or KILL, never a second detector.",
+   "fix_code_sha256": {
+    "common.py": "f279c574b1392a3977e399287b8d93d2406a9aa4670d029a2d0368d6b918ad96",
+    "mt.py": "ee9e10a112ad258bcde4cb69eadd6972ba382efcc6812b56b593a1874229501d",
+    "mtfix.py": "29a979661ab3a9342ba6ee3f73b1115dac68713594e5610041ad1522af77cc8e"
+   },
+   "fix_rule": "A8 (pinned infra mtfix: fix_person, fix_structure; tool=True for set-T items)",
+   "here_you_go_spotcheck_sha256": "e79e44f191754c88a486d8fa54b33ec6ee7576bc2171db6b25c63c2973a275d9",
+   "item_diff_vs_superseded": {
+    "newly_dropped": [],
+    "restored_to_sets": [
+     "C-CS-012",
+     "T-TW-058"
+    ],
+    "s5_controls_dropped": [],
+    "s5_requests_changed": []
+   },
+   "supersedes": {
+    "archive": "eval_vault/sft_acceptance/superseded/seal_c2bbe791/",
+    "seal_sha256": "c2bbe7912ec08a902c5991e326bd090b256a112f5b17de7b2788cd7e5c35fbad",
+    "status": "superseded by ADDENDUM-8 R4 before any scoring; kept on disk"
+   }
+  },
+  "addendum_sha256": "8c4a06f2edc2d37f92d1e842fd584f6d1d19a21b50e29c816b1f831a9d23a50a",
+  "amendment": "RFC-0005-ADDENDUM-7 (2026-12-26, after the spot-check return, before assembly, sealing, training or any model output): spot-check per-row 34 YES / 1 NO / 165 blank (pre-registered reading 34/200 -> USER-ONLY); the 165 blanks recorded YES by the reviewer's attestation (199/200 -> FULL) only as a human-approved protocol deviation from ADDENDUM-4 A3, disclosed in main text; threshold 150/200 unchanged; error A (Wɔa-/Wobetumi/Wubetumi where the English is a subjectless self-report or first person) fixed by a closed prefix table in assistant turns of all mt_nllb records and eval drafts; error B (structure-token mismatch) restored from the English span when pure, else item dropped (>10% of a stratum or dev cell dropped = stop); an automatic gate replaces the human fix sample; sets T/C Twi/CS = draft_1 + fixes A/B, items failing gold-value/placeholder checks dropped, count thresholds kept at the same rate of the kept size, a group under 75% of plan = not tested; 40 CS frames accepted by attestation; S5 and the ship rule unchanged; if not approved: USER-ONLY (ADDENDUM-2/R1), CS strata dropped, Twi/CS eval groups not tested.",
+  "attestation_sha256": "cd3343796bad2a3a63958145a14130694e5482066730983710ed3b45ca806e4e",
+  "cs_frames_accepted_sha256": "24cf7c0d7b4a0bbf700838ea4c6bb104f813b0fc2f7da71ebc80e9c1a5af1e89",
+  "dropped_ids": [
+   "T-TW-011",
+   "T-TW-030",
+   "T-TW-049"
+  ],
+  "dropped_items": 3,
+  "eval_fix_log_sha256": "00539475f852f38be2429fb121d589c96fdfae471b4b3ee96e2e1398b1453fed",
+  "fix_module_sha256": "d38380ec79cb7a180c94099cef756382e6a0fe6db32f2e85b7a9fcad6def4505",
+  "groups": {
+   "C-CS": {
+    "dropped": 0,
+    "kept": 20,
+    "kept_rate": 1.0,
+    "planned": 20,
+    "status": "tested"
+   },
+   "C-EN": {
+    "dropped": 0,
+    "kept": 100,
+    "kept_rate": 1.0,
+    "planned": 100,
+    "status": "tested"
+   },
+   "C-TW": {
+    "dropped": 0,
+    "kept": 40,
+    "kept_rate": 1.0,
+    "planned": 40,
+    "status": "tested"
+   },
+   "T-CS": {
+    "dropped": 0,
+    "kept": 40,
+    "kept_rate": 1.0,
+    "planned": 40,
+    "status": "tested"
+   },
+   "T-EN": {
+    "dropped": 0,
+    "kept": 150,
+    "kept_rate": 1.0,
+    "planned": 150,
+    "status": "tested"
+   },
+   "T-TW": {
+    "dropped": 3,
+    "kept": 57,
+    "kept_rate": 0.95,
+    "planned": 60,
+    "status": "tested"
+   }
+  },
+  "mt_mode": "FULL",
+  "mt_mode_basis": "by attestation (protocol deviation from ADDENDUM-4 A3); pre-registered reading 34/200 -> USER-ONLY",
+  "mt_mode_record_sha256": "658f5d46312123dc95c5c492ddca462af389d99594a21e3de9bf00ae83736e6c",
+  "thresholds_on_kept_n": {
+   "S3_broken_max": 8,
+   "S3_copied_max": 8,
+   "S4_en_min": 95,
+   "S4_twi_min": 34,
+   "S5_replies_from": "the 40 kept set-C Twi items (spec 4: the Twi replies are the S5 rating items)",
+   "T2_call_needed": {
+    "EN": 98,
+    "Twi+CS": 62
+   },
+   "T3_pool": {
+    "missing": 37,
+    "nocall": 25,
+    "nofit": 25
+   },
+   "T4": {
+    "EN": 45,
+    "Twi+CS": 30
+   },
+   "n_C": 160,
+   "n_C_EN": 100,
+   "n_C_TW": 40,
+   "rule": "count thresholds as the same rate of the kept size, strict rounding (S3 floor(0.05 n_C), S4 Twi ceil(0.85 n_Twi), EN ceil(0.95 n_EN)); T1-T4 are rates already"
+  }
+ },
+ "blocklists": {
+  "lists_sha256": {
+   "b0_decoding_study": "a77783c6c47c4c773d8448d1f7c6b032ba3f2a97ab747357de3c7fe322da0e53",
+   "heldout_test_T": "d722c52904622e4a30ecc46c950e48259c761c722376667945080129184f5886",
+   "sft_drafts_mt": "5ab584b04091b83d79d37b36158c3a4fcc8879300b6a2f7c98d31f0fa8826a3b",
+   "sft_s5_controls": "7f977fafbebd8b04fa6e394ba82ed9f2a5fd619527f074ebebf281713626b1c8",
+   "sft_set_c": "5562e10d349bd762cd63f7b1eab1d3909699190c3febc8231131529ec7f0d7a9",
+   "sft_set_t": "4e0677d30bb74f70eab0c6beb35b02924f6abfe6571e6674218cea052a820240",
+   "sft_sources_en": "23c50f3fe078b274e2d8baa8662e59c18ee10bd5f6b2cd14d44c5de8b8a1d5a9",
+   "w1_w4_w5_w6": "58c0b839e77461e2d5bc32adfeb660b818b3f911f77b798a4f1f2809ae00c3df"
+  },
+  "manifest_sha256": "ad8488e4d0c3a98997e45b39cff56979922c4a1ad4ef355bdf93d35578494894",
+  "set_t_tool_identities_sha256": "6ca28d799dac897a465b025213b064cdf75f66ef2216d8acb2212cc4a917670e"
+ },
+ "build_report_sha256": "e80747ef1212e9e540b99ed2b4f18d5b07129e036cbd820bf6304c2de3200d27",
+ "code_sha256": {
+  "eval_vault/graders/register_metric.py": "cc48b4625e22ff0e1ee2d3233a6936352ea32a3f984a0715657eea6360f223b0",
+  "eval_vault/graders/sft_accept.py": "30381bbc6b5b1d72af313045eec9f90f522b4676d47f16cc3852dd6af24a0490",
+  "eval_vault/tools/build_sft_sets.py": "7823c3b780d5bbf5c85d78132d1f034efe986d3153ada1c4ca21b6cea1bcd619",
+  "eval_vault/tools/sft_a7.py": "d38380ec79cb7a180c94099cef756382e6a0fe6db32f2e85b7a9fcad6def4505",
+  "eval_vault/tools/sft_items_c.py": "8e8539dbeee723c9d4a27f5dda258e90f14835d6d696e9755428eb49c38adc89",
+  "eval_vault/tools/sft_items_en.py": "ccb4861d554bafb5bd8031c78aab8bc8a591813dbe16d0a3121eafa00e4f419f",
+  "eval_vault/tools/sft_items_twcs.py": "b05596399e8ea7731974c3367d95a8a17417bbb750ee2cd60527a3a8134fe196",
+  "eval_vault/tools/sft_mtfix_a8/__init__.py": "fe7ce8b703e52ef76e732540a579fcbbe11af7dd5887700619ecd0bf35f622bd",
+  "eval_vault/tools/sft_mtfix_a8/common.py": "f279c574b1392a3977e399287b8d93d2406a9aa4670d029a2d0368d6b918ad96",
+  "eval_vault/tools/sft_mtfix_a8/mt.py": "ee9e10a112ad258bcde4cb69eadd6972ba382efcc6812b56b593a1874229501d",
+  "eval_vault/tools/sft_mtfix_a8/mtfix.py": "29a979661ab3a9342ba6ee3f73b1115dac68713594e5610041ad1522af77cc8e",
+  "eval_vault/tools/sft_packet.py": "01713551c477c90d48445d050e36a9cc07f063f69888237cb8fdb02294e134fd",
+  "eval_vault/tools/sft_pool.py": "ef76f61c6c4935b67e46a40afc343e186159ebb7de4e5ec1d6871e9d97715a96",
+  "eval_vault/tools/w6_check.py": "42c9d5d5fbdfbc6030108db3a30ca861edbd3ea76c81a3fa9d3eebaadceab43f"
+ },
+ "decoder": {
+  "chat": "generate_chat(mode='sampled'), T 0.7, top-p 0.9, max_new 256, seed(item_id) of spec 5, batch 1, never re-sampled",
+  "floor_prompt": "drago_sft.evaluate.fewshot_prompt with the dev-chosen (format, k)",
+  "floor_prompt_file_sha256_lf": "f99cac742b88e38ebb64165e835dd1be2b910cae0c5a1fa9fee253ba9fd10d2f",
+  "set_T": "drago_model.generate.generate_chat(mode='greedy'), batch 1, fp32, max_new 256; F1 CHAT_STOP_IDS/CHAT_SUPPRESSED_IDS, F2 PLAIN_STOP_IDS/PLAIN_SUPPRESSED_IDS then f2_cut; base floor and SFT alike (spec 13.3)",
+  "set_T_decoder_file_sha256_lf": "722ece34ec1164048727542164991d917689bd8dccdc248584bf557be277db22"
+ },
+ "detector_version": "30bb56b7c6aac270",
+ "eval_tool_pool": {
+  "n_tools": 70,
+  "sha256": "fcf43a6d2e654f55ede11d04d24fdfb763c34579e6c85015c798260e96d2ad20"
+ },
+ "format": "drago-sft-seal",
+ "grader": {
+  "path": "eval_vault/graders/sft_accept.py",
+  "public_api": "score_first_turn v1, f2_cut",
+  "sha256": "30381bbc6b5b1d72af313045eec9f90f522b4676d47f16cc3852dd6af24a0490",
+  "version": "1.1.0"
+ },
+ "harness_sha256_lf": {
+  "src/drago_data/tok/specials.py": "c483a0e8b5159035441929f2cfd5a344679ed77ef6c3fd6765186dff10311b05",
+  "src/drago_model/generate.py": "722ece34ec1164048727542164991d917689bd8dccdc248584bf557be277db22",
+  "src/drago_sft/template.py": "3b8f0696da149cc18e9ea5775fcf1d98503b3bd73073d4610bf208e1ecb20724",
+  "src/drago_sft/tool_harness.py": "363d6ef34a683fae38366ccb85e6f1d118e12c0f2b48539db3110320b4994e29"
+ },
+ "human_inputs": {
+  "attestation_sha256": "cd3343796bad2a3a63958145a14130694e5482066730983710ed3b45ca806e4e",
+  "corrections_sha256": null,
+  "cs_frames_sha256": "9dff1cd98a6ce76bfa0d21d8166061d49a169c48d0218254e162a16542ce4967",
+  "filled_packet_sha256": null,
+  "frame_decisions_sha256": null,
+  "main_packet_filled": false,
+  "main_packet_sha256": "c8dae8bde79b22304a112563c33fbe03fcf45eb692c1326ccd76aa877a78219a",
+  "rated_items_sha256": "606ba9b82453b8e5155bb5d0e8101b3944a07e91cee334ed3a3ef7994ee18c09",
+  "spotcheck_returned_sha256": "79f3ad5041827b05abab8eb19699311164d0c0f13ce64531a432a5dec66fa09c"
+ },
+ "mt_drafts_sha256": "1ff40c264df16f124dceeea2c74a0dd130443d0daf6ca53f76e6584cfaf733da",
+ "rfc": "RFC-0005 (+ Addenda 1-8, Addendum 6 Note 1, Addendum 8 Note 1)",
+ "sealed_on": "2026-12-26",
+ "sets": {
+  "s5_controls.jsonl": {
+   "n": 20,
+   "sha256": "f8b9b6c276f64ba7bca3d98fda0ea325adc72799982caaada6b425995b645bc6"
+  },
+  "set_C.jsonl": {
+   "n": 160,
+   "sha256": "5322d0bd8f1ee96523f87fdc8ce3f9f0fd6fb1bc0b88d09a4d8dd404b2df54bd"
+  },
+  "set_C_meta.jsonl": {
+   "n": 160,
+   "sha256": "3fde1452c6391e8e81b11ec19364ee728b7f06d204b053c49009bec2ee61b7e2"
+  },
+  "set_T.jsonl": {
+   "n": 247,
+   "sha256": "3745c4297f74aa97d965f2d64a7abdbd08cc6fc5f5f089cb82588d0fb1cab4d0"
+  },
+  "set_T_meta.jsonl": {
+   "n": 247,
+   "sha256": "25625182889ac1bdb7a0ee1ff839470ae577413823345dd1f07d3f572d4da7a0"
+  }
+ },
+ "signed_by": "evaluation-statistician",
+ "spec": {
+  "path": "eval_vault/specs/sft_acceptance_rfc0005.md",
+  "sha256": "d985322a7880ac65ed2c2e2ad890e81492f5bb23f85e55a2ade50018284a0ed6"
+ },
+ "tokenizer_sha256": "2ce5027cb9bc77553008bd0d7c42cce0548e79a7498916de7135d4c424e44f92",
+ "unsealed_test": false,
+ "version": 1
+}

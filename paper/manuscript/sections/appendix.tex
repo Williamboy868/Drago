@@ -1,0 +1,55 @@
+\section{Compute}\label{app:compute}
+Accelerator-hours are GPUs times wall-clock hours on Kaggle T4 cards; CPU sessions are listed in CPU-hours.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrl}
+\toprule
+Item & Hours & Note \\
+\midrule
+Main run & \rd{2}{\ComputeMainRunGpuHours} & GPU-h, \ComputeMainRunGpus{} GPUs \\
+Learning-rate check, \ComputeLronethreeeightCheckRuns{} runs & \rd{2}{\ComputeLronethreeeightCheckGpuHours} & GPU-h \\
+Comparison model & \rd{2}{\ComputeNfoneonezerooneFoureightmGpuHours} & GPU-h \\
+Comparison-model rate sweep & \rd{2}{\ComputeSthreelrFoureightmGpuHoursDerived} & GPU-h, derived from session hours \\
+Acceptance generation and scoring & \rd{2}{\ComputeAcceptanceAGpuHoursResume} & GPU-h, resumed run \\
+Failed first acceptance run & \rd{2}{\ComputeAcceptanceAGpuHoursFailedRunEstimate} & GPU-h, estimate, not logged \\
+Acceptance scans & \rd{2}{\ComputeAcceptanceBCpuHours} & CPU-h \\
+Decay diagnosis and contamination & \rd{2}{\ComputeDecayDiagnosisAndContamCpuHours} & CPU-h \\
+Post-hoc decoding study & \rd{2}{\ComputeDecodingStudyGpuHours} & GPU-h \\
+\midrule
+Total, base model & \rd{1}{\ComputeBaseModelTotalGpuHoursWithEstimates} & GPU-h, including the estimate \\
+Total, base model & \rd{2}{\ComputeBaseModelTotalCpuHours} & CPU-h \\
+\bottomrule
+\end{tabular}
+\caption{Compute for the base model, against a planning cap of \rd{0}{\ComputeBaseModelTotalGpuHoursCapPlanning} GPU-h.}
+\label{tab:compute}
+\end{table}
+
+The total is a \emph{lower bound}: smoke tests (including crashed attempts), speed benchmarks, rehearsals, data
+processing on CPU and language-model agent usage are not included. The fine-tuning campaign is accounted separately.
+
+\section{Literature search (PRISMA)}\label{app:prisma}
+Each track followed a PRISMA-style log. Counts are approximate where the search tools reported only partial totals, many
+full texts were read only in part, and searches were run by language-model agents.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Track & Identified & Screened & Full text & Included \\
+\midrule
+Components & \SummaryPrismaComponentsIdentified & \SummaryPrismaComponentsScreened & \SummaryPrismaComponentsFulltext & \SummaryPrismaComponentsIncluded \\
+Akan data & \SummaryPrismaAkanIdentified & \SummaryPrismaAkanScreened & \SummaryPrismaAkanFulltext & \SummaryPrismaAkanIncluded \\
+Akan speech & \SummaryPrismaSpeechIdentified & \SummaryPrismaSpeechScreened & \SummaryPrismaSpeechFulltext & \SummaryPrismaSpeechIncluded \\
+English data & \SummaryPrismaEnglishIdentified & \SummaryPrismaEnglishScreened & \SummaryPrismaEnglishFulltext & \SummaryPrismaEnglishIncluded \\
+Mathematics data & \SummaryPrismaMathIdentified & \SummaryPrismaMathScreened & \SummaryPrismaMathFulltext & \SummaryPrismaMathIncluded \\
+Data mixing & \SummaryPrismaMixingIdentified & \SummaryPrismaMixingScreened & \SummaryPrismaMixingFulltext & \SummaryPrismaMixingIncluded \\
+Looped models & \SummaryPrismaLoopedIdentified & \SummaryPrismaLoopedScreened & \SummaryPrismaLoopedFulltext & \SummaryPrismaLoopedIncluded \\
+Latent attention and experts & \SummaryPrismaMoeIdentified & \SummaryPrismaMoeScreened & \SummaryPrismaMoeFulltext & \SummaryPrismaMoeIncluded \\
+Software stack & \SummaryPrismaStackIdentified & \SummaryPrismaStackScreened & \SummaryPrismaStackFulltext & \SummaryPrismaStackIncluded \\
+Tokenizers & \SummaryPrismaTokenizerIdentified & \SummaryPrismaTokenizerScreened & \SummaryPrismaTokenizerFulltext & \SummaryPrismaTokenizerIncluded \\
+\bottomrule
+\end{tabular}
+\caption{PRISMA flow by track.}
+\label{tab:prisma}
+\end{table}

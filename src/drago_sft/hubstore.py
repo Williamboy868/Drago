@@ -2,9 +2,13 @@
 
 Resume states live under train/sft-rfc0005-<run>/checkpoints/ckpt-<step>/. Every deletion goes through `prune_resume`, which refuses any
 path outside that folder and any prefix that is not an SFT run, so pretraining checkpoints, the base model, final weights and data cannot
-be reached. Deletion is OFF unless the caller passes the explicit flag (the human approved it on 2026-12-25; the notebooks pass it)."""
+be reached. Deletion is OFF unless the caller passes the explicit flag (the human approved it on 2026-12-25; the notebooks pass it).
+
+A delete commit does not free LFS storage on the hub, so after it `purge_resume_blobs` permanently deletes exactly the blobs of the deleted
+resume states (R4.7; the approval covers this purge). A blob that any file of the current tree still uses is never purged."""
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -27,8 +31,81 @@ def guard_resume_path(path: str, prefix: str) -> str:
     return path
 
 
+class PurgeLedger:
+    """What one process deleted and purged on the hub (kept on the backend object; written to storage.json at the end of the run)."""
+
+    def __init__(self):
+        self.pending: set[str] = set()      # sha256 of deleted resume-state blobs still to be purged
+        self.purged: dict[str, int] = {}    # sha256 -> bytes
+        self.refused: set[str] = set()      # shared with a file of the current tree, or listed under another filename
+        self.unidentified = None            # error text: a deletion whose blobs could not be identified (never cleared)
+        self.error = None                   # error text of the last purge attempt (cleared by a successful one)
+
+    def report(self) -> dict:
+        error = self.unidentified or self.error
+        freed = False if self.pending or error else (True if self.purged else None)
+        return {"purged_count": len(self.purged), "purged_bytes": sum(self.purged.values()), "purge_refused": len(self.refused),
+                "purge_pending": len(self.pending), "purge_error": error, "space_freed": freed}
+
+
+def purge_ledger(backend) -> PurgeLedger:
+    if not hasattr(backend, "purge_state"):
+        backend.purge_state = PurgeLedger()
+    return backend.purge_state
+
+
+def is_resume_blob_name(name: str, prefix: str) -> bool:
+    base = prefix + RESUME_DIR
+    return bool(SFT_PREFIX_RE.match(prefix)) and name.startswith(base) and STATE_RE.fullmatch(name[len(base):]) is not None
+
+
+def purge_resume_blobs(backend, prefix: str, log=None) -> None:
+    """Permanently delete the pending LFS blobs. A blob is purged only if every LFS listing entry of it is named as a resume state of this
+    run and no file of the current tree uses it. Never raises: a failure leaves the blobs pending, so the space is not counted as freed."""
+    ledger = purge_ledger(backend)
+    if not ledger.pending:
+        return
+    try:
+        in_use = set(backend.tree_lfs().values())
+        listed: dict[str, list] = {}
+        for f in backend.list_lfs_files():
+            if f.file_oid in ledger.pending:
+                listed.setdefault(f.file_oid, []).append(f)
+        refused = {s for s in ledger.pending if s in in_use
+                   or any(not is_resume_blob_name(f.filename, prefix) for f in listed.get(s, []))}
+        doomed = {s: v for s, v in listed.items() if s not in refused}
+        if doomed:
+            backend.purge_lfs([f for v in doomed.values() for f in v[:1]])
+        ledger.purged.update({s: v[0].size for s, v in doomed.items()})
+        ledger.refused |= refused
+        ledger.pending -= refused | set(doomed) | set(ledger.purged)
+        ledger.error = f"{len(ledger.pending)} deleted blobs are not in the LFS listing" if ledger.pending else None
+        if log:
+            log({"event": "resume_purged", "count": len(doomed), "bytes": sum(v[0].size for v in doomed.values()),
+                 "refused": sorted(refused), "pending": len(ledger.pending)})
+    except Exception as e:  # noqa: BLE001
+        ledger.error = f"{type(e).__name__}: {str(e)[:200]}"
+        if log:
+            log({"event": "resume_purge_failed", "error": ledger.error})
+
+
+def purge_proven(backend, reader, work: Path) -> bool:
+    """True only if some earlier SFT run's storage.json records a successful purge and none records a failed one."""
+    try:
+        seen = []
+        for f in backend.list_files("train/"):
+            parts = f.split("/")
+            if len(parts) == 3 and parts[2] == "storage.json" and SFT_PREFIX_RE.match(f"train/{parts[1]}/"):
+                local = reader.download(f, Path(work) / f"{parts[1]}.json")
+                seen.append(json.loads(Path(local).read_text(encoding="utf-8")).get("space_freed"))
+        return True in seen and False not in seen
+    except Exception:  # noqa: BLE001  (unknown means not proven)
+        return False
+
+
 def prune_resume(backend, prefix: str, keep: int = 0, log=None) -> list[str]:
-    """Delete the resume states of one SFT run, keeping the `keep` newest complete ones (those with a meta.json). Returns the paths."""
+    """Delete the resume states of one SFT run, keeping the `keep` newest complete ones (those with a meta.json), then purge their LFS
+    blobs. Returns the deleted paths."""
     if not SFT_PREFIX_RE.match(prefix):
         raise ValueError(f"not an SFT run prefix, nothing may be deleted there: {prefix!r}")
     base = prefix + RESUME_DIR
@@ -42,9 +119,19 @@ def prune_resume(backend, prefix: str, keep: int = 0, log=None) -> list[str]:
     kept = set(complete[-keep:]) if keep > 0 else set()
     doomed = sorted(f for s, v in states.items() if s not in kept for f in v)
     if doomed:
+        ledger, shas = purge_ledger(backend), {}
+        try:
+            shas = backend.tree_lfs()                     # before the delete: the paths are gone afterwards
+        except Exception as e:  # noqa: BLE001
+            ledger.unidentified = f"blobs not identified: {type(e).__name__}: {str(e)[:200]}"
         backend.delete_files([guard_resume_path(f, prefix) for f in doomed])
         if log:
             log({"event": "resume_pruned", "files": doomed, "kept": sorted(kept)})
+        if set(doomed) & set(backend.list_files(base)):
+            ledger.unidentified = "plain delete not verified: deleted paths are still listed"
+        else:
+            ledger.pending |= {shas[f] for f in doomed if f in shas}
+    purge_resume_blobs(backend, prefix, log)              # also retries what an earlier attempt left pending
     return doomed
 
 
@@ -86,6 +173,17 @@ class SftBackend(HfHubBackend):
         from huggingface_hub import CommitOperationDelete
         self.api.create_commit(self.repo_id, [CommitOperationDelete(path_in_repo=p) for p in paths], repo_type=self.repo_type,
                                commit_message="rfc0005: delete superseded SFT resume states")
+
+    def tree_lfs(self) -> dict[str, str]:
+        """path -> sha256 of every LFS file of the current tree, over the whole repo."""
+        tree = self.api.list_repo_tree(self.repo_id, recursive=True, repo_type=self.repo_type)
+        return {e.path: e.lfs.sha256 for e in tree if getattr(e, "lfs", None) is not None}
+
+    def list_lfs_files(self) -> list:
+        return list(self.api.list_lfs_files(self.repo_id, repo_type=self.repo_type))
+
+    def purge_lfs(self, files: list) -> None:
+        self.api.permanently_delete_lfs_files(self.repo_id, files, repo_type=self.repo_type)
 
     def used_storage(self) -> int | None:
         """Bytes the repo occupies as the hub counts them (history included); None if the hub does not say."""

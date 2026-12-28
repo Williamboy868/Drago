@@ -1,0 +1,34 @@
+{
+ "answers_on_those_rows": {
+  "YES": 4,
+  "blank": 10
+ },
+ "format": "drago-sft-a8-here-you-go",
+ "occurrences": 14,
+ "phrase": "Ma w'ani nnye (apostrophe variants and case folded)",
+ "returned_workbook_sha256": "79f3ad5041827b05abab8eb19699311164d0c0f13ce64531a432a5dec66fa09c",
+ "row_ids": [
+  "M001",
+  "M013",
+  "M017",
+  "M018",
+  "M028",
+  "M059",
+  "M088",
+  "M107",
+  "M110",
+  "M127",
+  "M174",
+  "M178",
+  "M197",
+  "M200"
+ ],
+ "rows_by_stratum": {
+  "cs_tool": 6,
+  "twi_tool": 8
+ },
+ "rows_with_phrase": 14,
+ "rule": "ADDENDUM-8 R5 (descriptive only; no rule depends on it)",
+ "tool_rows": 113,
+ "version": 1
+}

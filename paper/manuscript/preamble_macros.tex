@@ -1,0 +1,24 @@
+% Formatting helpers. No experimental values here.
+% \rd{places}{\Macro}: round a metrics macro (metrics.tex is generated with --precision 4).
+\newcommand{\rd}[2]{\num[round-mode=places,round-precision=#1]{#2}}
+% \pct{\Macro}: a macro that is already a percentage.
+\newcommand{\pct}[1]{\rd{1}{#1}\%}
+% \frpct{\Macro}: a macro stored as a fraction, shown as a percentage.
+\newcommand{\frpct}[1]{\rd{1}{\fpeval{(#1)*100}}\%} % lint-ok: unit conversion factor
+\newcommand{\ci}{95\%} % lint-ok: confidence-level convention of the signed rulings
+\newcommand{\licnc}{CC-BY-NC-4.0} % lint-ok: licence identifier
+\newcommand{\hashbase}{\texttt{15a54e4b\ldots}} % lint-ok: file hash prefix
+\newcommand{\tagtwi}{\texttt{<\textbar twi\textbar>}}
+\newcommand{\tagmix}{\texttt{<\textbar twi-en\textbar>}}
+\newcommand{\openE}{\textipa{E}}
+\newcommand{\openO}{\textipa{O}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Planned figures (rfcs/FIGURE_PLAN_138M.md), produced by the visualization-architect in paper/figures/.
+\newcommand{\planfig}[1]{%
+  \IfFileExists{../figures/#1.pdf}{\includegraphics[width=\linewidth]{../figures/#1.pdf}}{%
+  \IfFileExists{../figures/#1.png}{\includegraphics[width=\linewidth]{../figures/#1.png}}{%
+  \fbox{\parbox{0.9\linewidth}{\centering\textcolor{red}{Figure pending:} \texttt{\detokenize{#1}}}}}}}
+% SFT section. Date rule (RFC-0005): the SFT model appears in the paper only if its acceptance ruling exists by
+% the cut-off. If it does not, set \sftsectionfalse: no mention of the SFT model may remain, not even "pending".
+\newif\ifsftsection
+\sftsectiontrue

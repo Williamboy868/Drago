@@ -3,6 +3,9 @@
     python -m drago_sft.assemble --hub-repo REPO --mt-mode FULL --rejected-frames none --b1a-manifest-sha SHA --teacher b1b
 
 RFC-0005 with Addendum 2: R1 (USER_ONLY checks U1-U7), R2 (Twi+CS no-call ladder, structural step S), R3 (dev and replay rules).
+Addendum 4 B (FULL mode): Twi/CS chat cut to the first turn pair, 600-token cap on that Twi answer.
+Addendum 6: call-only EN tool refill so the 8/7/7 quotas can act; long-reply EN chat removed for the reply-length and Twi+CS shares. The rated spot-check items are never trained, in either mode.
+Addendum 5 (addendum5.py): id guard, frozen dev set before the teacher filter, EN tool refill, schema floors, B1a byte identity.
 
 Reads the B1a pools and MT output and the B1b teacher chunks, removes everything that hits the blocklists or a held-out tool, applies the
 MT mode, samples the strata of RFC 4.1, checks every share of 4.1/4.6/4.7, and freezes under sft/rfc0005/v2/mix/:
@@ -12,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import re
 import sys
@@ -24,15 +28,18 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+from . import addendum5 as A5
 from . import template as T
-from .data.common import DEFAULT_SYSTEM, PINS, ToolIndex, file_sha256, read_jsonl, stable_hash, tool_keys, write_jsonl
+from .addendum5 import BuildStop
+from .data import mtfix
+from .data.common import DEFAULT_SYSTEM, PINS, ToolIndex, approx_tokens, file_sha256, read_jsonl, stable_hash, tool_keys, write_jsonl
 from .decontam import EXISTING_LISTS, SftDecontam
 from .exemplars import EXEMPLAR_TOOLS, EXEMPLARS
 from .tool_harness import validate_tools
 
 MIX_SEED = 1301
 TOKENIZER_PATH = "tokenizer/v0/vocab=40960/tokenizer.json"
-TOKENIZER_SHA256 = "aeba3fe9590fabf61b9954ab985bb4e56ed97aa07e51264c4684aef108876960"
+TOKENIZER_SHA256 = "aeba3fe9590fabf61b9954ab985bb4e56ed97aa07e51264c4684aef108876960"      # the VOCAB sha (as the sharder computes it)
 TARGETS = {"en_tool_public": 13000, "en_tool_prog": 9000, "en_tool_teacher": 3000, "twi_tool": 5000, "cs_tool": 3000,
            "en_chat": 20000, "twi_chat": 8000, "cs_chat": 2000}
 EN_TOOL = ("en_tool_public", "en_tool_prog", "en_tool_teacher")
@@ -46,6 +53,34 @@ MAX_TOKENS = 2048
 DEV_NEED = {"en": {"call": 195, "no": 60, "clarify": 45}, "twi": {"call": 97, "no": 30, "clarify": 23}, "cs": {"call": 98, "no": 30, "clarify": 22}}
 N_DEV_CHAT = {"en": 25, "twi": 25}
 N_RATED = 200
+TWI_CHAT = ("twi_chat", "cs_chat")
+TWI_CHAT_CAP = 600                                       # Addendum 4 B rule 2 (rule 4's 900 re-run is retired: Addendum 6 R2)
+TWI_TOKEN_FLOOR, CHAT_SHORT_TOKENS, CHAT_SHORT_SHARE = 0.22, 300, 0.80
+A6_REFILL_BASE, A6_EN_CHAT_MIN = 4_000_000, 12_000
+A6_SALT, A6_SALT_C = "a6-en-chat", "a6-en-chat-c"
+CAP_RETIRED = "retired by ADDENDUM-6 R2 (no-op: B1a kept no reply > 600)"
+ADDENDUM6 = ("RFC-0005-ADDENDUM-6 (2026-12-25, before any real assembly, dev scoring, training or rating; from dry-run counts only): no floor, "
+             "band or acceptance check changed; R1 EN tool call slots filled with call-only programmatic items (indices from 4,000,000) so "
+             "select_group's 8/7/7 quotas apply, surplus non-call items unused; R2 the ADDENDUM-4 900-token re-run retired as a no-op (B1a kept no "
+             "reply > 600), 600 cap kept; R3 after selection, EN chat items with any reply > 300 tokens removed whole in descending "
+             "stable_hash(\"a6-en-chat\",1301,id) order until Twi+CS share >= 0.22 and chat replies <= 300 >= 0.80, then if Twi+CS still < 0.22 "
+             "other EN chat items removed in descending stable_hash(\"a6-en-chat-c\",1301,id) order down to 12,000 EN chat items; any remaining "
+             "miss stops the build.")
+ADDENDUM4 = ("RFC-0005-ADDENDUM-4 (2026-12-25, before any MT spot-check row was shown): 200 ids and salt unchanged; tool rows rated in full; "
+             "chat rows rated on one hash-placed W=50 Twi-word window of the first assistant turn (W=35 if the upper time estimate is over 2.0 h), "
+             "English source shown; FULL iff >=150/200 YES, blank=NO, fixed at 150 YES or 51 NO; all 200 removed from training; Twi/CS chat trained "
+             "on the first turn pair only, items with a first assistant turn over 600 tokens dropped (900 once if the Twi+CS floor misses, else "
+             "stop); if the draw list lacks NLLB items, the draw is completed with the same salt over the corrected list.")
+ADDENDUM6_NOTE1 = ("RFC-0005-ADDENDUM-6-NOTE-1 (2026-12-25, before any real assembly; from dry-run counts only): R3 uses the Twi+CS floor of "
+                   "the mode in force (FULL 0.22, USER_ONLY U4 0.05); step B may go under 12,000 EN chat items, reported as en_chat_under_rfc10_12k "
+                   "with the 4.1 shares re-checked; EN no-call 0.244 accepted as the A6 R1 rule outcome (prediction miss recorded); FULL only: if "
+                   "Twi+CS no-call > 0.30 after the ladder, Twi/CS no-call-group items are removed whole from the largest class in descending "
+                   "stable_hash(\"a6n1-twi-ceiling\",1301,id) order until <= 0.30, stopping if tool items < 5,000 or a class < 4%; no threshold "
+                   "changed.")
+A6N1_SALT, TWI_NOCALL_CEILING = "a6n1-twi-ceiling", 0.30
+A8N1_SALT, A8N1_MAX_REMOVED = "a8n1-twi-chat-long", 0.10
+ADDENDUM8_NOTE1 = 'RFC-0005-ADDENDUM-8-NOTE-1 (2026-12-26, after the ADDENDUM-8 dry run BUILD OK, before real assembly, training or any model output): six fix-B readings confirmed (K3/K6 cured only inside a pure K2/K4/K5 restore, post-check all K1-K8; refusal when the span has operands outside the number region; $..$ LaTeX by the standard spacing rule; 1,000,000 one number; segments joined while an English bracket or backtick is open; draw((0,0)--(15,0)); test corrected); A6 R3 step B unchanged; new step B2 only if share3 < 0.80 with no long-reply EN chat left: Twi/CS chat items with first reply > 300 tokens removed whole by stable_hash("a8n1-twi-chat-long",1301,id) until >= 0.80, stop at Twi+CS < 0.22, > 10% of Twi+CS chat removed, or none left; step T 4% guard applies to the class being removed from; no threshold changed.'
+UNDER_12K_REASON = "A6 R3 step B (long-reply items only)"
 USER_ONLY_AMENDMENT = "RFC-0005-ADDENDUM-2/R1"            # the only accepted amendment string
 UO_MIN_TWI_TOKEN_SHARE, UO_POOLED_NOCALL_PCT, UO_REPORT_CUT_ITEMS = 0.05, 17, 3000          # R1 U4, U3, U5
 KEPT_FIRST = {"sequential": 0.08, "multi": 0.18, "error": 0.08}
@@ -59,11 +94,17 @@ FLORES_URL = "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz"
 ROOT = Path(__file__).resolve().parents[2]
 
 
-class BuildStop(RuntimeError):
-    pass
-
-
 # ------------------------------------------------------------------------------------------------------------- record helpers
+def load_tokenizer(path: str | Path, want: str = TOKENIZER_SHA256):
+    """The pinned tokenizer, identified by sha256 of its canonical serialisation (`tk.to_str()`), not of the file's bytes."""
+    from tokenizers import Tokenizer
+    tk = Tokenizer.from_file(str(path))
+    got = hashlib.sha256(tk.to_str().encode("utf-8")).hexdigest()
+    if got != want:
+        raise BuildStop(f"tokenizer sha256 differs: vocab sha {got[:12]}..., pinned {want[:12]}...")
+    return tk
+
+
 def to_messages(rec: dict) -> list[dict]:
     """A data record as template messages (RFC 2.2)."""
     out = []
@@ -155,8 +196,11 @@ def dev_class(rec: dict) -> str:
     return "no" if c in ("no_call", "no_fit") else c
 
 
-def build_dev(dev: list[dict], dec: SftDecontam, frames_out: set, need: dict = DEV_NEED) -> tuple[list[dict], dict]:
-    """Drop dev items that hit a list; EN shortfalls are refilled with programmatic items (Twi/CS cannot be: no MT here).
+def build_dev(dev: list[dict], dec: SftDecontam, frames_out: set, need: dict = DEV_NEED, topup_ids: frozenset = frozenset(),
+              sources: list[dict] = ()) -> tuple[list[dict], dict]:
+    """Cap to the final dev set from dev records alone (Addendum 5 R3): originals in seeded-hash order, then top-up items. CS items
+    with a rejected frame are re-framed (`sources` hold their English). Items that hit a list are dropped; EN shortfalls are refilled
+    with programmatic items (Twi/CS cannot be: no MT here).
     "stop" in the report: any EN shortfall, or a Twi/CS (group, class) cell short by more than 20% (Addendum 2 R3 c)."""
     from .data import generator as G
     from .data.pool import DEV_SEED
@@ -179,9 +223,14 @@ def build_dev(dev: list[dict], dec: SftDecontam, frames_out: set, need: dict = D
         out.append(r)
         return True
 
-    for r in dev:
-        if r.get("meta", {}).get("frame_id") not in frames_out:
-            take(r)
+    available = {g: Counter() for g in need}
+    reframed = 0
+    for r in sorted(dev, key=lambda r: A5.dev_order(r, topup_ids)):
+        if r.get("meta", {}).get("frame_id") in frames_out:
+            r = A5.reframe(r, sources, frames_out)
+            reframed += 1
+        available[dev_group(r)][dev_class(r)] += 1
+        take(r)
     i = 1_000_000                                   # far past the indices B1a used, same seed: fresh programmatic schemas
     refilled: Counter = Counter()
     while any(have["en"][c] < n for c, n in need["en"].items()) and i < 1_020_000:
@@ -190,11 +239,17 @@ def build_dev(dev: list[dict], dec: SftDecontam, frames_out: set, need: dict = D
         if take(r):
             refilled[dev_class(r)] += 1
         i += 1
+    cells = {g: {c: {"need": n, "available": available[g][c], "final": have[g][c]} for c, n in need[g].items()} for g in need}
+    for r in out:
+        cell = cells[dev_group(r)][dev_class(r)]
+        cell.setdefault("by_behaviour", Counter())[r["behaviour"]] += 1
+        cell["from_topup"] = cell.get("from_topup", 0) + A5.dev_order(r, topup_ids)[0]
     short = {g: {c: n - have[g][c] for c, n in need[g].items() if have[g][c] < n} for g in need}
     short = {g: v for g, v in short.items() if v}
     stop = {g: v for g, v in short.items() if g == "en" or any(100 * m > DEV_SHORT_PCT * need[g][c] for c, m in v.items())}
     return out, {"hits": dict(hits), "shortfall": short, "stop": stop, "counts": {g: {c: have[g][c] for c in need[g]} for g in need},
-                 "en_refilled_by_class": dict(refilled), "exact_hits_by_source": dict(exact), "n": len(out)}
+                 "en_refilled_by_class": dict(refilled), "exact_hits_by_source": dict(exact), "n": len(out), "cells": cells,
+                 "cs_reframed": reframed}
 
 
 def exemplar_report(dec: SftDecontam, dev: list[dict]) -> dict:
@@ -230,16 +285,23 @@ def step_s(evaluate, mt_mode: str) -> tuple[object, dict, dict, list]:
         fractions = nxt
 
 
-def select_group(pools: dict[str, list[dict]], strata: tuple[str, ...], targets: dict, kept_first: dict[str, dict] | None = None,
-                 kept_ids: set | None = None) -> dict[str, list[dict]]:
-    """Sample each tool stratum to its RFC size so that the group's no-call / no-fit / clarify shares sit at 8/7/7%. All strata but the
-    most flexible one (programmatic for EN) are taken first; shortfalls of the other EN strata move to programmatic (RFC cut 3).
-    kept_first: {stratum: fractions} overrides KEPT_FIRST. kept_ids (out): ids of the call items that were kept first."""
+def group_sizes(pools: dict[str, list[dict]], strata: tuple[str, ...], targets: dict) -> dict[str, int]:
+    """Items select_group takes per stratum: the RFC size, shortfalls of the other EN strata moving to programmatic (RFC cut 3)."""
     order = [s for s in strata if s != "en_tool_prog"] + [s for s in strata if s == "en_tool_prog"]
     sizes = {s: min(targets[s], len(pools.get(s, []))) for s in order}
     if "en_tool_prog" in sizes:
         short = sum(targets[s] - sizes[s] for s in order if s != "en_tool_prog")
         sizes["en_tool_prog"] = min(targets["en_tool_prog"] + short, len(pools.get("en_tool_prog", [])))
+    return sizes
+
+
+def select_group(pools: dict[str, list[dict]], strata: tuple[str, ...], targets: dict, kept_first: dict[str, dict] | None = None,
+                 kept_ids: set | None = None) -> dict[str, list[dict]]:
+    """Sample each tool stratum to its RFC size so that the group's no-call / no-fit / clarify shares sit at 8/7/7%. All strata but the
+    most flexible one (programmatic for EN) are taken first; shortfalls of the other EN strata move to programmatic (RFC cut 3).
+    kept_first: {stratum: fractions} overrides KEPT_FIRST. kept_ids (out): ids of the call items that were kept first."""
+    sizes = group_sizes(pools, strata, targets)
+    order = list(sizes)
     total = sum(sizes.values())
     quota = {c: round(v * total) for c, v in NOCALL_TARGET.items()}
     got: Counter = Counter()
@@ -349,6 +411,175 @@ def fill_twi_nocall(pools: dict[str, list[dict]], targets: dict, token_lengths: 
     return done(4)
 
 
+def trim_twi_nocall_ceiling(mix: dict[str, list[dict]], min_tool_items: int = TWI_SHRINK_MIN_TOOL_ITEMS) -> dict:
+    """Addendum 6 Note 1 step T (FULL only; after step S and the ladder, before A6 R3). While the Twi+CS no-call share is over 0.30,
+    remove whole from the no-call class with the most Twi/CS tool items (ties: no_call, no_fit, clarify) its item with the largest hash.
+    Only mix["twi_tool"] and mix["cs_tool"] change; nothing is refilled. "stopped" is set when a guard blocks the next removal.
+    Addendum 8 Note 1 C: the 4% guard applies to the class being removed from; others already under 4% are only reported."""
+    items = [r for s in TWI_TOOL for r in mix.get(s, [])]
+    queue = {c: sorted((r["id"] for r in items if behaviour_class(r) == c), key=lambda i: stable_hash(A6N1_SALT, MIX_SEED, i))
+             for c in NOCALL_TARGET}                                             # pop() = largest hash
+    n, gone, removed, stopped = len(items), set(), Counter(), None
+    share = lambda: sum(map(len, queue.values())) / (n or 1)
+    before = share()
+    under = [c for c in NOCALL_TARGET if len(queue[c]) / (n or 1) < TWI_CLASS_MIN]
+    while share() > TWI_NOCALL_CEILING:
+        c = max(NOCALL_TARGET, key=lambda k: len(queue[k]))                      # max() keeps the first of a tie
+        left = {k: len(v) - (k == c) for k, v in queue.items()}
+        if n - 1 < min_tool_items:
+            stopped = f"the next removal would leave {n - 1} Twi/CS tool items (< {min_tool_items})"
+            break
+        if left[c] / (n - 1) < TWI_CLASS_MIN:
+            stopped = f"the next removal would leave {c} under {TWI_CLASS_MIN:.0%} of Twi/CS tool items"
+            break
+        gone.add(queue[c].pop())
+        removed[c] += 1
+        n -= 1
+    for s in TWI_TOOL:
+        if s in mix:
+            mix[s] = [r for r in mix[s] if r["id"] not in gone]
+    return {"ran": before > TWI_NOCALL_CEILING, "removed_by_class": dict(removed), "share_before": before, "share_after": share(),
+            "tool_items_after": n, "stopped": stopped, "classes_under_4pct_before_t": under}
+
+
+def trim_en_chat(mix: dict[str, list[dict]], lengths: dict[str, int], tk, share_floor: float = TWI_TOKEN_FLOOR,
+                 min_items: int = A6_EN_CHAT_MIN) -> dict:
+    """Addendum 6 R3, after selection and the ladder (only mix["en_chat"] changes, in place; items are removed whole, one at a time).
+    Step B: long-reply EN chat items by descending hash until the Twi+CS share and the short-reply share pass. Step C: other EN chat
+    items by descending hash while the Twi+CS share still misses and at least `min_items` EN chat items remain."""
+    def replies(r):
+        ns = [len(tk.encode(m["content"], add_special_tokens=False).ids) for m in r["messages"] if m["role"] == "assistant" and "content" in m]
+        return len(ns), sum(n <= CHAT_SHORT_TOKENS for n in ns)
+
+    en = mix.get("en_chat", [])
+    counts = {r["id"]: replies(r) for s in ("en_chat",) + TWI_CHAT for r in mix.get(s, [])}
+    twi = sum(lengths[r["id"]] for s in TWI_STRATA for r in mix.get(s, []))
+    state = {"tokens": sum(lengths[r["id"]] for v in mix.values() for r in v), "n": sum(n for n, _ in counts.values()),
+             "short": sum(k for _, k in counts.values()), "items": len(en)}
+    share1 = lambda: twi / (state["tokens"] or 1)
+    share3 = lambda: state["short"] / (state["n"] or 1)
+    values = lambda: {"twi_cs_token_share": share1(), "chat_replies_le_300_share": share3()}
+    tokens_by_stratum = lambda: {s: sum(lengths[r["id"]] for r in v) for s, v in mix.items()}
+    gone: set[str] = set()
+
+    def remove(r):
+        gone.add(r["id"])
+        n, short = counts[r["id"]]
+        state["tokens"] -= lengths[r["id"]]
+        state["n"] -= n
+        state["short"] -= short
+        state["items"] -= 1
+
+    before, strata_before = values(), tokens_by_stratum()
+    long_items = [r for r in en if counts[r["id"]][1] < counts[r["id"]][0]]
+    removed_b = 0
+    for r in sorted(long_items, key=lambda r: stable_hash(A6_SALT, MIX_SEED, r["id"]), reverse=True):
+        if share1() >= share_floor and share3() >= CHAT_SHORT_SHARE:
+            break
+        remove(r)
+        removed_b += 1
+    after_b = values()
+    long_left_b = len(long_items) - removed_b
+    removed_c = 0
+    if share1() < share_floor:
+        for r in sorted((r for r in en if r["id"] not in gone), key=lambda r: stable_hash(A6_SALT_C, MIX_SEED, r["id"]), reverse=True):
+            if share1() >= share_floor or state["items"] - 1 < min_items:
+                break
+            remove(r)
+            removed_c += 1
+    mix["en_chat"] = [r for r in en if r["id"] not in gone]
+    return {"share_floor": share_floor, "before_step_b": before, "after_step_b": after_b, "after_step_c": values(),
+            "removed_step_b": removed_b, "removed_step_c": removed_c, "long_reply_items_before": len(long_items),
+            "long_reply_items_after_step_b": long_left_b,
+            "en_chat_items_before": len(en), "en_chat_items_kept": len(mix["en_chat"]), "en_chat_min": min_items,
+            "floor_bound": share1() < share_floor, "en_chat_tokens_kept": sum(lengths[r["id"]] for r in mix["en_chat"]),
+            "en_chat_replies_over_300_kept": sum(counts[r["id"]][0] - counts[r["id"]][1] for r in mix["en_chat"]),
+            "tokens_by_stratum_before": strata_before, "tokens_by_stratum_after": tokens_by_stratum()}
+
+
+def trim_twi_chat_long(mix: dict[str, list[dict]], lengths: dict[str, int], tk, share_floor: float = TWI_TOKEN_FLOOR) -> dict:
+    """Addendum 8 Note 1 step B2, after A6 R3 steps B and C. Runs only if the short-reply share is under 0.80 and no EN chat item with
+    a reply over 300 tokens is left: Twi/CS chat items whose first assistant reply is over 300 tokens go whole, in descending hash
+    order, until the share passes. Stops before a removal that takes the Twi+CS token share under the floor or passes 10% of the
+    Twi+CS chat items, and when no such item is left. Only mix["twi_chat"] and mix["cs_chat"] change."""
+    size = lambda text: len(tk.encode(text, add_special_tokens=False).ids)
+    replies = {r["id"]: [size(m["content"]) for m in r["messages"] if m["role"] == "assistant" and "content" in m]
+               for s in ("en_chat",) + TWI_CHAT for r in mix.get(s, [])}
+    n = sum(map(len, replies.values()))
+    short = sum(x <= CHAT_SHORT_TOKENS for v in replies.values() for x in v)
+    total = sum(lengths[r["id"]] for v in mix.values() for r in v)
+    twi = sum(lengths[r["id"]] for s in TWI_STRATA for r in mix.get(s, []))
+    share = lambda: short / (n or 1)
+    before = share()
+    long_en = any(x > CHAT_SHORT_TOKENS for r in mix.get("en_chat", []) for x in replies[r["id"]])
+    ran = before < CHAT_SHORT_SHARE and not long_en
+    gone: dict[str, str] = {}
+    stopped = None
+    if ran:
+        items = [(s, r) for s in TWI_CHAT for r in mix.get(s, [])]
+        queue = sorted((x for x in items if replies[x[1]["id"]] and replies[x[1]["id"]][0] > CHAT_SHORT_TOKENS),
+                       key=lambda x: stable_hash(A8N1_SALT, MIX_SEED, x[1]["id"]))          # pop() = largest hash
+        limit = A8N1_MAX_REMOVED * len(items)
+        while share() < CHAT_SHORT_SHARE:
+            if not queue:
+                stopped = "no Twi/CS chat item with a first reply over 300 tokens is left"
+                break
+            s, r = queue[-1]
+            if (twi - lengths[r["id"]]) / ((total - lengths[r["id"]]) or 1) < share_floor:
+                stopped = f"the next removal would bring the Twi+CS token share under {share_floor}"
+                break
+            if len(gone) + 1 > limit:
+                stopped = f"the next removal would remove more than {A8N1_MAX_REMOVED:.0%} of the {len(items)} Twi+CS chat items"
+                break
+            queue.pop()
+            gone[r["id"]] = s
+            total -= lengths[r["id"]]
+            twi -= lengths[r["id"]]
+            n -= len(replies[r["id"]])
+            short -= sum(x <= CHAT_SHORT_TOKENS for x in replies[r["id"]])
+        for s in TWI_CHAT:
+            if s in mix:
+                mix[s] = [r for r in mix[s] if r["id"] not in gone]
+    return {"ran": ran, "removed_twi_chat": sum(s == "twi_chat" for s in gone.values()),
+            "removed_cs_chat": sum(s == "cs_chat" for s in gone.values()), "share_before": before, "share_after": share(),
+            "twi_cs_share_after": twi / (total or 1), "stopped": stopped}
+
+
+def cross_sentence_paren_residual(mix: dict[str, list[dict]], mt_items: list[dict]) -> dict:
+    """Addendum 8 Note 2: report only, nothing is removed. Trained Twi/CS turns where a parenthesis opened in one English sentence and
+    closed in a later one is unbalanced in Twi; the pinned K6 check works inside a segment and does not join on "("."""
+    english = {r["item_id"]: r["turns"] for r in mt_items}
+    found = []
+    for s in TWI_STRATA:
+        for r in mix.get(s, []):
+            for t in english.get(r["id"], []):
+                if t["i"] >= len(r["messages"]):
+                    continue
+                twi, joined = r["messages"][t["i"]]["content"], []                  # [english, start, end, was joined]
+                for e, _, a, b in mtfix.align(t["en"], twi):
+                    last = joined[-1] if joined else None
+                    if last and "\n" not in twi[last[2]: a] and last[0].count("(") > last[0].count(")"):
+                        last[0], last[2], last[3] = f"{last[0]} {e}", b, True
+                    else:
+                        joined.append([e, a, b, False])
+                if any(w and any(k == "K6" for k, _ in mtfix.check(e, twi[a:b], s in TWI_TOOL)) for e, a, b, w in joined):
+                    found.append({"id": r["id"], "stratum": s, "role": r["messages"][t["i"]]["role"]})
+                    break
+    return {"count": len(found), "items": found, "static": False}
+
+
+def projection(conv_tokens: int) -> dict:
+    """[estimate] Steps and time from conversation tokens per epoch, full packing, replay 8% of the total, RFC 5.1's 24k tok/s."""
+    cfg = yaml.safe_load((ROOT / "configs/train/sft_rfc0005.yaml").read_text(encoding="utf-8"))
+    per_step = cfg["step_windows"] * cfg["seq_len"]
+    total = round(conv_tokens / (1 - P1_SHARE))
+    steps = cfg["epochs"] * -(-total // per_step)
+    run_h = steps * per_step / 24_000 / 3600 + 0.25                     # plus 0.25 h evaluation, as P10 adds
+    return {"conversation_tokens_per_epoch": conv_tokens, "tokens_per_epoch_with_replay": total, "steps": steps,
+            "run_hours_estimate": round(run_h, 2), "b3_hours_estimate": round(len(cfg["blocks"]["b3"]["runs"]) * run_h, 2),
+            "basis": "full packing, 24,000 tok/s (RFC 5.1); B2/B3 P10 measures the real speed"}
+
+
 def user_only_cap(mix: dict[str, list[dict]]) -> dict:
     """R1 U3: cap the Twi/CS cut call items so that the pooled no-call share of all tool items is at least 0.17 (in place)."""
     en = [r for s in EN_TOOL for r in mix.get(s, [])]
@@ -407,8 +638,9 @@ def shares(mix: dict[str, list[dict]], lengths: dict[str, int], tk) -> dict:
     out["user_only_assistant_text_turns"] = sum(m["role"] == "assistant" and "content" in m
                                                 for s in TWI_STRATA for r in mix.get(s, []) for m in r["messages"])
     out["en_public_teacher_schemas"] = len({tool_keys(t)[:2] for s in ("en_tool_public", "en_tool_teacher") for r in mix.get(s, []) for t in r["tools"]})
-    replies = [len(tk.encode(m["content"], add_special_tokens=False).ids) for s in ("en_chat", "twi_chat", "cs_chat") for r in mix.get(s, [])
-               for m in r["messages"] if m["role"] == "assistant" and "content" in m]
+    by = {s: [len(tk.encode(m["content"], add_special_tokens=False).ids) for r in mix.get(s, []) for m in r["messages"]
+              if m["role"] == "assistant" and "content" in m] for s in ("en_chat",) + TWI_CHAT}
+    replies = [x for v in by.values() for x in v]
     out["chat_replies_le_300_share"] = sum(x <= 300 for x in replies) / (len(replies) or 1)
     out["chat_replies_over_600"] = sum(x > 600 for x in replies)
     return out
@@ -611,8 +843,12 @@ def load_rated(path: str | Path) -> list[str]:
 def build(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, mt_mode: str, rated: list[str], rejected_frames: set,
           user_only_amendment: str | None = None, targets: dict = TARGETS, dev_need: dict = DEV_NEED, n_dev_chat: dict = N_DEV_CHAT,
           n_rated: int = N_RATED, min_schemas: int = 1000, user_only_amendment_sha: str | None = None,
-          twi_min_tool_items: int = TWI_SHRINK_MIN_TOOL_ITEMS, log=print) -> dict:
-    """pools: {stratum: [records]} before any removal. Returns {"mix", "dev", "dev_chat", "report"}; raises BuildStop on a missed check."""
+          twi_min_tool_items: int = TWI_SHRINK_MIN_TOOL_ITEMS, log=print, dev_sources: list[dict] = (), topup_ids: frozenset = frozenset(),
+          min_prog_schemas: int = A5.MIN_PROG_SCHEMAS, en_tool_floor: int | None = None, argilla_accepted: int | None = None,
+          on_dev_frozen=None, dev_mt_items: list[dict] = (), b1a_chat_drops: dict | None = None, en_chat_min: int = A6_EN_CHAT_MIN) -> dict:
+    """pools: {stratum: [records]} before any removal. Returns {"mix", "dev", "dev_chat", "report"}; raises BuildStop on a missed check.
+    dev_sources: the B1a pool/dev_* records (spares included). en_tool_floor defaults to the sum of the EN tool targets (25,000)."""
+    en_tool_floor = sum(targets[s] for s in EN_TOOL) if en_tool_floor is None else en_tool_floor
     if mt_mode not in ("FULL", "USER_ONLY"):
         raise BuildStop("mt_mode must be FULL or USER_ONLY")
     user_only_amendment = user_only_amendment or None
@@ -624,33 +860,74 @@ def build(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, mt
     if unknown or len(rated_items) != n_rated:
         raise BuildStop(f"rated MT items: {len(rated_items)} matched of {len(rated)} listed (need {n_rated}; unknown ids {unknown[:3]})")
 
-    dev, dev_report = build_dev(copy.deepcopy(dev_in), dec, rejected_frames, dev_need)
+    # Addendum 7 R2 as amended by Addendum 8: the person and structure fixes, on every MT record, before anything is selected or frozen
+    pools, dev_in, a8, a8_changes = mtfix.apply(pools, mt_items, dev_in, list(dev_mt_items), mt_mode=mt_mode,
+                                                cell=lambda r: f"{dev_group(r)}/{dev_class(r)}")
+    log(f"[mix] ADDENDUM-8: {({k: v for k, v in a8.items() if k != 'amendment'})}")
+
+    # Addendum 5 R2 step 1: the dev set is capped and frozen from dev records alone, before any training or teacher item is looked at
+    dev, dev_report = build_dev(copy.deepcopy(dev_in), dec, rejected_frames, dev_need, topup_ids, dev_sources)
     dev_report["strings_changed_by_normaliser"] = normalise_dev(dev, tk)
-    held = ToolIndex([t for r in dev for t in r["tools"]] + EXEMPLAR_TOOLS)
+    frozen = {"n": len(dev), "counts": dev_report["counts"], "sha256": A5.dev_sha256(dev), "ids": [r["id"] for r in dev]}
+    log(f"[dev] frozen: {frozen['n']} items, sha256 {frozen['sha256']}, counts {frozen['counts']}")
+    if on_dev_frozen:
+        on_dev_frozen(frozen)
+    A5.id_guard(pools, dev)
+    dev_tools = [t for r in dev for t in r["tools"]]
+    held = ToolIndex(dev_tools + EXEMPLAR_TOOLS)
 
     removed: dict[str, Counter] = {s: Counter() for s in pools}
     exact_seen: dict[str, list] = {}                 # source -> [items scanned, exact-list removals by list]
+    lengths: dict[str, int] = {}
+
+    def screen(s: str, r: dict) -> tuple[str | None, dict]:
+        """(removal reason or None, the record, cut in USER_ONLY mode)."""
+        why = None
+        if r["id"] in rated_items:
+            why = "rated_mt_item"
+        elif r.get("meta", {}).get("frame_id") in rejected_frames:
+            why = "rejected_cs_frame"
+        elif r["kind"] == "tool" and any(held.matches(t) for t in r["tools"]):
+            why = "dev_or_exemplar_tool"
+        elif mt_mode == "USER_ONLY" and s in TWI_TOOL:
+            cut = cut_after_call(r)
+            why, r = (None, cut) if cut else ("user_only_no_call", r)
+        if not why:
+            h = dec.record_hit(r)
+            why = f"decontam:{h}" if h else None
+            seen = exact_seen.setdefault((r.get("provenance") or {}).get("source", "?"), [0, Counter()])
+            seen[0] += 1
+            if h and h.endswith(":exact"):
+                seen[1][h[:-len(":exact")]] += 1
+        return why, r
+
+    def size_screen(r: dict) -> str | None:
+        try:
+            n = render_len(r, tk)
+            if r["kind"] == "tool" and validate_tools(r["tools"], tk):
+                return "spec_limit"
+            if r["kind"] == "chat" and any(len(tk.encode(m["content"], add_special_tokens=False).ids) > TWI_CHAT_CAP
+                                           for m in r["messages"] if m["role"] == "assistant"):
+                return "reply_over_cap"
+        except T.TemplateError:
+            return "template"
+        if n > MAX_TOKENS:
+            return "over_2048_tokens"
+        lengths[r["id"]] = n
+        return None
+
     clean: dict[str, list] = {}
+    chat_cut = {s: {"items_in": len(pools.get(s, [])), "rule1_items_cut": 0, "rule1_turns_dropped": 0} for s in TWI_CHAT}
     for s, recs in pools.items():
         keep = []
+        first_pair = mt_mode == "FULL" and s in TWI_CHAT                      # Addendum 4 B rule 1
         for r in sorted(recs, key=lambda r: stable_hash("select", MIX_SEED, r["id"])):
-            why = None
-            if r["id"] in rated_items:
-                why = "rated_mt_item"
-            elif r.get("meta", {}).get("frame_id") in rejected_frames:
-                why = "rejected_cs_frame"
-            elif r["kind"] == "tool" and any(held.matches(t) for t in r["tools"]):
-                why = "dev_or_exemplar_tool"
-            elif mt_mode == "USER_ONLY" and s in TWI_TOOL:
-                cut = cut_after_call(r)
-                why, r = (None, cut) if cut else ("user_only_no_call", r)
-            if not why:
-                h = dec.record_hit(r)
-                why = f"decontam:{h}" if h else None
-                seen = exact_seen.setdefault((r.get("provenance") or {}).get("source", "?"), [0, Counter()])
-                seen[0] += 1
-                if h and h.endswith(":exact"):
-                    seen[1][h[:-len(":exact")]] += 1
+            if first_pair and len(r["messages"]) > 2:
+                chat_cut[s]["rule1_items_cut"] += 1
+                chat_cut[s]["rule1_turns_dropped"] += len(r["messages"]) - 2
+                r = dict(r, messages=r["messages"][:2])
+            why, r = screen(s, r)
+            why = why or size_screen(r)
             if why:
                 removed[s][why] += 1
             else:
@@ -658,28 +935,43 @@ def build(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, mt
         clean[s] = keep
         log(f"[mix] {s}: {len(recs)} -> {len(keep)}  {dict(removed[s])}")
 
-    lengths: dict[str, int] = {}
-    for s, recs in clean.items():
-        ok = []
-        for r in recs:
-            try:
-                n = render_len(r, tk)
-                if r["kind"] == "tool" and validate_tools(r["tools"], tk):
-                    removed[s]["spec_limit"] += 1
-                    continue
-                if r["kind"] == "chat" and any(len(tk.encode(m["content"], add_special_tokens=False).ids) > 600
-                                               for m in r["messages"] if m["role"] == "assistant"):
-                    removed[s]["reply_over_600"] += 1
-                    continue
-            except T.TemplateError:
-                removed[s]["template"] += 1
-                continue
-            if n > MAX_TOKENS:
-                removed[s]["over_2048_tokens"] += 1
-                continue
-            lengths[r["id"]] = n
-            ok.append(r)
-        clean[s] = ok
+    teacher = A5.teacher_report(pools.get("en_tool_teacher", []), ToolIndex(dev_tools), held,
+                                ToolIndex([t for r in dev_sources for t in r["tools"]] + dev_tools + EXEMPLAR_TOOLS),
+                                removed.get("en_tool_teacher", Counter()), clean.get("en_tool_teacher", []))
+    # Addendum 5 R2 step 4: programmatic refill if the clean EN tool pool is under the RFC 10 floor
+    count = lambda s: len(tk.encode(s, add_special_tokens=False).ids)
+    usable = lambda r: screen("en_tool_prog", r)[0] or size_screen(r)
+    en_clean = [r for s in EN_TOOL for r in clean.get(s, [])]
+    refill = {"added": 0, "en_tool_items_before": len(en_clean), "floor": en_tool_floor}
+    dedup = None
+    if len(en_clean) < en_tool_floor:
+        dedup = A5.seeded_dedup(en_clean)
+        extra, info = A5.refill_en_tool(en_tool_floor - len(en_clean), en_clean, usable, count, dedup=dedup)
+        A5.id_guard(dict(clean, en_tool_refill=extra), dev)
+        clean["en_tool_prog"] = clean.get("en_tool_prog", []) + extra
+        refill.update(info)
+        log(f"[mix] EN tool refill: {refill}")
+
+    # Addendum 6 R1: call-only programmatic items for the empty call slots, so that select_group's 8/7/7 quotas can act
+    def en_classes(m: dict) -> dict:
+        items = [r for s in EN_TOOL for r in m.get(s, [])]
+        c = Counter(behaviour_class(r) for r in items)
+        return {"classes": {k: c[k] for k in ("call", *NOCALL_TARGET)}, "nocall_share": sum(c[k] for k in NOCALL_TARGET) / (len(items) or 1)}
+
+    preview = en_classes(select_group(clean, EN_TOOL, targets))
+    n_en = sum(group_sizes(clean, EN_TOOL, targets).values())
+    slots = n_en - sum(round(v * n_en) for v in NOCALL_TARGET.values())
+    calls_available = sum(behaviour_class(r) == "call" for s in EN_TOOL for r in clean.get(s, []))
+    r1 = {"en_group_size": n_en, "call_slots": slots, "call_items_available": calls_available, "deficit": max(0, slots - calls_available),
+          "added": 0, "before": preview}
+    if r1["deficit"]:
+        en_clean = [r for s in EN_TOOL for r in clean.get(s, [])]
+        extra, info = A5.refill_en_tool(r1["deficit"], en_clean, usable, count, start=A6_REFILL_BASE, dedup=dedup,
+                                        keep=lambda r: behaviour_class(r) == "call")
+        A5.id_guard(dict(clean, en_tool_call_refill=extra), dev)
+        clean["en_tool_prog"] = clean.get("en_tool_prog", []) + extra
+        r1.update(info)
+        log(f"[mix] ADDENDUM-6 R1: {r1}")
 
     # EN chat / Twi chat dev prompts are reserved before sampling
     dev_chat = []
@@ -742,16 +1034,49 @@ def build(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, mt
         return out, shares(out, lengths, tk)
 
     mix, sh, fractions, kept_history = step_s(select, mt_mode)
+    # Addendum 6 Note 1 step T: FULL only, after step S and the ladder, before R3 (in USER_ONLY the share is 0 by construction)
+    if mt_mode == "FULL":
+        step_t = trim_twi_nocall_ceiling(mix, twi_min_tool_items)
+    else:
+        step_t = {"ran": False, "removed_by_class": {}, "share_before": 0.0, "share_after": 0.0,
+                  "tool_items_after": sum(len(mix.get(s, [])) for s in TWI_TOOL), "stopped": None, "classes_under_4pct_before_t": []}
+    log(f"[mix] ADDENDUM-6-NOTE-1 step T: {step_t}")
+    # Addendum 6 R3: after step S, the ladder and step T. In USER_ONLY the Twi+CS floor of that mode (U4) applies
+    r3 = trim_en_chat(mix, lengths, tk, TWI_TOKEN_FLOOR if mt_mode == "FULL" else UO_MIN_TWI_TOKEN_SHARE, en_chat_min)
+    log(f"[mix] ADDENDUM-6 R3: {r3}")
+    # Addendum 8 Note 1 B: step B2, then every share and check below runs on what is left
+    b2 = trim_twi_chat_long(mix, lengths, tk, TWI_TOKEN_FLOOR if mt_mode == "FULL" else UO_MIN_TWI_TOKEN_SHARE)
+    log(f"[mix] ADDENDUM-8-NOTE-1 step B2: {b2}")
+    sh = shares(mix, lengths, tk)
+    r1["after"] = en_classes(mix)
     for s, recs in mix.items():
         for r in recs:
             r["stratum"] = s
 
     ids = [r["id"] for v in mix.values() for r in v]
+    A5.id_guard(mix, dev)
     failures = share_failures(sh, mt_mode, user_only_amendment, min_schemas, ladder["floor"] if ladder else TWI_NOCALL_FLOOR)
+    if b2["stopped"]:
+        failures.append(f"ADDENDUM-8-NOTE-1 step B2: chat replies <= 300 tokens at {b2['share_after']:.3f} and {b2['stopped']}")
+    if sh["chat_replies_le_300_share"] < CHAT_SHORT_SHARE:
+        failures.append("ADDENDUM-6 R3: chat replies <= 300 tokens under 0.80 with every long-reply EN chat item removed")
+    if step_t["stopped"]:
+        failures.append(f"ADDENDUM-6-NOTE-1 step T: Twi+CS no-call share {step_t['share_after']:.3f} over 0.30 and {step_t['stopped']}")
+    if r3["floor_bound"]:
+        failures.append(f"ADDENDUM-6 R3: Twi+CS share under {r3['share_floor']} at the {en_chat_min} EN chat item floor")
+    n_en_tool = sum(len(mix.get(s, [])) for s in EN_TOOL)
+    if n_en_tool < en_tool_floor:
+        failures.append(f"EN tool items {n_en_tool} < {en_tool_floor}")
+    sh["en_programmatic_schemas"] = len({tool_keys(t)[:2] for r in mix.get("en_tool_prog", []) for t in r["tools"]})
+    if sh["en_programmatic_schemas"] < min_prog_schemas:
+        failures.append(f"EN programmatic schemas {sh['en_programmatic_schemas']} < {min_prog_schemas}")
+    if A5.dev_sha256(dev) != frozen["sha256"]:
+        failures.append("the dev set changed after it was frozen")
     if ladder and ladder["twi_nocall_ladder_step"] == 4:
         failures.append(f"ADDENDUM-2/R2 step 4: Twi+CS no-call share under {TWI_NOCALL_LOW_FLOOR} after the ladder: {ladder['steps']}")
     if len(set(ids)) != len(ids):
         failures.append("duplicate item ids")
+    failures += a8["failures"]
     residual = sum(dec.record_hit(r) is not None for v in mix.values() for r in v)
     if residual:
         failures.append(f"{residual} residual decontamination hits")
@@ -778,6 +1103,7 @@ def build(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, mt
         n_cut = sh["twi_cs_cut_call_items"]
         user_only = {"twi_cs_nocall_share": "0 by construction (USER-ONLY)", "pooled_nocall_cap": cap, "cut_call_items": n_cut,
                      "reference_cut_call_items": UO_REPORT_CUT_ITEMS, "cut_call_items_below_reference": n_cut < UO_REPORT_CUT_ITEMS}
+    under_12k = r3["en_chat_items_kept"] < A6_EN_CHAT_MIN
     report = {"seed": MIX_SEED, "mt_mode": mt_mode, "user_only_amendment": user_only_amendment,
               "user_only_amendment_sha256": user_only_amendment_sha, "user_only": user_only,
               "twi_nocall_ladder_step": ladder["twi_nocall_ladder_step"] if ladder else None, "twi_nocall_ladder": ladder,
@@ -791,10 +1117,51 @@ def build(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, mt
               "removed": {s: dict(c) for s, c in removed.items()}, "twi_duplicate_targets_removed": n_dup, "residual_hits": residual,
               "rated_excluded": len(rated_items), "rejected_cs_frames": sorted(rejected_frames), "provenance": prov,
               "dev": dev_report, "exemplar_checks": xm, "blocklists": dec.sha, "sft_lists": dec.sft_lists,
-              "list_sizes": {n: len(v) for n, v in sorted(dec.lists.items())}, "failures": failures}
+              "list_sizes": {n: len(v) for n, v in sorted(dec.lists.items())}, "failures": failures,
+              "addendum5": {"amendment": A5.AMENDMENT, "teacher_filter": teacher, "en_tool_refill": refill, "en_tool_items": n_en_tool,
+                            "schema_floors": {"public_teacher": sh["en_public_teacher_schemas"], "public_teacher_floor": min_schemas,
+                                              "programmatic": sh["en_programmatic_schemas"], "programmatic_floor": min_prog_schemas},
+                            "argilla": A5.argilla_report(mix, dev, list(dev_sources), argilla_accepted),
+                            "dev_cells_corrected": dev_report["cells"], "cs_dev_reframed": dev_report["cs_reframed"]},
+              "addendum4": {"amendment": ADDENDUM4, "applied_rule_b": mt_mode == "FULL",
+                            "cap_tokens": TWI_CHAT_CAP if mt_mode == "FULL" else None, "cap_raised": CAP_RETIRED,
+                            "twi_cs_token_share": sh["twi_cs_token_share"],
+                            "chat": {s: dict(chat_cut[s], rule2_items_dropped=removed.get(s, Counter()).get("reply_over_cap", 0),
+                                             kept=len(clean.get(s, [])), in_mixture=len(mix.get(s, [])), mean_tokens=sh["mean_tokens"].get(s),
+                                             dropped_at_b1a_reply_over_600_any_turn=(b1a_chat_drops or {}).get(s)) for s in TWI_CHAT},
+                            "rated_items_removed": len(rated_items),
+                            "cs_tool_frame_only_items": {"pool": sum(not r.get("provenance", {}).get("mt_nllb") for r in pools.get("cs_tool", [])),
+                                                         "in_mixture": sum(not r.get("provenance", {}).get("mt_nllb") for r in mix.get("cs_tool", [])),
+                                                         "twi_content": "the code-switch frame in the user turn only; no NLLB text"}},
+              "addendum6": {"amendment": ADDENDUM6, "r1_en_call_refill": r1, "r2": CAP_RETIRED, "r3_en_chat": r3,
+                            "note1_amendment": ADDENDUM6_NOTE1, "twi_ceiling_step_t": step_t,
+                            **{k: r3[k] for k in ("en_chat_items_kept", "en_chat_tokens_kept", "removed_step_b", "removed_step_c")},
+                            "en_chat_under_rfc10_12k": under_12k,
+                            "en_chat_under_rfc10_12k_reason": UNDER_12K_REASON if under_12k and r3["removed_step_b"] else None,
+                            "checks": {"twi_cs_token_share": sh["twi_cs_token_share"], "nocall_share_en": sh["nocall_share_en"],
+                                       "nocall_share_twi_cs": sh["nocall_share_twi_cs"], "chat_replies_le_300_share": sh["chat_replies_le_300_share"],
+                                       "multi_turn_share": sh["multi_turn_share"], "sequential_share": sh["sequential_share"],
+                                       "error_share_of_call_items": sh["error_share_of_call_items"],
+                                       "en_public_teacher_schemas": sh["en_public_teacher_schemas"],
+                                       "en_programmatic_schemas": sh["en_programmatic_schemas"], "en_tool_items": n_en_tool,
+                                       "failures": failures},
+                            "tokens_before_r3": projection(sum(r3["tokens_by_stratum_before"].values())),
+                            "tokens_after": projection(sum(sh["tokens"].values()))},
+              "addendum7": {"amendment": mtfix.AMENDMENT, "as_written": mtfix.A7_AS_WRITTEN},
+              "addendum8": dict(a8, outcomes={k: sh.get(k) for k in ("twi_cs_token_share", "nocall_share_en", "nocall_share_twi_cs",
+                                                                    "chat_replies_le_300_share", "multi_turn_share", "sequential_share",
+                                                                    "error_share_of_call_items")},
+                                twi_nocall_ladder_step=ladder["twi_nocall_ladder_step"] if ladder else None),
+              "a8n1_step_b2": b2,
+              "a8n1": {"amendment": ADDENDUM8_NOTE1, "long_reply_en_chat_left_after_step_b": r3["long_reply_items_after_step_b"],
+                       "classes_under_4pct_before_t": step_t["classes_under_4pct_before_t"]},
+              "a8n2_cross_sentence_paren_residual": cross_sentence_paren_residual(mix, mt_items),
+              "dev_frozen": frozen}
     if failures:
-        raise BuildStop("BUILD STOP (RFC-0005): " + "; ".join(map(str, failures)) + "\nreport: " + json.dumps(report, ensure_ascii=False)[:6000])
-    return {"mix": mix, "dev": dev, "dev_chat": dev_chat, "report": report}
+        stop = BuildStop("BUILD STOP (RFC-0005): " + "; ".join(map(str, failures)) + "\nreport: " + json.dumps(report, ensure_ascii=False)[:6000])
+        stop.report = report                      # the whole report, for diagnosis (the message is cut)
+        raise stop
+    return {"mix": mix, "dev": dev, "dev_chat": dev_chat, "report": report, "mt_fix_changes": a8_changes}
 
 
 # ------------------------------------------------------------------------------------------------------------- downloads and CLI
@@ -869,6 +1236,20 @@ def load_pools(b1a: Path, b1b: Path | None) -> tuple[dict, list, list]:
     return pools, read_jsonl(b1a / "mt" / "dev.jsonl.gz"), read_jsonl(b1a / "mt" / "mt_items.jsonl.gz")
 
 
+def load_dev_inputs(b1a: Path) -> dict:
+    """Pool dev sources (spares included), the top-up source ids and argilla's accepted count at scan."""
+    read = lambda n: read_jsonl(b1a / "pool" / n) if (b1a / "pool" / n).exists() else []
+    report = json.loads((b1a / "pool" / "pool_report.json").read_text(encoding="utf-8"))
+    topup = read("dev_twi_topup.jsonl.gz")
+    dev_mt = [x for p in sorted((b1a / "mt" / "chunks").glob("chunk_*.jsonl.gz")) for row in read_jsonl(p) for x in row.get("items", [])
+              if x["stratum"] in ("dev_twi", "dev_cs")]
+    return {"dev_mt_items": dev_mt, "dev_sources": [r for n in ("dev_en", "dev_twi", "dev_cs") for r in read(f"{n}.jsonl.gz")] + topup,
+            "topup_ids": frozenset(r["id"] for r in topup),
+            "b1a_chat_drops": {s: d.get("reply_over_600", 0) for s, d in
+                               (json.loads((b1a / "mt" / "mt_report.json").read_text(encoding="utf-8")).get("drops", {})
+                                if (b1a / "mt" / "mt_report.json").exists() else {}).items() if s in TWI_CHAT}, "argilla_accepted": report.get("sources", {}).get("argilla", {}).get("accepted")}
+
+
 def fetch_replay_inputs(repo: str, work: Path, run_prefix: str, log=print) -> tuple:
     """s1 (one shard per English stratum, every Akan shard) and s1a training shards, skip list A, religious list, recipe tag map, the
     main run's English plan and more(stratum) for further English shards."""
@@ -915,13 +1296,11 @@ def fetch_replay_inputs(repo: str, work: Path, run_prefix: str, log=print) -> tu
 
 
 def file_sha256_lf(path: Path) -> str:
-    import hashlib
     return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def main(argv=None) -> int:
     from huggingface_hub import hf_hub_download
-    from tokenizers import Tokenizer
     from drago_train.shards import read_docs_index
     from .data.session import Hub, send_block, write_manifest
 
@@ -959,10 +1338,10 @@ def main(argv=None) -> int:
     for rel, meta in man["files"].items():
         if (work / "b1a" / rel).is_file() and file_sha256(work / "b1a" / rel) != meta["sha256"]:
             raise BuildStop(f"b1a/{rel}: content hash differs from the manifest")
+    identity = A5.check_identity(work / "b1a", man, A5.load_baseline())           # before anything is built
+    print(f"[mix] B1a identity check passed: {identity}", flush=True)
     tkp = Path(hf_hub_download(a.hub_repo, TOKENIZER_PATH, repo_type="dataset", local_dir=work / "tok"))
-    if file_sha256(tkp) != TOKENIZER_SHA256:
-        raise BuildStop("tokenizer sha256 differs")
-    tk = Tokenizer.from_file(str(tkp))
+    tk = load_tokenizer(tkp)
     T.check_tokenizer(tk)
 
     dec = SftDecontam(a.blocklists or work / "inputs" / "blocklists", EXISTING_LISTS)
@@ -975,7 +1354,9 @@ def main(argv=None) -> int:
     rated = load_rated(work / "inputs" / "rated_items.json")
     frames = set() if a.rejected_frames == "none" else {x.strip() for x in a.rejected_frames.split(",")}
     res = build(pools, dev, mt_items, tk, dec, mt_mode=a.mt_mode, rated=rated, rejected_frames=frames,
-                user_only_amendment=a.user_only_amendment, user_only_amendment_sha=a.user_only_amendment_sha)
+                user_only_amendment=a.user_only_amendment, user_only_amendment_sha=a.user_only_amendment_sha,
+                on_dev_frozen=lambda f: (out / "dev_frozen.json").write_text(json.dumps(f, indent=1), encoding="utf-8"),
+                **load_dev_inputs(work / "b1a"))
 
     base_prefix = yaml.safe_load((ROOT / "configs/train/sft_rfc0005.yaml").read_text(encoding="utf-8"))["base"]["twin138_dense"]["prefix"]
     roots, skip, religious, exclude, tags, en_plan, more = fetch_replay_inputs(a.hub_repo, work, base_prefix)
@@ -987,8 +1368,9 @@ def main(argv=None) -> int:
     write_jsonl(out / "mixture.jsonl.gz", [r for v in res["mix"].values() for r in v])
     write_jsonl(out / "dev.jsonl.gz", res["dev"])
     write_jsonl(out / "dev_chat.jsonl.gz", res["dev_chat"])
+    write_jsonl(out / "mt_fix_changes.jsonl.gz", res["mt_fix_changes"])
     np.savez(out / "replay.npz", **replay)
-    report = dict(res["report"], decontam_gaps=gaps, replay=dict(rrep, target_tokens_per_epoch=replay_tokens, share=P1_SHARE),
+    report = dict(res["report"], b1a_identity=identity, decontam_gaps=gaps, replay=dict(rrep, target_tokens_per_epoch=replay_tokens, share=P1_SHARE),
                   tokens_per_epoch_total=conv + replay_tokens, tokenizer_sha256=TOKENIZER_SHA256, b1a_manifest_sha256=a.b1a_manifest_sha,
                   teacher=a.teacher, cs_frames_sha256=file_sha256(Path(__file__).parent / "data" / "cs_frames.json"))
     (out / "build_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -1004,7 +1386,16 @@ def main(argv=None) -> int:
                                     f"english replay per epoch: {report['replay']['en_strata_by_epoch']}",
                                     f"exact-list removals: {report['exact_list_removals']}",
                                     f"EN originals removed for the Twi dev chat prompts: {report['en_originals_removed_for_dev_chat']}",
-                                    f"step S: {report['step_s']}"])
+                                    f"step S: {report['step_s']}",
+                                    f"ADDENDUM-6: {({k: v for k, v in report['addendum6'].items() if k != 'amendment'})}",
+                                    f"ADDENDUM-4 chat: cap {report['addendum4']['cap_tokens']} raised {report['addendum4']['cap_raised']}; {report['addendum4']['chat']}; "
+                                    f"rated removed {report['addendum4']['rated_items_removed']}; CS frame-only {report['addendum4']['cs_tool_frame_only_items']}",
+                                    f"ADDENDUM-5 argilla: {report['addendum5']['argilla']['send_line_correction']}; dev {report['addendum5']['argilla']['dev_items']}",
+                                    f"ADDENDUM-5 dev cells (corrected): {report['addendum5']['dev_cells_corrected']}; CS re-framed {report['addendum5']['cs_dev_reframed']}",
+                                    f"dev frozen: n {report['dev_frozen']['n']} sha256 {report['dev_frozen']['sha256']}",
+                                    f"ADDENDUM-5 teacher filter: {report['addendum5']['teacher_filter']}",
+                                    f"ADDENDUM-5 EN tool refill: {report['addendum5']['en_tool_refill']}; schema floors: {report['addendum5']['schema_floors']}",
+                                    f"B1a identity: {report['b1a_identity']['files_compared']} files equal to 0cf700f6, draw list {report['b1a_identity']['draw_list_sha256'][:8]}"])
     return 0
 
 
