@@ -1791,29 +1791,33 @@
   },
   "eval_vault/tools/build_results_canonical.py": {
    "dataset": "results_canonical",
-   "sha256": "9e8ac4511bf45575c044c47dced064bda7646e14544c9109e7146040b3d4e4a1",
-   "version": "1.1.0",
+   "sha256": "2ebb59002c11b6ee88c28b710cb46d2224f48fa20e5e3dc1efa91dd8dd16b715",
+   "version": "1.3.0",
    "previous": {
-    "version": "1.0.0",
-    "sha256": "c047c45fcaa25481c3492e227f79278b5e0f571ca1aa9fa01d376458e433e740"
+    "version": "1.2.0",
+    "sha256": "91fc64e3ce4c9782a0f0dad79e38f724c5a41d2f119e372dfd342147a7d0e3d9"
    },
-   "note": "builder of results_canonical.json; 1.1.0 adds descriptive bench_* groups (downstream benchmarks, 3 models); existing groups unchanged"
+   "note": "builder of results_canonical.json; 1.3.0 reads PRISMA from the surveyor's strict split (adds included_without_fulltext, other_sources, included_total per track; consistency asserts); nothing else changed"
   },
   "eval_vault/results_canonical.json": {
    "dataset": "results_canonical",
-   "sha256": "69ae24f1f1c9c1b286e45465d2ce609e5427bd2d878a4ad4b1193991547a4141",
-   "version": "1.1.0",
+   "sha256": "2b004bac72fadd6ea889eea9a8246ea74130d1fac34297d8b3d9ad9746286cec",
+   "version": "1.3.0",
    "previous": {
-    "version": "1.0.0",
-    "sha256": "b94ce196b3157cebcfd9a2b2aa5a62acf7c939627b6a823235e7bd0903d745bc"
+    "version": "1.2.0",
+    "sha256": "4d78c11d98221ab5aab78bb5eb16e9a93a29190f001b18b29531a0325eec8cd9"
    },
-   "note": "base model d138-main-a fp32 1.0; adds bench_* (17 entries x Drago/SmolLM2-135M/Pythia-160m, descriptive single-seed, post-acceptance); G3 closed, G4 partly; SFT pending"
+   "note": "base model d138-main-a fp32 1.0; 1.3.0 regenerates summary.prisma (70 keys, 10 tracks, strict split; no cross-track total; Akan low reliability); all other content identical to 1.2.0; signed_by evaluation-statistician; signs no gate; summary.compute.* deliberately unfilled pending RFC-0006 compute"
   },
   "eval_vault/RESULTS_CANONICAL_NOTES.md": {
    "dataset": "results_canonical",
-   "sha256": "ec93057b3845b801d3a6802edc5c458c0c25c1b96706faa8ceb20655d169dfb0",
-   "version": "1.0.0",
-   "note": "companion notes"
+   "sha256": "9919905b555b7b7f8830a369214d840a7decad5919c37df11e11d521c33d578f",
+   "version": "1.2.0",
+   "previous": {
+    "version": "1.1.0",
+    "sha256": "cb08eecbfa05e0f9c9a737c99a9da6c94a71f30ace21e1762af3cb7e467b797e"
+   },
+   "note": "companion notes; 1.2.0 adds the 1.3.0 section (PRISMA strict split, Akan bounds)"
   },
   "eval_vault/sft_acceptance/packet_2026-12-27/packet_27dec_mt_spotcheck.xlsx": {
    "dataset": "sft_acceptance_rfc0005",
@@ -1872,9 +1876,9 @@
   },
   "eval_vault/BENCHMARKS_D138_RESULT.md": {
    "dataset": "benchmarks_d138",
-   "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c",
-   "version": "1.0.0",
-   "note": "signed result note; signs no gate; calibrated tasks degenerate (label collapse); Twi MCQ at chance for all models"
+   "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140",
+   "version": "1.0.1",
+   "note": "signed result note; signs no gate; calibrated tasks degenerate (label collapse); Twi MCQ: Drago at chance on all; SmolLM2 above uniform chance (not above majority) on SIB-200. 1.0.1 (2026-12-29) wording correction of section 7 item 1 (section 9); was 15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c; no number changed"
   },
   "eval_vault/tools/benchmarks_d138.py": {
    "dataset": "benchmarks_d138",
@@ -2120,6 +2124,66 @@
    "version": "1.1.0-superseded",
    "note": "supersession note",
    "status": "superseded"
+  },
+  "eval_vault/specs/sft_acceptance_rfc0006.md": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "9d4922cfbbbf3a8ad9502c0801f18979d17be2f9870635f15c0d5e4370a8ec3b",
+   "version": "1.0.0",
+   "note": "RFC-0006 check-definition re-seal; set C reused byte-identical"
+  },
+  "eval_vault/graders/sft_accept_r6.py": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "780ad986cc177223d14aea036d18c0490dd260ff4dd300df7c6c705ab2236736",
+   "version": "1.0.0",
+   "note": "RFC-0006 S3/S4/S5/probe grader; imports sft_accept 1.1.0 read-only"
+  },
+  "eval_vault/tools/seal_r6.py": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "ae0cd9790045b60b0697e1e6aa1707bc68cbc96d346c64734e0920c71c5ff6a2",
+   "version": "1.0.0",
+   "note": "RFC-0006 seal writer"
+  },
+  "eval_vault/sft_acceptance_r6/probe_r6.jsonl": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "4fae9abdc40be8e33bb877ecdea071e46c11b70fb812f81fb6b4355d5321bbda",
+   "version": "1.0.0",
+   "note": "RFC-0006 3.3 probe, 10 EN + 10 CS, reported only"
+  },
+  "eval_vault/sft_acceptance_r6/probe_r6_seeds.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "86f049991895f2262a3dd19967bf27f5d1d9102e773b76b01880b75a612d6727",
+   "version": "1.0.0",
+   "note": "probe seeds, RFC-0005 spec 5 rule"
+  },
+  "eval_vault/sft_acceptance_r6/blocklists/MANIFEST.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "3f498e4c290ea979faae5e280055937321805bbe9a79464994c41516321a74e3",
+   "version": "r6-1.0.0",
+   "note": "RFC-0005 SFT lists copied unchanged + sft_probe_r6"
+  },
+  "eval_vault/sft_acceptance_r6/seal/sft_seal_r6.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "d95bbb13ef08d8dfbf366a06bd88ac92511fa79f5b8f0cada8c50608bf9f3691",
+   "version": "1",
+   "note": "SEALED 2026-12-29 (RFC-0006, before Run 1)"
+  },
+  "eval_vault/tools/build_copyscan_r6_notebook.py": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "8b5ea2b1cf86fbf7f4d589dd4cc100f584b508677368f2844ff79b3845f51e99",
+   "version": "1.0.0",
+   "note": "RFC-0006 S3 copy-scan notebook builder (s1, s1a, mix_r6); local stub test passed"
+  },
+  "eval_vault/outbox_r6/kaggle_r6_s3_copyscan_cpu.ipynb": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "3f450b9ecab04670f35b8ef9ac8a15e6b64408a09b5358dc61c814a9119a8995",
+   "version": "1.0.0",
+   "note": "RFC-0006 S3 copy-scan Kaggle CPU notebook"
+  },
+  "eval_vault/outbox_r6/MANIFEST_r6.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "1c2e716dfce360afa771d97e9cd0ae9767e496edee78957ae153c5fd6bbb1cea",
+   "version": "2",
+   "note": "Run 2 outbox manifest + format check + copy-scan notebook"
   }
  },
  "schema": "eval_vault manifest v1"

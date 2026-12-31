@@ -9,7 +9,7 @@ ID & Must pass & Rule \\
 \midrule
 W1 & yes & A fresh environment loads the checkpoint and generates on GPU and on CPU; held-out losses agree within a
 relative limit of \rd{2}{\MetricsWoneLimitRelative} \\
-W2 & yes & BLiMP accuracy at least \rd{2}{\MetricsWtwoBlimpLimit}, and English test loss below the comparison model with
+W2 & yes & BLiMP~\citep{de_warstadt2020blimp} accuracy at least \rd{2}{\MetricsWtwoBlimpLimit}, and English test loss below the comparison model with
 a paired document-bootstrap interval excluding zero \\
 W3 & yes & The same for loss on Twi-clean; the sign must hold without the largest document. Fante: not tested \\
 W4 & yes (Twi) & One native speaker judges \MetricsWfourN{} continuations; at least \MetricsWfourPassMark{} acceptable.
@@ -30,7 +30,7 @@ A continuation is \emph{broken} if it has fewer than \SummaryDesignBrokenMinWord
 \SummaryDesignBrokenDistinctPct\% of its word four-grams are distinct, or if a Twi-prompted continuation is more than
 \SummaryDesignBrokenEnglishPct\% English. It is \emph{copied} if at least \frpct{\MetricsWsixCopiedCutoff} of its
 \SummaryDesignDecontamNgram-grams occur in the training shards. Generation used temperature
-\SummaryDesignTemperature, nucleus sampling at \SummaryDesignTopP, at most \SummaryDesignMaxNewTokens{} new tokens, one
+\rd{1}{\SummaryDesignTemperature}, nucleus sampling at \rd{1}{\SummaryDesignTopP}, at most \SummaryDesignMaxNewTokens{} new tokens, one
 sample per prompt and a seed derived from the prompt identifier. Prompts and the rating question were sealed by hash
 before generation. The broken-output rule flagged \MetricsWsixCalibHumanWindowsBroken{} of
 \MetricsWsixCalibHumanWindowsN{} human-written continuations and \MetricsWsixCalibControlsBroken{} of
@@ -53,7 +53,9 @@ statement about agreement between raters.
 \paragraph{N-gram scans.} After filtering, the training shards have no
 \SummaryDesignDecontamNgram-gram hit against the evaluation blocklists. Shorter and number-masked scans flagged
 \SummaryAuditFlaggedTestItems{} test items; any affected benchmark must be reported on both the full and the clean
-subset, and \SummaryAuditSkippedDocs{} training documents were skipped. Short items, including
+subset, and \SummaryAuditSkippedDocs{} training documents on the
+contamination skip list were skipped in the main run. The other entries of the applied list are religious-site
+exclusions, not contamination. Short items, including
 \SummaryAuditBlimpShortPairs{} BLiMP pairs, have no \SummaryDesignDecontamNgram-gram and are not covered.
 
 \paragraph{Behavioural check.} On the final model we compared a membership score (Min-K\%++) on benchmark items and
@@ -63,9 +65,10 @@ separates them (AUROC \rd{4}{\MetricsContamPositiveControlAkanAuroc}, \ci{} inte
 read many times is detected, not that a single read would be. No Akan benchmark was flagged. For English the positive
 control is uninformative (AUROC \rd{4}{\MetricsContamPositiveControlEnglishAuroc},
 \rd{4}{\MetricsContamPositiveControlEnglishCiLow} to \rd{4}{\MetricsContamPositiveControlEnglishCiHigh}), so the English
-result is not evidence that any English benchmark is clean; English rests on the n-gram scans. On GSM8K the score is
+result is not evidence that any English benchmark is clean; English rests on the n-gram scans. On GSM8K~\citep{de_cobbe2021gsm8k} the score is
 \rd{4}{\MetricsContamBenchmarksGsmeightkMinkAuroc} (\rd{4}{\MetricsContamBenchmarksGsmeightkMinkCiLow} to
 \rd{4}{\MetricsContamBenchmarksGsmeightkMinkCiHigh}), just below the pre-registered threshold of
 \rd{2}{\MetricsContamPositiveControlThresholdMink}, against
 \rd{3}{\MetricsContamBenchmarksGsmeightkMinkAurocNfoneonezeroone} on the comparison model. These are contamination
-scores only: no downstream benchmark other than BLiMP has been scored on this model.
+scores only: no GSM8K performance score was run. The downstream benchmarks that were run are reported in
+Section~\ref{sec:benchmarks}.

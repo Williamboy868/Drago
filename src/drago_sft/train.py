@@ -34,12 +34,15 @@ from . import packing as P
 from . import template as T
 from .assemble import TWI_STRATA, to_messages, unique_twi_targets
 from .data.common import file_sha256, read_jsonl, stable_hash
+from .mix_c5 import content_sha
 from .hubstore import FREE_FLOOR_GB, ResumeReader, SftBackend, SftUploader, projected_peak_gb, prune_resume, purge_ledger, purge_proven, storage_check
-from .reinit import reinit_special_rows
+from .reinit import embedding_matrices, reinit_special_rows
 
 ROOT = Path(__file__).resolve().parents[2]
 EXIT_PRELAUNCH, EXIT_HEALTH, EXIT_SESSION, EXIT_RUN_LIMIT = 3, 4, 5, 6
 LOG_FRACS = (0.25, 0.5, 0.75, 1.0)
+CHAT_STAGE = "chat_sweep"                       # ADDENDUM-10: B3 chat-only
+RESERVED_TOOL_IDS = (13, 14, 15, 16)            # chat-only: untrained, bit-identical to the base model
 P4_TOLERANCE = 1e-3
 
 
@@ -82,7 +85,7 @@ def build_schedule(records: list[dict], replay_npz, tk, seed: int, cfg: dict):
         index = list(range(len(conv))) + list(range(len(segs), len(segs) + len(replay)))
         segs += replay
         local = [segs[i] for i in index]
-        order = [index[i] for i in P.epoch_order(local, seed, e)]
+        order = [index[i] for i in P.epoch_order(local, seed, e, cfg.get("interleave", "items"))]
         epochs.append(P.pack(order, segs, cfg["seq_len"]))
     return segs, epochs
 
@@ -102,6 +105,39 @@ def drawn_pieces(segs: list[P.Segment], seed: int = 1301, n: int = 200) -> dict[
     pick = lambda cand: sorted(cand, key=lambda s: stable_hash("drawn", seed, s.item_id))[:n]
     return {"twi_cs_train": pick([s for s in segs if s.stratum in TWI_STRATA]),
             "p1_akan": pick([s for s in segs if s.stratum == "p1" and s.lang == "akan"])}
+
+
+def frozen_rows(model) -> list[torch.Tensor]:
+    """The reserved tool rows of the embedding (and of an untied head), as a CPU copy."""
+    inp, out, _ = embedding_matrices(model)
+    return [w.detach()[list(RESERVED_TOOL_IDS)].cpu().clone() for w in (inp, out) if w is not None]
+
+
+@torch.no_grad()
+def restore_reserved_rows(model, base_rows: list[torch.Tensor]) -> None:
+    """ADDENDUM-10-NOTE-1 N2.4: copy the base bytes of rows 13-16 back after every optimiser step (weight decay or any other update)."""
+    inp, out, _ = embedding_matrices(model)
+    for w, rows in zip([x for x in (inp, out) if x is not None], base_rows):
+        w[list(RESERVED_TOOL_IDS)] = rows.to(w.device, w.dtype)
+
+
+def reserved_rows_identical(final_path, base_rows: list[torch.Tensor], model) -> bool:
+    """P11 on the final checkpoint: rows 13-16 of the saved file, byte for byte against the base model's."""
+    from safetensors import safe_open
+    inp, out, _ = embedding_matrices(model)
+    names = {id(p): n for n, p in model.named_parameters()}
+    with safe_open(str(final_path), framework="pt") as f:
+        saved = [f.get_tensor(names[id(w)])[list(RESERVED_TOOL_IDS)] for w in (inp, out) if w is not None]
+    return all(a.dtype == b.dtype and a.numpy().tobytes() == b.numpy().tobytes() for a, b in zip(saved, base_rows))
+
+
+def zero_reserved_grads(model) -> None:
+    """ADDENDUM-10 R2: with tied embeddings the output softmax would still move rows 13-16, so their gradient is dropped. The
+    embedding has no weight decay and the optimiser is fresh, so a zero gradient leaves the rows exactly as they are."""
+    inp, out, _ = embedding_matrices(model)
+    for w in (inp, out):
+        if w is not None and w.grad is not None:
+            w.grad[list(RESERVED_TOOL_IDS)] = 0
 
 
 # ------------------------------------------------------------------------------------------------------------- printouts
@@ -193,7 +229,7 @@ def retire_resume_states(backend, prefix: str, out: Path, delete: bool, uploads_
 # ------------------------------------------------------------------------------------------------------------- main
 def parse_args(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--block", required=True, choices=("b2", "b3", "b4"))
+    ap.add_argument("--block", required=True, choices=("b2", "b3", "b4", "b3chat"))
     ap.add_argument("--run", required=True)
     ap.add_argument("--lr", type=float, required=True)
     ap.add_argument("--seed", type=int, required=True)
@@ -227,6 +263,10 @@ def main(argv=None) -> int:
     cfg = load_config(a.config)
     block = cfg["blocks"][a.block]
     stage = block["stage"]
+    chat = stage == CHAT_STAGE
+    if chat:
+        cfg = dict(cfg, step_windows=block.get("step_windows", cfg["step_windows"]), interleave=block.get("interleave", "items"))
+    block_hours = block["max_hours"] if chat else cfg["max_block_hours"]
     mname = a.model or block["model"]
     base_sha = a.base_sha or cfg["base"][block["model"]]["sha256"]
     E.load_scorer()                            # sha256 checked before anything runs: dev metrics come from the sealed scorer
@@ -246,6 +286,12 @@ def main(argv=None) -> int:
     if file_sha256(mix / "manifest.json") != a.mix_sha or any(file_sha256(mix / f) != v["sha256"] for f, v in man["files"].items() if (mix / f).is_file()):
         say("STOP: the mixture on disk is not the frozen one named in the settings")
         return EXIT_PRELAUNCH
+    if chat and (man.get("block") != "mix_c5" or set(man.get("content", {})) != {"mixture.jsonl.gz", "replay.npz"}):
+        say("STOP: the chat-only block trains on mix_c5 only")
+        return EXIT_PRELAUNCH
+    if any(content_sha(mix / f) != v for f, v in man.get("content", {}).items()):
+        say("STOP: the content of the mixture files differs from the manifest")
+        return EXIT_PRELAUNCH
     report = json.loads((mix / "build_report.json").read_text(encoding="utf-8"))
     records = read_jsonl(mix / "mixture.jsonl.gz")
     dev = read_jsonl(mix / "dev.jsonl.gz")
@@ -256,6 +302,7 @@ def main(argv=None) -> int:
 
     model = load_milestone(a.base, base_sha, mname if "." not in mname else load_model_config(mname), device=R.device)     # P1
     mcfg = model.cfg
+    base_rows = frozen_rows(model) if chat else None
     val = None
     if a.heldout:
         from drago_train.val_eval import ValEvaluator
@@ -299,7 +346,7 @@ def main(argv=None) -> int:
         model.load_state_dict(found[0])
     else:
         base_val = val_losses()
-        reinit = reinit_special_rows(model, a.seed)
+        reinit = reinit_special_rows(model, a.seed, ids=block["reinit_ids"]) if chat else reinit_special_rows(model, a.seed)
     model.train()
 
     t_data = time.time()
@@ -352,6 +399,11 @@ def main(argv=None) -> int:
     dup_left = unique_twi_targets({s: [r for r in records if r["stratum"] == s] for s in TWI_STRATA}, tk)
     p2_ok, p2 = template_checks(records, tk)
     p3 = P.role_target_check(segs)
+    p11_ok, p11 = True, f"ids {reinit['ids']} re-initialised, seed {reinit['seed']}, tied={reinit['tied']}"
+    if chat:
+        same = all(torch.equal(a_, b_) for a_, b_ in zip(frozen_rows(model), base_rows))
+        p11_ok = same and reinit["ids"] == [9, 10, 11, 12]
+        p11 += f"; ids {list(RESERVED_TOOL_IDS)} bit-identical to base and untrained: {same}"
     storage_ok, storage = True, "hub storage not used"
     if a.hub_repo or a.free_gb is not None:
         if a.free_gb is None:
@@ -382,10 +434,10 @@ def main(argv=None) -> int:
             ("P7", report["residual_hits"] == 0 and bool(report["sft_lists"]), f"residual hits {report['residual_hits']}; SFT lists {report['sft_lists']}; gaps {report.get('decontam_gaps')}"),
             ("P8", report["mt_mode"] in ("FULL", "USER_ONLY") and report["rated_excluded"] == 200, f"MT mode {report['mt_mode']}; rated items excluded {report['rated_excluded']}"),
             ("P9", all(r.get("provenance", {}).get("licence") for r in records), f"sources {sorted(report['provenance'])}"),
-            ("P10", projected < cfg["max_run_hours"] and n_runs * projected < cfg["max_block_hours"] and storage_ok,
+            ("P10", projected < cfg["max_run_hours"] and n_runs * projected < block_hours and storage_ok,
              f"projected {projected:.2f} h per run, {n_runs * projected:.2f} h for the block ({'compiled' if compiled else 'eager'}), "
              f"{sum(n_windows)} packed windows; {storage}"),
-            ("P11", True, f"ids {reinit['ids']} re-initialised, seed {reinit['seed']}, tied={reinit['tied']}"),
+            ("P11", p11_ok, p11),
             ("P12", seal_ok, f"seal record {'matches ' + a.seal_sha[:12] if seal_ok else 'missing or different'}")]
     say("==== RFC-0005 pre-launch ====")
     ok = printout(rows, say)
@@ -396,7 +448,8 @@ def main(argv=None) -> int:
         return EXIT_PRELAUNCH
 
     drawn = drawn_pieces(segs)                  # the same pieces for every run
-    dev_segs = {g: [P.conversation_segment(r, tk) for r in dev if r.get("lang", "en") == g] for g in ("en", "twi", "cs")}
+    dev_segs = {} if chat else {g: [P.conversation_segment(r, tk) for r in dev if r.get("lang", "en") == g]     # ADDENDUM-10: unscored
+                                for g in ("en", "twi", "cs")}
 
     def checkpoint_losses() -> dict:
         v = val_losses()
@@ -470,10 +523,14 @@ def main(argv=None) -> int:
             say(f"STOP: non-finite loss at step {step}")
             return EXIT_HEALTH
         scaler.unscale_(opt)
+        if chat:
+            zero_reserved_grads(model)
         torch.nn.utils.clip_grad_norm_(model.parameters(), cfg["grad_clip"])
         before = scaler.get_scale()
         scaler.step(opt)
         scaler.update()
+        if chat:
+            restore_reserved_rows(model, base_rows)
         skipped += int(cuda and scaler.get_scale() < before)
         opt.zero_grad(set_to_none=True)
         losses.append(round(step_loss, 5))
@@ -498,13 +555,17 @@ def main(argv=None) -> int:
     train_s = time.time() - t_train
 
     # ---- final weights ---------------------------------------------------------------------------------------------------
-    final_sha = None
+    final_sha, rows_same = None, None
     if R.main:
         from safetensors.torch import save_file
         (out / "final").mkdir(exist_ok=True)
         final = out / "final" / "model.safetensors"
         save_file({k: v.detach().cpu().float().contiguous() for k, v in model.state_dict().items()}, str(final))
         final_sha = file_sha256(final)
+        if chat:
+            rows_same = reserved_rows_identical(final, base_rows, model)
+            say(f"  P11 (final checkpoint) {'PASS' if rows_same else 'FAIL: this run is not eligible'}  "
+                f"ids {list(RESERVED_TOOL_IDS)} byte-identical to base: {rows_same}")
         if backend:
             backend.put_file(final, f"{prefix}final/model.safetensors")
             if backend.remote_sha256(f"{prefix}final/model.safetensors") != final_sha:
@@ -521,8 +582,15 @@ def main(argv=None) -> int:
         if R.sum(float(bool(tie) and not tie["ok"]))[0] > 0:
             say(f"STOP: batched_greedy differs from generate_chat with a logit gap over {E.TIE_GAP}: a bug, not a tie")
             return EXIT_HEALTH
-    dev_rows = R.gather(E.run_dev(model, tk, dev[R.rank::R.world]))
-    dev_metrics = E.metrics(dev_rows)
+    if chat:            # ADDENDUM-10 R3: no tool dev scoring; the B2-c check on the 50 dev chat prompts with B2's per-item seeds
+        eot = E.chat_end_of_turn(model, tk, dev_chat, block["eot_seed"]) if R.main else None
+        if R.main:
+            say(f"[dev chat] end-of-turn within 256 on {eot['ended']}/{eot['n']} prompts")
+            log({"event": "end_of_turn", **eot})
+        dev_rows, dev_metrics = [], {"end_of_turn": eot}
+    else:
+        dev_rows = R.gather(E.run_dev(model, tk, dev[R.rank::R.world]))
+        dev_metrics = E.metrics(dev_rows)
     result = {"run": a.run, "block": a.block, "lr": a.lr, "seed": a.seed, "model": mname, "base_sha256": base_sha, "final_sha256": final_sha,
               "mix_manifest_sha256": a.mix_sha, "bundle_sha256": a.bundle_sha, "steps": total, "skipped_steps": skipped,
               "compiled": compiled, "train_hours": round((elapsed + time.time() - t_proc) / 3600, 3),
@@ -533,6 +601,8 @@ def main(argv=None) -> int:
               "prelaunch": [list(r) for r in rows]}
     final_val = history.get("1.0", {})
     result["val_rise"] = {k: round(final_val[k] / base_val[k] - 1, 5) for k in ("EN", "T_clean") if k in base_val and k in final_val}
+    if chat:
+        result.update(end_of_turn=dev_metrics["end_of_turn"], reserved_rows_bit_identical=rows_same, step_windows=step_windows)
 
     if stage == "rehearsal" and R.main:
         eot = E.chat_end_of_turn(model, tk, dev_chat, a.seed)

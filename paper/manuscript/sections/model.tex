@@ -4,8 +4,8 @@
 A byte-level BPE tokenizer~\citep{tk_sennrich2016bpe} with \SummaryDesignVocabSize{} entries, of which
 \SummaryDesignSpecialIds{} are reserved special identifiers, so no Akan character is out of vocabulary. Akan text is
 up-weighted when the merges are learned, following concerns about unequal tokenizer cost across
-languages~\citep{tk_petrov2023unfair,tk_foroutan2025parity}. It encodes \SummaryDesignBytesPerTokenEn{} bytes per token
-on English and \SummaryDesignBytesPerTokenAkan{} on Akan.
+languages~\citep{tk_petrov2023unfair,tk_foroutan2025parity}. It encodes \rd{2}{\SummaryDesignBytesPerTokenEn} bytes per token
+on English and \rd{2}{\SummaryDesignBytesPerTokenAkan} on Akan.
 
 \subsection{Architecture}
 A plain (non-looped) causal decoder with \SummaryDesignLayers{} layers, width \SummaryDesignModelDim, grouped-query
@@ -20,7 +20,7 @@ design: that hypothesis is deferred, neither supported nor failed.
 
 \subsection{Training}
 We used fp16 mixed precision~\citep{st_micikevicius2017mixed} with fp32 master weights on two free Kaggle T4 GPUs;
-AdamW with weight decay \SummaryDesignWeightDecay{} and gradient clipping at \SummaryDesignGradClip; batches of
+AdamW with weight decay \rd{1}{\SummaryDesignWeightDecay} and gradient clipping at \rd{1}{\SummaryDesignGradClip}; batches of
 \SummaryDesignBatchTokens{} tokens; and a warmup--stable--decay schedule of the kind used
 in~\citep{cp_minicpm2024}: the learning rate is held until \rd{1}{\MetricsTrainRunDecayStartTokensBillion} billion
 tokens, then decays linearly to \frpct{\MetricsTrainRunFinalLrFractionOfPeak} of its peak. One seed
@@ -52,7 +52,7 @@ the learning-rate schedule (from the configuration).}
 \end{figure}
 
 \subsection{The comparison model}
-Checks of held-out loss compare with a smaller dense model (\SummaryDesignSafetyNetParamsMillion{} million parameters,
+Checks of held-out loss compare with a smaller dense model (\rd{1}{\SummaryDesignSafetyNetParamsMillion} million parameters,
 \MetricsNfoneonezerooneValTokens{} tokens, peak rate \num{\MetricsNfoneonezerooneValPeakLr}, one seed). Its data
 predate the religious-site exclusions of the main run, its learning rate was chosen by its own short sweep, and it is a
 private fallback model. The two models differ in size, tokens and data mixture at once, so their difference compares two

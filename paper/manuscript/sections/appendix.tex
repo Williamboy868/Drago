@@ -16,6 +16,7 @@ Failed first acceptance run & \rd{2}{\ComputeAcceptanceAGpuHoursFailedRunEstimat
 Acceptance scans & \rd{2}{\ComputeAcceptanceBCpuHours} & CPU-h \\
 Decay diagnosis and contamination & \rd{2}{\ComputeDecayDiagnosisAndContamCpuHours} & CPU-h \\
 Post-hoc decoding study & \rd{2}{\ComputeDecodingStudyGpuHours} & GPU-h \\
+Downstream benchmarks, three models & \rd{2}{\ComputeBenchmarksDonethreeeightGpuHours} & GPU-h \\
 \midrule
 Total, base model & \rd{1}{\ComputeBaseModelTotalGpuHoursWithEstimates} & GPU-h, including the estimate \\
 Total, base model & \rd{2}{\ComputeBaseModelTotalCpuHours} & CPU-h \\
@@ -26,30 +27,76 @@ Total, base model & \rd{2}{\ComputeBaseModelTotalCpuHours} & CPU-h \\
 \end{table}
 
 The total is a \emph{lower bound}: smoke tests (including crashed attempts), speed benchmarks, rehearsals, data
-processing on CPU and language-model agent usage are not included. The fine-tuning campaign is accounted separately.
+processing on CPU and language-model agent usage are not included. The table covers only the work on the base model
+reported here.
+
+A further \SummaryComputeInstructionTuningGpuHours{} GPU-hours were spent on instruction-tuning experiments that are not
+reported in this paper. Total project compute, including these hours, was
+\SummaryComputeProjectTotalGpuHours{} GPU-hours; it is also a lower bound.
+
+\section{Benchmark paired differences}\label{app:bench}
+\begin{table}[h]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrr}
+\toprule
+Benchmark & Minus SmolLM2-135M & Minus Pythia-160m \\
+\midrule
+BECE (Asante, Paper~1) & \rd{3}{\MetricsBenchBeceAsantePoneDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchBeceAsantePoneDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchBeceAsantePoneDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchBeceAsantePoneDiffDragoMinusPythia} [\rd{3}{\MetricsBenchBeceAsantePoneDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchBeceAsantePoneDiffDragoMinusPythiaCiHigh}] \\
+AfriMMLU Twi & \rd{3}{\MetricsBenchAfrimmluTwiDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchAfrimmluTwiDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchAfrimmluTwiDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchAfrimmluTwiDiffDragoMinusPythia} [\rd{3}{\MetricsBenchAfrimmluTwiDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchAfrimmluTwiDiffDragoMinusPythiaCiHigh}] \\
+AfriXNLI Twi & \rd{3}{\MetricsBenchAfrixnliTwiDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchAfrixnliTwiDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchAfrixnliTwiDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchAfrixnliTwiDiffDragoMinusPythia} [\rd{3}{\MetricsBenchAfrixnliTwiDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchAfrixnliTwiDiffDragoMinusPythiaCiHigh}] \\
+SIB-200 Twi & \rd{3}{\MetricsBenchSibtwozerozeroTwiDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchSibtwozerozeroTwiDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchSibtwozerozeroTwiDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchSibtwozerozeroTwiDiffDragoMinusPythia} [\rd{3}{\MetricsBenchSibtwozerozeroTwiDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchSibtwozerozeroTwiDiffDragoMinusPythiaCiHigh}] \\ % lint-ok: dataset name
+SIB-200 Akan & \rd{3}{\MetricsBenchSibtwozerozeroAkaDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchSibtwozerozeroAkaDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchSibtwozerozeroAkaDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchSibtwozerozeroAkaDiffDragoMinusPythia} [\rd{3}{\MetricsBenchSibtwozerozeroAkaDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchSibtwozerozeroAkaDiffDragoMinusPythiaCiHigh}] \\ % lint-ok: dataset name
+ARC-Easy & \rd{3}{\MetricsBenchArcEasyDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchArcEasyDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchArcEasyDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchArcEasyDiffDragoMinusPythia} [\rd{3}{\MetricsBenchArcEasyDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchArcEasyDiffDragoMinusPythiaCiHigh}] \\
+SciQ & \rd{3}{\MetricsBenchSciqDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchSciqDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchSciqDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchSciqDiffDragoMinusPythia} [\rd{3}{\MetricsBenchSciqDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchSciqDiffDragoMinusPythiaCiHigh}] \\
+PIQA & \rd{3}{\MetricsBenchPiqaDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchPiqaDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchPiqaDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchPiqaDiffDragoMinusPythia} [\rd{3}{\MetricsBenchPiqaDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchPiqaDiffDragoMinusPythiaCiHigh}] \\
+WinoGrande & \rd{3}{\MetricsBenchWinograndeDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchWinograndeDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchWinograndeDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchWinograndeDiffDragoMinusPythia} [\rd{3}{\MetricsBenchWinograndeDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchWinograndeDiffDragoMinusPythiaCiHigh}] \\
+HellaSwag & \rd{3}{\MetricsBenchHellaswagDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchHellaswagDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchHellaswagDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchHellaswagDiffDragoMinusPythia} [\rd{3}{\MetricsBenchHellaswagDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchHellaswagDiffDragoMinusPythiaCiHigh}] \\
+LAMBADA & \rd{3}{\MetricsBenchLambadaOpenaiDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchLambadaOpenaiDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchLambadaOpenaiDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchLambadaOpenaiDiffDragoMinusPythia} [\rd{3}{\MetricsBenchLambadaOpenaiDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchLambadaOpenaiDiffDragoMinusPythiaCiHigh}] \\
+AfriMMLU English & \rd{3}{\MetricsBenchAfrimmluEnDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchAfrimmluEnDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchAfrimmluEnDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchAfrimmluEnDiffDragoMinusPythia} [\rd{3}{\MetricsBenchAfrimmluEnDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchAfrimmluEnDiffDragoMinusPythiaCiHigh}] \\
+AfriXNLI English & \rd{3}{\MetricsBenchAfrixnliEngDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchAfrixnliEngDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchAfrixnliEngDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchAfrixnliEngDiffDragoMinusPythia} [\rd{3}{\MetricsBenchAfrixnliEngDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchAfrixnliEngDiffDragoMinusPythiaCiHigh}] \\
+AfriSenti Twi, macro-F1 & \rd{3}{\MetricsBenchAfrisentiTwiSentDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchAfrisentiTwiSentDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchAfrisentiTwiSentDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchAfrisentiTwiSentDiffDragoMinusPythia} [\rd{3}{\MetricsBenchAfrisentiTwiSentDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchAfrisentiTwiSentDiffDragoMinusPythiaCiHigh}] \\
+AsanteTwiSenti, macro-F1 & \rd{3}{\MetricsBenchAsantetwisentiSentDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchAsantetwisentiSentDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchAsantetwisentiSentDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchAsantetwisentiSentDiffDragoMinusPythia} [\rd{3}{\MetricsBenchAsantetwisentiSentDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchAsantetwisentiSentDiffDragoMinusPythiaCiHigh}] \\
+AfriSenti Twi, nats/byte & \rd{3}{\MetricsBenchAfrisentiTwiLossDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchAfrisentiTwiLossDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchAfrisentiTwiLossDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchAfrisentiTwiLossDiffDragoMinusPythia} [\rd{3}{\MetricsBenchAfrisentiTwiLossDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchAfrisentiTwiLossDiffDragoMinusPythiaCiHigh}] \\
+AsanteTwiSenti, nats/byte & \rd{3}{\MetricsBenchAsantetwisentiLossDiffDragoMinusSmollm} [\rd{3}{\MetricsBenchAsantetwisentiLossDiffDragoMinusSmollmCiLow}, \rd{3}{\MetricsBenchAsantetwisentiLossDiffDragoMinusSmollmCiHigh}] & \rd{3}{\MetricsBenchAsantetwisentiLossDiffDragoMinusPythia} [\rd{3}{\MetricsBenchAsantetwisentiLossDiffDragoMinusPythiaCiLow}, \rd{3}{\MetricsBenchAsantetwisentiLossDiffDragoMinusPythiaCiHigh}] \\
+\bottomrule
+\end{tabular}}
+\caption{Paired differences (this model minus reference) on each primary metric, same resampled items, with \ci{} intervals. Descriptive only; no test.}
+\label{tab:bench-paired}
+\end{table}
 
 \section{Literature search (PRISMA)}\label{app:prisma}
-Each track followed a PRISMA-style log. Counts are approximate where the search tools reported only partial totals, many
-full texts were read only in part, and searches were run by language-model agents.
+Each track followed a PRISMA-style log, and searches were run by language-model agents. Many full texts were read
+only in part. \emph{Included} means included after full-text assessment. Records kept without a full-text read are
+counted separately, as are dataset and software documentation pages (\emph{other sources}); the total included adds
+the three. Tracks overlap, since the same work can appear in more than one, so no total across tracks is given.
 
 \begin{table}[h]
 \centering\small
-\begin{tabular}{lrrrr}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
 \toprule
-Track & Identified & Screened & Full text & Included \\
+Track & Identified & Screened & Full text & Included & Included without & Other & Total \\
+ & & & & & full text & sources & included \\
 \midrule
-Components & \SummaryPrismaComponentsIdentified & \SummaryPrismaComponentsScreened & \SummaryPrismaComponentsFulltext & \SummaryPrismaComponentsIncluded \\
-Akan data & \SummaryPrismaAkanIdentified & \SummaryPrismaAkanScreened & \SummaryPrismaAkanFulltext & \SummaryPrismaAkanIncluded \\
-Akan speech & \SummaryPrismaSpeechIdentified & \SummaryPrismaSpeechScreened & \SummaryPrismaSpeechFulltext & \SummaryPrismaSpeechIncluded \\
-English data & \SummaryPrismaEnglishIdentified & \SummaryPrismaEnglishScreened & \SummaryPrismaEnglishFulltext & \SummaryPrismaEnglishIncluded \\
-Mathematics data & \SummaryPrismaMathIdentified & \SummaryPrismaMathScreened & \SummaryPrismaMathFulltext & \SummaryPrismaMathIncluded \\
-Data mixing & \SummaryPrismaMixingIdentified & \SummaryPrismaMixingScreened & \SummaryPrismaMixingFulltext & \SummaryPrismaMixingIncluded \\
-Looped models & \SummaryPrismaLoopedIdentified & \SummaryPrismaLoopedScreened & \SummaryPrismaLoopedFulltext & \SummaryPrismaLoopedIncluded \\
-Latent attention and experts & \SummaryPrismaMoeIdentified & \SummaryPrismaMoeScreened & \SummaryPrismaMoeFulltext & \SummaryPrismaMoeIncluded \\
-Software stack & \SummaryPrismaStackIdentified & \SummaryPrismaStackScreened & \SummaryPrismaStackFulltext & \SummaryPrismaStackIncluded \\
-Tokenizers & \SummaryPrismaTokenizerIdentified & \SummaryPrismaTokenizerScreened & \SummaryPrismaTokenizerFulltext & \SummaryPrismaTokenizerIncluded \\
+Components & \SummaryPrismaComponentsIdentified & \SummaryPrismaComponentsScreened & \SummaryPrismaComponentsFulltext & \SummaryPrismaComponentsIncluded & \SummaryPrismaComponentsIncludedWithoutFulltext & \SummaryPrismaComponentsOtherSources & \SummaryPrismaComponentsIncludedTotal \\
+Akan data\textsuperscript{a} & \SummaryPrismaAkanIdentified & \SummaryPrismaAkanScreened & \SummaryPrismaAkanFulltext & \SummaryPrismaAkanIncluded & \SummaryPrismaAkanIncludedWithoutFulltext & \SummaryPrismaAkanOtherSources & \SummaryPrismaAkanIncludedTotal \\
+Akan speech & \SummaryPrismaSpeechIdentified & \SummaryPrismaSpeechScreened & \SummaryPrismaSpeechFulltext & \SummaryPrismaSpeechIncluded & \SummaryPrismaSpeechIncludedWithoutFulltext & \SummaryPrismaSpeechOtherSources & \SummaryPrismaSpeechIncludedTotal \\
+English data & \SummaryPrismaEnglishIdentified & \SummaryPrismaEnglishScreened & \SummaryPrismaEnglishFulltext & \SummaryPrismaEnglishIncluded & \SummaryPrismaEnglishIncludedWithoutFulltext & \SummaryPrismaEnglishOtherSources & \SummaryPrismaEnglishIncludedTotal \\
+Mathematics data & \SummaryPrismaMathIdentified & \SummaryPrismaMathScreened & \SummaryPrismaMathFulltext & \SummaryPrismaMathIncluded & \SummaryPrismaMathIncludedWithoutFulltext & \SummaryPrismaMathOtherSources & \SummaryPrismaMathIncludedTotal \\
+Data mixing\textsuperscript{c} & \SummaryPrismaMixingIdentified & \SummaryPrismaMixingScreened & \SummaryPrismaMixingFulltext & \SummaryPrismaMixingIncluded & \SummaryPrismaMixingIncludedWithoutFulltext & \SummaryPrismaMixingOtherSources & \SummaryPrismaMixingIncludedTotal \\
+Looped models\textsuperscript{b} & \SummaryPrismaLoopedIdentified & \SummaryPrismaLoopedScreened & \SummaryPrismaLoopedFulltext & \SummaryPrismaLoopedIncluded & \SummaryPrismaLoopedIncludedWithoutFulltext & \SummaryPrismaLoopedOtherSources & \SummaryPrismaLoopedIncludedTotal \\
+Latent attention and experts\textsuperscript{c} & \SummaryPrismaMoeIdentified & \SummaryPrismaMoeScreened & \SummaryPrismaMoeFulltext & \SummaryPrismaMoeIncluded & \SummaryPrismaMoeIncludedWithoutFulltext & \SummaryPrismaMoeOtherSources & \SummaryPrismaMoeIncludedTotal \\
+Software stack\textsuperscript{c} & \SummaryPrismaStackIdentified & \SummaryPrismaStackScreened & \SummaryPrismaStackFulltext & \SummaryPrismaStackIncluded & \SummaryPrismaStackIncludedWithoutFulltext & \SummaryPrismaStackOtherSources & \SummaryPrismaStackIncludedTotal \\
+Tokenizers\textsuperscript{c} & \SummaryPrismaTokenizerIdentified & \SummaryPrismaTokenizerScreened & \SummaryPrismaTokenizerFulltext & \SummaryPrismaTokenizerIncluded & \SummaryPrismaTokenizerIncludedWithoutFulltext & \SummaryPrismaTokenizerOtherSources & \SummaryPrismaTokenizerIncludedTotal \\
 \bottomrule
-\end{tabular}
-\caption{PRISMA flow by track.}
+\end{tabular}}
+\caption{PRISMA flow by track; reliability notes are below.}
 \label{tab:prisma}
 \end{table}
+
+\noindent\textsuperscript{a}Low reliability: the original log had no per-record screening list
+(\texttt{literature/prisma\_akan\_limits.md}). Identified and screened are upper bounds, full text and included are
+lower bounds, and included without full text is an upper bound.\\
+\textsuperscript{b}Duplicates were not removed, so identified and screened are overstated.\\
+\textsuperscript{c}The identified count is approximate.

@@ -1,6 +1,6 @@
 # Model card: Drago base model (`d138-main-a`)
 
-Draft. By Niena Labs. Values marked `TODO(name)` are filled from `paper/metrics.tex` before release; the name in
+Draft. By Williams Adusei, Niena Labs. Values marked `TODO(name)` are filled from `paper/metrics.tex` before release; the name in
 brackets is the macro to use.
 
 **This model is not a "working model" under the lab's own pre-registered definition.** It failed the check for broken
@@ -13,7 +13,7 @@ generations (W6), and the native-speaker fluency rating (W4) did not count. Read
 - Trained once (one seed) on TODO(MetricsTrainRunTokensSeenBillion) billion tokens, fp16 on free Kaggle GPUs.
 - File of record: the fp32 final milestone, sha256
   `15a54e4bea0969cded0a8222267382b3d01fa0a78f2f007580567911265774ed`.
-- A base model: it continues text. It does not follow instructions, call tools or hold a conversation.
+- A base model: it continues text. It is not an assistant.
 
 ## Intended use
 
@@ -91,16 +91,15 @@ Caveats:
 
 ## Licence
 
-The base model is intended to be fully open. TODO(licence identifier, to be chosen at the release gate).
-A later chat model built on it uses data translated with NLLB-200 and will be released under **CC-BY-NC-4.0**
-(non-commercial); that restriction does not apply to this base model.
+The model weights are licensed under **Apache-2.0**. The training corpus is not released, and its sources keep their own
+licences.
 
 ## Data provenance (summary)
 
 - English: FineWeb-Edu, FineMath, Cosmopedia (synthetic textbooks).
 - Akan, human-written or human-transcribed: FineWeb2 Twi and Fante web text, Internet Archive books, the Ghana
-  Ministry of Education SHS Akan curriculum, Twi Wikipedia, GhanaNLP, GlotStoryBook, WAXAL and KasaSpeech
-  transcripts.
+  Ministry of Education SHS Akan curriculum, Twi Wikipedia, GhanaNLP, GlotStoryBook and WAXAL transcripts.
+  (KasaSpeech was prepared but contributed no training tokens.)
 - No machine-transcribed speech was used.
 - Excluded: jw.org and other listed religious sites, Goldfish, Glot500 and MADLAD-400 Akan, MAFAND-MT training text,
   and all Twi tweet corpora (evaluation only).
@@ -119,4 +118,20 @@ A later chat model built on it uses data translated with NLLB-200 and will be re
 | W6: broken and copied output | **FAIL** (broken output); copy criterion not met by any continuation |
 
 One training run; intervals are over test items, not training seeds. The one rater is the project owner. No public
-model was compared, and no downstream benchmark other than BLiMP has been scored.
+model was compared on the acceptance checks.
+
+## Downstream benchmarks (descriptive, single seed)
+
+Run after acceptance, not pre-registered as acceptance, one training run per model, intervals over test items only.
+The full table, with SmolLM2-135M and Pythia-160m on the same items, is in the technical report.
+
+| Benchmark | This model | Chance |
+|---|---|---|
+| BECE Asante, Paper 1 | TODO(MetricsBenchBeceAsantePoneDragoAccNorm) | TODO(MetricsBenchBeceAsantePoneChance) |
+| AfriMMLU Twi | TODO(MetricsBenchAfrimmluTwiDragoAccNorm) | TODO(MetricsBenchAfrimmluTwiChance) |
+| ARC-Easy | TODO(MetricsBenchArcEasyDragoAccNorm) | TODO(MetricsBenchArcEasyChance) |
+| SciQ | TODO(MetricsBenchSciqDragoAccNorm) | TODO(MetricsBenchSciqChance) |
+| PIQA | TODO(MetricsBenchPiqaDragoAccNorm) | TODO(MetricsBenchPiqaChance) |
+| HellaSwag | TODO(MetricsBenchHellaswagDragoAccNorm) | TODO(MetricsBenchHellaswagChance) |
+
+The Twi choice scores are at chance. Do not rely on this model for question answering.

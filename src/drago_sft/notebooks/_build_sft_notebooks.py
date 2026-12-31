@@ -40,7 +40,8 @@ def bundle_files() -> list[str]:
             "configs/model/p48.yaml", "configs/model/twin138_dense.yaml",
             "configs/train/sft_rfc0005.yaml", "configs/train/main_d138.yaml", "configs/train/recipes/c1_s1a.yaml",
             "configs/train/main_lists/merged_skip_A_jw_skipped.tsv", "configs/train/main_lists/religious_list_s1.tsv",
-            "configs/train/main_lists/heldout_religious_sites.json"]
+            "configs/train/main_lists/heldout_religious_sites.json",
+            "configs/heldout/s1_neardup_drops.json"]     # the trainer's val loss (drago_train.heldout.load_pinned)
     return sorted(set(out))
 
 
@@ -115,8 +116,11 @@ HEAD = "**Internet: On. Secret: `HF_TOKEN` (write). No inputs to attach.** Use *
 ASSEMBLE_MD = "# Drago SFT: decontamination and mixture freeze (RFC-0005 4.5-4.9)\n\n**Accelerator: None (CPU, no GPU quota).** " + HEAD + """Before running, upload to the private repo under `sft/rfc0005/v2/inputs/`:
 `blocklists/*.txt` (the ten existing lists and the statistician's SFT lists), `blocklists/*.exact.sha256` (the exact hashes of the SFT
 lists), `blocklists/set_t_tool_identities.json`, `rated_items.json`
-(the 200 rated MT item ids). The mixture is written to `sft/rfc0005/v2/mix/` once and never overwritten."""
-ASSEMBLE_SETTINGS = REPO + """B1A_MANIFEST_SHA256 = ""      # from the SEND block of the finished B1a GPU run
+(the 200 rated MT item ids). The mixture is written to `sft/rfc0005/v2/<MIX_PATH>/` once and never overwritten; `mix/` keeps the run-1 mixture.
+Reply cap: RFC-0005 Addendum 9."""
+MIX_PATH = 'MIX_PATH = "mix_a9"           # folder under sft/rfc0005/v2/ of the mixture (RFC-0005 Addendum 9)\n'
+MIX_C5_PATH_LINE = 'MIX_PATH = "mix_c5"           # the chat-only mixture of RFC-0005 Addendum 10\n'
+ASSEMBLE_SETTINGS = REPO + MIX_PATH + """B1A_MANIFEST_SHA256 = ""      # from the SEND block of the finished B1a GPU run
 MT_MODE = ""                  # "FULL" (at least 150/200 rated acceptable) or "USER_ONLY"
 REJECTED_CS_FRAMES = ""       # "none", or comma-separated frame ids the human rejected
 TEACHER = "b1b"               # "none" only if cut 3 applies (teacher part replaced by programmatic items)
@@ -126,7 +130,7 @@ ASSEMBLE_RUN = """
 if not (B1A_MANIFEST_SHA256 and MT_MODE and REJECTED_CS_FRAMES):
     raise RuntimeError("fill in B1A_MANIFEST_SHA256, MT_MODE and REJECTED_CS_FRAMES in the settings cell")
 args = [sys.executable, "-m", "drago_sft.assemble", "--hub-repo", HUB_REPO, "--b1a-manifest-sha", B1A_MANIFEST_SHA256, "--mt-mode", MT_MODE,
-        "--rejected-frames", REJECTED_CS_FRAMES, "--teacher", TEACHER, "--bundle-sha", BUNDLE_SHA256]
+        "--rejected-frames", REJECTED_CS_FRAMES, "--teacher", TEACHER, "--bundle-sha", BUNDLE_SHA256, "--mix-path", MIX_PATH]
 if USER_ONLY_AMENDMENT:
     args += ["--user-only-amendment", USER_ONLY_AMENDMENT, "--user-only-amendment-sha", USER_ONLY_AMENDMENT_SHA256]
 if run([sys.executable, "-m", "pip", "install", "-q", "datasketch"], 300) != 0:
@@ -136,6 +140,8 @@ if run(args, 4 * 3600) != 0:
 """
 
 SEALED = """MIX_MANIFEST_SHA256 = ""      # "manifest sha256" from the assembly SEND block
+SEAL_SHA256 = ""              # sha256 of the statistician's seal record uploaded to sft/rfc0005/v2/inputs/sft_seal.json"""
+SEALED_C5 = """MIX_MANIFEST_SHA256 = ""      # the EXPECTED mix_c5 manifest sha256, from the orchestrator (the notebook refuses any other mixture)
 SEAL_SHA256 = ""              # sha256 of the statistician's seal record uploaded to sft/rfc0005/v2/inputs/sft_seal.json"""
 STORAGE = """
 HUB_FREE_GB = None            # free private storage in GB, read on your Hugging Face settings page before this block
@@ -147,7 +153,7 @@ RUN = """
 if not MIX_MANIFEST_SHA256@@NEED@@:
     raise RuntimeError("fill in the sha256 values in the settings cell")@@STORAGE_CHECK@@
 args = [sys.executable, "-m", "drago_sft.run_block", "--block", "@@BLOCK@@", "--hub-repo", HUB_REPO, "--mix-sha", MIX_MANIFEST_SHA256,
-        "--start", T0, "--max-hours", MAX_HOURS, "--bundle-sha", BUNDLE_SHA256]@@EXTRA@@
+        "--start", T0, "--max-hours", MAX_HOURS, "--bundle-sha", BUNDLE_SHA256, "--mix-path", MIX_PATH]@@EXTRA@@
 if run(args, MAX_HOURS * 3600 + 1800) != 0:
     raise RuntimeError("the block stopped: send the log and the SEND block above back")
 """
@@ -155,12 +161,16 @@ if run(args, MAX_HOURS * 3600 + 1800) != 0:
 BOOKS = {
     "kaggle_sft_b2.ipynb": ("b2", "# Drago SFT B2: 48M rehearsal (nf1101, LR 3e-4, seed 1300), RFC-0005 section 7\n\n**Accelerator: GPU T4 x2.** " + HEAD
                             + "About 1.0 GPU-h; stops itself at 1.5 h. Set REPEAT only for the one repeat the RFC allows after a FAIL.",
-                            SEALED + "\nMAX_HOURS = 1.5\nREPEAT = False", ' + (["--repeat", "--suffix", "-repeat"] if REPEAT else [])'),
+                            SEALED + "\nMAX_HOURS = 1.5\nREPEAT = False", ' + (["--repeat", "--suffix=-repeat"] if REPEAT else [])'),
     "kaggle_sft_baseline.ipynb": ("baseline", "# Drago SFT: few-shot base-model baseline, 4 arms on dev (RFC-0005 section 6)\n\n**Accelerator: GPU T4 x2.** "
                                   + HEAD + "Stops itself at 1.0 h.", 'MIX_MANIFEST_SHA256 = ""\nMAX_HOURS = 1.0', ""),
     "kaggle_sft_b3.ipynb": ("b3", "# Drago SFT B3: 138M LR sweep {3e-5, 1e-4, 2e-4}, seed 1301, and the selection rule (RFC-0005 5.2-5.4)\n\n"
                             "**Accelerator: GPU T4 x2.** " + HEAD + "About 3.5 GPU-h; 2.0 h per run, 8.0 h per block. Running it again resumes.",
                             SEALED + "\nMAX_HOURS = 8.0", ""),
+    "kaggle_sft_b3_chat.ipynb": ("b3chat", "# Drago SFT B3 chat-only (Run A): mix_c5 build, LR sweep {3e-5, 1e-4, 2e-4}, seed 1301, dev rule (RFC-0005 ADDENDUM-10)\n\n"
+                                 "**Accelerator: GPU T4 x2.** " + HEAD + "About 1.0-1.8 GPU-h; 2.0 h per run, 3.0 h per block. Running it again resumes. "
+                                 "It derives `sft/rfc0005/v2/mix_c5/` from mix_a9 and stops unless the manifest sha256 is the one pasted below.",
+                                 SEALED_C5 + "\nMAX_HOURS = 3.0", ""),
     "kaggle_sft_b4.ipynb": ("b4", "# Drago SFT B4 (optional, descriptive): seeds 1302 and 1303 at the chosen LR\n\n**Accelerator: GPU T4 x2.** "
                             + HEAD + "About 2.0 GPU-h; stops itself at 2.5 h. It changes no decision.",
                             SEALED + "\nCHOSEN_LR = None               # the LR of the model of record (B3 SEND block)\nMAX_HOURS = 2.5",
@@ -182,7 +192,8 @@ def build(out_dir: Path = HERE, bundle_dir: Path | None = None) -> dict:
             settings += STORAGE
             check = '\nif HUB_FREE_GB is None:\n    raise RuntimeError("fill in HUB_FREE_GB in the settings cell")'
         cell = RUN.replace("@@STORAGE_CHECK@@", check).replace("@@BLOCK@@", block).replace("@@NEED@@", need).replace("@@EXTRA@@", extra)
-        books[name] = notebook(md, REPO + settings, GPU_CHECK, [cell], sha)
+        mix_line = MIX_C5_PATH_LINE if block == "b3chat" else MIX_PATH
+        books[name] = notebook(md, REPO + mix_line + settings, GPU_CHECK, [cell], sha)
     sizes = {}
     for name, nb in books.items():
         data = (json.dumps(nb, indent=1, ensure_ascii=False) + "\n").encode("utf-8")

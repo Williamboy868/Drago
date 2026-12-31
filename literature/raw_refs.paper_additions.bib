@@ -1,3 +1,4 @@
+% Benchmark sources (bm_ keys, end of file) live-retrieved 2026-12-29.
 % raw_refs.paper_additions.bib -- sources for mentions in paper/manuscript/ that had no bib key
 % (see paper/manuscript/CITES_USED.md). All metadata live-retrieved 2026-12-25; log: prisma_log.paper_additions.json.
 % Entries marked "docs" are dataset, web or archive pages with no persistent ID; verify_citations.py is not
@@ -108,4 +109,80 @@
   title = {Asante (1905) New Testament (Fante -- Tshi)},
   year = {1905}, howpublished = {\url{https://archive.org/details/AKA1905_DBS_HS}},
   note = {docs; retrieved 2026-12-25 via archive.org metadata API; title as catalogued; Digital Bible Society is unaware of copyright restrictions}
+}
+
+% ---- downstream benchmarks (paper/manuscript/sections/benchmarks.tex) ----
+@misc{bm_bece_twi_wiseman,
+  author = {{Wiseman's Education Site}},
+  title = {Ghanaian Language and Culture ({Asante Twi}) past questions ({BECE} papers)},
+  howpublished = {\url{https://wisemaneducationsite.blogspot.com/p/twi-2015.html}}, year = {2026},
+  note = {docs; retrieved 2026-12-29 via WebFetch; one page per exam year (twi-YYYY.html); year is the access year; pages name no author; examination body is WAEC (Ghana); site is a third-party typed copy, not an official WAEC release}
+}
+@inproceedings{bm_irokobench2025,
+  author = {Adelani, David Ifeoluwa and Ojo, Jessica and Azime, Israel Abebe and Zhuang, Jian Yun and Alabi, Jesujoba Oluwadara and He, Xuanli and Ochieng, Millicent and Hooker, Sara and Bukula, Andiswa and Lee, En-Shiun Annie and Chukwuneke, Chiamaka Ijeoma and Buzaaba, Happy and Sibanda, Blessing Kudzaishe and Kalipe, Godson Koffi and Mukiibi, Jonathan and Kabongo Kabenamualu, Salomon and Yuehgoh, Foutse and Setaka, Mmasibidi and Ndolela, Lolwethu and Odu, Nkiruka and Mabuya, Rooweither and Osei, Salomey and Muhammad, Shamsuddeen Hassan and Samb, Sokhar and Guge, Tadesse Kebede and Sherman, Tombekai Vangoni and Stenetorp, Pontus},
+  title = {{IrokoBench}: A New Benchmark for {African} Languages in the Age of Large Language Models},
+  booktitle = {Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)},
+  pages = {2732--2757}, year = {2025}, doi = {10.18653/v1/2025.naacl-long.139}, eprint = {2406.03368}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-29 via ACL Anthology and Crossref API; introduces AfriMMLU and AfriXNLI}
+}
+@inproceedings{bm_afrisenti2023,
+  author = {Muhammad, Shamsuddeen Hassan and Abdulmumin, Idris and Ayele, Abinew Ali and Ousidhoum, Nedjma and Adelani, David Ifeoluwa and Yimam, Seid Muhie and Ahmad, Ibrahim Sa'id and Beloucif, Meriem and Mohammad, Saif M. and Ruder, Sebastian and Hourrane, Oumaima and Brazdil, Pavel and Jorge, Alipio and Ali, Felermino D{\'a}rio M{\'a}rio Ant{\'o}nio and David, Davis and Osei, Salomey and Shehu Bello, Bello and Ibrahim, Falalu and Gwadabe, Tajuddeen and Rutunda, Samuel and Belay, Tadesse and Messelle, Wendimu Baye and Balcha, Hailu Beshada and Chala, Sisay Adugna and Gebremichael, Hagos Tesfahun and Opoku, Bernard and Arthur, Stephen},
+  title = {{AfriSenti}: A {Twitter} Sentiment Analysis Benchmark for {African} Languages},
+  booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing},
+  pages = {13968--13981}, year = {2023}, doi = {10.18653/v1/2023.emnlp-main.862}, eprint = {2302.08956}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-29 via ACL Anthology and Crossref API}
+}
+@article{bm_asantetwisenti2025,
+  author = {Gyimah, Mavis Sarah and Hayfron-Acquah, James Benjamin and Gyening, Rose-Mary Mensah and Asante, Michael and Abdulrahman, Umar Farouk Ibn and Kotei, Evans},
+  title = {{AsanteTwiSenti}: A Sentiment dataset of {Ghanaian Asante Twi} Tweets in a multilingual context},
+  journal = {Data in Brief}, volume = {60}, pages = {111460}, year = {2025}, doi = {10.1016/j.dib.2025.111460},
+  note = {retrieved 2026-12-29 via Crossref API}
+}
+@inproceedings{bm_sib2002024,
+  author = {Adelani, David Ifeoluwa and Liu, Hannah and Shen, Xiaoyu and Vassilyev, Nikita and Alabi, Jesujoba O. and Mao, Yanke and Gao, Haonan and Lee, En-Shiun Annie},
+  title = {{SIB-200}: A Simple, Inclusive, and Big Evaluation Dataset for Topic Classification in 200+ Languages and Dialects},
+  booktitle = {Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages = {226--245}, year = {2024}, doi = {10.18653/v1/2024.eacl-long.14}, eprint = {2309.07445}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-29 via ACL Anthology and arXiv export API}
+}
+@misc{bm_arc2018,
+  author = {Clark, Peter and Cowhey, Isaac and Etzioni, Oren and Khot, Tushar and Sabharwal, Ashish and Schoenick, Carissa and Tafjord, Oyvind},
+  title = {Think you have Solved Question Answering? {Try ARC}, the {AI2} Reasoning Challenge},
+  year = {2018}, eprint = {1803.05457}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-29 via arXiv export API}
+}
+@inproceedings{bm_sciq2017,
+  author = {Welbl, Johannes and Liu, Nelson F. and Gardner, Matt},
+  title = {Crowdsourcing Multiple Choice Science Questions},
+  booktitle = {Proceedings of the 3rd Workshop on Noisy User-generated Text},
+  pages = {94--106}, year = {2017}, doi = {10.18653/v1/W17-4413}, eprint = {1707.06209}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-29 via ACL Anthology}
+}
+@inproceedings{bm_piqa2020,
+  author = {Bisk, Yonatan and Zellers, Rowan and Le Bras, Ronan and Gao, Jianfeng and Choi, Yejin},
+  title = {{PIQA}: Reasoning about Physical Commonsense in Natural Language},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence}, volume = {34},
+  pages = {7432--7439}, year = {2020}, doi = {10.1609/aaai.v34i05.6239}, eprint = {1911.11641}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-29 via Crossref API and arXiv export API}
+}
+@inproceedings{bm_winogrande2020,
+  author = {Sakaguchi, Keisuke and Le Bras, Ronan and Bhagavatula, Chandra and Choi, Yejin},
+  title = {{WinoGrande}: An Adversarial {Winograd} Schema Challenge at Scale},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence}, volume = {34},
+  pages = {8732--8740}, year = {2020}, doi = {10.1609/aaai.v34i05.6399}, eprint = {1907.10641}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-29 via Crossref API and arXiv export API}
+}
+@inproceedings{bm_hellaswag2019,
+  author = {Zellers, Rowan and Holtzman, Ari and Bisk, Yonatan and Farhadi, Ali and Choi, Yejin},
+  title = {{HellaSwag}: Can a Machine Really Finish Your Sentence?},
+  booktitle = {Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics},
+  pages = {4791--4800}, year = {2019}, doi = {10.18653/v1/P19-1472}, eprint = {1905.07830}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-29 via ACL Anthology and arXiv export API}
+}
+@inproceedings{bm_lambada2016,
+  author = {Paperno, Denis and Kruszewski, Germ{\'a}n and Lazaridou, Angeliki and Pham, Ngoc Quan and Bernardi, Raffaella and Pezzelle, Sandro and Baroni, Marco and Boleda, Gemma and Fern{\'a}ndez, Raquel},
+  title = {The {LAMBADA} dataset: Word prediction requiring a broad discourse context},
+  booktitle = {Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages = {1525--1534}, year = {2016}, doi = {10.18653/v1/P16-1144}, eprint = {1606.06031}, archivePrefix = {arXiv},
+  note = {retrieved 2026-12-29 via ACL Anthology and arXiv export API}
 }

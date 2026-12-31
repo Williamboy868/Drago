@@ -99,7 +99,7 @@ Drago's AfriSenti macro-F1 of 0.157 and calibrated accuracy of 0.184 are therefo
 - **Defect rate:** arc_easy 1/50. The Twi lab sets are `unverified`, so their numbers are reported only and support no claim. The public sets were not checked by the lab.
 
 ## 7. Plain reading (descriptive; no claim)
-1. **Twi multiple choice is at chance for every model.** BECE, AfriMMLU-Twi, AfriXNLI-Twi and SIB-200: every Drago interval includes uniform chance. That includes BECE at 0.283 [0.230, 0.336] against 0.25. The reference models are at chance too. These sets cannot rank the three models. Drago minus Pythia on BECE is +0.060 [+0.000, +0.121]: the interval touches 0 and does not exclude it.
+1. **Twi multiple choice: Drago is at chance; the reference models are at chance except SmolLM2 on SIB-200.** (Corrected 2026-12-29, see section 9.) BECE, AfriMMLU-Twi, AfriXNLI-Twi and SIB-200: every Drago interval includes uniform chance. That includes BECE at 0.283 [0.230, 0.336] against 0.25. Pythia-160m includes uniform chance on all five Twi sets, and SmolLM2-135M on BECE, AfriMMLU-Twi and AfriXNLI-Twi. On SIB-200, SmolLM2-135M is **above uniform chance** (1/7 = 0.143) on both sets: Twi 0.299 [0.235, 0.363], Akan 0.265 [0.206, 0.328]. Both intervals still include the majority rate (0.250), so this is not evidence of topic knowledge beyond predicting the most frequent label. BECE, AfriMMLU-Twi and AfriXNLI-Twi cannot rank the three models. On SIB-200 the paired differences put Drago below SmolLM2 (Twi -0.162 [-0.240, -0.083], Akan -0.083 [-0.162, -0.005]; section 3); Drago and Pythia are not separated. Drago minus Pythia on BECE is +0.060 [+0.000, +0.121]: the interval touches 0 and does not exclude it.
 2. **Twi and code-switched text likelihood.** Drago has the lowest loss per byte on both tweet sets:
    - AfriSenti: 2.587 against 2.715 (SmolLM2) and 2.817 (Pythia).
    - AsanteTwiSenti: 2.107 against 2.135 and 2.194.
@@ -117,3 +117,6 @@ Drago's AfriSenti macro-F1 of 0.157 and calibrated accuracy of 0.184 are therefo
 - Not run: BECE Paper 2, the pre-registered secondary conditions (5-shot, register tags, answer-only, rotations), Belebele (no Twi/Akan file), GSM8K, AfriMGSM, MAFAND and tool-calling sets.
 - AsanteTwiSenti sentiment is an addition of this study and is not in that set's SCORING.md.
 - Per-item outputs (ids and numbers) stay in `eval_vault/benchmarks_d138/benchmarks_d138/scores/` and never go to Pod C.
+
+## 9. Corrections
+- **2026-12-29 (section 7, item 1).** The note first said "The reference models are at chance too" and "These sets cannot rank the three models" for all Twi multiple-choice sets. Its own table (section 2) shows SmolLM2-135M above uniform chance on SIB-200 Twi (0.299 [0.235, 0.363]) and SIB-200 Akan (0.265 [0.206, 0.328]) against 0.143; both intervals include the majority rate 0.250. Section 3 shows Drago minus SmolLM2 excludes 0 on both SIB-200 sets. The wording now matches the tables. No number, interval, threshold, gate, seal or acceptance verdict changed; `results_benchmarks_d138.json` (`c2809f20...`) is unchanged. Reported by the manuscript author through the orchestrator.

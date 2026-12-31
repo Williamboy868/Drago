@@ -20,7 +20,16 @@
     {"id": "Q14", "ts": "2026-12-25", "source": "arxiv", "query": "id_list of used keys lacking a verifier report (13 ids: data_akan, data_akan_speech)", "filters": {}, "hits": 13},
     {"id": "Q15", "ts": "2026-12-25", "source": "arxiv", "query": "id_list of used keys lacking a verifier report (14 ids: data_english, data_mixing, SmolLM2, GlotScript 2309.13320)", "filters": {}, "hits": 14},
     {"id": "Q16", "ts": "2026-12-25", "source": "arxiv", "query": "full author lists: 2304.09151; then 2107.06499,2410.03249,2411.03923,2510.25947,2605.13225,2305.16264,2408.17024,2504.06536", "filters": {}, "hits": 9},
-    {"id": "Q17", "ts": "2026-12-25", "source": "huggingface", "query": "dataset cards: KasaSpeech, finemath, cosmopedia, fineweb-edu", "filters": {}, "hits": 4}
+    {"id": "Q17", "ts": "2026-12-25", "source": "huggingface", "query": "dataset cards: KasaSpeech, finemath, cosmopedia, fineweb-edu", "filters": {}, "hits": 4},
+    {"id": "Q18", "ts": "2026-12-29", "source": "websearch", "query": "AsanteTwiSenti Twi English code-switched sentiment dataset tweets", "filters": {}, "hits": 10},
+    {"id": "Q19", "ts": "2026-12-29", "source": "arxiv", "query": "id_list=2406.03368,2302.08956,2309.07445,1803.05457,1911.11641,1907.10641,1905.07830,1606.06031", "filters": {}, "hits": 8},
+    {"id": "Q20", "ts": "2026-12-29", "source": "websearch", "query": "\"Crowdsourcing Multiple Choice Science Questions\" SciQ Welbl Liu Gardner arXiv", "filters": {}, "hits": 10},
+    {"id": "Q21", "ts": "2026-12-29", "source": "crossref", "query": "works/10.1016/j.dib.2025.111460; works/10.1609/aaai.v34i05.6399", "filters": {}, "hits": 2},
+    {"id": "Q22", "ts": "2026-12-29", "source": "crossref", "query": "query.bibliographic for IrokoBench, AfriSenti, PIQA (rows=3 each)", "filters": {}, "hits": 9},
+    {"id": "Q23", "ts": "2026-12-29", "source": "crossref", "query": "query.bibliographic for SIB-200, WinoGrande, HellaSwag, LAMBADA (all HTTP 429, resolved through Q24/Q21)", "filters": {}, "hits": null},
+    {"id": "Q24", "ts": "2026-12-29", "source": "aclanthology", "query": "bib files W17-4413, P19-1472, P16-1144, 2024.eacl-long.14, 2023.emnlp-main.862, 2025.naacl-long.139", "filters": {}, "hits": 6},
+    {"id": "Q25", "ts": "2026-12-29", "source": "websearch", "query": "WinoGrande adversarial winograd schema challenge AAAI 2020 doi 10.1609/aaai.v34i05.6399", "filters": {}, "hits": 10},
+    {"id": "Q26", "ts": "2026-12-29", "source": "web", "query": "https://wisemaneducationsite.blogspot.com/p/twi-2015.html (BECE source confirmed against eval_vault/bece_asante/DATASHEET.md source line)", "filters": {}, "hits": 1}
   ],
   "records": [
     {"id": "de_warstadt2020blimp", "title": "BLiMP", "year": 2020, "ids": {"doi": "10.1162/tacl_a_00321", "arxiv": "1912.00582"}, "stage": "included", "decision": "include", "reason": "primary source", "screened_at": "2026-12-25"},
@@ -39,7 +48,22 @@
     {"id": "da_archive_rattray1930", "title": "Akan-Ashanti folk-tales", "year": 1930, "ids": {"archive": "akanashantifolkt0000ratt"}, "stage": "included", "decision": "include", "reason": "corpus item", "screened_at": "2026-12-25"},
     {"id": "da_archive_akuapem_nt1870", "title": "Akuapem New Testament", "year": 1870, "ids": {"archive": "AKANTB_DBS_HS"}, "stage": "included", "decision": "include", "reason": "corpus item", "screened_at": "2026-12-25"},
     {"id": "da_archive_asante_nt1905", "title": "Asante New Testament", "year": 1905, "ids": {"archive": "AKA1905_DBS_HS"}, "stage": "included", "decision": "include", "reason": "corpus item", "screened_at": "2026-12-25"},
-    {"id": "arxiv:2309.13320", "title": "GlotScript", "year": 2023, "ids": {"arxiv": "2309.13320"}, "stage": "screened", "decision": "exclude", "reason": "writing-system identification tool; not a manuscript mention", "screened_at": "2026-12-25"}
+    {"id": "arxiv:2309.13320", "title": "GlotScript", "year": 2023, "ids": {"arxiv": "2309.13320"}, "stage": "screened", "decision": "exclude", "reason": "writing-system identification tool; not a manuscript mention", "screened_at": "2026-12-25"},
+    {"id": "bm_bece_twi_wiseman", "title": "BECE Asante Twi past questions", "year": 2026, "ids": {"url": "https://wisemaneducationsite.blogspot.com/p/twi-2015.html"}, "stage": "included", "decision": "include", "reason": "source site of the lab BECE set; no persistent ID", "screened_at": "2026-12-29"},
+    {"id": "bm_irokobench2025", "title": "IrokoBench", "year": 2025, "ids": {"doi": "10.18653/v1/2025.naacl-long.139", "arxiv": "2406.03368"}, "stage": "included", "decision": "include", "reason": "primary source (AfriMMLU, AfriXNLI)", "screened_at": "2026-12-29"},
+    {"id": "bm_afrisenti2023", "title": "AfriSenti", "year": 2023, "ids": {"doi": "10.18653/v1/2023.emnlp-main.862", "arxiv": "2302.08956"}, "stage": "included", "decision": "include", "reason": "primary source", "screened_at": "2026-12-29"},
+    {"id": "bm_asantetwisenti2025", "title": "AsanteTwiSenti", "year": 2025, "ids": {"doi": "10.1016/j.dib.2025.111460"}, "stage": "included", "decision": "include", "reason": "primary source", "screened_at": "2026-12-29"},
+    {"id": "bm_sib2002024", "title": "SIB-200", "year": 2024, "ids": {"doi": "10.18653/v1/2024.eacl-long.14", "arxiv": "2309.07445"}, "stage": "included", "decision": "include", "reason": "primary source", "screened_at": "2026-12-29"},
+    {"id": "bm_arc2018", "title": "ARC", "year": 2018, "ids": {"arxiv": "1803.05457"}, "stage": "included", "decision": "include", "reason": "primary source", "screened_at": "2026-12-29"},
+    {"id": "bm_sciq2017", "title": "SciQ", "year": 2017, "ids": {"doi": "10.18653/v1/W17-4413", "arxiv": "1707.06209"}, "stage": "included", "decision": "include", "reason": "primary source", "screened_at": "2026-12-29"},
+    {"id": "bm_piqa2020", "title": "PIQA", "year": 2020, "ids": {"doi": "10.1609/aaai.v34i05.6239", "arxiv": "1911.11641"}, "stage": "included", "decision": "include", "reason": "primary source", "screened_at": "2026-12-29"},
+    {"id": "bm_winogrande2020", "title": "WinoGrande", "year": 2020, "ids": {"doi": "10.1609/aaai.v34i05.6399", "arxiv": "1907.10641"}, "stage": "included", "decision": "include", "reason": "primary source", "screened_at": "2026-12-29"},
+    {"id": "bm_hellaswag2019", "title": "HellaSwag", "year": 2019, "ids": {"doi": "10.18653/v1/P19-1472", "arxiv": "1905.07830"}, "stage": "included", "decision": "include", "reason": "primary source", "screened_at": "2026-12-29"},
+    {"id": "bm_lambada2016", "title": "LAMBADA", "year": 2016, "ids": {"doi": "10.18653/v1/P16-1144", "arxiv": "1606.06031"}, "stage": "included", "decision": "include", "reason": "primary source", "screened_at": "2026-12-29"}
   ],
-  "counts": {"identified": 17, "duplicates_removed": 0, "screened": 17, "fulltext_assessed": 1, "included": 16}
+  "counts": {"identified": 0, "duplicates_removed": 0, "screened": 0, "fulltext_assessed": 0, "included": 0,
+    "other_sources": {"identified": 28, "excluded": 1, "included": 27, "type": "known-item retrieval of sources for manuscript mentions; not a systematic search"},
+    "included_total": 27},
+  "counts_original": {"identified": 28, "duplicates_removed": 0, "screened": 28, "fulltext_assessed": 1, "included": 27},
+  "count_corrections": [{"date": "2026-12-29", "by": "literature-surveyor", "change": "Moved all records to the other_sources path. No inclusion decision changed.", "why": "included exceeded fulltext_assessed; this log is citation lookup, not screening"}]
 }

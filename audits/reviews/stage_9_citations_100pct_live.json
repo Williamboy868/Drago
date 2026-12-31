@@ -1,0 +1,22 @@
+{
+  "gate": "stage_9_citations_100pct_live",
+  "hypothesis": "H7",
+  "verdict": "PASS",
+  "signed_by": "blind-peer-reviewer",
+  "date": "2027-01-01",
+  "keys_total": 55,
+  "keys_source": "paper/manuscript/CITES_USED.md",
+  "verified": 52,
+  "corrected": 3,
+  "failed": 0,
+  "cascade_verified": 50,
+  "url_live_verified": ["bm_bece_twi_wiseman", "das_kasaspeech_hf", "de_doc_cosmopedia_ds", "de_doc_fineweb_edu", "dm_card_finemath"],
+  "basis_for_url_only_keys": "Human decision 2027-01-01 recorded in state/verification_state.yaml audit_log: the 5 URL-only keys count as live-verified by live page fetch.",
+  "bib": "literature/verified_refs.bib",
+  "bib_sha256": null,
+  "bib_sha256_note": "Not computed: the blind-peer-reviewer Bash policy allows only scripts/lab/verify_citations.py. The bib is final as of 2027-01-01 (55 entries; printing notes reduced to 'Accessed 2026-12-31.' for URL entries; checking details in non-printing x-verification fields). Record its SHA-256 in the audit_log at signing.",
+  "cascade_report": "literature/verified_refs.bib.report.json",
+  "cascade_report_generated_at": "2026-12-31T00:38:16",
+  "verification_report": "audits/reviews/citation_verification_2026-12-30.md",
+  "out_of_scope": "da_nllb2022 is not in the current CITES_USED.md and was not verified; if the manuscript cites it, this gate must be re-run."
+}

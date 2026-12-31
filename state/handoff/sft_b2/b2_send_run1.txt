@@ -1,0 +1,15 @@
+block: b2   status: complete   session GPU-h (wall): 0.61
+code bundle sha256: df0c790e1998b129e36dbac17bd0dd5243a456f9276c6f7bc8b82fe5b66fbf3e
+storage b2-nf1101-lr3e-4: {"delete_resume_states": true, "used_bytes_before": 64547204430, "used_bytes_after": 64547204430, "deleted": 0, "purged_count": 0, "purged_bytes": 0, "purge_refused": 0, "purge_pending": 0, "purge_error": null, "space_freed": null}
+{"run": "b2-nf1101-lr3e-4", "lr": 0.0003, "seed": 1300, "final_sha256": "f8230ccabc647ab18899333f4a0f18faed33c7fc5c3295e25d0d323950f75951", "steps": 401, "skipped_steps": 0, "tokens_per_s": 36814, "train_hours": 0.486, "compiled": true, "base_val": {"EN": 0.7933507263982527, "T_clean": 1.2947061289779302, "F": 1.311272414036825}, "val_rise": {"EN": 0.02943, "T_clean": -0.12535}}
+  dev {"en": {"n": 300, "valid_call_rate": 0.7403, "emitted": 258, "exact_match": 0.5949, "exact_match_n": 116, "call_items": 195, "no_call_correct": 0.6833, "clarify_no_call": 0.0, "clarify_t3_no_cue": 0.0, "spurious_call_rate": 0.6095}, "twics": {"n": 300, "valid_call_rate": 0.6343, "emitted": 268, "exact_match": 0.4462, "exact_match_n": 87, "call_items": 195, "no_call_correct": 0.4333, "clarify_no_call": 0.0889, "clarify_t3_no_cue": 0.0889, "spurious_call_rate": 0.7143}, "pooled": {"n": 600, "valid_call_rate": 0.6863, "emitted": 526, "exact_match": 0.5205, "exact_match_n": 203, "call_items": 390, "no_call_correct": 0.5583, "clarify_no_call": 0.0444, "clarify_t3_no_cue": 0.0444, "spurious_call_rate": 0.6619}}
+  losses at 25/50/75/100% {"0.25": {"EN": 0.815920489728336, "T_clean": 1.2103451032243948, "F": 1.272388861382373, "dev_en": 0.38833, "dev_twi": 0.4712, "dev_cs": 0.4498, "twi_cs_train": 2.28991, "p1_akan": 3.97422}, "0.5": {"EN": 0.8171973506938938, "T_clean": 1.1830446628073836, "F": 1.2539465473888154, "dev_en": 0.33644, "dev_twi": 0.37747, "dev_cs": 0.35993, "twi_cs_train": 2.07851, "p1_akan": 3.8646}, "0.75": {"EN": 0.8176751789714216, "T_clean": 1.1458883869640635, "F": 1.2140032606100037, "dev_en": 0.31521, "dev_twi": 0.34036, "dev_cs": 0.32278, "twi_cs_train": 1.98189, "p1_akan": 3.77345}, "1.0": {"EN": 0.8167007758008573, "T_clean": 1.1324087427864582, "F": 1.1999764576542953, "dev_en": 0.30373, "dev_twi": 0.31615, "dev_cs": 0.3043, "twi_cs_train": 1.9287, "p1_akan": 3.75086}}
+  B2-a PASS printouts P1-P11
+  B2-b PASS finite loss, 0 skipped of 401, assistant loss 2.874 -> 2.111
+  B2-c FAIL end-of-turn on 31/50 dev chat prompts
+  B2-d PASS dev valid-call rate 0.6863
+  B2-e PASS CPU vs GPU loss on 20 conversations: relative difference 5.46e-06
+  B2-f PASS B3 projection 4.314 h at 14061 tok/s
+REHEARSAL: FAIL (one repeat allowed; a second FAIL stops the tool part)
+B3 projection: {'model': 'twin138_dense', 'tokens_per_s': 14061, 'run_h': 1.371, 'b3_block_h': 4.314, 'mode': 'eager'}
+decoder tie test: {"n": 32, "identical_share": 1.0, "divergences": [], "gap_limit": 0.05, "ok": true, "device": "cuda"}

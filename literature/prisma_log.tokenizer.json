@@ -64,6 +64,14 @@
     {"id":"R29","ids":{"arxiv":"2609.35932"},"title":"Reserved-token chat-template prompt injection","stage":"title","decision":"exclude","reason":"not read; follow-up relevant to reserved special-token handling"},
     {"id":"R30","ids":{"arxiv":"2608.26449"},"title":"Vowel Signs Are Not Letters (pre-tokenization ceiling)","stage":"title","decision":"exclude","reason":"Indic scripts; not read; possibly relevant to pre-tokenization/combining marks"}
   ],
-  "counts": {"identified": 120, "duplicates_removed": 0, "screened": 62, "fulltext_assessed": 15, "included": 18,
-    "note": "identified = sum of search-result rows seen (approx., ~10-15 listed per query, totals reported by APIs far larger); screened = titles inspected; included = 15 (12 full-text, 3 abstract-level incl. 1 resource benchmark)."}
+  "counts": {
+    "identified": 120, "duplicates_removed": 0, "not_screened": 58, "screened": 62, "excluded_at_screening": 44,
+    "fulltext_assessed": 15, "excluded_at_fulltext": 0, "included": 15,
+    "included_without_fulltext": 3,
+    "other_sources": {"identified": 0, "included": 0},
+    "included_total": 18,
+    "note": "included = included after full-text assessment. included_without_fulltext = R02, R10, R15 (abstract-level). identified = sum of search-result rows seen (approximate); screened = titles inspected. Only 35 records are itemised; R21 (partial read, metadata unverified) is counted at screening."
+  },
+  "counts_original": {"identified": 120, "duplicates_removed": 0, "screened": 62, "fulltext_assessed": 15, "included": 18, "note": "included = 15 (12 full-text, 3 abstract-level incl. 1 resource benchmark)"},
+  "count_corrections": [{"date": "2026-12-29", "by": "literature-surveyor", "change": "Split included 18 into 15 after full text + 3 abstract-level, from the per-record stage field. The old note (15 = 12 + 3) disagreed with the records. No inclusion decision changed.", "why": "included exceeded fulltext_assessed"}]
 }

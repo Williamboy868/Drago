@@ -1,10 +1,12 @@
 """RFC-0005 tasks 9-11: packing and masks, batched decoding, dev metrics, the selection rule, the trainer end to end on CPU and the
 notebooks (tiny model, toy tokenizer)."""
+import ast
 import copy
 import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
@@ -218,7 +220,7 @@ def _sft_builder():
 def test_notebooks_are_current_small_and_importable(tmp_path):
     B = _sft_builder()
     sizes = B.build(tmp_path, bundle_dir=tmp_path / "bundle")
-    assert len(sizes) == 5
+    assert len(sizes) == 6
     raw, bundle_sha = B.bundle()
     staged = tmp_path / "bundle" / B.bundle_name(bundle_sha)
     assert staged.read_bytes() == raw and hashlib.sha256(raw).hexdigest() == bundle_sha
@@ -242,6 +244,116 @@ def test_notebooks_are_current_small_and_importable(tmp_path):
             "from drago_model.config import load_model_config as m; m('p48'); m('twin138_dense'); print('ok')")
     r = subprocess.run([sys.executable, "-I", "-c", code, str(tmp_path / "code" / "src")], capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stderr[-3000:]
+
+
+# paths named in bundled code that no SFT block opens, each with the reason it is not shipped
+NOT_OPENED_BY_SFT = {
+    "configs/train/stage3_dp.yaml": "drago_train.campaign (pretraining)",
+    "configs/train/dense_base.yaml": "drago_train.__main__ CLI default",
+    "configs/train/skip_list_s1.tsv": "skiplist.PINNED_PATH default; the SFT assembly passes the main run's skip list",
+    "configs/train/w1_fixed_docs.json": "main_d138 w1_docs: fp16 conversion check of the pretraining main run",
+    "configs/model/tiny.yaml": "drago_train.selfcheck (pretraining bundle self-check)",
+}
+
+
+def _named_paths(name: str, text: str) -> set[str]:
+    """Code-root paths named by one bundled file: "configs/..." or "state/..." strings, `x / "configs" / ...` chains, with_name siblings."""
+    is_path = lambda v: isinstance(v, str) and re.fullmatch(r"(configs|state)/[\w./-]+\.\w+", v) is not None
+    found = set()
+    if name.endswith(".yaml"):
+        todo = [yaml.safe_load(text)]
+        while todo:
+            v = todo.pop()
+            todo += list(v.values()) if isinstance(v, dict) else v if isinstance(v, list) else []
+            found |= {v} if is_path(v) else set()
+    elif name.endswith(".py"):
+        for n in ast.walk(ast.parse(text)):
+            if isinstance(n, ast.Constant) and is_path(n.value):
+                found.add(n.value)
+            elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div):
+                parts, node = [], n
+                while isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+                    parts.insert(0, node.right.value if isinstance(node.right, ast.Constant) else None)
+                    node = node.left
+                if parts[0] in ("configs", "state") and None not in parts and "." in parts[-1]:
+                    found.add("/".join(parts))
+            elif isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "with_name" and n.args and isinstance(n.args[0], ast.Constant):
+                if "__file__" in ast.unparse(n.func):
+                    found.add((Path(name).parent / n.args[0].value).as_posix())
+    return found
+
+
+def test_bundle_holds_every_file_the_sft_code_names():
+    files = set(_sft_builder().bundle_files()) | {"state/handoff/sft_scorer/sft_accept.py"}
+    named = {}
+    for f in sorted(files):
+        for p in _named_paths(f, (ROOT / f).read_text(encoding="utf-8")):
+            named.setdefault(p, f)
+    assert {"configs/heldout/s1_neardup_drops.json", "configs/train/main_lists/heldout_religious_sites.json", "configs/model/p48.yaml",
+            "src/drago_sft/data/cs_frames.json"} <= set(named) | {f"configs/model/{m}.yaml" for m in ("p48", "twin138_dense")}
+    missing = {p: by for p, by in named.items() if p not in files and p not in NOT_OPENED_BY_SFT}
+    assert not missing, f"named by bundled code but not in the bundle: {missing}"
+
+
+VAL_PATH_CHECK = """
+import hashlib, json, sys
+tree, held, excl_synth = sys.argv[1:4]
+sys.path.insert(0, tree + "/src")
+import yaml
+import drago_sft.train as TR, drago_sft.run_block, drago_sft.assemble
+from drago_model.config import load_model_config
+from drago_train import heldout as ho
+from drago_train.val_eval import ValEvaluator
+
+cfg = TR.load_config()
+block = cfg["blocks"]["b2"]
+load_model_config(block["model"]); load_model_config("twin138_dense")
+assert ho.load_pinned()["drops"]
+main_cfg = yaml.safe_load((TR.ROOT / "configs/train/main_d138.yaml").read_text(encoding="utf-8"))["heldout_exclude_sites"]
+excl = TR.ROOT / main_cfg["path"]
+assert hashlib.sha256(excl.read_bytes().replace(b"\\r\\n", b"\\n")).hexdigest() == main_cfg["sha256"]
+
+def refused(text, **kw):
+    try:
+        ValEvaluator(held, window=cfg["seq_len"], **kw)
+    except ValueError as e:
+        assert text in str(e), e
+    else:
+        raise AssertionError("accepted a synthetic held-out set: " + text)
+
+# the shipped lists are read, and refuse a set they were not made for
+refused("pinned near-duplicate list is for held-out manifest", exclude_sites=excl)
+refused("religious-site list is for held-out manifest", exclude_sites=excl, neardup=None)
+pin = {"manifest_sha256": hashlib.sha256(open(held + "/manifest.json", "rb").read()).hexdigest(), "drops": []}
+val = ValEvaluator(held, window=cfg["seq_len"], exclude_sites=excl_synth, neardup=pin)
+assert {"en_s3", "en_s2", "T", "F", "T_clean"} <= set(val.summary)
+assert not {"drago_train.campaign", "drago_train.__main__", "drago_train.selfcheck"} & set(sys.modules)
+for name, m in list(sys.modules.items()):
+    if name.startswith("drago_") and getattr(m, "__file__", None):
+        assert m.__file__.replace(chr(92), "/").startswith(tree), (name, m.__file__)
+print("VAL PATH OK")
+"""
+
+
+def test_b2_val_path_runs_from_the_unpacked_bundle_alone(tmp_path):
+    from test_heldout_dedupe import doc, write_heldout
+    B = _sft_builder()
+    raw, _ = B.bundle()
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:xz") as z:
+        z.extractall(tmp_path / "code", filter="data")
+    held = write_heldout(tmp_path / "heldout", {
+        "val/c_fineweb_edu_s3/a.u16": [doc(1, 300, source="c_fineweb_edu_s3")],
+        "val/c_fineweb_edu_s2/b.u16": [doc(2, 300, source="c_fineweb_edu_s2")],
+        "val/moe_curriculum/t.u16": [doc(3, 300), doc(4, 300)],
+        "val/moe_curriculum/f.u16": [doc(5, 300, variety="fante")],
+    })
+    excl = tmp_path / "excl.json"
+    excl.write_text(json.dumps({"heldout_manifest_sha256": hashlib.sha256((held / "manifest.json").read_bytes()).hexdigest(),
+                                "docs": [{"locator": "val/moe_curriculum/t.u16@0", "block": "T"}]}), encoding="utf-8")
+    tree = (tmp_path / "code").resolve().as_posix()
+    r = subprocess.run([sys.executable, "-I", "-c", VAL_PATH_CHECK, tree, held.as_posix(), excl.as_posix()], capture_output=True, text=True,
+                       timeout=600, cwd=tmp_path)
+    assert r.returncode == 0 and "VAL PATH OK" in r.stdout, r.stderr[-3000:]
 
 
 @pytest.mark.parametrize("case", ["ok", "public", "tampered", "missing"])

@@ -54,18 +54,26 @@ def load_replay(npz, epoch: int, max_len: int = SEQ_LEN) -> list[Segment]:
     return out
 
 
-def epoch_order(segs: list[Segment], seed: int, epoch: int) -> list[int]:
-    """A fresh seeded permutation with the strata interleaved uniformly: each stratum is shuffled and spread evenly over the epoch."""
-    by: dict[str, list[int]] = {}
+def epoch_order(segs: list[Segment], seed: int, epoch: int, by: str = "items") -> list[int]:
+    """A fresh seeded permutation with the strata interleaved uniformly: each stratum is shuffled and spread evenly over the epoch,
+    by item count ("items") or, with "tokens", by cumulative tokens (same permutation and offsets; only the positions differ)."""
+    if by not in ("items", "tokens"):
+        raise ValueError(f"interleave must be 'items' or 'tokens', not {by!r}")
+    strata: dict[str, list[int]] = {}
     for i, s in enumerate(segs):
-        by.setdefault(s.stratum, []).append(i)
+        strata.setdefault(s.stratum, []).append(i)
     rng = np.random.default_rng([seed, epoch, 0x51])
     keys = []
-    for name in sorted(by):
-        idx = by[name]
+    for name in sorted(strata):
+        idx = strata[name]
         perm = rng.permutation(len(idx))
         offset = rng.random()
-        keys += [((j + offset) / len(idx), int(rng.integers(1 << 62)), idx[p]) for j, p in enumerate(perm)]
+        if by == "items":
+            at = [(j + offset) / len(idx) for j in range(len(idx))]
+        else:
+            n = np.array([len(segs[idx[p]].ids) for p in perm], np.float64)
+            at = ((np.cumsum(n) - n + offset * n) / n.sum()).tolist()
+        keys += [(at[j], int(rng.integers(1 << 62)), idx[p]) for j, p in enumerate(perm)]
     return [i for _, _, i in sorted(keys)]
 
 

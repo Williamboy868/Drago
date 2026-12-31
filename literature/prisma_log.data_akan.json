@@ -19,6 +19,16 @@
   ],
   "fetches_dataset_cards_and_apis": ["madlad-400 card","fineweb-2 card (truncated)","datasets-server size twi_Latn/fat_Latn","fineweb2 tree aka_Latn (404)","Glot500 card","GlotSparse card","goldfish twi card","HPLT2.0 card (truncated)","CulturaX card","FLORES-200 README","FLORES+ card","lafand-mt repo","archive.org metadata x4","asp-source contents x3","africanstorybook.org","tw/ak wikipedia statistics API","knowledgegov JW300","cipit JW300"],
   "inaccessible": ["wisc.pb.unizin.org (403)","digital.soas.ac.uk (403)","huggingface ghananlp/parallel-corpora (401)","Quality at a Glance PDF and MAFAND PDF (binary, unreadable)","arXiv 2603.13793 and 2207.03546 html (404)","opus.nlpl.eu JW300 pages (404)"],
-  "counts": {"identified": 75, "duplicates_removed": 8, "screened": 67, "fulltext_assessed": 24, "included": 38, "excluded_reasons": {"off-topic (TWI acronym)": 5, "no Akan content (CulturaX/CC100/mC4)": 3, "inaccessible": 6}},
+  "counts": {
+    "identified": 58, "duplicates_removed": 8, "screened": 50, "excluded_not_included": 29,
+    "fulltext_assessed": 4, "excluded_at_fulltext": 0, "included": 4,
+    "included_without_fulltext": 17,
+    "other_sources": {"identified": 17, "included": 17, "type": "dataset cards and documentation"},
+    "included_total": 38,
+    "excluded_reasons": {"off-topic (TWI acronym)": 5, "no Akan content (CulturaX/CC100/mC4)": 3, "inaccessible": 6},
+    "reliability": "LOW. This log has no per-record list. fulltext_assessed = 4 is a lower bound: only the papers whose bib note records an HTML read (2609.40041, 2405.06818, 2506.20920, 2601.06395). The other 17 included papers have only an abstract-page or API retrieval recorded. excluded_at_fulltext is not recorded (0 is a placeholder within the lower bound). identified and screened = original totals minus the 17 included documentation records, so they are upper bounds for the paper path. Reasons are logged for 14 of the 29 non-included records."
+  },
+  "counts_original": {"identified": 75, "duplicates_removed": 8, "screened": 67, "fulltext_assessed": 24, "included": 38},
+  "count_corrections": [{"date": "2026-12-29", "by": "literature-surveyor", "change": "Moved 17 documentation records to an other_sources path; replaced fulltext_assessed 24 (unit not recorded; cannot be matched to records) with the 4 paper reads that are on record; 17 other papers listed as included without a recorded full-text step. No inclusion decision changed.", "why": "included exceeded fulltext_assessed", "open": "raw_refs.data_akan.bib holds 39 entries (21 papers + 18 cards/docs); the log says 38 (21 + 17). Which documentation entry was not counted is not recorded."}],
   "included_keys": "see literature/raw_refs.data_akan.bib (38 entries: 21 arXiv papers + 17 dataset cards/docs)"
 }

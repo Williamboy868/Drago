@@ -1,0 +1,66 @@
+{
+ "note": "RFC-0006-NOTE-1 descriptive report fields; not hashed by the mix_r6 manifest",
+ "note_sha256": "1fa397efa6053dd2281f0cb62cfd2ba1d1ef0f69cfe6176d194dce57a2cf3618",
+ "mix_r6_manifest_sha256": "e81997d571ee17a1e3dbd8f9e10edef339083c1a95b4e057a807af49403ff237",
+ "en_chat_repeated_target_items": 230,
+ "en_chat_distinct_repeated_strings": 88,
+ "en_chat_top5_repeated": [
+  {
+   "count": 133,
+   "target": "Hello! How can I help you today?"
+  },
+  {
+   "count": 5,
+   "target": "The category from which the question comes is sports."
+  },
+  {
+   "count": 4,
+   "target": "My answer is maybe."
+  },
+  {
+   "count": 4,
+   "target": "The capital of France is Paris."
+  },
+  {
+   "count": 3,
+   "target": "* this is the first point\n* this is the second point\n* this is the third point"
+  }
+ ],
+ "rule_e_dropped": [
+  {
+   "id": "twi-smoltalk-14604",
+   "stratum": "twi_chat",
+   "duplicates": "en_chat",
+   "kept_stratum": null
+  },
+  {
+   "id": "twi-smoltalk-146375",
+   "stratum": "twi_chat",
+   "duplicates": "en_chat",
+   "kept_stratum": null
+  },
+  {
+   "id": "twi-smoltalk-204434",
+   "stratum": "twi_chat",
+   "duplicates": "en_chat",
+   "kept_stratum": null
+  },
+  {
+   "id": "twi-smoltalk-24120",
+   "stratum": "twi_chat",
+   "duplicates": "en_chat",
+   "kept_stratum": null
+  },
+  {
+   "id": "twi-smoltalk-88198",
+   "stratum": "twi_chat",
+   "duplicates": "en_chat",
+   "kept_stratum": null
+  }
+ ],
+ "rule_e_dropped_count": 5,
+ "pronunciation_in_en_user_turn_kept_twi_cs": {
+  "count": 0,
+  "ids": []
+ }
+}

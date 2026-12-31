@@ -1,64 +1,70 @@
-# Citation keys used (to be live-verified into literature/verified_refs.bib before Stage 9)
+# Citation keys used (checked against literature/verified_refs.bib)
 
-Total: 42. None is verified yet (verified_refs.bib does not exist).
+Total: 55. Missing from verified_refs.bib: 0.
 
 | Key | Bib file |
 |---|---|
-| `cp_gluvariants2020` | raw_refs.components.bib |
-| `cp_gqa2023` | raw_refs.components.bib |
-| `cp_minicpm2024` | raw_refs.components.bib |
-| `cp_mobilellm2024` | raw_refs.components.bib |
-| `cp_qknorm2020` | raw_refs.components.bib |
-| `cp_rmsnorm2019` | raw_refs.components.bib |
-| `cp_smollm2_2025` | raw_refs.components.bib |
-| `da_adelani2022mafand` | raw_refs.data_akan.bib |
-| `da_azunre2021contextual` | raw_refs.data_akan.bib |
-| `da_azunre2021parallel` | raw_refs.data_akan.bib |
-| `da_gyamfi2026ghananlp` | raw_refs.data_akan.bib |
-| `da_imani2023glot500` | raw_refs.data_akan.bib |
-| `da_issaka2024ghanaian` | raw_refs.data_akan.bib |
-| `da_kargaran2023glotlid` | raw_refs.data_akan.bib |
-| `da_kreutzer2021quality` | raw_refs.data_akan.bib |
-| `da_kudugunta2023madlad` | raw_refs.data_akan.bib |
-| `da_nllb2022` | raw_refs.data_akan.bib |
-| `da_penedo2025fineweb2` | raw_refs.data_akan.bib |
-| `da_yu2026afrique` | raw_refs.data_akan.bib |
-| `das_diack2026waxal` | raw_refs.data_akan_speech.bib |
-| `das_kasaspeech_hf` | raw_refs.data_akan_speech.bib |
-| `de_babylm2023findings` | raw_refs.data_english.bib |
-| `de_bordt2024` | raw_refs.data_english.bib |
-| `de_contam2024` | raw_refs.data_english.bib |
-| `de_doc_cosmopedia_ds` | raw_refs.data_english.bib |
-| `de_doc_fineweb_edu` | raw_refs.data_english.bib |
-| `de_fineweb2024` | raw_refs.data_english.bib |
-| `de_lee2021dedup` | raw_refs.data_english.bib |
-| `de_tinystories2023` | raw_refs.data_english.bib |
-| `dm_card_finemath` | raw_refs.data_math.bib |
-| `dx_buzaaba2025lugha` | raw_refs.data_mixing.bib |
-| `dx_chung2023unimax` | raw_refs.data_mixing.bib |
-| `dx_foroutan2025revisiting` | raw_refs.data_mixing.bib |
-| `dx_jeha2026mix` | raw_refs.data_mixing.bib |
-| `dx_muennighoff2023dataconstrained` | raw_refs.data_mixing.bib |
-| `dx_tonja2024inkuba` | raw_refs.data_mixing.bib |
-| `lp_dehghani2018ut` | raw_refs.looped.bib |
-| `lp_zhu2025ouro` | raw_refs.looped.bib |
-| `st_micikevicius2017mixed` | raw_refs.stack.bib |
-| `tk_foroutan2025parity` | raw_refs.tokenizer.bib |
-| `tk_petrov2023unfair` | raw_refs.tokenizer.bib |
-| `tk_sennrich2016bpe` | raw_refs.tokenizer.bib |
+| `bm_afrisenti2023` | verified_refs.bib |
+| `bm_arc2018` | verified_refs.bib |
+| `bm_asantetwisenti2025` | verified_refs.bib |
+| `bm_bece_twi_wiseman` | verified_refs.bib |
+| `bm_hellaswag2019` | verified_refs.bib |
+| `bm_irokobench2025` | verified_refs.bib |
+| `bm_lambada2016` | verified_refs.bib |
+| `bm_piqa2020` | verified_refs.bib |
+| `bm_sciq2017` | verified_refs.bib |
+| `bm_sib2002024` | verified_refs.bib |
+| `bm_winogrande2020` | verified_refs.bib |
+| `cp_gluvariants2020` | verified_refs.bib |
+| `cp_gqa2023` | verified_refs.bib |
+| `cp_minicpm2024` | verified_refs.bib |
+| `cp_mobilellm2024` | verified_refs.bib |
+| `cp_pythia2023` | verified_refs.bib |
+| `cp_qknorm2020` | verified_refs.bib |
+| `cp_rmsnorm2019` | verified_refs.bib |
+| `cp_smollm2_2025` | verified_refs.bib |
+| `da_adelani2022mafand` | verified_refs.bib |
+| `da_azunre2021contextual` | verified_refs.bib |
+| `da_azunre2021parallel` | verified_refs.bib |
+| `da_gyamfi2026ghananlp` | verified_refs.bib |
+| `da_imani2023glot500` | verified_refs.bib |
+| `da_issaka2024ghanaian` | verified_refs.bib |
+| `da_kargaran2023glotlid` | verified_refs.bib |
+| `da_kreutzer2021quality` | verified_refs.bib |
+| `da_kudugunta2023madlad` | verified_refs.bib |
+| `da_penedo2025fineweb2` | verified_refs.bib |
+| `da_yu2026afrique` | verified_refs.bib |
+| `das_diack2026waxal` | verified_refs.bib |
+| `das_kasaspeech_hf` | verified_refs.bib |
+| `de_babylm2023findings` | verified_refs.bib |
+| `de_bordt2024` | verified_refs.bib |
+| `de_cobbe2021gsm8k` | verified_refs.bib |
+| `de_contam2024` | verified_refs.bib |
+| `de_doc_cosmopedia_ds` | verified_refs.bib |
+| `de_doc_fineweb_edu` | verified_refs.bib |
+| `de_fineweb2024` | verified_refs.bib |
+| `de_lee2021dedup` | verified_refs.bib |
+| `de_tinystories2023` | verified_refs.bib |
+| `de_warstadt2020blimp` | verified_refs.bib |
+| `dm_card_finemath` | verified_refs.bib |
+| `dx_buzaaba2025lugha` | verified_refs.bib |
+| `dx_chung2023unimax` | verified_refs.bib |
+| `dx_foroutan2025revisiting` | verified_refs.bib |
+| `dx_jeha2026mix` | verified_refs.bib |
+| `dx_muennighoff2023dataconstrained` | verified_refs.bib |
+| `dx_tonja2024inkuba` | verified_refs.bib |
+| `lp_dehghani2018ut` | verified_refs.bib |
+| `lp_zhu2025ouro` | verified_refs.bib |
+| `st_micikevicius2017mixed` | verified_refs.bib |
+| `tk_foroutan2025parity` | verified_refs.bib |
+| `tk_petrov2023unfair` | verified_refs.bib |
+| `tk_sennrich2016bpe` | verified_refs.bib |
 
-## Named in the text with no key in any raw_refs file
+## Named in the text and not cited
 
-Surveyor to add an entry, or drop the mention:
+An entry must be verified into verified_refs.bib before any of these is cited:
 
-- BLiMP
-- GSM8K
-- AdamW (decoupled weight decay)
-- Rotary position embeddings (original paper)
-- Nucleus (top-p) sampling
-- Min-K%++ membership score
-- FLORES-200 (only a dataset-card entry exists: da_flores200_readme)
-- Internet Archive book items and the MoE curriculum (no source entry for the curriculum)
-- Twi Wikipedia, GhanaNLP increment and GlotStoryBook dataset pages
+- AdamW, rotary position embeddings, nucleus sampling, Min-K%++, FLORES-200
+- Dataset pages for Twi Wikipedia, GhanaNLP, GlotStoryBook and the MoE curriculum
 
 Note: `da_yu2026afrique` and `dx_yu2026afriquellm` are the same work; only the first is used.

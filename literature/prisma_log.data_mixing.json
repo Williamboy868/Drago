@@ -110,12 +110,14 @@
     {"id":"R057","title":"Twi corpora/embeddings (ABENA/BAKO, English-Twi parallel, GhanaNLP)","year":2021,"ids":{"arxiv":"2103.15963;2103.15625;2603.13793;2103.15475"},"stage":"title","decision":"exclude","reason":"not a monolingual pretraining-mixture study; already covered in tokenizer track notes","screened_at":"2026-12-03"}
   ],
   "counts": {
-    "identified": 117,
-    "duplicates_removed": 6,
-    "screened": 117,
-    "fulltext_assessed": 40,
-    "included": 40,
+    "identified": 117, "duplicates_removed": 6, "screened": 111, "excluded_at_screening": 71,
+    "fulltext_assessed": 30, "excluded_at_fulltext": 0, "included": 30,
+    "included_without_fulltext": 10,
+    "other_sources": {"identified": 0, "included": 0},
+    "included_total": 40,
     "coordinator_forwarded": "2610.20102 (already included R005), 2501.03855, 2406.11418, 2410.21254, 2506.20920 added as R058-R061 (abstract-only)",
-    "note": "identified = distinct arXiv IDs surfaced across S001-S006 and W001-W012 (approximate, hand-tallied). 29 of 36 included were read beyond the abstract; 7 abstract-only: 2607.12831, 2211.08411, 2311.09205, 2608.14071, 2502.02737, 2306.11644 (and 2503.12294/2407.21783 not included). Records R037-R057 listed only for notable exclusions; ~55 additional low-relevance or off-topic hits not itemised."
-  }
+    "note": "included = included after full-text assessment. included_without_fulltext = R021, R023, R025, R033, R034, R036 and R058-R061 (abstract only). identified is approximate and hand-tallied from S001-S006 and W001-W012; it is not recorded whether it covers the forwarded R058-R061. Only 21 excluded records (R037-R057) are itemised."
+  },
+  "counts_original": {"identified": 117, "duplicates_removed": 6, "screened": 117, "fulltext_assessed": 40, "included": 40, "note": "29 of 36 included were read beyond the abstract; 7 abstract-only (six IDs listed)"},
+  "count_corrections": [{"date": "2026-12-29", "by": "literature-surveyor", "change": "fulltext_assessed 40 to 30 and included split into 30 after full text + 10 abstract-only, from the per-record stage field; screened 117 to 111 (identified less 6 duplicates). No inclusion decision changed.", "why": "abstract-only inclusions were counted as full-text assessed; screened ignored duplicates"}]
 }

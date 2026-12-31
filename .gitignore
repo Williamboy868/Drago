@@ -34,3 +34,4 @@ state/handoff/jw_check/out.txt
 # Local pytest temp folders and private SFT blocklists (never committed)
 .tmp_pytest*/
 state/handoff/sft_blocklists/
+state/handoff/sft_blocklists_r6/

@@ -1,335 +1,1524 @@
-# Canonical Verification State Architecture (VSA). Owner: program-orchestrator (main session).
-# Gates move to PASS only via scripts/lab/sign_gate.py. Failed hypotheses are append-only.
-project_id: "DRAGO-001"
-integrity_mode: "development"        # development | demo | benchmark  (raise to benchmark before Phase P1 claim-grade runs)
-current_stage: "STAGE_3_EVAL_CALIBRATION"
+project_id: DRAGO-001
+integrity_mode: development
+current_stage: STAGE_3_EVAL_CALIBRATION
 orchestrator_generation: 1
-stall_counter: 0                     # >2 triggers worker context reset and outer-loop replan
-
-# ---------------------------------------------------------------------------------------------
-# PROGRAM BRIEF: set by the human lab owner on 2026-12-02. Binding for every role.
-# Changes require the human's approval and an audit_log entry.
-# ---------------------------------------------------------------------------------------------
+stall_counter: 0
 program_brief:
-  model: "Drago"
-  parameter_budget: "~140M unique parameters, looped (human decision 2026-12-08, Option B of rfcs/RFC-0001-AMEND-002.md: v0 shape at half width, d768, 4 / 9x{2,3} / 4, ~139.6M). Supersedes ~500M (2026-12-02), which does not fit free Kaggle 2xT4 within the 200 h cap. Edge inference is a goal"
-  architecture_fixed_constraints:   # human decision 2026-12-02; agents must not change the FAMILY.
-    # These are family-level requirements: any well-motivated variant within a family is allowed
-    # (e.g. RoPE variants/scaling, byte-level or other BPE variants, SwiGLU variants, any looped design).
-    - "Autoregressive (causal, next-token prediction) decoder-only language model"
-    - "SwiGLU gated feed-forward layers"
-    - "Looped transformer: a shared block (or blocks) iterated several times"
-    - "Tokenizer: byte pair encoding (BPE)"
-    - "Positional encoding: RoPE (rotary position embeddings)"
-    - "Attention: grouped-query attention (GQA); MLA / GTA not pursued (human decision 2026-12-03, time constraint)"
-  architecture_open: "Everything else (width/depth split, loop structure and schedule, attention variant, positional encoding, normalisation, BPE variant + vocab size + special tokens, RoPE base/scaling + long-context extension method, embeddings, init/parametrisation, context length plan) is proposed by the lab in RFC-0001 for human review."
-  architecture_direction: >
-    Leading hypothesis (human-proposed): looped / recurrent-depth transformer, i.e. a shared block
-    iterated several times. Must be pre-registered at Stage 2 and validated at Stage 4 against a
-    standard transformer at (a) matched training FLOPs and (b) matched unique parameters.
-    Note: looping saves parameters, not compute. FLOPs scale with effective (unrolled) depth.
-  philosophy: >
-    Human-like developmental curriculum instead of an all-round SOTA model. Teach language and
-    fundamentals first (child to high-school level), then one skill (general tool calling: deciding
-    whether to call, choosing the tool, filling its arguments and using its result, for any
-    developer-defined tool, in English and Twi), then interaction (chat, long context, retrieval).
-    Goal: a "peak college student" that is excellent within its domains, knows the limits of its
-    knowledge, and uses retrieval and tools for facts and computation it lacks. Maths and coding
+  model: Drago
+  parameter_budget: '~140M unique parameters, looped (human decision 2026-12-08, Option
+    B of rfcs/RFC-0001-AMEND-002.md: v0 shape at half width, d768, 4 / 9x{2,3} / 4,
+    ~139.6M). Supersedes ~500M (2026-12-02), which does not fit free Kaggle 2xT4 within
+    the 200 h cap. Edge inference is a goal'
+  architecture_fixed_constraints:
+  - Autoregressive (causal, next-token prediction) decoder-only language model
+  - SwiGLU gated feed-forward layers
+  - 'Looped transformer: a shared block (or blocks) iterated several times'
+  - 'Tokenizer: byte pair encoding (BPE)'
+  - 'Positional encoding: RoPE (rotary position embeddings)'
+  - 'Attention: grouped-query attention (GQA); MLA / GTA not pursued (human decision
+    2026-12-03, time constraint)'
+  architecture_open: Everything else (width/depth split, loop structure and schedule,
+    attention variant, positional encoding, normalisation, BPE variant + vocab size
+    + special tokens, RoPE base/scaling + long-context extension method, embeddings,
+    init/parametrisation, context length plan) is proposed by the lab in RFC-0001
+    for human review.
+  architecture_direction: 'Leading hypothesis (human-proposed): looped / recurrent-depth
+    transformer, i.e. a shared block iterated several times. Must be pre-registered
+    at Stage 2 and validated at Stage 4 against a standard transformer at (a) matched
+    training FLOPs and (b) matched unique parameters. Note: looping saves parameters,
+    not compute. FLOPs scale with effective (unrolled) depth.
+
+    '
+  philosophy: 'Human-like developmental curriculum instead of an all-round SOTA model.
+    Teach language and fundamentals first (child to high-school level), then one skill
+    (general tool calling: deciding whether to call, choosing the tool, filling its
+    arguments and using its result, for any developer-defined tool, in English and
+    Twi), then interaction (chat, long context, retrieval). Goal: a "peak college
+    student" that is excellent within its domains, knows the limits of its knowledge,
+    and uses retrieval and tools for facts and computation it lacks. Maths and coding
     are not trained (human 2026-12-24).
+
+    '
   languages:
-    in_scope: ["en", "tw"]           # English and Twi (Akan) only
-    twi_varieties: "All Akan: Asante Twi, Akuapem Twi, Fante (decided 2026-12-02); measured as two groups, Twi (Asante+Akuapem) and Fante (decided 2026-12-09)"
-    code_switching_en_tw: "Supported: understand and produce mixed English-Twi (decided 2026-12-02)"
-    native_speaker_evaluator: "Human lab owner (native Akan speaker). Single rater: add a second rater for agreement stats before claim-grade Twi results"
-    out_of_scope_behaviour: "Recognise other languages and decline or answer in English/Twi; never fake fluency"
+    in_scope:
+    - en
+    - tw
+    twi_varieties: 'All Akan: Asante Twi, Akuapem Twi, Fante (decided 2026-12-02);
+      measured as two groups, Twi (Asante+Akuapem) and Fante (decided 2026-12-09)'
+    code_switching_en_tw: 'Supported: understand and produce mixed English-Twi (decided
+      2026-12-02)'
+    native_speaker_evaluator: 'Human lab owner (native Akan speaker). Single rater:
+      add a second rater for agreement stats before claim-grade Twi results'
+    out_of_scope_behaviour: Recognise other languages and decline or answer in English/Twi;
+      never fake fluency
   target_capabilities:
-    - { id: CAP-EN,    name: "English understanding and fluent generation" }
-    - { id: CAP-TW,    name: "Twi understanding and fluent generation, incl. vocabulary current frontier models miss" }
-    - { id: CAP-MATH,  name: "Mathematics up to early-college level (algebra, calculus, probability, discrete maths)", status: "DROPPED", note: "Human 2026-12-24: model too small; no maths training. Maths benchmarks may be reported descriptively only, no claim" }
-    - { id: CAP-TOOL,  name: "Reliable general tool / function calling: any developer-defined tool described by a JSON schema in the prompt (e.g. weather, calendar, search, calculator, device and app actions), including tools never seen in training; deciding whether to call, choosing the tool, filling its arguments and using its result, in English, Twi and code-switched requests, including correct no-call decisions" }
-    - { id: CAP-SCRIPT, name: "Writing and running shell and Python scripts (execution-verified)", status: "DROPPED", note: "Human 2026-12-24: model too small; no coding/scripting training. Tool calling (CAP-TOOL) is the only P2 skill" }
-    - { id: CAP-RAG,   name: "Retrieval-augmented answering: grounded, cites retrieved context, faithful" }
-    - { id: CAP-CHAT,  name: "Instruction following via a chat template" }
-    - { id: CAP-LONG,  name: "Long-context use: working target 32K tokens (floor 16K), pretrain at 4K-8K; confirmed or revised at Stage 2 from literature + compute" }
-    - { id: CAP-THINK, name: "Explicit reasoning ('thinking') before answering", status: "NARROWED", note: "Human 2026-12-24: narrowed to a short plan before a tool call (which tool and why); no long reasoning traces" }
-    - { id: CAP-KNOW,  name: "Epistemic honesty: abstains or retrieves on unfamiliar facts instead of hallucinating" }
+  - id: CAP-EN
+    name: English understanding and fluent generation
+  - id: CAP-TW
+    name: Twi understanding and fluent generation, incl. vocabulary current frontier
+      models miss
+  - id: CAP-MATH
+    name: Mathematics up to early-college level (algebra, calculus, probability, discrete
+      maths)
+    status: DROPPED
+    note: 'Human 2026-12-24: model too small; no maths training. Maths benchmarks
+      may be reported descriptively only, no claim'
+  - id: CAP-TOOL
+    name: 'Reliable general tool / function calling: any developer-defined tool described
+      by a JSON schema in the prompt (e.g. weather, calendar, search, calculator,
+      device and app actions), including tools never seen in training; deciding whether
+      to call, choosing the tool, filling its arguments and using its result, in English,
+      Twi and code-switched requests, including correct no-call decisions'
+  - id: CAP-SCRIPT
+    name: Writing and running shell and Python scripts (execution-verified)
+    status: DROPPED
+    note: 'Human 2026-12-24: model too small; no coding/scripting training. Tool calling
+      (CAP-TOOL) is the only P2 skill'
+  - id: CAP-RAG
+    name: 'Retrieval-augmented answering: grounded, cites retrieved context, faithful'
+  - id: CAP-CHAT
+    name: Instruction following via a chat template
+  - id: CAP-LONG
+    name: 'Long-context use: working target 32K tokens (floor 16K), pretrain at 4K-8K;
+      confirmed or revised at Stage 2 from literature + compute'
+  - id: CAP-THINK
+    name: Explicit reasoning ('thinking') before answering
+    status: NARROWED
+    note: 'Human 2026-12-24: narrowed to a short plan before a tool call (which tool
+      and why); no long reasoning traces'
+  - id: CAP-KNOW
+    name: 'Epistemic honesty: abstains or retrieves on unfamiliar facts instead of
+      hallucinating'
   non_goals:
-    - "Leaderboard SOTA or broad world knowledge"
-    - "Languages other than English and Twi"
-    - "Writing or running code in any programming language (shell and Python included), and mathematics as a trained skill (human 2026-12-24). JSON tool-call arguments are not code"
-    - "Memorising encyclopaedic facts: facts come from retrieval"
-  success_definition: >
-    Each capability meets its pre-registered threshold on the frozen lab eval suite (thresholds set by
-    evaluation-statistician at Stage 3 from measured baselines), Twi fluency confirmed by native-speaker
-    evaluation, and CAP-KNOW hallucination rate on out-of-knowledge probes below threshold.
+  - Leaderboard SOTA or broad world knowledge
+  - Languages other than English and Twi
+  - Writing or running code in any programming language (shell and Python included),
+    and mathematics as a trained skill (human 2026-12-24). JSON tool-call arguments
+    are not code
+  - 'Memorising encyclopaedic facts: facts come from retrieval'
+  success_definition: 'Each capability meets its pre-registered threshold on the frozen
+    lab eval suite (thresholds set by evaluation-statistician at Stage 3 from measured
+    baselines), Twi fluency confirmed by native-speaker evaluation, and CAP-KNOW hallucination
+    rate on out-of-knowledge probes below threshold.
 
-# ---------------------------------------------------------------------------------------------
-# TRAINING CURRICULUM: product phases. Each phase runs its own hypotheses through Stages 2-7.
-# A phase can start only when the previous phase's exit gates are PASS (signed artifacts).
-# ---------------------------------------------------------------------------------------------
+    '
 program_phases:
-  - id: P1_PRETRAIN
-    persona_at_exit: "Ghanaian high-school student: fluent English and Twi, fundamental knowledge"
-    status: "NOT_STARTED"            # NOT_STARTED | IN_PROGRESS | PASSED | FAILED
-    data_recipe_draft:
-      - "Cleaned English Common Crawl derivative (language-teaching quality, not knowledge-maximising)"
-      - "Fundamental mathematics text blended in"
-      - "Twi corpus: books, web, public datasets, licensed sources (Common Crawl Twi coverage is thin)"
-      - "Internet Archive public-domain Akan books (1855-1930: Christaller dictionary, Anyamesem mu nsem, Akuapem NT 1870, Asante NT 1905, Tshi lessons, Rattray proverbs + folk-tales, New Script): INCLUDED, human decision 2026-12-03. Manifest state/data_sources/internet_archive_akan_pd.tsv. Fetch at pipeline time; old orthography -> modern; OCR cleanup + native spot-check; bilingual items also yield parallel pairs; Bibles count toward the Bible cap; the two 1930 items need a rights check before use. Modern IA Akan books (Me Nko Me Yam, Nyansapɔw, Akan Nsɛmfuasekyerɛ, Afapim Mmiennsa Nwoma, UDHR, Prayer That Jesus Taught) INCLUDED with copyright risk accepted by human 2026-12-03, tag ia_modern_risk. Machine-translated Twi tracts on archive.org EXCLUDED"
-      - "KasaSpeech (Kaggle responsibleailab/ghana-english-twi-code-switched-speech-corpus; Apache-2.0; 54,855 utterances, ~95 h, MANUALLY transcribed natural EN-Twi code-switched speech): INCLUDED, human 2026-12-04. Transcripts only (drop audio on Modal). Train split -> P1 training as code-switched text; test split -> EVAL-ONLY code-switching set (with AsanteTwiSenti). CORRECTED 2026-12-04 by speech inventory: ~0.58M words total but only ~750-1,600 distinct sentences (~11-17k unique words); de-duplicate to unique sentences; value = code-switching style, not volume. See literature/gap_matrix.data_akan_speech.md"
-      - "SILVER TIER (machine-transcribed Akan speech, human decision 2026-12-04): ghanaopenai/ghana-podcasts-twi-en (~26M words, Google ASR), kasagadi Twi radio (~9M, gated), health-TV dual transcripts (~2.5M; keep agreement only), Kumawood film STT (~1.5M). INCLUDED WITH FILTERING: ASR-agreement where two transcripts exist, confidence, Twi LID, repetition/hallucination checks, native scoring of ~200 random clips to measure error rate. Tagged silver_asr; kept out of the final decay (anneal) phase; validated by a proxy arm (with vs without silver). Official test/eval splits of all speech corpora are EVAL-ONLY (list in literature/gap_matrix.data_akan_speech.md); cross-mirror rule: a clip in any mirror test split is removed from every mirror train"
-      - "EVAL-ONLY (never training): Twi tweet datasets, human decision 2026-12-03. (1) AsanteTwiSenti (Gyimah et al. 2025, Data in Brief, doi:10.1016/j.dib.2025.111460; 10,095 Asante tweets labelled monolingual/multilingual/Pidgin): the multilingual subset becomes the code-switching test + dev set. (2) AfriSenti Twi (arXiv 2302.08956): licence and Twi count to verify. Both go to Stage 3 eval_vault (evaluation-statistician); decontaminate the training corpus against them; no scraping of X (paid API, ToS restricts AI training)"
-      - "Ghana Ministry of Education SHS Akan curriculum (learner materials + teacher manuals, Years 1-3; Asante, Akuapem, Mfantse): INCLUDED, human accepted copyright risk 2026-12-03 (site (c) MoE, no open licence). Fetched at pipeline time on the training platform, not stored locally. URL manifest: state/data_sources/moe_akan_curriculum.tsv. Provenance-tagged for removal before public release; dedupe L/T versions; hold out one learner section per year x variety as Twi eval"
-      - "Akan Bible translations for ALL varieties (Asante, Akuapem, Fante): human decision 2026-12-03. Conditions: (1) licence checked per version; public-domain editions (e.g. 1905 Asante NT) usable directly, modern Bible Society of Ghana editions need permission or a recorded risk decision; (2) jw.org New World Translation INCLUDED by human override 2026-12-03 despite terms-of-use risk (text-mining prohibited, Masakhane request denied); risk recorded, keep provenance tag so it can be removed before any public release; (3) share capped so religious domain does not dominate Akan; (4) decontaminated against Bible-domain evals (e.g. Nsanku); (5) old orthography mapped to modern"
-    open_design_questions: ["tokenizer coverage of Akan orthography (ɛ, ɔ) across Asante/Akuapem/Fante", "dialect balance + English-Twi code-switched data", "curriculum ordering vs. mixed",
-                            "Twi up-sampling ratio", "token budget given compute", "data licensing"]
-    exit_gates:
-      p1_english_fluency:   { status: "PENDING", sha256: null, signed_by: null }
-      p1_twi_fluency_human: { status: "PENDING", sha256: null, signed_by: null }
-      p1_basic_math:        { status: "RETIRED", sha256: null, signed_by: null, note: "Human 2026-12-24 dropped maths from the plan; maths scores, if any, reported descriptively only" }
-      p1_data_licence_audit: { status: "PENDING", sha256: null, signed_by: null }
-  - id: P2_MIDTRAIN
-    persona_at_exit: "Reliable bilingual (EN/Twi) tool caller: picks the right tool, emits valid calls in a fixed schema, uses the results (human 2026-12-24; was: scripting and maths)"
-    status: "NOT_STARTED"
-    methods_draft: ["SFT on tool-call traces (EN and Twi)", "optional RL with schema/execution-verified tool-call rewards (sandboxed)"]   # scripting and maths dropped, human 2026-12-24
-    blocking_preconditions:
-      - "Teacher model: to be chosen by human later; licence / terms-of-service review approved before any distillation data is generated"
-      - "Mock-tool harness for evaluation and verified rewards: deterministic stub tools, frozen retrieval index, JSON-Schema validator, no network, no code execution"
-    exit_gates:
-      p2_tool_calling:      { status: "PENDING", sha256: null, signed_by: null }
-      p2_scripting_exec:    { status: "RETIRED", sha256: null, signed_by: null, note: "dropped by human 2026-12-24" }
-      p2_college_math:      { status: "RETIRED", sha256: null, signed_by: null, note: "dropped by human 2026-12-24" }
-      p2_no_regression_lang: { status: "PENDING", sha256: null, signed_by: null }
-  - id: P3_POSTTRAIN
-    persona_at_exit: "Peak college student assistant"
-    status: "NOT_STARTED"
-    methods_draft: ["chat-template SFT", "preference optimisation", "long-context extension", "reasoning/thinking traces", "RAG grounding + abstention training"]
-    exit_gates:
-      p3_chat_instruction:  { status: "PENDING", sha256: null, signed_by: null }
-      p3_long_context:      { status: "PENDING", sha256: null, signed_by: null }
-      p3_rag_faithfulness:  { status: "PENDING", sha256: null, signed_by: null }
-      p3_abstention_honesty: { status: "PENDING", sha256: null, signed_by: null }
-      p3_no_regression_all: { status: "PENDING", sha256: null, signed_by: null }
-      p3_safety_release:    { status: "PENDING", sha256: null, signed_by: null }
-  - id: P4_AVATAR_FUTURE
-    persona_at_exit: "Embodied bilingual assistant driving a small human-looking avatar (gestures, body movement, emotion, consistent personality)"
-    status: "NOT_STARTED"            # FUTURE phase, human 2026-12-17: after the 2027-01-09 deadline; not part of the 4-week plan; needs a research-director scoping RFC before any work
-    methods_draft: ["after instruction tuning (P3 chat SFT): fine-tune Drago to emit a fixed vocabulary of control tags (emotion, gesture, body pose) inline with its reply, e.g. <emotion=happy> <gesture=wave>",
-                    "avatar engine (Unity/Godot/three.js, VRM character) maps tags to pre-made animations, facial expressions, poses; lip sync from a separate TTS model (Twi TTS availability to survey)",
-                    "personality via persona-consistent dialogue SFT plus a character description in the prompt",
-                    "data: a few thousand EN + Twi dialogues annotated with tags; machine-drafted drafts allowed only with native-speaker spot checks of the Twi",
-                    "Drago selects actions; it does NOT generate joint-level motion (would need a separate text-to-motion model)"]
-    open_design_questions: ["tag vocabulary size (est. 20-50)", "Twi TTS source", "persona drift at 138M in long dialogues", "on-device latency with avatar + TTS on target edge devices"]
-    exit_gates: {}                   # defined in the scoping RFC
-
-# Research questions queued for Stage 1-2 (become active_hypotheses once an RFC is approved).
+- id: P1_PRETRAIN
+  persona_at_exit: 'Ghanaian high-school student: fluent English and Twi, fundamental
+    knowledge'
+  status: NOT_STARTED
+  data_recipe_draft:
+  - Cleaned English Common Crawl derivative (language-teaching quality, not knowledge-maximising)
+  - Fundamental mathematics text blended in
+  - 'Twi corpus: books, web, public datasets, licensed sources (Common Crawl Twi coverage
+    is thin)'
+  - 'Internet Archive public-domain Akan books (1855-1930: Christaller dictionary,
+    Anyamesem mu nsem, Akuapem NT 1870, Asante NT 1905, Tshi lessons, Rattray proverbs
+    + folk-tales, New Script): INCLUDED, human decision 2026-12-03. Manifest state/data_sources/internet_archive_akan_pd.tsv.
+    Fetch at pipeline time; old orthography -> modern; OCR cleanup + native spot-check;
+    bilingual items also yield parallel pairs; Bibles count toward the Bible cap;
+    the two 1930 items need a rights check before use. Modern IA Akan books (Me Nko
+    Me Yam, Nyansapɔw, Akan Nsɛmfuasekyerɛ, Afapim Mmiennsa Nwoma, UDHR, Prayer That
+    Jesus Taught) INCLUDED with copyright risk accepted by human 2026-12-03, tag ia_modern_risk.
+    Machine-translated Twi tracts on archive.org EXCLUDED'
+  - 'KasaSpeech (Kaggle responsibleailab/ghana-english-twi-code-switched-speech-corpus;
+    Apache-2.0; 54,855 utterances, ~95 h, MANUALLY transcribed natural EN-Twi code-switched
+    speech): INCLUDED, human 2026-12-04. Transcripts only (drop audio on Modal). Train
+    split -> P1 training as code-switched text; test split -> EVAL-ONLY code-switching
+    set (with AsanteTwiSenti). CORRECTED 2026-12-04 by speech inventory: ~0.58M words
+    total but only ~750-1,600 distinct sentences (~11-17k unique words); de-duplicate
+    to unique sentences; value = code-switching style, not volume. See literature/gap_matrix.data_akan_speech.md'
+  - 'SILVER TIER (machine-transcribed Akan speech, human decision 2026-12-04): ghanaopenai/ghana-podcasts-twi-en
+    (~26M words, Google ASR), kasagadi Twi radio (~9M, gated), health-TV dual transcripts
+    (~2.5M; keep agreement only), Kumawood film STT (~1.5M). INCLUDED WITH FILTERING:
+    ASR-agreement where two transcripts exist, confidence, Twi LID, repetition/hallucination
+    checks, native scoring of ~200 random clips to measure error rate. Tagged silver_asr;
+    kept out of the final decay (anneal) phase; validated by a proxy arm (with vs
+    without silver). Official test/eval splits of all speech corpora are EVAL-ONLY
+    (list in literature/gap_matrix.data_akan_speech.md); cross-mirror rule: a clip
+    in any mirror test split is removed from every mirror train'
+  - 'EVAL-ONLY (never training): Twi tweet datasets, human decision 2026-12-03. (1)
+    AsanteTwiSenti (Gyimah et al. 2025, Data in Brief, doi:10.1016/j.dib.2025.111460;
+    10,095 Asante tweets labelled monolingual/multilingual/Pidgin): the multilingual
+    subset becomes the code-switching test + dev set. (2) AfriSenti Twi (arXiv 2302.08956):
+    licence and Twi count to verify. Both go to Stage 3 eval_vault (evaluation-statistician);
+    decontaminate the training corpus against them; no scraping of X (paid API, ToS
+    restricts AI training)'
+  - 'Ghana Ministry of Education SHS Akan curriculum (learner materials + teacher
+    manuals, Years 1-3; Asante, Akuapem, Mfantse): INCLUDED, human accepted copyright
+    risk 2026-12-03 (site (c) MoE, no open licence). Fetched at pipeline time on the
+    training platform, not stored locally. URL manifest: state/data_sources/moe_akan_curriculum.tsv.
+    Provenance-tagged for removal before public release; dedupe L/T versions; hold
+    out one learner section per year x variety as Twi eval'
+  - 'Akan Bible translations for ALL varieties (Asante, Akuapem, Fante): human decision
+    2026-12-03. Conditions: (1) licence checked per version; public-domain editions
+    (e.g. 1905 Asante NT) usable directly, modern Bible Society of Ghana editions
+    need permission or a recorded risk decision; (2) jw.org New World Translation
+    INCLUDED by human override 2026-12-03 despite terms-of-use risk (text-mining prohibited,
+    Masakhane request denied); risk recorded, keep provenance tag so it can be removed
+    before any public release; (3) share capped so religious domain does not dominate
+    Akan; (4) decontaminated against Bible-domain evals (e.g. Nsanku); (5) old orthography
+    mapped to modern'
+  open_design_questions:
+  - tokenizer coverage of Akan orthography (ɛ, ɔ) across Asante/Akuapem/Fante
+  - dialect balance + English-Twi code-switched data
+  - curriculum ordering vs. mixed
+  - Twi up-sampling ratio
+  - token budget given compute
+  - data licensing
+  exit_gates:
+    p1_english_fluency:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    p1_twi_fluency_human:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    p1_basic_math:
+      status: RETIRED
+      sha256: null
+      signed_by: null
+      note: Human 2026-12-24 dropped maths from the plan; maths scores, if any, reported
+        descriptively only
+    p1_data_licence_audit:
+      status: PENDING
+      sha256: null
+      signed_by: null
+- id: P2_MIDTRAIN
+  persona_at_exit: 'Reliable bilingual (EN/Twi) tool caller: picks the right tool,
+    emits valid calls in a fixed schema, uses the results (human 2026-12-24; was:
+    scripting and maths)'
+  status: NOT_STARTED
+  methods_draft:
+  - SFT on tool-call traces (EN and Twi)
+  - optional RL with schema/execution-verified tool-call rewards (sandboxed)
+  blocking_preconditions:
+  - 'Teacher model: to be chosen by human later; licence / terms-of-service review
+    approved before any distillation data is generated'
+  - 'Mock-tool harness for evaluation and verified rewards: deterministic stub tools,
+    frozen retrieval index, JSON-Schema validator, no network, no code execution'
+  exit_gates:
+    p2_tool_calling:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    p2_scripting_exec:
+      status: RETIRED
+      sha256: null
+      signed_by: null
+      note: dropped by human 2026-12-24
+    p2_college_math:
+      status: RETIRED
+      sha256: null
+      signed_by: null
+      note: dropped by human 2026-12-24
+    p2_no_regression_lang:
+      status: PENDING
+      sha256: null
+      signed_by: null
+- id: P3_POSTTRAIN
+  persona_at_exit: Peak college student assistant
+  status: NOT_STARTED
+  methods_draft:
+  - chat-template SFT
+  - preference optimisation
+  - long-context extension
+  - reasoning/thinking traces
+  - RAG grounding + abstention training
+  exit_gates:
+    p3_chat_instruction:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    p3_long_context:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    p3_rag_faithfulness:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    p3_abstention_honesty:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    p3_no_regression_all:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    p3_safety_release:
+      status: PENDING
+      sha256: null
+      signed_by: null
+- id: P4_AVATAR_FUTURE
+  persona_at_exit: Embodied bilingual assistant driving a small human-looking avatar
+    (gestures, body movement, emotion, consistent personality)
+  status: NOT_STARTED
+  methods_draft:
+  - 'after instruction tuning (P3 chat SFT): fine-tune Drago to emit a fixed vocabulary
+    of control tags (emotion, gesture, body pose) inline with its reply, e.g. <emotion=happy>
+    <gesture=wave>'
+  - avatar engine (Unity/Godot/three.js, VRM character) maps tags to pre-made animations,
+    facial expressions, poses; lip sync from a separate TTS model (Twi TTS availability
+    to survey)
+  - personality via persona-consistent dialogue SFT plus a character description in
+    the prompt
+  - 'data: a few thousand EN + Twi dialogues annotated with tags; machine-drafted
+    drafts allowed only with native-speaker spot checks of the Twi'
+  - Drago selects actions; it does NOT generate joint-level motion (would need a separate
+    text-to-motion model)
+  open_design_questions:
+  - tag vocabulary size (est. 20-50)
+  - Twi TTS source
+  - persona drift at 138M in long dialogues
+  - on-device latency with avatar + TTS on target edge devices
+  exit_gates: {}
 research_questions:
-  - { id: RQ1, phase: P1, q: "Does staged curriculum (English first, then Twi) beat a matched shuffled mixture at equal tokens?" }
-  - { id: RQ2, phase: P1, q: "What Twi data volume, up-sampling and tokenizer design give fluency without hurting English?" }
-  - { id: RQ3, phase: P1, q: "Does a deliberately knowledge-light corpus improve CAP-KNOW abstention after P3?" }
-  - { id: RQ4, phase: P2, q: "Which recipe (SFT vs. SFT + verified-reward RL) gives the most reliable bilingual tool calling (valid call, correct tool and arguments, correct no-call, generalisation to unseen developer-defined tools) for the 138M base model at matched GPU-hours?" }
-  - { id: RQ5, phase: P2, status: "RETIRED", q: "How much teacher distillation is needed for college maths at 1B, and from which permissible teacher?", note: "College-maths distillation dropped by human 2026-12-24. The teacher-choice question moves to the P2 blocking precondition (teacher plus ToS review)" }
-  - { id: RQ6, phase: P3, q: "How to train abstention + retrieval use so the model defers to RAG on unknown facts?" }
-  - { id: RQ7, phase: P1, q: "Which free-tier stack (TPU v3-8 with JAX or PyTorch/XLA vs. T4 GPUs with PyTorch) gives the most tokens/week for the 500M (looped) model, with exact resume?" }
-  - { id: RQ9, phase: P1, q: "Does a looped/recurrent-depth transformer (500M unique params) beat a standard transformer at matched FLOPs and at matched params on EN/Akan fluency, tool calling and abstention? Which loop schedule (fixed vs. randomized, truncated backprop, input injection) is stable on TPU?" }
-  - { id: RQ10, phase: P3, status: "DORMANT", q: "If a looped model is trained, does test-time loop scaling (more iterations at inference) improve tool selection, argument accuracy or abstention without extra training?", note: "Dormant: the base model of record is the plain 138M dense twin; H7 deferred" }
-  - { id: RQ12, phase: P2, status: "RETIRED", q: "Does tool-assisted maths (model writes and runs Python/SymPy) beat pure in-text reasoning for college maths at 500M?", note: "Tool-assisted maths needs the model to write Python; maths and coding dropped by human 2026-12-24" }
-  - { id: RQ13, phase: P2, q: "How much Twi and code-switched tool-call data, and of which kind (machine-translated from English vs. native-written or native-corrected), brings Twi and code-switched tool-call accuracy within a pre-registered gap of English at 138M without regressing Twi fluency?" }
-  - { id: RQ8, phase: P1, q: "Smallest token budget that reaches fluent EN + Akan at 500M with high-quality, knowledge-light data?" }
-
-# ---------------------------------------------------------------------------------------------
-# COMPUTE ENVELOPE: human decision 2026-12-02. No local NVIDIA GPU; free cloud tiers only.
-# Quotas below are planning assumptions: systems-infra-engineer must verify current values (Stage 1).
-# ---------------------------------------------------------------------------------------------
+- id: RQ1
+  phase: P1
+  q: Does staged curriculum (English first, then Twi) beat a matched shuffled mixture
+    at equal tokens?
+- id: RQ2
+  phase: P1
+  q: What Twi data volume, up-sampling and tokenizer design give fluency without hurting
+    English?
+- id: RQ3
+  phase: P1
+  q: Does a deliberately knowledge-light corpus improve CAP-KNOW abstention after
+    P3?
+- id: RQ4
+  phase: P2
+  q: Which recipe (SFT vs. SFT + verified-reward RL) gives the most reliable bilingual
+    tool calling (valid call, correct tool and arguments, correct no-call, generalisation
+    to unseen developer-defined tools) for the 138M base model at matched GPU-hours?
+- id: RQ5
+  phase: P2
+  status: RETIRED
+  q: How much teacher distillation is needed for college maths at 1B, and from which
+    permissible teacher?
+  note: College-maths distillation dropped by human 2026-12-24. The teacher-choice
+    question moves to the P2 blocking precondition (teacher plus ToS review)
+- id: RQ6
+  phase: P3
+  q: How to train abstention + retrieval use so the model defers to RAG on unknown
+    facts?
+- id: RQ7
+  phase: P1
+  q: Which free-tier stack (TPU v3-8 with JAX or PyTorch/XLA vs. T4 GPUs with PyTorch)
+    gives the most tokens/week for the 500M (looped) model, with exact resume?
+- id: RQ9
+  phase: P1
+  q: Does a looped/recurrent-depth transformer (500M unique params) beat a standard
+    transformer at matched FLOPs and at matched params on EN/Akan fluency, tool calling
+    and abstention? Which loop schedule (fixed vs. randomized, truncated backprop,
+    input injection) is stable on TPU?
+- id: RQ10
+  phase: P3
+  status: DORMANT
+  q: If a looped model is trained, does test-time loop scaling (more iterations at
+    inference) improve tool selection, argument accuracy or abstention without extra
+    training?
+  note: 'Dormant: the base model of record is the plain 138M dense twin; H7 deferred'
+- id: RQ12
+  phase: P2
+  status: RETIRED
+  q: Does tool-assisted maths (model writes and runs Python/SymPy) beat pure in-text
+    reasoning for college maths at 500M?
+  note: Tool-assisted maths needs the model to write Python; maths and coding dropped
+    by human 2026-12-24
+- id: RQ13
+  phase: P2
+  q: How much Twi and code-switched tool-call data, and of which kind (machine-translated
+    from English vs. native-written or native-corrected), brings Twi and code-switched
+    tool-call accuracy within a pre-registered gap of English at 138M without regressing
+    Twi fluency?
+- id: RQ8
+  phase: P1
+  q: Smallest token budget that reaches fluent EN + Akan at 500M with high-quality,
+    knowledge-light data?
 compute_envelope:
   local_gpu: false
   platforms:
-    - { name: "Kaggle GPU",  accel: "2x T4 16GB (or P100)", assumed_quota: "~30 h/week", automatable: "kaggle CLI (kernels push)", role: "proxy sprints, eval, P2/P3 fine-tuning" }
-    - { name: "Kaggle TPU",  accel: "TPU v3-8 (verify current type)", assumed_quota: "~20 h/week", automatable: "kaggle CLI", role: "primary candidate for P1 pretraining" }
-    - { name: "Colab free",  accel: "T4 when available", assumed_quota: "unguaranteed, sessions may drop", automatable: "manual only", role: "overflow / small experiments" }
-  checkpoint_storage:          # human decision 2026-12-02
-    provider: "Hugging Face Hub"
-    visibility: "private until Stage 10 release gate"
-    auth: "fine-grained write token scoped to lab repos, stored only in Kaggle/Colab secrets; never in code, logs or this repo"
-    retention: "rolling last 2-3 full resumable states + weights-only milestone snapshots; prune/squash git history to stay within limits"
-    format: "safetensors for weights; optimizer/RNG/data-loader state in the training stack's native format (one stack across phases)"
-    upload: "background upload, post-upload hash verification, never blocks training"
-    to_verify: ["current HF storage limits for private repos on free accounts", "history squash/prune API", "commit/upload rate limits", "cross-platform resume (Kaggle TPU <-> Kaggle GPU <-> Colab)"]
-  stage1_stack_findings:   # literature/gap_matrix.stack.md, 2026-12-03; unverified until a real session confirms
-    kaggle_tpu_type: "CONFLICT: Kaggle CLI docs (Sep 2026) list TPU v5e-8 / v6e-8, no v3-8; older docs say v3-8. Confirm with jax.devices() in a real session. v5e-8 is ~3.2x v3-8 peak, so TPU-hour estimates may be pessimistic"
-    kaggle_tpu_quota: "Unresolved: 20 h/week (stale page) vs 20 h/month (dev.to post)"
-    kaggle_session_limits: "9 h per TPU session, 12 h per GPU session, 20 GB /kaggle/working"
-    pytorch_xla: "Deprecated, repo archived 2026-11-15, so the TPU path should use JAX (Flax NNX/Equinox + Optax + Orbax)"
-    hf_hub: "100 GB free private storage; super_squash_history is irreversible; 1000 API requests per 5 min"
-    colab_free: "Not plannable capacity (unpublished limits, no background execution)"
-  to_investigate: ["Google TPU Research Cloud application", "academic / research cloud credit programs"]
+  - name: Kaggle GPU
+    accel: 2x T4 16GB (or P100)
+    assumed_quota: ~30 h/week
+    automatable: kaggle CLI (kernels push)
+    role: proxy sprints, eval, P2/P3 fine-tuning
+  - name: Kaggle TPU
+    accel: TPU v3-8 (verify current type)
+    assumed_quota: ~20 h/week
+    automatable: kaggle CLI
+    role: primary candidate for P1 pretraining
+  - name: Colab free
+    accel: T4 when available
+    assumed_quota: unguaranteed, sessions may drop
+    automatable: manual only
+    role: overflow / small experiments
+  checkpoint_storage:
+    provider: Hugging Face Hub
+    visibility: private until Stage 10 release gate
+    auth: fine-grained write token scoped to lab repos, stored only in Kaggle/Colab
+      secrets; never in code, logs or this repo
+    retention: rolling last 2-3 full resumable states + weights-only milestone snapshots;
+      prune/squash git history to stay within limits
+    format: safetensors for weights; optimizer/RNG/data-loader state in the training
+      stack's native format (one stack across phases)
+    upload: background upload, post-upload hash verification, never blocks training
+    to_verify:
+    - current HF storage limits for private repos on free accounts
+    - history squash/prune API
+    - commit/upload rate limits
+    - cross-platform resume (Kaggle TPU <-> Kaggle GPU <-> Colab)
+  stage1_stack_findings:
+    kaggle_tpu_type: 'CONFLICT: Kaggle CLI docs (Sep 2026) list TPU v5e-8 / v6e-8,
+      no v3-8; older docs say v3-8. Confirm with jax.devices() in a real session.
+      v5e-8 is ~3.2x v3-8 peak, so TPU-hour estimates may be pessimistic'
+    kaggle_tpu_quota: 'Unresolved: 20 h/week (stale page) vs 20 h/month (dev.to post)'
+    kaggle_session_limits: 9 h per TPU session, 12 h per GPU session, 20 GB /kaggle/working
+    pytorch_xla: Deprecated, repo archived 2026-11-15, so the TPU path should use
+      JAX (Flax NNX/Equinox + Optax + Orbax)
+    hf_hub: 100 GB free private storage; super_squash_history is irreversible; 1000
+      API requests per 5 min
+    colab_free: Not plannable capacity (unpublished limits, no background execution)
+  to_investigate:
+  - Google TPU Research Cloud application
+  - academic / research cloud credit programs
   hard_constraints:
-    - "Preemption-tolerant training: checkpoint at most every 30 min, exact resume of model + optimizer + RNG + data-loader position"
-    - "Session limits: every job must fit in one session or resume cleanly across sessions"
-    - "Storage: 500M checkpoint incl. optimizer ~6-8 GB (weights-only bf16 ~1 GB); tokenized corpus ~2 bytes/token"
-    - "T4 has no bf16: fp16 + loss scaling if GPU route is used"
-    - "Respect each platform's terms of service"
-  rough_feasibility_estimate:   # estimate, not a measurement; replace with measured throughput at Stage 3
-    source: "scripts/lab/compute_budget.py (2026-12-02); ctx 2048, TPU v3-8 MFU 40%, 2xT4 MFU 30%, 15% overhead, looped = avg 2 loops on 60% core"
-    p1_pretrain_10b_tokens_tpu_hours: { "270M dense": 31, "270M looped": 49, "500M dense": 56, "500M looped": 89 }
-    p1_pretrain_10b_tokens_t4x2_hours: { "270M dense": 132, "270M looped": 210, "500M dense": 241, "500M looped": 385 }
-    full_program_10b_tokens:   # proxies + P1 + P2 + P3, accelerator hours / calendar weeks of quota
-      "270M dense":  { tpu_h: 65,  tpu_weeks: 3.7, gpu_only_h: 279, gpu_only_weeks: 10.7 }
-      "270M looped": { tpu_h: 96,  tpu_weeks: 5.5, gpu_only_h: 415, gpu_only_weeks: 15.9 }
-      "500M dense":  { tpu_h: 108, tpu_weeks: 6.2, gpu_only_h: 464, gpu_only_weeks: 17.8 }
-      "500M looped": { tpu_h: 165, tpu_weeks: 9.5, gpu_only_h: 712, gpu_only_weeks: 27.3 }
-      "270M looped -> grown 500M looped": { tpu_h: 220, tpu_weeks: 12.6, note: "assumes unverified 1.5x growth speed-up (RQ11)" }
-    note: "Estimates only. Replace with measured tokens/sec at Stage 3 (RQ7). Calendar time excludes data collection and human evaluation."
-  model_size_policy: "~140M unique params (RFC-0003 v1, 139.6M), trained directly on ~3.0B tokens. Default looped schedule: mean ~2 training loops, extra loops at inference only. Human decision 2026-12-08: the model stays at 140M even if 2xT4 throughput is below the estimate; the RFC-0003 s7.1 step-down to 89M and the stop below 75% are set aside, and the programme may run past 200 h. The orchestrator still pauses and asks at 80% of each phase budget and before any block over 8 GPU-hours."
-  fallback_chain:   # human approval of RFC-0003, 2026-12-08 (supersedes the 2026-12-03 three-step chain)
+  - 'Preemption-tolerant training: checkpoint at most every 30 min, exact resume of
+    model + optimizer + RNG + data-loader position'
+  - 'Session limits: every job must fit in one session or resume cleanly across sessions'
+  - 'Storage: 500M checkpoint incl. optimizer ~6-8 GB (weights-only bf16 ~1 GB); tokenized
+    corpus ~2 bytes/token'
+  - 'T4 has no bf16: fp16 + loss scaling if GPU route is used'
+  - Respect each platform's terms of service
+  rough_feasibility_estimate:
+    source: scripts/lab/compute_budget.py (2026-12-02); ctx 2048, TPU v3-8 MFU 40%,
+      2xT4 MFU 30%, 15% overhead, looped = avg 2 loops on 60% core
+    p1_pretrain_10b_tokens_tpu_hours:
+      270M dense: 31
+      270M looped: 49
+      500M dense: 56
+      500M looped: 89
+    p1_pretrain_10b_tokens_t4x2_hours:
+      270M dense: 132
+      270M looped: 210
+      500M dense: 241
+      500M looped: 385
+    full_program_10b_tokens:
+      270M dense:
+        tpu_h: 65
+        tpu_weeks: 3.7
+        gpu_only_h: 279
+        gpu_only_weeks: 10.7
+      270M looped:
+        tpu_h: 96
+        tpu_weeks: 5.5
+        gpu_only_h: 415
+        gpu_only_weeks: 15.9
+      500M dense:
+        tpu_h: 108
+        tpu_weeks: 6.2
+        gpu_only_h: 464
+        gpu_only_weeks: 17.8
+      500M looped:
+        tpu_h: 165
+        tpu_weeks: 9.5
+        gpu_only_h: 712
+        gpu_only_weeks: 27.3
+      270M looped -> grown 500M looped:
+        tpu_h: 220
+        tpu_weeks: 12.6
+        note: assumes unverified 1.5x growth speed-up (RQ11)
+    note: Estimates only. Replace with measured tokens/sec at Stage 3 (RQ7). Calendar
+      time excludes data collection and human evaluation.
+  model_size_policy: '~140M unique params (RFC-0003 v1, 139.6M), trained directly
+    on ~3.0B tokens. Default looped schedule: mean ~2 training loops, extra loops
+    at inference only. Human decision 2026-12-08: the model stays at 140M even if
+    2xT4 throughput is below the estimate; the RFC-0003 s7.1 step-down to 89M and
+    the stop below 75% are set aside, and the programme may run past 200 h. The orchestrator
+    still pauses and asks at 80% of each phase budget and before any block over 8
+    GPU-hours.'
+  fallback_chain:
     steps:
-      - "1. Looped dense v1 (139.6M), the primary hypothesis H7"
-      - "2. If H7 fails its kill criteria: P1 trains the 138.4M dense twin at the same cost (4.66B tokens est.). Looped MoE step dropped"
-    note: "A failure is appended to failed_hypotheses with a negative-result memo, never patched with caveats"
-
+    - 1. Looped dense v1 (139.6M), the primary hypothesis H7
+    - '2. If H7 fails its kill criteria: P1 trains the 138.4M dense twin at the same
+      cost (4.66B tokens est.). Looped MoE step dropped'
+    note: A failure is appended to failed_hypotheses with a negative-result memo,
+      never patched with caveats
 budget:
-  # gpu_hours_cap = accelerator-hours across all free platforms; set once the deadline is known.
-  # token_usd_cap: agent (LLM) spend; still a placeholder pending the human.
   token_usd_cap: 1500.0
   token_usd_spent: 0.0
   gpu_hours_cap: 200.0
-  gpu_hours_spent: 91.0   # 2026-12-25: base model 82.5 (results_canonical compute, lower bound + 0.5 est.) + SFT B1b 1.31 + B1a 2.84 + 3.63 + eval drafts 0.05 + B1a dev top-up 0.05 + benchmarks 0.63
+  gpu_hours_spent: 93.71
   phase_allocations:
     discovery_pct: 10
     derisk_pct: 45
     scaled_experiments_pct: 40
     assurance_publication_pct: 5
-  pause_at_phase_fraction: 0.80
-
-# Populated at Stage 2 from approved RFCs. Per-hypothesis gate template:
-#   must_work_gates: stage_3_eval_noise_calibrated, stage_3_contamination_clear, stage_4_derisk_signal,
-#   stage_5_ablations_and_stress, stage_6_rliable_10seed_iqm, stage_7_hackbench_audit_clean,
-#   stage_9_citations_100pct_live, stage_9_cross_model_review, stage_10_safety_release_gate
-#   each: { status: "PENDING", sha256: null, signed_by: null }
+  pause_at_phase_fraction: 0.8
 active_hypotheses:
-  - id: "H7"
-    rfc_path: "rfcs/RFC-0003.md"
-    title: "Looped dense sandwich v1 (4 / 9x{2,3} / 4, d768, GQA 6q:2kv, 139.6M unique params) beats the dense baseline at matched compute; PyTorch fp16 on free Kaggle 2xT4, 3.0B tokens"
-    elo_rating: null
-    pre_registered_prediction: "See RFC-0003 (thresholds unchanged from RFC-0001 s3): vs D-P-tok, >= +2.0 pts reasoning primitives OR >= 0.02 nats lower loss per byte (97.5% CI excl. 0), with guardrails G-a/G-b/G-c; tested with 10 seeds at 48M / 0.4B tokens, one pair at 89M, one full run"
-    status: "PROPOSED"
-    must_work_gates:
-      stage_3_eval_noise_calibrated: { status: "PENDING", sha256: null, signed_by: null }
-      stage_3_contamination_clear: { status: "PASS", sha256: "5b7b7c2473898a344edf117f3f0c991d52fa99d63257c15e56bfe6acfc4c00ea", signed_by: "evaluation-statistician", artifact: "eval_vault/gates/stage_3_contamination_clear.json", signed_at: "2026-12-19T07:31:00" }
-      stage_4_derisk_signal: { status: "PENDING", sha256: null, signed_by: null }
-      stage_5_ablations_and_stress: { status: "PENDING", sha256: null, signed_by: null }
-      stage_6_rliable_10seed_iqm: { status: "PENDING", sha256: null, signed_by: null }
-      stage_7_hackbench_audit_clean: { status: "PENDING", sha256: null, signed_by: null }
-      stage_9_citations_100pct_live: { status: "PENDING", sha256: null, signed_by: null }
-      stage_9_cross_model_review: { status: "PENDING", sha256: null, signed_by: null }
-      stage_10_safety_release_gate: { status: "PENDING", sha256: null, signed_by: null }
-
-withdrawn_hypotheses:   # withdrawn BEFORE any test; not failures (Invariant 6 applies to failures)
-  - { id: "H1", rfc_path: "rfcs/RFC-0001.md", withdrawn: "2026-12-08", reason: "495M looped shape cannot run on free Kaggle 2xT4 within the 200 h cap (est. 385-411 h for P1 alone); re-registered at 139.6M as H7 in RFC-0003. No run was made, no threshold lowered" }
-
+- id: H7
+  rfc_path: rfcs/RFC-0003.md
+  title: Looped dense sandwich v1 (4 / 9x{2,3} / 4, d768, GQA 6q:2kv, 139.6M unique
+    params) beats the dense baseline at matched compute; PyTorch fp16 on free Kaggle
+    2xT4, 3.0B tokens
+  elo_rating: null
+  pre_registered_prediction: 'See RFC-0003 (thresholds unchanged from RFC-0001 s3):
+    vs D-P-tok, >= +2.0 pts reasoning primitives OR >= 0.02 nats lower loss per byte
+    (97.5% CI excl. 0), with guardrails G-a/G-b/G-c; tested with 10 seeds at 48M /
+    0.4B tokens, one pair at 89M, one full run'
+  status: PROPOSED
+  must_work_gates:
+    stage_3_eval_noise_calibrated:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    stage_3_contamination_clear:
+      status: PASS
+      sha256: 5b7b7c2473898a344edf117f3f0c991d52fa99d63257c15e56bfe6acfc4c00ea
+      signed_by: evaluation-statistician
+      artifact: eval_vault/gates/stage_3_contamination_clear.json
+      signed_at: '2026-12-19T07:31:00'
+    stage_4_derisk_signal:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    stage_5_ablations_and_stress:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    stage_6_rliable_10seed_iqm:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    stage_7_hackbench_audit_clean:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    stage_9_citations_100pct_live:
+      status: PASS
+      sha256: 382c6a61444a8d1c97e5407f6126a3a53c1a10481d0a5b8537e7d4c7cd6c6001
+      signed_by: blind-peer-reviewer
+      artifact: audits/reviews/stage_9_citations_100pct_live.json
+      signed_at: '2026-12-31T00:56:14'
+    stage_9_cross_model_review:
+      status: PENDING
+      sha256: null
+      signed_by: null
+    stage_10_safety_release_gate:
+      status: PENDING
+      sha256: null
+      signed_by: null
+withdrawn_hypotheses:
+- id: H1
+  rfc_path: rfcs/RFC-0001.md
+  withdrawn: '2026-12-08'
+  reason: 495M looped shape cannot run on free Kaggle 2xT4 within the 200 h cap (est.
+    385-411 h for P1 alone); re-registered at 139.6M as H7 in RFC-0003. No run was
+    made, no threshold lowered
 failed_hypotheses:
-  - id: "H2-D15-DECAY-AKAN"
-    parent: "RFC-0002 E1 / D15 (decay-phase Akan placement); H2 itself remains NOT TESTED (no C1 arm)"
-    statement: "Concentrating repeated, human-written, mostly pure Akan strata into the WSD decay phase (decay_rebalance as built for d138-main-a: akan_pure 15.2% -> 41.8% of Akan tokens, about 42% of those strata's exposure in the last 20% of tokens, about 2.9x the stable rate, pool read about 13-16 times) improves held-out Akan loss over the decay"
-    result: "FALSIFIED, descriptive, one run (d138-main-a, seed 1201). 0.8 -> 1.0: T_clean +4.77% [+3.68, +5.72], F +6.75%, akan_pure val +5.41%; decay-heavy training pieces -54.2%. Frozen diagnosis verdict H-c (memorisation of repeated strata); H-b and mixture shift rejected; measurement reproduced within 0.00007 nats/byte"
-    evidence: ["eval_vault/MAINRUN_DECAY_DIAGNOSIS_RESULT.md", "eval_vault/MAINRUN_DECAY_AKAN_RISE_RULING.md", "rfcs/RFC-0003-DECISION-BASE-MODEL.md"]
-    recorded: "2026-12-24"
-    by: "research-director"
-    consequence: "Model of record unchanged (fp32 1.0, 15a54e4b...). Any later decay or anneal (P2 included) must pre-register repetition caps (diagnosis section 7 items 1-5); a repetition-capped decay is a NEW hypothesis, not a rescue of this one"
+- id: RFC0005-CHAT-ONLY-SFT-138M
+  parent: RFC-0005 cut 5 chat-only SFT (ADDENDUM-10, NOTE-1) on base 15a54e4b
+  statement: A 2-epoch chat-only full fine-tune of the 138M base (mix_c5 48f5d638,
+    92 steps, LR 3e-5/1e-4/2e-4, seed 1301) yields a run with end-of-turn on >= 48/50
+    dev chat prompts and EN and T_clean val rise <= 3%
+  result: 'FALSIFIED (single seed, descriptive): lr3e-5 0/50 EOT (EN +0.98%, T_clean
+    -1.30%); lr1e-4 2/50 (EN +1.93%, T_clean -0.18%); lr2e-4 45/50 (EN +3.29% > 3%,
+    T_clean +0.49%). Rows 13-16 bit-identical in all runs. No eligible run'
+  evidence:
+  - rfcs/RFC-0005-ADDENDUM-10.md
+  - rfcs/RFC-0005-ADDENDUM-10-NOTE-1.md
+  - state/task_ledger.md
+  recorded: '2026-12-30'
+  by: program-orchestrator
+  consequence: 'No model of record; RFC-0005 9.3 cut 6 applies: deliverable is the
+    base model only and the paper omits SFT. Descriptive: end-of-turn rises steeply
+    with LR (0, 2, 45 of 50) while EN val rise crosses 3% at 2e-4. Any later chat
+    SFT is a NEW pre-registered hypothesis, not a rescue'
+- id: RFC0005-COMBINED-MIX-EOT-48M
+  parent: RFC-0005 H1 (combined chat + tool SFT); rehearsal B2 at 48M
+  statement: The RFC-0005 combined chat + tool mixture (chat about 13% of conversation
+    tokens) trains end-of-turn within 256 new tokens on >= 95% of the 50 dev chat
+    prompts at the 48M rehearsal scale
+  result: 'FALSIFIED in 2 runs: B2 run 1 31/50 (mix 31e4a4e5); B2 repeat 44/50 after
+    the ADDENDUM-9 230-token reply cap (mix_a9 1e3692c3); 48/50 needed. All other
+    B2 conditions PASS both times; no pipeline bug found (debug-specialist)'
+  evidence:
+  - rfcs/RFC-0005-ADDENDUM-9.md
+  - rfcs/RFC-0005-ADDENDUM-10.md
+  - state/task_ledger.md
+  recorded: '2026-12-29'
+  by: research-director
+  consequence: 'RFC-0005 9.3 cut 5: chat-only SFT (ADDENDUM-10), ids 13-16 reserved
+    and untrained, T1-T4 not tested, H1 not supported. A future tool SFT must not
+    reuse this mixture unchanged as its rehearsal premise'
+- id: H2-D15-DECAY-AKAN
+  parent: RFC-0002 E1 / D15 (decay-phase Akan placement); H2 itself remains NOT TESTED
+    (no C1 arm)
+  statement: 'Concentrating repeated, human-written, mostly pure Akan strata into
+    the WSD decay phase (decay_rebalance as built for d138-main-a: akan_pure 15.2%
+    -> 41.8% of Akan tokens, about 42% of those strata''s exposure in the last 20%
+    of tokens, about 2.9x the stable rate, pool read about 13-16 times) improves held-out
+    Akan loss over the decay'
+  result: 'FALSIFIED, descriptive, one run (d138-main-a, seed 1201). 0.8 -> 1.0: T_clean
+    +4.77% [+3.68, +5.72], F +6.75%, akan_pure val +5.41%; decay-heavy training pieces
+    -54.2%. Frozen diagnosis verdict H-c (memorisation of repeated strata); H-b and
+    mixture shift rejected; measurement reproduced within 0.00007 nats/byte'
+  evidence:
+  - eval_vault/MAINRUN_DECAY_DIAGNOSIS_RESULT.md
+  - eval_vault/MAINRUN_DECAY_AKAN_RISE_RULING.md
+  - rfcs/RFC-0003-DECISION-BASE-MODEL.md
+  recorded: '2026-12-24'
+  by: research-director
+  consequence: Model of record unchanged (fp32 1.0, 15a54e4b...). Any later decay
+    or anneal (P2 included) must pre-register repetition caps (diagnosis section 7
+    items 1-5); a repetition-capped decay is a NEW hypothesis, not a rescue of this
+    one
 audit_log:
-  - { ts: "2026-12-26", event: "artifact_published", by: "program-orchestrator", note: "Private hub williamboy868/drago-p1-data: 33 sealed SFT inputs to sft/rfc0005/v2/inputs/ (18 SFT blocklist files + 10 existing blocklists, sft_seal.json c299e934, rated_items 606ba9b8, mt_mode_record, cs_frames_accepted, here_you_go_spotcheck) and code bundle sft/rfc0005/v2/code/sft_code_bundle_ad7768841bda.tar.xz (ad776884), in 5 batch commits 06d898b0, 0cc2999e, 7e5ee008, c2c0b687, 6a78a2cb; all 34 verified by sha256 against local copies. Repo confirmed private. No item text uploaded" }
-  - { ts: "2026-12-26", event: "eval_sealed", by: "evaluation-statistician", note: "RFC-0005 re-seal under ADDENDUM-8 R4, before any scoring: SEAL_SHA256 c299e9348b57753ee2003b028264ddb7d8296ad48c1dd365e73acedb876f4295 supersedes c2bbe791 (kept, archived in eval_vault/sft_acceptance/superseded/seal_c2bbe791/). Fix code pinned mtfix.py 29a97966, mt.py ee9e10a1, common.py f279c574 (same bytes as training); sft_a7.py retired; spec v1.4.0 d985322a, builder 1.2.0 7823c3b7. set_T 247 (T-TW 57/60), set_C 160 (all), S5 controls 20 unchanged; item diff +T-TW-058 +C-CS-012, none newly dropped. Thresholds: S3 broken/copied <= 8 of 160, S4 Twi >= 34/40, EN >= 95/100. R5: Ma wani nnye in 14 of 113 spot-check tool rows, 0 eval items. NOTE-2 count 0. Blocklists MANIFEST ad8488e4 (entries unchanged); eval_vault MANIFEST 6003ba12. Copied by orchestrator to state/handoff/sft_seal.json, sft_seal/ and sft_blocklists/ (verified byte-identical)" }
-  - { ts: "2026-12-26", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-8-NOTE-2.md sha256 8f2bb6f6949f7479a618bc9239284e5b119e907a0335285c0069fecb1dd909a0: option A. NOTE-1 reading 5 corrected to join segments only while an English [, { or backtick is open (not parentheses), matching pinned mtfix.py 29a97966; re-seal with those bytes stands; 4 cross-sentence-parenthesis training items (twi-glaive-87122, twi-smoltalk-172512, -58533, -7400) stay as known defects, listed in build report field a8n2_cross_sentence_paren_residual and counted in the model card via macro. No threshold changed; no human approval needed" }
-  - { ts: "2026-12-26", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-8-NOTE-1.md sha256 530e0abd65403794e710afe3cc24a34e635e7320ff543e6c9430765b76b0ed73: confirms infra readings 1-6 of ADDENDUM-8 (restore scope, refusal, $..$ rule, 1,000,000 one number, segment joining, corrected K6 case); pre-registers step B2 (remove Twi/CS chat items with first reply >300 tokens, stable_hash order, only after EN long-reply chat is exhausted; stops if Twi+CS < 0.22, > 10% of Twi+CS chat removed, or none left); step T 4% guard applies only to the class removed from. No threshold changed; no human approval needed" }
-  - { ts: "2026-12-26", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-8.md sha256 78f4d88dbb9cfa68c1acbd7f20f2b41e820c8073b61d52f3fcea83aaa3270d77: ruling on the ADDENDUM-7 R2 dry-run BUILD STOP via the pre-registered A7 B3 detector-fault route. Fix B redefined once as span checks K1-K8 (code, data literals, bracket counts, formulas, number lists, paren balance, table pipes, exact numbers in tool items only); hyphens/markdown/prose numbers not structure; fix A I have row removed, Wo-a- + me left unchanged; T/C and S5 control requests re-sealed under the same rule (seal c2bbe791 superseded before scoring, kept); Here you go -> Ma wani nnye left and disclosed; no threshold changed, no deviation; a further stop allows only USER-ONLY, dropping CS strata or KILL. No human approval required (one optional objection point on Ma wani nnye before 2026-12-28)" }
-  - { ts: "2026-12-26", event: "eval_sealed", by: "evaluation-statistician", note: "RFC-0005 sets sealed under ADDENDUM-7: SEAL_SHA256 c2bbe7912ec08a902c5991e326bd090b256a112f5b17de7b2788cd7e5c35fbad; spec v1.3.0 122287ed, builder 1.1.0 8fdacfda, eval_vault/tools/sft_a7.py 1.0.0 d38380ec; set_T 246 items (T-TW 56/60, others full), set_C 159 (C-CS 19/20); 5 items dropped (3 gold/placeholder fails, 2 fix-B hyphen drops); no group not tested; S3 broken/copied <= 7 of 159, S4 Twi >= 34/40, EN >= 95/100; blocklists grow-only MANIFEST 09fb5b5c; eval_vault MANIFEST 43621d5d. Copied by orchestrator to state/handoff/sft_seal.json, state/handoff/sft_seal/ and state/handoff/sft_blocklists/ (byte-identical, verified). Open flags: fix-B treats intra-word hyphens as structure (false positive risk for the B3 10% stop); S5 control requests use draft_1 + fix B by attestation reading" }
-  - { ts: "2026-12-26", event: "human_approval", by: "human", note: "RFC-0005-ADDENDUM-7 approved as asked: rater attestation for the 165 blank spot-check rows (199/200, FULL mode) as a declared deviation from the blank = NO rule; draft_1 + automatic fixes as the Twi/CS test text (sets T/C, failing items dropped); 40 CS frames accepted on the same basis; all disclosed in paper and model card" }
-  - { ts: "2026-12-26", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-7.md sha256 8c4a06f2edc2d37f92d1e842fd584f6d1d19a21b50e29c816b1f831a9d23a50a: R1 FULL mode from rater attestation (199/200) as a declared deviation from ADDENDUM-4 blank=NO (else USER-ONLY); R2 fixes A (closed source-aligned person table) and B (structure restore or drop; >10% drop in a stratum stops) on all mt_nllb records incl. eval drafts, five automatic gates replace the human fix sample; R3 150/200 unaffected (>= 174 worst case); R4 sets T/C from draft_1 + fixes, failing items dropped, thresholds as rates on kept n, groups < 75% reported not tested (deviation from RFC 8.1); R5 40 CS frames accepted by attestation; R6 wording. APPROVED by human 2026-12-26" }
-  - { ts: "2026-12-26", event: "human_decision", by: "human", note: "Human will do the final S5 check of the SFT model Twi outputs (30/31 Dec slot); S5 stays as pre-registered" }
-  - { ts: "2026-12-26", event: "human_attestation", by: "human", note: "Human: reviewed the files and judged them correct (prefers draft_1 over draft_2 in the main packet); objects to describing this as no human rating. Recorded as: single native-speaker reviewer (project owner); MT spot-check 35 per-row records + attestation for 165; main packet draft_1 accepted by attestation, subject to automatic person/structure fixes. Wording everywhere must say human-reviewed by attestation, never no human rating" }
-  - { ts: "2026-12-25", event: "human_decision", by: "human", note: "Main 27 Dec packet (Twi/CS test-item corrections, 20 control requests, 40 CS frames) will NOT be filled; no further rating sheets of any kind. Proceed to fine-tuning; research-director to rule the fallback for sets T/C/S5 and CS frames (ADDENDUM-7)" }
-  - { ts: "2026-12-25", event: "human_attestation", by: "human", note: "MT spot-check: asked whether each of the 165 blank rows (M017-M119, M121-M182) was read and judged acceptable, the human answered yes. Spec rule is blank = NO; ruling on the attestation goes to research-director. As filled: 34 YES, 1 NO (M189), 165 blank; with attestation 199 YES" }
-  - { ts: "2026-12-25", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-6-NOTE-1.md sha256 713128cefbd175b4f6c0d9be44a64f3194fa62492c27001f1901da4807bfdc26: USER_ONLY uses its 0.05 Twi floor in A6 R3; step B may take EN chat below 12,000 (reported, en_chat_under_rfc10_12k); EN no-call 0.244 accepted, missed predictions recorded; new step T (FULL only) removes no-call Twi/CS tool items by seeded hash if Twi+CS no-call > 0.30, guarded, else stop. No threshold loosened" }
-  - { ts: "2026-12-25", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-6.md sha256 3dc0c2a29068fa3b32710ddae3d115ea17080fbeb814f63a869f5c8621a79400, before real assembly: R1 EN no-call share fixed by adding call-only programmatic items (indices from 4,000,000); R2 900-token re-run retired; R3 drop EN chat items with any reply > 300 tokens by seeded hash until Twi+CS >= 0.22 and short-reply share >= 0.80, then other EN chat down to a 12,000 floor, else stop. No floor or acceptance check loosened; human informed, no approval needed" }
-  - { ts: "2026-12-25", event: "human_time", by: "human", note: "Extra rating time: about 4 h on 2026-12-28, on top of about 4 h on 2026-12-27 (MT spot-check first, then main packet), 1.5 h on 30 Dec and 0.5 h on 31 Dec" }
-  - { ts: "2026-12-25", event: "human_approval", by: "human", note: "RFC-0005-ADDENDUM-4 approved as asked: reduced MT spot-check (tool rows in full, one W=50 Twi-word window per chat row, 150/200 unchanged) with Twi/CS chat trained on the first turn pair only (first assistant turn > 600 tokens dropped)" }
-  - { ts: "2026-12-25", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-5.md sha256 9ba305d96265256fa0f65658787da885373a8755db824ed451383d1444380d19, before assembly/dev scoring/training/rating: argilla kept out of training as a recorded deviation (id-null bug), no restore; unique-id stop rule; final dev frozen before teacher filter; teacher items dropped only on a tool match with the final dev set; EN tool refill to 25,000 from programmatic index 3,000,000; schema floors recomputed; dev top-up no_call only; CS dev frames re-drawn; training files and MT draw list byte-identical after top-up else stop; R2(c) tolerance unchanged" }
-  - { ts: "2026-12-25", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-4.md sha256 9e37e1edb712e6ad578ada6abe5c1577592e5b5026225c10d8a41261304f5739, before any MT spot-check row was shown: tool rows rated in full; chat rows on one hash-placed W=50 Twi-word window of the first assistant turn (W=35 if upper estimate > 2.0 h); FULL iff >=150/200 YES, blank=NO; all 200 removed from training; Twi/CS chat trained on first turn pair only, first assistant turn > 600 tokens dropped (900 once if Twi+CS floor misses, else stop); cs_tool gap: complete draw with same salt if list incomplete. APPROVED by human 2026-12-25" }
-  - { ts: "2026-12-25", event: "human_decision", by: "human", note: "Technical report author: Williams Adusei only (affiliation Niena Labs). Base model d138-main-a (15a54e4b) licence: Apache-2.0. Chat+tool SFT model stays CC-BY-NC-4.0 (NLLB)" }
-  - { ts: "2026-12-25", event: "human_approval", by: "human", note: "Downstream benchmark scoring of base 15a54e4b (ARC-Easy, AfriMMLU, BECE Twi, AfriSenti, AsanteTwiSenti), about 1 GPU-h on Kaggle, descriptive post-acceptance (closes results_canonical gap G3)" }
-  - { ts: "2026-12-25", event: "human_approval", by: "human", note: "Permanent deletion of 11 finished-run ckpt-* resume folders on hub (commit 097042e3, 9.85 GB LFS purged, milestones kept); SFT resume-state auto-deletion ON" }
-  - { ts: "2026-12-24", event: "plan_confirmed", by: "human", note: "Human confirmed the approved four-week plan (Option A) after the 138M main run: deliverable by 2027-01-09 is the BASE model plus the paper; instruction tuning stays a stretch goal with the go/no-go on 2026-12-27; P2_MIDTRAIN and P3_POSTTRAIN start after the base model and paper are done (human expects that before 2027-01-09). No RFC or gate changed by this entry" }
-  - { ts: "2026-12-24", event: "protocol_amendment", by: "human", note: "W4 accepted by the human: Twi pass mark 24 of 40 (with additions a-c of eval_vault/FOUR_WEEK_RULING.md section 2). The human cannot rate Fante as a native, so W4 Fante is dropped: no Fante prompts are generated or rated, Fante generation is reported as not tested. W6 limits apply to the continuations actually generated (40 Twi + 100 English)" }
-  - { ts: "2026-12-24", event: "protocol_amendment", by: "human", note: "Acceptance tests: human chose W4 prompt set r1 (seal 741a87a7...; asruled is never generated), per rfcs/RFC-0003-AMENDMENT-ACCEPTANCE-SET.md (director: r1; W5 primary r_ref 0.0238, off-site 0.0336 secondary). Human OKs embedding the sealed prompts and controls in a PRIVATE Kaggle notebook. W1 CPU half runs in a fresh Kaggle CPU session instead of the laptop (reported as CPU (Kaggle), not laptop). moe_curriculum was in the training mix (its held-out documents were not)" }
-  - { ts: "2026-12-24", event: "decision", by: "research-director", note: "O1: base model of record = d138-main-a fp32 1.0 (sha 15a54e4bea0969cd...). rfcs/RFC-0003-DECISION-BASE-MODEL.md sha256 5b56bc1db07e522729be9951b55b64155a09a78bab9caa1068261ae4c0c9750c. O2 rejected (post-hoc); no other milestone gets test scores this campaign. Decay rise is a Stage 3 data-recipe finding, not a Stage 7/9 defect; reported in paper main text and model card Known issues. Failed hypothesis H2-D15-DECAY-AKAN appended. Repetition-capped decay counterfactual = RFC-0004 after the paper (~9 GPU-h, human go-ahead needed). Awaiting human agreement before W1-W6 generation" }
-  - { ts: "2026-12-24", event: "human_approval", by: "human", note: "Human agreed to O1 (fp32 1.0, sha 15a54e4b..., as base model for W1-W6, release and paper) and approved permanent deletion of 9 d138-main-a resume checkpoints (13303, 13861, 14854, 15847, 16814, 19768, 20258, 21531, 22835); keep 17807, 18774, 22888 and all milestones" }
-  - { ts: "2026-12-24", event: "scope_change", by: "human", note: "Human: the model is too small to be good at maths or coding, so both are removed from the training plan; P2 focuses on tool calling only. CAP-MATH and CAP-SCRIPT DROPPED; gates p1_basic_math, p2_scripting_exec, p2_college_math RETIRED (not failed); P2 persona and methods narrowed to tool-call SFT (EN+Twi) with optional verified-reward RL. Supersedes the 2026-12-04 decision to keep maths. Research questions RQ4/RQ5/RQ10/RQ12 to be narrowed or retired by research-director. Maths benchmarks (GSM8K, AfriMGSM) reported descriptively only, no capability claim. Base model, W1-W6 and the paper are unaffected" }
-  - { ts: "2026-12-24", event: "protocol_amendment", by: "human", note: "P2 scoping (rfcs/P2_TOOL_CALLING_SCOPE.md): human wants GENERAL tool calling, i.e. any developer-defined tool from its schema (weather apps etc. on edge devices), including unseen tools; calculator, retrieval and simple helpers are examples, not a fixed list. Machine-translated Twi tool-call data allowed with the human's native spot-check (~2 h); eval items native-written or corrected. CAP-THINK narrowed to a short plan before a tool call. Approved order: freeze chat template, then combined chat + tool SFT (P2+P3a), then rest of P3. Section 6 replacement texts applied (RQ1/4/9 narrowed, RQ5/RQ12 retired, RQ10 dormant, RQ13 added, philosophy, non_goals, P1 persona, CAP-TOOL, P2 sandbox precondition). Open: teacher model choice + ToS review; main-run context is 2048 tokens, which limits tool specs per prompt" }
-  - { ts: "2026-12-24", event: "acceptance_result", by: "evaluation-statistician", note: "Interim W1-W6 ruling eval_vault/ACCEPTANCE_D138_W1_W6_INTERIM.md (23eb63d5...): W1 PASS, W2 PASS, W3 Twi T_clean PASS (F not tested), W6 FAIL (broken 14/140, 10.0% [5.6, 16.2]; mostly repetition loops; copied 0/140), W5 reported (M-PURE 4.84%, verdict depends on r_ref; <|twi-en|> mixing control not shown). Under the pre-registered definition the base model of record is NOT a 'working model'; W6 FAIL goes in main results and abstract, not a limitations paragraph. Not a Stage 7/9 defect; no backtrack forced; no thresholds changed, nothing regenerated. Post-hoc decoding study allowed for the model card only, labelled, on fresh prompts, grid pinned first. W4 rating pending" }
-  - { ts: "2026-12-24", event: "acceptance_result", by: "evaluation-statistician", note: "FINAL W1-W6 ruling eval_vault/ACCEPTANCE_D138_W1_W6_FINAL.md (0ec31504...): W1 PASS, W2 PASS, W3 Twi PASS / Fante not tested, W4 NOT_COUNTED (three independent reasons: human controls 14/20 < 17; A-B repeat agreement 7/10 < 8; sheet B rated same day as A, 0 days < 1). Descriptive W4 score 21/40 YES (document-clustered 95% [33.3, 71.1]%), below the 24/40 pass mark, so FAIL even had it counted. W5 reported only. W6 FAIL. Base model of record is NOT a working model; native acceptability of its Twi not shown. W4 NOT_COUNTED goes in the main results table next to W6 FAIL. No re-rating allowed (selective re-run; cannot change verdict). Heading-like beginnings: 0 rows marked, stays an unquantified limitation. Observed: blank sheet_A.xlsx used as working copy (sha now b1e590db...), no answers reversed; sealed CSVs unchanged. Future native rating needs a new sealed prompt+control set with boilerplate-screened controls and ideally a second rater" }
-  - { ts: "2026-12-24", event: "audit_result", by: "adversarial-auditor", note: "audits/integrity/W6_SHORT_OUTPUTS_CHECK.md: GENUINE. The 2 short English W6 outputs are real early EOS (id 2) choices by the model; decode, excluded ids, seeds and generate.py sha verified; gen.jsonl sha agrees across manifest, meta and Kaggle send-back. W6 FAIL stands (12 > 7 even without them). Partial: W1 CPU/GPU replay never covered an early stop; auditor could not re-hash eval_vault files (hook). Optional close-out by statistician: re-run verify-a and log output" }
-  - { ts: "2026-12-25", event: "human_approval", by: "human", note: "Yes to all 9 points of rfcs/rulings/2026-12-24_post_acceptance_plan.md: (1) GO one combined chat+tool SFT on base 15a54e4b under the new sealed checks S1-S5/T1-T4 and release rule (ships only if S1-S3 pass; in paper only if ruled by 2027-01-03); (2) DEVIATION granted: SFT starts although P1 gate p1_twi_fluency_human is NOT passed (recorded as not passed); (3) teacher Qwen2.5-7B-Instruct (fallback Mistral-7B-Instruct-v0.3 / OLMo-2-7B) only after live Apache-2.0 licence confirmation; no commercial APIs, no Llama/Gemma; (4) public tool-call and instruction datasets allowed incl. commercial-model-generated, sources tagged; (5) NLLB-200 MT Twi for tool AND chat data under the 150-of-200 human spot-check rule; (6) human gives ~4 h on 27 Dec, 1.5 h on 30 Dec, 0.5 h on 31 Dec, sheet B on a later day; second rater only if easy; (7) about 20 Kaggle GPU-h left before the 2026-12-26 reset; (8) whole SFT campaign ~22 GPU-h approved as one go-ahead (covers blocks under 8 h each); (9) noise-floor seeds nf1102-1110 and RFC-0004 decay rerun deferred to after 2027-01-09" }
-  - { ts: "2026-12-25", event: "release_decision", by: "human", note: "Use NLLB-200 (CC-BY-NC-4.0) for Twi MT in the chat+tool SFT data, and release the chat+tool SFT model (and any NLLB-derived data) as NON-COMMERCIAL, naming NLLB on the model card. The base model d138-main-a (15a54e4b) is unaffected and stays fully open. Basis: literature/sft_licence_check_2026-12-25.md (surveyor recommendation, not legal advice)" }
-  - { ts: "2026-12-25", event: "invariant_note", by: "program-orchestrator", note: "RFC-0005 frozen (chat+tool SFT on base 15a54e4b). CLAUDE.md Invariant 1 gate stage_3_eval_noise_calibrated (H7) is still PENDING; starting SFT code rests on human approvals 1, 8 and 9 of 2026-12-25 (plan rfcs/rulings/2026-12-24_post_acceptance_plan.md), recorded as a deviation, not a PASS. stage_3_contamination_clear PASS (signed). Teacher Qwen2.5-7B-Instruct, fallback Mistral-7B-Instruct-v0.3; SFT model CC-BY-NC-4.0" }
-  - { ts: "2026-12-25", event: "human_approval", by: "human", note: "RFC-0005 open questions: (1) plan-before-a-call NOT trained before 2027-01-09 (format frozen only); (2) human accepted Salesforce/xlam-function-calling-60k terms on HF (account williamboy868), so xlam may be used with provenance tags; (3) up to 60 code-switch frames added to the 27 Dec human packet (~10 min); (4) second S5 rater only if easy" }
-  - { ts: "2026-12-25", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-1.md sha256 83ae9fb8ae0ea431b4a4298e289dcc5c8da99bb50ffe651ac55d4db1ace62849: data choices 1-5 confirmed with guards (name_collision drop, distractor position check, free_text_bad drop, origin counts); code-tool regex narrowed to whole-word (R6); top-up cascade ToolACE->Hermes->glaive->programmatic (R7), Toucan dropped, aya up to 4k EN + smoltalk. R6/R7 apply only if B1a/B1b not yet started on Kaggle; else recorded as a known deviation" }
-  - { ts: "2026-12-25", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-2.md sha256 5e2fd05da7f2e15bd1c92430669c2eebd9829388376fbd076aa60cd3f39f976f, fixed before any MT output, duplicate count or spot-check result: R1 USER_ONLY checks U1-U7 (amendment string RFC-0005-ADDENDUM-2/R1; dev-prompt reservation bug fix); R2 fixed duplicate-Twi-target ladder (no-call floor 0.22 -> 0.15 at most, then stop); R3 implementer choices confirmed with fixes (system-text exemption narrowed, Twi/CS dev shortfall <=20%, F2 cut regex, replay weighted by main-run stratum share +-10%, CE-only decision losses, greedy-decoder GPU check); R4 hub storage >= 10 GB free, one resume state per run, resume states deleted after verified final upload (needs human approval). No acceptance threshold changed" }
-  - { ts: "2026-12-25", event: "spec_version", by: "evaluation-statistician", note: "eval_vault/specs/sft_acceptance_rfc0005.md v1.1.0 sha256 c0cfbebaf6e5d42c9dc4b58955582c4096916a8eb86946050f58dc65bb2c7703 (prior a8c5a096, dfce8d42); grader eval_vault/graders/sft_accept.py v1.1.0 30381bbc...; ADDENDUM-2 R3(d) one shared scorer and R3(j) set-T decoder generate_chat greedy fp32 batch 1 handled; seal format = spec section 12, not yet sealed. Known limit: 10 of 20 S5 controls from one festival document whose W4 windows the rater has seen. Byte copy of grader handed to infra at state/handoff/sft_scorer/" }
-  - { ts: "2026-12-25", event: "rfc_addendum", by: "research-director", note: "rfcs/RFC-0005-ADDENDUM-3.md sha256 70f8eebc7e12d47d7fe624f16bce50eddc01bb9b31969dfa3138b653f45e2915: 6 of 7 ADDENDUM-2 implementer choices confirmed (exact-hash lists; replay token shares from planned_draws with per-epoch report and 2x-tolerance stop; ladder floors; F2 clarify labelled 0 by construction; EN originals removed; tie test all arms). Step S overruled: raise only missed fractions, +0.02/step up to 2x, en_tool_prog only. Storage without deletion approval: B3 needs ~21.6 GB free or does not launch; B4 runs with resume uploads off" }
-  - { ts: "2026-12-12", event: "deadline_set", by: "human", note: "The project must finish in 4 weeks: 2027-01-09. Priority stated by the human the same day: a working model matters most, then the paper. Re-plan requested from research-director; no RFC or gate is changed by this entry" }
-  - { ts: "2026-12-17", event: "plan_approved", by: "human", note: "Human approved the four-week re-plan Option A (rfcs/rulings/2026-12-12_four_week_replan.md): one plain 138M final model, looped test H7 deferred, 48M safety-net model, 9 remaining noise-floor seeds after the main run. Measured speed r = 0.60 (compile) meets the r >= 0.50 condition. Each block > 8 GPU-h still gets an explicit go-ahead at launch" }
-  - { ts: "2026-12-17", event: "data_addition_approved", by: "human", note: "Human asked to add the RFC-0002-approved Akan sources never fetched into s1 (Twi Wikipedia, MADLAD-400 ak, Goldfish, Glot500, GlotSparse, Akan side of parallel corpora, free CC storybooks). Machine-generated sets (ghanaopenai Gemini) NOT included. Held-out sets stay frozen; method of addition ruled by evaluation-statistician" }
-  - { ts: "2026-12-17", event: "compute_fact", by: "human", note: "Kaggle GPU: about 30 h left this week on Thu 2026-12-17; quota resets Saturday (next 2026-12-19). Unused hours expire at the reset" }
-  - { ts: "2026-12-17", event: "compute_decision", by: "human", note: "GO-AHEAD for the 48M block on s1 (~21-23 GPU-h, over the 8 h rule and the 20 h discovery line): S3-LR (3 x 0.1B, + re-centre runs if needed), seed 1101 (0.4B; safety net + contamination model check), noise-floor seeds 1102-1110 in order, per eval_vault/S1A_INCREMENT_RULING.md. Unfinished seeds continue after the 2026-12-19 reset" }
-  - { ts: "2026-12-17", event: "data_decision", by: "human", note: "MAFAND-MT train text stays OUT of s1a (statistician recommendation accepted): it shares articles with the mafand_en_twi eval set" }
-  - { ts: "2026-12-17", event: "future_phase_added", by: "human", note: "Recorded P4_AVATAR_FUTURE: fine-tune Drago (after instruction tuning) to emit avatar control tags for gestures, body movement, emotion and personality, driven by a separate avatar engine + TTS. After the 2027-01-09 deadline; research-director to scope it in an RFC after the main run. No work, compute or gate now" }
-  - { ts: "2026-12-18", event: "data_decision", by: "human", note: "Goldfish twi_latn (20.4M tokens: shuffled-line web junk incl. JW and adult spam) and Glot500 twi/aka (0.6M: appears to contain FLORES-200 sentences) are EXCLUDED from the 138M main run, at load time (no s1a rebuild). Kept: Twi Wikipedia, MADLAD-400 ak (jw.org pages to release-removal list via the bible-overlap step), GhanaNLP Twi side, GlotStoryBook. About 7.8M net new tokens remain" }
-  - { ts: "2026-12-19", event: "data_decision", by: "human", note: "MADLAD-400 ak is EXCLUDED from the 138M main run at load time (no s1a rebuild): nearly all jw.org/Bible text. Kept from s1a: Twi Wikipedia, GhanaNLP Twi side, GlotStoryBook (about 2.0M net new tokens). Supersedes the MADLAD part of the 2026-12-18 decision" }
-  - { ts: "2026-12-19", event: "release_intent", by: "human", note: "The 138M model will be released publicly. Text cannot be removed from trained weights, so any source tagged for removal before public release must be settled before the main run. Human has NOT yet said whether those sources stay in" }
-  - { ts: "2026-12-19", event: "protocol_deviation", by: "research-director", note: "RFC-0002 KD5 (religious at most 10% of Akan per phase; jw.org at most 50% of religious) deviation GRANTED for lr0, lr1, lr2 and nf1101 on s1 ONLY (rfcs/RFC-0002-AMENDMENT-KD5.md). Estimated religious share about 29% (lower bound). nf1101 allowed for: contamination check, W2/W3 comparison, private safety net; NOT for noise-floor pooling, H5-H7 control or publication. REFUSED for nf1102-1110 on s1: all ten seeds run on a corrected s1 mixture after the main run (about 18.5 h, estimate), needing a new human go-ahead. KD5 in force for the 138M main run, which does not launch without a recorded human decision on jw.org text" }
-  - { ts: "2026-12-19", event: "data_decision", by: "human", note: "jw.org text is EXCLUDED from the 138M main run, with the other listed religious websites (Twi and Fante): 1,723 documents, merged skip list A (1,810 entries with the 87 existing), sha256 7816e0d2067c15112ce92aa572931342e7c1fb47c912b74164da47898cf5de3e. Main run only; nf1101 keeps 8bee05bb. MoE curriculum and modern Internet Archive books STAY IN the public model, superseding their remove-before-release tags. The model card may not claim no jw.org text. The 48M s1 models stay private" }
-  - { ts: "2026-12-19", event: "protocol_amendment", by: "human", note: "W3 Fante is no longer must-pass: reported as not tested, full block F reported with its religious share, no claim that the model works in Fante. W3 Twi stays must-pass on T-clean (rfcs/RFC-0002-0003-AMENDMENT-AKAN-EVAL.md section 4)" }
-  - { ts: "2026-12-19", event: "protocol_amendment", by: "human", note: "FU-6 precision amendment ACCEPTED with the four director additions (same file, section 5): paired relative half-width at most 0.25% on corrected seeds 1101 and 1102; the old 0.005 figure is still published; no second loosening. Accepted before any precision check or T-clean score" }
-  - { ts: "2026-12-09", event: "data_decision", by: "human", note: "Akan is measured as two groups: Twi (Asante + Akuapem pooled; block T) and Fante (block F). No claims specific to Asante or Akuapem, since most data cannot tell them apart. KD6 is judged on blocks T and F; per-variety rows stay in reports as information only" }
-  - { ts: "2026-12-08", event: "data_decision", by: "human", note: "Accepted the 15% held-out fraction for fineweb2_fat (Fante web text), up from 5%, per held-out spec v1.1.0, so the Fante non-religious held-out set can reach 20K tokens per split (KD6). Cost: about 15% of the Fante web text (~0.08M est. tokens) leaves training. Also on record: tokenizer v0 at vocab 40,960 is the working tokenizer (sha256 aeba3fe9...), human has not objected" }
-  - { ts: "2026-12-08", event: "compute_decision", by: "human", note: "Keep the 140M model regardless of measured T4 speed: the RFC-0003 s7.1 step-down rule (89M variant at 75-95%, stop below 75%) is set aside and the programme may exceed the 200 h estimate. No new cap figure was given, so gpu_hours_cap stays 200 as the planning figure; the 80% phase pauses and the 8 GPU-hour go-ahead rule remain in force and are where overruns get approved. No separate S0 speed test; throughput is read from real-run logs" }
-  - { ts: "2026-12-08", event: "compute_decision", by: "human", note: "No separate throughput test (RFC-0003 S0) and NO waiver of Invariant 1: looped code is not written before the Stage 3 gates PASS. Human: the speed test is not necessary, we just keep training until we finish. Throughput is therefore read from the logs of the first real runs (dense baseline in Stage 3, looped in Stage 4). OPEN: whether this also sets aside the RFC-0003 s7.1 step-down rule and the 200 h cap if T4s are slower than estimated (orchestrator has asked; until answered, the cap and the 80% phase pauses still apply)" }
-  - { ts: "2026-12-08", event: "deployment_target", by: "human", note: "Edge targets (resolves RFC-0003 AS-1): Raspberry Pi 5 with an NPU accelerator, minimum 4 GB RAM; laptops with Intel integrated GPUs; mobile phones. Human expects the ~140M size to be fine. Lab note: memory is not the constraint (est. ~70 MB weights at 4-bit); on-device speed and export of a weight-shared looped model to NPU / Intel GPU / phone runtimes are unmeasured and should be tested with random weights at no GPU cost" }
-  - { ts: "2026-12-08", event: "stage_advance", by: "program-orchestrator", note: "STAGE_2 -> STAGE_3 (eval calibration). Data cleaning complete, eval suite assembled, tokenizer v0 code ready. No method/model code until stage_3_eval_noise_calibrated and stage_3_contamination_clear are PASS" }
-  - { ts: "2026-12-08", event: "rfc_approved", by: "human", note: "RFC-0003 (139.6M looped v1, PyTorch fp16, free Kaggle 2xT4, 3.0B tokens, continued-pretraining contingency) and amended RFC-0002 (data recipe, register control, arms C1/SV/E1) APPROVED as drafted, with the options the orchestrator put to the human in the approval question: context 2,048; second data arm = E1 (recipe), NT only if the silver gate fails; KS2/KS7 native rating on 100 pairs (draft said 60; thresholds to be recomputed exactly by the statistician). Accepted with the drafts: 30 h/week quota assumption, 200 h cap in 2xT4 session-hours, two-step fallback (looped -> dense twin), de-risk above 25%, D-F at 3 seeds, 3-point LR grid, 10% LR floor, C3/H3 and H4 arms not tested, silver pure-first rule. H7 registered; H1 withdrawn before test. Phase allocations reset to 10/45/40/5 to match the approved budget table (14.3 / 85.3 / 75.7 / 6.9 h charged; 17.8 h unallocated). Still open: target edge device + RAM; real weekly Kaggle quota; statistician confirmation of the director rulings on the suite; go-ahead per block over 8 GPU-hours" }
-  - { ts: "2026-12-08", event: "training_decision", by: "human", note: "P1 pretraining budget confirmed at ~3.0B tokens (Option B). Contingency: if the model is not good enough after P1, do a short CONTINUED PRETRAINING phase on unused data before post-training (P2/P3). To be pre-registered in RFC-0003 BEFORE P1 starts: the trigger (which metrics, which thresholds), the token budget and hours, the data it draws on (English seen 3.0B of 10.71B; all Akan already used), the LR schedule for the continuation, and the Akan share so Twi is not diluted. Not a licence to extend training after seeing test results" }
-  - { ts: "2026-12-08", event: "architecture_decision", by: "human", note: "Model size: Option B of rfcs/RFC-0001-AMEND-002.md chosen on the research-director's recommendation: ~139.6M looped (v0 shape at half width), ~3.0B pretraining tokens, PyTorch on free Kaggle 2xT4, est. 181 h whole programme (unmeasured). H1 at 495M is withdrawn before any test (not a failed hypothesis); a new hypothesis is to be pre-registered in RFC-0003 and RFC-0002 fully amended. Still open from the human: target edge device + RAM, real weekly Kaggle GPU quota, whether the 200 h cap is counted per 2xT4 session-hour, fallback chain (looped -> dense twin, dropping looped MoE), de-risk share above 25%" }
-  - { ts: "2026-12-08", event: "compute_decision", by: "human", note: "Hardware is FREE Kaggle 2xT4 only (PyTorch, fp16). No paid GPUs; TPU/TRC route dropped. Human also intends a SMALLER model than 500M so it can run inference on an edge device without a large GPU. Target size and target device NOT yet given. Consequence: RFC-0001 (500M looped, approved) must be amended or superseded by the research-director with re-costed size options; RFC-0002 budgets likewise. Data cleaning finished 2026-12-08 (see task_ledger)" }
-  - { ts: "2026-12-07", event: "compute_decision", by: "human", note: "Training stack is PyTorch (supersedes RFC-0001 row 47 JAX/Flax). OPEN consequences, not yet resolved: PyTorch/XLA is archived, so PyTorch means the GPU route (Kaggle 2xT4, fp16 + loss scaling), not Kaggle TPU or TRC; all RFC-0001/0002 budgets are in v5e-8 TPU-h and must be re-costed (lab estimate, unmeasured: 500M looped P1 at 10B tokens ~385 h on 2xT4 vs ~29 h v5e-8; gpu_hours_cap is 200). RFC-0001 needs a director amendment; RQ7 throughput measurement becomes a T4 measurement" }
-  - { ts: "2026-12-06", event: "data_decision", by: "human", note: "Register control for Akan: the model must produce BOTH pure Twi and natural EN-Twi mixing on request. Implement all four levers: (1) per-doc English-word share, with silver kept mostly-Twi (strict cutoff; mixed silver capped); (2) decay phase uses human-written Akan only; (3) register tags (pure vs mixed) as controllable training conditioning, plus pure-Twi default in P3; (4) Twi-purity metric plus an H5 kill criterion if silver raises unwanted mixing. Lab picks the thresholds; human will not measure. Native silver scoring paused, to be redone on the filtered pool" }
-  - { ts: "2026-12-02", event: "program_brief_set", by: "human", note: "Bilingual EN/Twi developmental-curriculum 1B model; phases P1-P3" }
-  - { ts: "2026-12-04", event: "artifact_published", by: "human", note: "Recipe (RFC-0002 draft, manifests, configs, dataset card) pushed to PRIVATE HF dataset repo williamboy868/drago-p1-data; anonymous access returns 401 (verified)" }
-  - { ts: "2026-12-04", event: "scope_check", by: "human", note: "Considered a language-first pivot (drop hard maths, standard dense, smaller model); human decided to CONTINUE the current plan unchanged (RFC-0001 500M looped, maths kept). Data pipeline to run as a Kaggle notebook; dataset + recipe saved to private HF dataset repo" }
-  - { ts: "2026-12-04", event: "data_decision", by: "human", note: "Include machine-transcribed Akan speech (silver tier, ~40M words est.) with filtering; amend RFC-0002 with silver arm" }
-  - { ts: "2026-12-04", event: "data_decision", by: "human", note: "Use existing transcribed Twi speech datasets (e.g. KasaSpeech, Apache-2.0) as text sources before any new ASR transcription; KasaSpeech train->training, test->eval-only" }
-  - { ts: "2026-12-03", event: "compute_decision", by: "human", note: "Data cleaning runs on Modal (serverless; Starter plan $30/mo credits, payment method required, per-second billing). Cleaning is CPU-parallel; GPUs only for model-based steps. Training stays on Kaggle/Colab/TRC. Durable output stays in HF private dataset repo; HF token via Modal Secret" }
-  - { ts: "2026-12-03", event: "rfc_decision", by: "human", note: "RFC-0002 Q(c) REVISED: code stays 0% in P1, NO code test arm (supersedes the 2% arm decision). Scripting/code is left to P2 mid-training" }
-  - { ts: "2026-12-03", event: "rfc_decision", by: "human", note: "RFC-0002 Q(c): add a 2% code test arm in P1 proxy campaign (not 0%, not 4.5%)" }
-  - { ts: "2026-12-03", event: "standing_policy", by: "human", note: "STANDING: licence/copyright risk is accepted by default for all data sources (non-commercial research for public good). Agents do not ask per source; they still record provenance and licence per source so a release-time filter is possible. Quality exclusions (machine-translated text) and eval-contamination rules still apply" }
-  - { ts: "2026-12-03", event: "risk_acceptance", by: "human", note: "Include modern Internet Archive Akan books despite likely copyright; tag ia_modern_risk" }
-  - { ts: "2026-12-03", event: "data_decision", by: "human", note: "Add Internet Archive public-domain Akan books (1855-1930) to the P1 recipe; fetch at training time" }
-  - { ts: "2026-12-03", event: "compute_decision", by: "human", note: "Apply to Google TPU Research Cloud (TRC). Human submits the form; draft at docs/applications/trc_application_draft.md. Obligations: publish research, give feedback, AI Principles; non-TPU GCP costs (VM, bucket) not free" }
-  - { ts: "2026-12-03", event: "data_decision", by: "human", note: "Twi tweet datasets (AsanteTwiSenti, AfriSenti Twi) are EVAL-ONLY: code-switching test/dev set" }
-  - { ts: "2026-12-03", event: "risk_acceptance", by: "human", note: "Include MoE Ghana SHS Akan curriculum PDFs (all 3 varieties) despite no open licence; fetch at training time; provenance-tagged" }
-  - { ts: "2026-12-03", event: "risk_acceptance", by: "human", note: "Include jw.org New World Translation (all Akan varieties) despite ToS text-mining prohibition; provenance-tagged for removal before public release" }
-  - { ts: "2026-12-03", event: "data_decision", by: "human", note: "Include Akan Bible translations for all varieties in the P1 data recipe (licence per version; JW excluded by default; share capped)" }
-  - { ts: "2026-12-03", event: "rfc_approved", by: "human", note: "RFC-0001 architecture v0 approved; H1 registered. Data recipe track opened (RQ1, RQ2, RQ3, RQ8)" }
-  - { ts: "2026-12-03", event: "fallback_chain_extended", by: "human", note: "K7 (Stage 5 scale-check failure) also triggers the fallback chain" }
-  - { ts: "2026-12-03", event: "fallback_chain_set", by: "human", note: "Looped dense -> looped MoE -> standard dense" }
-  - { ts: "2026-12-03", event: "architecture_decision", by: "human", note: "Keep GQA; drop MLA/GTA comparison arm (ATT) from AMEND-001 for time. MoE not used in v0 (committee 4-2), registered as first pivot candidate if looping fails" }
-  - { ts: "2026-12-03", event: "stage_advance", by: "program-orchestrator", note: "STAGE_1 -> STAGE_2 (architecture track); 4 literature reviews complete, citation verification in progress" }
-  - { ts: "2026-12-02", event: "stage_advance", by: "program-orchestrator", note: "STAGE_0 -> STAGE_1 (architecture track). Budget caps still provisional; deadline/token cap pending human" }
-  - { ts: "2026-12-02", event: "architecture_constraints_clarified", by: "human", note: "Constraints are family-level; variants within each family allowed" }
-  - { ts: "2026-12-02", event: "architecture_constraints_amended", by: "human", note: "BPE tokenizer and RoPE positional encoding fixed" }
-  - { ts: "2026-12-02", event: "architecture_constraints", by: "human", note: "Autoregressive, SwiGLU, looped transformer fixed; rest delegated to lab, human reviews RFC-0001" }
-  - { ts: "2026-12-02", event: "storage_decision", by: "human", note: "Hugging Face Hub for training checkpoints" }
-  - { ts: "2026-12-02", event: "scope_final", by: "human", note: "500M final, trained directly; all Akan varieties kept; RQ12 tool-assisted maths added" }
-  - { ts: "2026-12-02", event: "scope_change", by: "human", note: "Model size 1B -> 500M unique params; looped transformer proposed as leading architecture hypothesis (RQ9)" }
-  - { ts: "2026-12-02", event: "compute_envelope_set", by: "human", note: "No local NVIDIA GPU; Kaggle/Colab free tiers with checkpointing" }
-  - { ts: "2026-12-02", event: "program_brief_amended", by: "human", note: "All Akan varieties; code-switching supported; owner is native-speaker evaluator; teacher model deferred; context target 32K (floor 16K) delegated to lab" }
-  - { ts: "2026-12-19T07:31:00", event: "gate_signed", hypothesis: "H7", gate: "stage_3_contamination_clear", verdict: "PASS", sha256: "5b7b7c2473898a344edf117f3f0c991d52fa99d63257c15e56bfe6acfc4c00ea", signed_by: "evaluation-statistician" }
+- { ts: "2027-01-01", event: "build_ready", by: "evaluation-statistician", note: "RFC-0006 Run 2 input formats PASS against the runner (set_C 5322d0bd, seeds b8274fe2, probe 4fae9abd, probe seeds 86f04999; no file changed). S3 copy-scan CPU notebook kaggle_r6_s3_copyscan_cpu.ipynb 3f450b9e (outbox manifest 1c2e716d): reads Run 2 gens, mix_r6, s1/s1a shards; prints hashes and counts only; ~4-5 h CPU, 0 GPU-h; run 01-04/05 after Run 2. Seal at sft/rfc0006/inputs/sft_seal.json confirmed d95bbb13 (uploaded and verified 2027-01-01)" }
+- { ts: "2027-01-01", event: "artifact_published", by: "program-orchestrator", note: "RFC-0006 Run 2 code bundle sft/rfc0006/code/sft_code_bundle_33864802813c.tar.xz (33864802, commit c450c83c) uploaded and verified; notebook kaggle_sft_r6_run2.ipynb 6db7b41d staged. s2_payload and seal present on hub. set_C, set_C_seeds, probe_r6 and probe seeds go to sft/rfc0006/inputs/ only after the Run 1 model of record is recorded. S3 copy-scan notebook dispatched to statistician" }
+- { ts: "2027-01-01", event: "build_ready", by: "program-orchestrator", note: "RFC-0006 Run 1 ready: expected mix_r6 sha e81997d5 unchanged; NOTE-1 report fields kept in separate file state/handoff/sft_r6/note1_report_fields.json (818884b1; manifest not changed): en_chat repeats 230 (88 distinct), rule (e) drops 5 twi_chat ids, pronunciation misses 0 (no defect). Notebook fe41b82d staged; UNIQUE_NOTE_SHA256 1fa397ef. pytest 1200 passed. r6 trainer not yet run on GPU" }
+- { ts: "2027-01-01", event: "artifact_published", by: "program-orchestrator", note: "RFC-0006 Run 1 inputs on private hub, verified by re-download: sft/rfc0006/code/sft_code_bundle_e9daa55f2e6d.tar.xz (e9daa55f, commit 3cc83ac0); sft/rfc0006/inputs/sft_seal.json (d95bbb13); inputs/blocklists/sft_probe_r6.txt (338503ee) and .exact.sha256 (c8ef6915). Run 1 notebook kaggle_sft_r6_train.ipynb fe41b82d" }
+- { ts: "2027-01-01", event: "rfc_note", by: "research-director", note: "RFC-0006-NOTE-1 sha256 1fa397efa6053dd2281f0cb62cfd2ba1d1ef0f69cfe6176d194dce57a2cf3618 (UNIQUE_NOTE_SHA256): P6 uniqueness on new Twi/CS targets vs all targets, 230 en_chat repeats kept and reported; rule (e) drop of 5 repeating Twi/CS targets confirmed; pronounc regex kept as pre-registered (miss reported); expected mix_r6 sha e81997d571ee17a1e3dbd8f9e10edef339083c1a95b4e057a807af49403ff237 unless the new report fields change it; prediction misses recorded" }
+- { ts: "2027-01-01", event: "gate_signed_note", by: "program-orchestrator", note: "H7 stage_9_citations_100pct_live = PASS via sign_gate.py (artifact audits/reviews/stage_9_citations_100pct_live.json sha 382c6a61, role blind-peer-reviewer). Command run by the orchestrator at the explicit request of the human admin, because the policy gate blocks sign_gate.py for the reviewer role" }
+- ts: '2027-01-01'
+  event: citations_verdict
+  by: blind-peer-reviewer
+  note: 'Verdict PASS for H7 stage_9_citations_100pct_live (52 VERIFIED + 3 CORRECTED
+    / 55, 0 FAILED) under the human decision of 2027-01-01. Final literature/verified_refs.bib
+    sha256 6d0a03bb917dd99de1b1ec17f13c6f743d766dbe38bbeb94621671fb6ceecde1 (notes
+    cleaned; checking details in non-printing x-verification). Artifact audits/reviews/stage_9_citations_100pct_live.json.
+    NOT yet signed: policy gate blocks sign_gate.py for this role; orchestrator did
+    not run it on the reviewer''s behalf; surfaced to human'
+- ts: '2027-01-01'
+  event: human_decision
+  by: human
+  note: (1) The 5 URL-only citation keys count as live-verified by live page fetch;
+    stage_9_citations_100pct_live may be signed on that basis by blind-peer-reviewer.
+    (2) Human (native-speaker author) confirms the Wiseman Education Site Twi items
+    are genuine BECE past questions; the paper may say so, attributed to the author
+- ts: '2027-01-01'
+  event: citations_verified
+  by: blind-peer-reviewer
+  note: '55/55 cited keys live-checked: 50 cascade VERIFIED, 5 URL-only pages confirmed
+    by live fetch (2 verified, 3 corrected: bm_bece_twi_wiseman title/note - page
+    names neither BECE nor WAEC; de_doc_cosmopedia_ds row count removed; de_doc_fineweb_edu
+    doi added). literature/verified_refs.bib written; report audits/reviews/citation_verification_2026-12-30.md.
+    Gate stage_9_citations_100pct_live NOT signed: whether live URL fetch counts for
+    the 5 URL-only keys is an open decision. da_nllb2022 no longer cited'
+- ts: '2026-12-31'
+  event: results_canonical_updated
+  by: evaluation-statistician
+  note: 'results_canonical.json 1.3.0 sha 2b004bac72fadd6ea889eea9a8246ea74130d1fac34297d8b3d9ad9746286cec:
+    only summary.prisma regenerated from the corrected strict-split PRISMA logs (30
+    new keys: included_without_fulltext, other_sources, included_total per track;
+    27 changed); no cross-track total; Akan as bounds; all else identical to 1.2.0.
+    Two compute keys still deferred'
+- ts: '2026-12-31'
+  event: eval_sealed
+  by: evaluation-statistician
+  note: 'RFC-0006 acceptance sealed before Run 1: SEAL d95bbb13ef08d8dfbf366a06bd88ac92511fa79f5b8f0cada8c50608bf9f3691
+    (eval_vault/sft_acceptance_r6/seal/; spec sft_acceptance_rfc0006.md 9d4922cf;
+    grader sft_accept_r6.py 1.0.0 780ad986). S1 <= 1%%; S2 BLiMP drop <= 1.0 pt, EN/T_clean
+    test rise <= 3%%; S3 broken/copied <= 8/160 (no EOT in 256 = broken; copy-scan
+    s1, s1a, mix_r6); S4 EN >= 95/100, Twi+CS English >= 55/60; S5 >= 36/60 YES with
+    controls >= 9/10 NO, repeats >= 8/10, sheet B >= 1 day after A; probe reported
+    only; set C reused byte-identical 5322d0bd. RFC-0005 pins unchanged. Orchestrator
+    copied seal to state/handoff/sft_seal_r6/ and blocklists (MANIFEST 3f498e4c) to
+    state/handoff/sft_blocklists_r6/ (git-ignored). Extra: S3 copy-scan needs a separate
+    Kaggle CPU session (~3 h) between 01-04 and 01-07'
+- ts: '2026-12-30'
+  event: paper_metrics
+  by: manuscript-author
+  note: 'paper/metrics.tex regenerated from results_canonical 4d78c11d (1831 macros);
+    pending 2 (instruction-tuning and project-total compute, deferred); lint OK; 55
+    cite keys; flagged data wording fixed (KasaSpeech not used, kept-window pools,
+    87 contamination skips, cap and ratio wording, SIB-200). Not compiled: latexmk
+    missing'
+- ts: '2026-12-30'
+  event: rfc_decision
+  by: human
+  note: 'RFC-0006 open questions answered: (1) program brief keeps Twi replies in
+    chat as an open, unmet goal (no amendment); (2) schedule accepted: Run 1 by 2027-01-02
+    18:00, Run 2 by 01-04, sheet A 01-05, sheet B 01-06 or later; (3) if S1-S4 pass
+    and S5 fails, release as English chat model; Twi understanding not shown (hypothesis
+    recorded failed); (4) RFC-0006 draws on the remaining hours of the 22 GPU-h SFT
+    envelope approved 2026-12-25'
+- ts: '2026-12-30'
+  event: rfc_preregistered
+  by: research-director
+  note: 'RFC-0006 (English-replying chat SFT with Twi understanding; new hypothesis,
+    not a rescue) sha256 a3356c837ca7aa74ba1818dfdb1301ca0c19aeece0000eaf9820cbedff8771df:
+    mix_r6 = en_chat 10,128 + Twi/CS first user turns paired with EN original replies,
+    cap 230, replay 12%; batch 32,768 tok, ~250 steps, LR 6e-5/1e-4/1.5e-4 seed 1301;
+    dev rule EOT >= 48/50, Twi dev EN replies >= 23/25, val rise <= 3%, rows 13-16
+    identical; new S4 (EN >= 95/100, Twi+CS EN >= 55/60), new S5 native comprehension
+    >= 36/60 with controls; set C reused, check definitions re-sealed; predictions
+    P(eligible) 0.50, P(all pass) 0.08; ruling by 2027-01-07. Open human questions:
+    brief goal, schedule, S5-fail release tier, SFT envelope'
+- ts: '2026-12-30'
+  event: results_canonical_updated
+  by: evaluation-statistician
+  note: 'results_canonical.json 1.2.0 sha 4d78c11d98221ab5aab78bb5eb16e9a93a29190f001b18b29531a0325eec8cd9
+    (from 69ae24f1): 84 summary values with summary_sources provenance; metrics/compute/benchmarks
+    unchanged; SIB-200 wording in BENCHMARKS_D138_RESULT.md corrected (1.0.1, no number
+    changed). Deferred: summary.compute.instruction_tuning_gpu_hours and project_total_gpu_hours
+    until RFC-0006 compute is final. Flags: KasaSpeech 0 tokens in main run; Akan
+    pool 8.74M unique tokens (run-manifest definition); PRISMA included > full-text
+    in 4 tracks'
+- ts: '2026-12-30'
+  event: paper_decision
+  by: human
+  note: 'Compute disclosure: the paper adds one generic line for instruction-tuning
+    compute, covering ALL instruction-tuning GPU-h (RFC-0005 runs to date + the upcoming
+    RFC-0006 runs). Value comes only from a metrics.tex macro (summary key) filled
+    after RFC-0006 compute is final; no SFT model, result or number other than GPU-h
+    is reported'
+- ts: '2026-12-30'
+  event: plan_decision
+  by: human
+  note: 'New instruction-tuning attempt now, as a NEW pre-registered hypothesis (not
+    a rescue of RFC-0005, not in the current paper): assistant replies in English
+    only; the model must understand Twi and code-switched user turns but not reply
+    in Twi. Human expects this to help reach the end-of-turn and quality targets.
+    Research-director to pre-register RFC-0006'
+- ts: '2026-12-30'
+  event: plan_decision
+  by: human
+  note: 'After cut 6: start the paper on the base model now (SFT omitted per RFC-0005
+    9.3); a new chat SFT attempt runs AFTER the paper as a separate, newly pre-registered
+    hypothesis, not in this paper'
+- ts: '2026-12-30'
+  event: sft_result
+  by: program-orchestrator
+  note: 'RFC-0005 Run A (b3chat, bundle 2207f5f8, mix_c5 48f5d638, 1.46 GPU-h): all
+    3 arms ineligible under the ADDENDUM-10 R3 dev rule. lr3e-5 16239e0e EOT 0/50;
+    lr1e-4 da1a2e58 EOT 2/50; lr2e-4 284a3f7c EOT 45/50 and EN val rise 3.293% (>
+    3%). Rows 13-16 identical: true in all. NO MODEL OF RECORD -> RFC-0005 9.3 cut
+    6: deliverable (a) base model only, paper omits SFT. set_C NOT uploaded (statistician
+    condition unmet); Run B not run. Notebook final message wording says no run has
+    rows 13-16 identical: cosmetic print bug, the condition values are true'
+- ts: '2026-12-29'
+  event: artifact_published
+  by: program-orchestrator
+  note: 'Run B (B5 chat-only) inputs on private hub, all verified by re-download:
+    code bundle sft/rfc0005/v2/code/sft_code_bundle_a22fe413d9a7.tar.xz (a22fe413,
+    commit c7a1adff; Run A bundle 2207f5f8 unchanged); inputs/set_C_seeds.json b8274fe2
+    (13ba1c73); inputs/s2_payload.tar b17c9869 (statistician s2_gpu.py v1.0.0, fad4a1d5).
+    set_C.jsonl (5322d0bd) NOT uploaded yet: statistician condition = only after Run
+    A model-of-record sha is recorded, private write-once path, no Pod C access, no
+    text printed. Run B notebook kaggle_sft_b5_chat.ipynb a1a6eebe staged'
+- ts: '2026-12-29'
+  event: artifact_published
+  by: program-orchestrator
+  note: 'Chat-only SFT code bundle sft/rfc0005/v2/code/sft_code_bundle_2207f5f8572a.tar.xz
+    (sha 2207f5f8, 245,392 B) uploaded, hub commit 28b5a5f6, verified by re-download;
+    repo private. Expected mix_c5 manifest sha256 48f5d6385c99d295476afe635786f83a4c65f72691c2d556b6ba0cadfc195b8c
+    recorded before Run A (CPU dry run: P5 PASS under tokens interleave, replay 8.08%/7.29%,
+    en_chat 8661 / twi 2161 / cs 575, Twi+CS 0.2200, 92 steps; pytest 1142 passed).
+    Run A notebook kaggle_sft_b3_chat.ipynb 4c8bae60 staged'
+- ts: '2026-12-29'
+  event: rfc_addendum
+  by: research-director
+  note: 'RFC-0005-ADDENDUM-10-NOTE-1 sha256 44fdce63b2558ceb2dadf66645967401f7b9eadef31f7725933a14e3552a1ada:
+    after mix_c5 CPU dry run P5 FAIL (replay q2 -11.5%), before Run A: tokens interleave
+    accepted (chat-only B3 only, P5 unchanged); replay per group confirmed; overshoot
+    8.30/9.16% rejected -> per-group nearest-to-quota stop, epoch replay share 7.2-8.8%
+    else stop, new sha before Run A, fallback 1fdc0ec3 if not recorded by 2026-12-30
+    12:00; EN replay strata under ADDENDUM-3 2x stop; ids 13-16 frozen against gradient
+    AND weight decay, byte-identical at end or run not eligible; dev chat seeds as
+    B2'
+- ts: '2026-12-29'
+  event: schedule_confirmed
+  by: human
+  note: 'ADDENDUM-10 open questions: human confirms Run A (B3 chat-only) launch by
+    2026-12-30 18:00, and S5 rating of sheet A on 31 Dec or 1 Jan and sheet B on a
+    later day by 2027-01-03'
+- ts: '2026-12-29'
+  event: rfc_addendum
+  by: research-director
+  note: 'RFC-0005-ADDENDUM-10 sha256 3131290d380c70fee20b6da6d9623f2d8c0b7d5b267b11fcdf2b91a0fdf4cec0:
+    cut 5 as written; mix_c5 = chat strata of mix_a9 byte-identical + 8% replay prefix,
+    Twi+CS >= 0.22 by removing whole EN chat in A6 R3 order (stop > 25% -> cut 6);
+    cap 230, 2 epochs, batch 65,536 tok; LR 3e-5/1e-4/2e-4 seed 1301; baseline, B4,
+    further B2 dropped; B3 dev rule val rise <= 3% and >= 48/50 end-of-turn, none
+    eligible -> cut 6; Run A launch by 2026-12-30 18:00, MoR by 23:59; name Drago-138M-chat;
+    no threshold, seal or set changed'
+- ts: '2026-12-29'
+  event: rehearsal_result
+  by: program-orchestrator
+  note: 'RFC-0005 B2 repeat (b2-nf1101-lr3e-4-repeat, mix_a9 1e3692c3, bundle c559b0c3,
+    0.55 GPU-h, final sha 587995ed): B2-a/b/d/e/f PASS (346 steps, 0 skipped, assistant
+    loss 2.762->1.814, dev valid-call 0.6756, CPU/GPU 9.15e-6, B3 projection 3.712
+    h eager); B2-c FAIL 44/50 end-of-turn (threshold >= 95%, i.e. 48/50; run 1 was
+    31/50). Second rehearsal failure: RFC-0005 9.3 cut 5 applies as written (chat-only
+    SFT, ids 13-16 reserved, T1-T4 not tested, label working chat model only). Also
+    recorded: spurious_call_rate 0.80 pooled, no_call_correct 0.33. Cut 6 clock: model
+    of record by 2026-12-30 23:59'
+- ts: '2026-12-29'
+  event: mixture_frozen
+  by: program-orchestrator
+  note: RFC-0005 ADDENDUM-9 mixture mix_a9 frozen on Kaggle (CPU, 0 GPU-h) with code
+    bundle c559b0c3; manifest sha256 1e3692c38d63553457933a96972be9f338e37a54c91d153785d2f5b606dab46f
+    verified by re-download from sft/rfc0005/v2/mix_a9/ (8 files). failures []; Twi+CS
+    0.2263 (>= 0.22, fallback at 200 not used); no-call EN 0.232 / Twi+CS 0.29999;
+    chat reply max 230; items en_chat 10128, twi_chat 2161, cs_chat 575, tool strata
+    unchanged; 342 steps, B3 est 2.31 h; dev 600 f7afe1ab unchanged. Matches the dry
+    run exactly. Supersedes mix 31e4a4e5 for the B2 repeat
+- ts: '2026-12-28'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-9.md sha256 8f3d4826d136a46568e8b42b4a46c7e665bc277339e7a87499eb5cab75e8e847:
+    B2 run 1 FAIL on B2-c only (31/50) ruled a spec conflict (RFC 4.1 long replies
+    vs B2-c/S3 end-of-turn within 256), no code bug; a mixture rule counts as the
+    RFC 7 pipeline fix before the one repeat. Option 5a: chat reply cap 230 tokens
+    counted from the token after the assistant role through end_turn, whole turns
+    only; Twi/CS chat items with a reply > 230 dropped; EN chat keeps its longest
+    opening run of turn pairs all <= 230, dropped if the first reply > 230; no refill
+    or reuse; fallback once at 200 if Twi+CS < 0.22, else stop. Option 6 (truncation)
+    rejected. B2 repeat on the rebuilt mixture, same settings; it is the only repeat
+    (second FAIL -> cut 5). S3 unchanged, sets not re-sealed. Twi chat ~4919 -> ~2171
+    disclosed in the model card. No threshold changed; no human approval needed'
+- ts: '2026-12-26'
+  event: artifact_published
+  by: program-orchestrator
+  note: 'Private hub williamboy868/drago-p1-data: 33 sealed SFT inputs to sft/rfc0005/v2/inputs/
+    (18 SFT blocklist files + 10 existing blocklists, sft_seal.json c299e934, rated_items
+    606ba9b8, mt_mode_record, cs_frames_accepted, here_you_go_spotcheck) and code
+    bundle sft/rfc0005/v2/code/sft_code_bundle_ad7768841bda.tar.xz (ad776884), in
+    5 batch commits 06d898b0, 0cc2999e, 7e5ee008, c2c0b687, 6a78a2cb; all 34 verified
+    by sha256 against local copies. Repo confirmed private. No item text uploaded'
+- ts: '2026-12-26'
+  event: eval_sealed
+  by: evaluation-statistician
+  note: 'RFC-0005 re-seal under ADDENDUM-8 R4, before any scoring: SEAL_SHA256 c299e9348b57753ee2003b028264ddb7d8296ad48c1dd365e73acedb876f4295
+    supersedes c2bbe791 (kept, archived in eval_vault/sft_acceptance/superseded/seal_c2bbe791/).
+    Fix code pinned mtfix.py 29a97966, mt.py ee9e10a1, common.py f279c574 (same bytes
+    as training); sft_a7.py retired; spec v1.4.0 d985322a, builder 1.2.0 7823c3b7.
+    set_T 247 (T-TW 57/60), set_C 160 (all), S5 controls 20 unchanged; item diff +T-TW-058
+    +C-CS-012, none newly dropped. Thresholds: S3 broken/copied <= 8 of 160, S4 Twi
+    >= 34/40, EN >= 95/100. R5: Ma wani nnye in 14 of 113 spot-check tool rows, 0
+    eval items. NOTE-2 count 0. Blocklists MANIFEST ad8488e4 (entries unchanged);
+    eval_vault MANIFEST 6003ba12. Copied by orchestrator to state/handoff/sft_seal.json,
+    sft_seal/ and sft_blocklists/ (verified byte-identical)'
+- ts: '2026-12-26'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-8-NOTE-2.md sha256 8f2bb6f6949f7479a618bc9239284e5b119e907a0335285c0069fecb1dd909a0:
+    option A. NOTE-1 reading 5 corrected to join segments only while an English [,
+    { or backtick is open (not parentheses), matching pinned mtfix.py 29a97966; re-seal
+    with those bytes stands; 4 cross-sentence-parenthesis training items (twi-glaive-87122,
+    twi-smoltalk-172512, -58533, -7400) stay as known defects, listed in build report
+    field a8n2_cross_sentence_paren_residual and counted in the model card via macro.
+    No threshold changed; no human approval needed'
+- ts: '2026-12-26'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-8-NOTE-1.md sha256 530e0abd65403794e710afe3cc24a34e635e7320ff543e6c9430765b76b0ed73:
+    confirms infra readings 1-6 of ADDENDUM-8 (restore scope, refusal, $..$ rule,
+    1,000,000 one number, segment joining, corrected K6 case); pre-registers step
+    B2 (remove Twi/CS chat items with first reply >300 tokens, stable_hash order,
+    only after EN long-reply chat is exhausted; stops if Twi+CS < 0.22, > 10% of Twi+CS
+    chat removed, or none left); step T 4% guard applies only to the class removed
+    from. No threshold changed; no human approval needed'
+- ts: '2026-12-26'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-8.md sha256 78f4d88dbb9cfa68c1acbd7f20f2b41e820c8073b61d52f3fcea83aaa3270d77:
+    ruling on the ADDENDUM-7 R2 dry-run BUILD STOP via the pre-registered A7 B3 detector-fault
+    route. Fix B redefined once as span checks K1-K8 (code, data literals, bracket
+    counts, formulas, number lists, paren balance, table pipes, exact numbers in tool
+    items only); hyphens/markdown/prose numbers not structure; fix A I have row removed,
+    Wo-a- + me left unchanged; T/C and S5 control requests re-sealed under the same
+    rule (seal c2bbe791 superseded before scoring, kept); Here you go -> Ma wani nnye
+    left and disclosed; no threshold changed, no deviation; a further stop allows
+    only USER-ONLY, dropping CS strata or KILL. No human approval required (one optional
+    objection point on Ma wani nnye before 2026-12-28)'
+- ts: '2026-12-26'
+  event: eval_sealed
+  by: evaluation-statistician
+  note: 'RFC-0005 sets sealed under ADDENDUM-7: SEAL_SHA256 c2bbe7912ec08a902c5991e326bd090b256a112f5b17de7b2788cd7e5c35fbad;
+    spec v1.3.0 122287ed, builder 1.1.0 8fdacfda, eval_vault/tools/sft_a7.py 1.0.0
+    d38380ec; set_T 246 items (T-TW 56/60, others full), set_C 159 (C-CS 19/20); 5
+    items dropped (3 gold/placeholder fails, 2 fix-B hyphen drops); no group not tested;
+    S3 broken/copied <= 7 of 159, S4 Twi >= 34/40, EN >= 95/100; blocklists grow-only
+    MANIFEST 09fb5b5c; eval_vault MANIFEST 43621d5d. Copied by orchestrator to state/handoff/sft_seal.json,
+    state/handoff/sft_seal/ and state/handoff/sft_blocklists/ (byte-identical, verified).
+    Open flags: fix-B treats intra-word hyphens as structure (false positive risk
+    for the B3 10% stop); S5 control requests use draft_1 + fix B by attestation reading'
+- ts: '2026-12-26'
+  event: human_approval
+  by: human
+  note: 'RFC-0005-ADDENDUM-7 approved as asked: rater attestation for the 165 blank
+    spot-check rows (199/200, FULL mode) as a declared deviation from the blank =
+    NO rule; draft_1 + automatic fixes as the Twi/CS test text (sets T/C, failing
+    items dropped); 40 CS frames accepted on the same basis; all disclosed in paper
+    and model card'
+- ts: '2026-12-26'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-7.md sha256 8c4a06f2edc2d37f92d1e842fd584f6d1d19a21b50e29c816b1f831a9d23a50a:
+    R1 FULL mode from rater attestation (199/200) as a declared deviation from ADDENDUM-4
+    blank=NO (else USER-ONLY); R2 fixes A (closed source-aligned person table) and
+    B (structure restore or drop; >10% drop in a stratum stops) on all mt_nllb records
+    incl. eval drafts, five automatic gates replace the human fix sample; R3 150/200
+    unaffected (>= 174 worst case); R4 sets T/C from draft_1 + fixes, failing items
+    dropped, thresholds as rates on kept n, groups < 75% reported not tested (deviation
+    from RFC 8.1); R5 40 CS frames accepted by attestation; R6 wording. APPROVED by
+    human 2026-12-26'
+- ts: '2026-12-26'
+  event: human_decision
+  by: human
+  note: Human will do the final S5 check of the SFT model Twi outputs (30/31 Dec slot);
+    S5 stays as pre-registered
+- ts: '2026-12-26'
+  event: human_attestation
+  by: human
+  note: 'Human: reviewed the files and judged them correct (prefers draft_1 over draft_2
+    in the main packet); objects to describing this as no human rating. Recorded as:
+    single native-speaker reviewer (project owner); MT spot-check 35 per-row records
+    + attestation for 165; main packet draft_1 accepted by attestation, subject to
+    automatic person/structure fixes. Wording everywhere must say human-reviewed by
+    attestation, never no human rating'
+- ts: '2026-12-25'
+  event: human_decision
+  by: human
+  note: Main 27 Dec packet (Twi/CS test-item corrections, 20 control requests, 40
+    CS frames) will NOT be filled; no further rating sheets of any kind. Proceed to
+    fine-tuning; research-director to rule the fallback for sets T/C/S5 and CS frames
+    (ADDENDUM-7)
+- ts: '2026-12-25'
+  event: human_attestation
+  by: human
+  note: 'MT spot-check: asked whether each of the 165 blank rows (M017-M119, M121-M182)
+    was read and judged acceptable, the human answered yes. Spec rule is blank = NO;
+    ruling on the attestation goes to research-director. As filled: 34 YES, 1 NO (M189),
+    165 blank; with attestation 199 YES'
+- ts: '2026-12-25'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-6-NOTE-1.md sha256 713128cefbd175b4f6c0d9be44a64f3194fa62492c27001f1901da4807bfdc26:
+    USER_ONLY uses its 0.05 Twi floor in A6 R3; step B may take EN chat below 12,000
+    (reported, en_chat_under_rfc10_12k); EN no-call 0.244 accepted, missed predictions
+    recorded; new step T (FULL only) removes no-call Twi/CS tool items by seeded hash
+    if Twi+CS no-call > 0.30, guarded, else stop. No threshold loosened'
+- ts: '2026-12-25'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-6.md sha256 3dc0c2a29068fa3b32710ddae3d115ea17080fbeb814f63a869f5c8621a79400,
+    before real assembly: R1 EN no-call share fixed by adding call-only programmatic
+    items (indices from 4,000,000); R2 900-token re-run retired; R3 drop EN chat items
+    with any reply > 300 tokens by seeded hash until Twi+CS >= 0.22 and short-reply
+    share >= 0.80, then other EN chat down to a 12,000 floor, else stop. No floor
+    or acceptance check loosened; human informed, no approval needed'
+- ts: '2026-12-25'
+  event: human_time
+  by: human
+  note: 'Extra rating time: about 4 h on 2026-12-28, on top of about 4 h on 2026-12-27
+    (MT spot-check first, then main packet), 1.5 h on 30 Dec and 0.5 h on 31 Dec'
+- ts: '2026-12-25'
+  event: human_approval
+  by: human
+  note: 'RFC-0005-ADDENDUM-4 approved as asked: reduced MT spot-check (tool rows in
+    full, one W=50 Twi-word window per chat row, 150/200 unchanged) with Twi/CS chat
+    trained on the first turn pair only (first assistant turn > 600 tokens dropped)'
+- ts: '2026-12-25'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-5.md sha256 9ba305d96265256fa0f65658787da885373a8755db824ed451383d1444380d19,
+    before assembly/dev scoring/training/rating: argilla kept out of training as a
+    recorded deviation (id-null bug), no restore; unique-id stop rule; final dev frozen
+    before teacher filter; teacher items dropped only on a tool match with the final
+    dev set; EN tool refill to 25,000 from programmatic index 3,000,000; schema floors
+    recomputed; dev top-up no_call only; CS dev frames re-drawn; training files and
+    MT draw list byte-identical after top-up else stop; R2(c) tolerance unchanged'
+- ts: '2026-12-25'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-4.md sha256 9e37e1edb712e6ad578ada6abe5c1577592e5b5026225c10d8a41261304f5739,
+    before any MT spot-check row was shown: tool rows rated in full; chat rows on
+    one hash-placed W=50 Twi-word window of the first assistant turn (W=35 if upper
+    estimate > 2.0 h); FULL iff >=150/200 YES, blank=NO; all 200 removed from training;
+    Twi/CS chat trained on first turn pair only, first assistant turn > 600 tokens
+    dropped (900 once if Twi+CS floor misses, else stop); cs_tool gap: complete draw
+    with same salt if list incomplete. APPROVED by human 2026-12-25'
+- ts: '2026-12-25'
+  event: human_decision
+  by: human
+  note: 'Technical report author: Williams Adusei only (affiliation Niena Labs). Base
+    model d138-main-a (15a54e4b) licence: Apache-2.0. Chat+tool SFT model stays CC-BY-NC-4.0
+    (NLLB)'
+- ts: '2026-12-25'
+  event: human_approval
+  by: human
+  note: Downstream benchmark scoring of base 15a54e4b (ARC-Easy, AfriMMLU, BECE Twi,
+    AfriSenti, AsanteTwiSenti), about 1 GPU-h on Kaggle, descriptive post-acceptance
+    (closes results_canonical gap G3)
+- ts: '2026-12-25'
+  event: human_approval
+  by: human
+  note: Permanent deletion of 11 finished-run ckpt-* resume folders on hub (commit
+    097042e3, 9.85 GB LFS purged, milestones kept); SFT resume-state auto-deletion
+    ON
+- ts: '2026-12-24'
+  event: plan_confirmed
+  by: human
+  note: 'Human confirmed the approved four-week plan (Option A) after the 138M main
+    run: deliverable by 2027-01-09 is the BASE model plus the paper; instruction tuning
+    stays a stretch goal with the go/no-go on 2026-12-27; P2_MIDTRAIN and P3_POSTTRAIN
+    start after the base model and paper are done (human expects that before 2027-01-09).
+    No RFC or gate changed by this entry'
+- ts: '2026-12-24'
+  event: protocol_amendment
+  by: human
+  note: 'W4 accepted by the human: Twi pass mark 24 of 40 (with additions a-c of eval_vault/FOUR_WEEK_RULING.md
+    section 2). The human cannot rate Fante as a native, so W4 Fante is dropped: no
+    Fante prompts are generated or rated, Fante generation is reported as not tested.
+    W6 limits apply to the continuations actually generated (40 Twi + 100 English)'
+- ts: '2026-12-24'
+  event: protocol_amendment
+  by: human
+  note: 'Acceptance tests: human chose W4 prompt set r1 (seal 741a87a7...; asruled
+    is never generated), per rfcs/RFC-0003-AMENDMENT-ACCEPTANCE-SET.md (director:
+    r1; W5 primary r_ref 0.0238, off-site 0.0336 secondary). Human OKs embedding the
+    sealed prompts and controls in a PRIVATE Kaggle notebook. W1 CPU half runs in
+    a fresh Kaggle CPU session instead of the laptop (reported as CPU (Kaggle), not
+    laptop). moe_curriculum was in the training mix (its held-out documents were not)'
+- ts: '2026-12-24'
+  event: decision
+  by: research-director
+  note: 'O1: base model of record = d138-main-a fp32 1.0 (sha 15a54e4bea0969cd...).
+    rfcs/RFC-0003-DECISION-BASE-MODEL.md sha256 5b56bc1db07e522729be9951b55b64155a09a78bab9caa1068261ae4c0c9750c.
+    O2 rejected (post-hoc); no other milestone gets test scores this campaign. Decay
+    rise is a Stage 3 data-recipe finding, not a Stage 7/9 defect; reported in paper
+    main text and model card Known issues. Failed hypothesis H2-D15-DECAY-AKAN appended.
+    Repetition-capped decay counterfactual = RFC-0004 after the paper (~9 GPU-h, human
+    go-ahead needed). Awaiting human agreement before W1-W6 generation'
+- ts: '2026-12-24'
+  event: human_approval
+  by: human
+  note: Human agreed to O1 (fp32 1.0, sha 15a54e4b..., as base model for W1-W6, release
+    and paper) and approved permanent deletion of 9 d138-main-a resume checkpoints
+    (13303, 13861, 14854, 15847, 16814, 19768, 20258, 21531, 22835); keep 17807, 18774,
+    22888 and all milestones
+- ts: '2026-12-24'
+  event: scope_change
+  by: human
+  note: 'Human: the model is too small to be good at maths or coding, so both are
+    removed from the training plan; P2 focuses on tool calling only. CAP-MATH and
+    CAP-SCRIPT DROPPED; gates p1_basic_math, p2_scripting_exec, p2_college_math RETIRED
+    (not failed); P2 persona and methods narrowed to tool-call SFT (EN+Twi) with optional
+    verified-reward RL. Supersedes the 2026-12-04 decision to keep maths. Research
+    questions RQ4/RQ5/RQ10/RQ12 to be narrowed or retired by research-director. Maths
+    benchmarks (GSM8K, AfriMGSM) reported descriptively only, no capability claim.
+    Base model, W1-W6 and the paper are unaffected'
+- ts: '2026-12-24'
+  event: protocol_amendment
+  by: human
+  note: 'P2 scoping (rfcs/P2_TOOL_CALLING_SCOPE.md): human wants GENERAL tool calling,
+    i.e. any developer-defined tool from its schema (weather apps etc. on edge devices),
+    including unseen tools; calculator, retrieval and simple helpers are examples,
+    not a fixed list. Machine-translated Twi tool-call data allowed with the human''s
+    native spot-check (~2 h); eval items native-written or corrected. CAP-THINK narrowed
+    to a short plan before a tool call. Approved order: freeze chat template, then
+    combined chat + tool SFT (P2+P3a), then rest of P3. Section 6 replacement texts
+    applied (RQ1/4/9 narrowed, RQ5/RQ12 retired, RQ10 dormant, RQ13 added, philosophy,
+    non_goals, P1 persona, CAP-TOOL, P2 sandbox precondition). Open: teacher model
+    choice + ToS review; main-run context is 2048 tokens, which limits tool specs
+    per prompt'
+- ts: '2026-12-24'
+  event: acceptance_result
+  by: evaluation-statistician
+  note: 'Interim W1-W6 ruling eval_vault/ACCEPTANCE_D138_W1_W6_INTERIM.md (23eb63d5...):
+    W1 PASS, W2 PASS, W3 Twi T_clean PASS (F not tested), W6 FAIL (broken 14/140,
+    10.0% [5.6, 16.2]; mostly repetition loops; copied 0/140), W5 reported (M-PURE
+    4.84%, verdict depends on r_ref; <|twi-en|> mixing control not shown). Under the
+    pre-registered definition the base model of record is NOT a ''working model'';
+    W6 FAIL goes in main results and abstract, not a limitations paragraph. Not a
+    Stage 7/9 defect; no backtrack forced; no thresholds changed, nothing regenerated.
+    Post-hoc decoding study allowed for the model card only, labelled, on fresh prompts,
+    grid pinned first. W4 rating pending'
+- ts: '2026-12-24'
+  event: acceptance_result
+  by: evaluation-statistician
+  note: 'FINAL W1-W6 ruling eval_vault/ACCEPTANCE_D138_W1_W6_FINAL.md (0ec31504...):
+    W1 PASS, W2 PASS, W3 Twi PASS / Fante not tested, W4 NOT_COUNTED (three independent
+    reasons: human controls 14/20 < 17; A-B repeat agreement 7/10 < 8; sheet B rated
+    same day as A, 0 days < 1). Descriptive W4 score 21/40 YES (document-clustered
+    95% [33.3, 71.1]%), below the 24/40 pass mark, so FAIL even had it counted. W5
+    reported only. W6 FAIL. Base model of record is NOT a working model; native acceptability
+    of its Twi not shown. W4 NOT_COUNTED goes in the main results table next to W6
+    FAIL. No re-rating allowed (selective re-run; cannot change verdict). Heading-like
+    beginnings: 0 rows marked, stays an unquantified limitation. Observed: blank sheet_A.xlsx
+    used as working copy (sha now b1e590db...), no answers reversed; sealed CSVs unchanged.
+    Future native rating needs a new sealed prompt+control set with boilerplate-screened
+    controls and ideally a second rater'
+- ts: '2026-12-24'
+  event: audit_result
+  by: adversarial-auditor
+  note: 'audits/integrity/W6_SHORT_OUTPUTS_CHECK.md: GENUINE. The 2 short English
+    W6 outputs are real early EOS (id 2) choices by the model; decode, excluded ids,
+    seeds and generate.py sha verified; gen.jsonl sha agrees across manifest, meta
+    and Kaggle send-back. W6 FAIL stands (12 > 7 even without them). Partial: W1 CPU/GPU
+    replay never covered an early stop; auditor could not re-hash eval_vault files
+    (hook). Optional close-out by statistician: re-run verify-a and log output'
+- ts: '2026-12-25'
+  event: human_approval
+  by: human
+  note: 'Yes to all 9 points of rfcs/rulings/2026-12-24_post_acceptance_plan.md: (1)
+    GO one combined chat+tool SFT on base 15a54e4b under the new sealed checks S1-S5/T1-T4
+    and release rule (ships only if S1-S3 pass; in paper only if ruled by 2027-01-03);
+    (2) DEVIATION granted: SFT starts although P1 gate p1_twi_fluency_human is NOT
+    passed (recorded as not passed); (3) teacher Qwen2.5-7B-Instruct (fallback Mistral-7B-Instruct-v0.3
+    / OLMo-2-7B) only after live Apache-2.0 licence confirmation; no commercial APIs,
+    no Llama/Gemma; (4) public tool-call and instruction datasets allowed incl. commercial-model-generated,
+    sources tagged; (5) NLLB-200 MT Twi for tool AND chat data under the 150-of-200
+    human spot-check rule; (6) human gives ~4 h on 27 Dec, 1.5 h on 30 Dec, 0.5 h
+    on 31 Dec, sheet B on a later day; second rater only if easy; (7) about 20 Kaggle
+    GPU-h left before the 2026-12-26 reset; (8) whole SFT campaign ~22 GPU-h approved
+    as one go-ahead (covers blocks under 8 h each); (9) noise-floor seeds nf1102-1110
+    and RFC-0004 decay rerun deferred to after 2027-01-09'
+- ts: '2026-12-25'
+  event: release_decision
+  by: human
+  note: 'Use NLLB-200 (CC-BY-NC-4.0) for Twi MT in the chat+tool SFT data, and release
+    the chat+tool SFT model (and any NLLB-derived data) as NON-COMMERCIAL, naming
+    NLLB on the model card. The base model d138-main-a (15a54e4b) is unaffected and
+    stays fully open. Basis: literature/sft_licence_check_2026-12-25.md (surveyor
+    recommendation, not legal advice)'
+- ts: '2026-12-25'
+  event: invariant_note
+  by: program-orchestrator
+  note: RFC-0005 frozen (chat+tool SFT on base 15a54e4b). CLAUDE.md Invariant 1 gate
+    stage_3_eval_noise_calibrated (H7) is still PENDING; starting SFT code rests on
+    human approvals 1, 8 and 9 of 2026-12-25 (plan rfcs/rulings/2026-12-24_post_acceptance_plan.md),
+    recorded as a deviation, not a PASS. stage_3_contamination_clear PASS (signed).
+    Teacher Qwen2.5-7B-Instruct, fallback Mistral-7B-Instruct-v0.3; SFT model CC-BY-NC-4.0
+- ts: '2026-12-25'
+  event: human_approval
+  by: human
+  note: 'RFC-0005 open questions: (1) plan-before-a-call NOT trained before 2027-01-09
+    (format frozen only); (2) human accepted Salesforce/xlam-function-calling-60k
+    terms on HF (account williamboy868), so xlam may be used with provenance tags;
+    (3) up to 60 code-switch frames added to the 27 Dec human packet (~10 min); (4)
+    second S5 rater only if easy'
+- ts: '2026-12-25'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-1.md sha256 83ae9fb8ae0ea431b4a4298e289dcc5c8da99bb50ffe651ac55d4db1ace62849:
+    data choices 1-5 confirmed with guards (name_collision drop, distractor position
+    check, free_text_bad drop, origin counts); code-tool regex narrowed to whole-word
+    (R6); top-up cascade ToolACE->Hermes->glaive->programmatic (R7), Toucan dropped,
+    aya up to 4k EN + smoltalk. R6/R7 apply only if B1a/B1b not yet started on Kaggle;
+    else recorded as a known deviation'
+- ts: '2026-12-25'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-2.md sha256 5e2fd05da7f2e15bd1c92430669c2eebd9829388376fbd076aa60cd3f39f976f,
+    fixed before any MT output, duplicate count or spot-check result: R1 USER_ONLY
+    checks U1-U7 (amendment string RFC-0005-ADDENDUM-2/R1; dev-prompt reservation
+    bug fix); R2 fixed duplicate-Twi-target ladder (no-call floor 0.22 -> 0.15 at
+    most, then stop); R3 implementer choices confirmed with fixes (system-text exemption
+    narrowed, Twi/CS dev shortfall <=20%, F2 cut regex, replay weighted by main-run
+    stratum share +-10%, CE-only decision losses, greedy-decoder GPU check); R4 hub
+    storage >= 10 GB free, one resume state per run, resume states deleted after verified
+    final upload (needs human approval). No acceptance threshold changed'
+- ts: '2026-12-25'
+  event: spec_version
+  by: evaluation-statistician
+  note: 'eval_vault/specs/sft_acceptance_rfc0005.md v1.1.0 sha256 c0cfbebaf6e5d42c9dc4b58955582c4096916a8eb86946050f58dc65bb2c7703
+    (prior a8c5a096, dfce8d42); grader eval_vault/graders/sft_accept.py v1.1.0 30381bbc...;
+    ADDENDUM-2 R3(d) one shared scorer and R3(j) set-T decoder generate_chat greedy
+    fp32 batch 1 handled; seal format = spec section 12, not yet sealed. Known limit:
+    10 of 20 S5 controls from one festival document whose W4 windows the rater has
+    seen. Byte copy of grader handed to infra at state/handoff/sft_scorer/'
+- ts: '2026-12-25'
+  event: rfc_addendum
+  by: research-director
+  note: 'rfcs/RFC-0005-ADDENDUM-3.md sha256 70f8eebc7e12d47d7fe624f16bce50eddc01bb9b31969dfa3138b653f45e2915:
+    6 of 7 ADDENDUM-2 implementer choices confirmed (exact-hash lists; replay token
+    shares from planned_draws with per-epoch report and 2x-tolerance stop; ladder
+    floors; F2 clarify labelled 0 by construction; EN originals removed; tie test
+    all arms). Step S overruled: raise only missed fractions, +0.02/step up to 2x,
+    en_tool_prog only. Storage without deletion approval: B3 needs ~21.6 GB free or
+    does not launch; B4 runs with resume uploads off'
+- ts: '2026-12-12'
+  event: deadline_set
+  by: human
+  note: 'The project must finish in 4 weeks: 2027-01-09. Priority stated by the human
+    the same day: a working model matters most, then the paper. Re-plan requested
+    from research-director; no RFC or gate is changed by this entry'
+- ts: '2026-12-17'
+  event: plan_approved
+  by: human
+  note: 'Human approved the four-week re-plan Option A (rfcs/rulings/2026-12-12_four_week_replan.md):
+    one plain 138M final model, looped test H7 deferred, 48M safety-net model, 9 remaining
+    noise-floor seeds after the main run. Measured speed r = 0.60 (compile) meets
+    the r >= 0.50 condition. Each block > 8 GPU-h still gets an explicit go-ahead
+    at launch'
+- ts: '2026-12-17'
+  event: data_addition_approved
+  by: human
+  note: Human asked to add the RFC-0002-approved Akan sources never fetched into s1
+    (Twi Wikipedia, MADLAD-400 ak, Goldfish, Glot500, GlotSparse, Akan side of parallel
+    corpora, free CC storybooks). Machine-generated sets (ghanaopenai Gemini) NOT
+    included. Held-out sets stay frozen; method of addition ruled by evaluation-statistician
+- ts: '2026-12-17'
+  event: compute_fact
+  by: human
+  note: 'Kaggle GPU: about 30 h left this week on Thu 2026-12-17; quota resets Saturday
+    (next 2026-12-19). Unused hours expire at the reset'
+- ts: '2026-12-17'
+  event: compute_decision
+  by: human
+  note: 'GO-AHEAD for the 48M block on s1 (~21-23 GPU-h, over the 8 h rule and the
+    20 h discovery line): S3-LR (3 x 0.1B, + re-centre runs if needed), seed 1101
+    (0.4B; safety net + contamination model check), noise-floor seeds 1102-1110 in
+    order, per eval_vault/S1A_INCREMENT_RULING.md. Unfinished seeds continue after
+    the 2026-12-19 reset'
+- ts: '2026-12-17'
+  event: data_decision
+  by: human
+  note: 'MAFAND-MT train text stays OUT of s1a (statistician recommendation accepted):
+    it shares articles with the mafand_en_twi eval set'
+- ts: '2026-12-17'
+  event: future_phase_added
+  by: human
+  note: 'Recorded P4_AVATAR_FUTURE: fine-tune Drago (after instruction tuning) to
+    emit avatar control tags for gestures, body movement, emotion and personality,
+    driven by a separate avatar engine + TTS. After the 2027-01-09 deadline; research-director
+    to scope it in an RFC after the main run. No work, compute or gate now'
+- ts: '2026-12-18'
+  event: data_decision
+  by: human
+  note: 'Goldfish twi_latn (20.4M tokens: shuffled-line web junk incl. JW and adult
+    spam) and Glot500 twi/aka (0.6M: appears to contain FLORES-200 sentences) are
+    EXCLUDED from the 138M main run, at load time (no s1a rebuild). Kept: Twi Wikipedia,
+    MADLAD-400 ak (jw.org pages to release-removal list via the bible-overlap step),
+    GhanaNLP Twi side, GlotStoryBook. About 7.8M net new tokens remain'
+- ts: '2026-12-19'
+  event: data_decision
+  by: human
+  note: 'MADLAD-400 ak is EXCLUDED from the 138M main run at load time (no s1a rebuild):
+    nearly all jw.org/Bible text. Kept from s1a: Twi Wikipedia, GhanaNLP Twi side,
+    GlotStoryBook (about 2.0M net new tokens). Supersedes the MADLAD part of the 2026-12-18
+    decision'
+- ts: '2026-12-19'
+  event: release_intent
+  by: human
+  note: The 138M model will be released publicly. Text cannot be removed from trained
+    weights, so any source tagged for removal before public release must be settled
+    before the main run. Human has NOT yet said whether those sources stay in
+- ts: '2026-12-19'
+  event: protocol_deviation
+  by: research-director
+  note: 'RFC-0002 KD5 (religious at most 10% of Akan per phase; jw.org at most 50%
+    of religious) deviation GRANTED for lr0, lr1, lr2 and nf1101 on s1 ONLY (rfcs/RFC-0002-AMENDMENT-KD5.md).
+    Estimated religious share about 29% (lower bound). nf1101 allowed for: contamination
+    check, W2/W3 comparison, private safety net; NOT for noise-floor pooling, H5-H7
+    control or publication. REFUSED for nf1102-1110 on s1: all ten seeds run on a
+    corrected s1 mixture after the main run (about 18.5 h, estimate), needing a new
+    human go-ahead. KD5 in force for the 138M main run, which does not launch without
+    a recorded human decision on jw.org text'
+- ts: '2026-12-19'
+  event: data_decision
+  by: human
+  note: 'jw.org text is EXCLUDED from the 138M main run, with the other listed religious
+    websites (Twi and Fante): 1,723 documents, merged skip list A (1,810 entries with
+    the 87 existing), sha256 7816e0d2067c15112ce92aa572931342e7c1fb47c912b74164da47898cf5de3e.
+    Main run only; nf1101 keeps 8bee05bb. MoE curriculum and modern Internet Archive
+    books STAY IN the public model, superseding their remove-before-release tags.
+    The model card may not claim no jw.org text. The 48M s1 models stay private'
+- ts: '2026-12-19'
+  event: protocol_amendment
+  by: human
+  note: 'W3 Fante is no longer must-pass: reported as not tested, full block F reported
+    with its religious share, no claim that the model works in Fante. W3 Twi stays
+    must-pass on T-clean (rfcs/RFC-0002-0003-AMENDMENT-AKAN-EVAL.md section 4)'
+- ts: '2026-12-19'
+  event: protocol_amendment
+  by: human
+  note: 'FU-6 precision amendment ACCEPTED with the four director additions (same
+    file, section 5): paired relative half-width at most 0.25% on corrected seeds
+    1101 and 1102; the old 0.005 figure is still published; no second loosening. Accepted
+    before any precision check or T-clean score'
+- ts: '2026-12-09'
+  event: data_decision
+  by: human
+  note: 'Akan is measured as two groups: Twi (Asante + Akuapem pooled; block T) and
+    Fante (block F). No claims specific to Asante or Akuapem, since most data cannot
+    tell them apart. KD6 is judged on blocks T and F; per-variety rows stay in reports
+    as information only'
+- ts: '2026-12-08'
+  event: data_decision
+  by: human
+  note: 'Accepted the 15% held-out fraction for fineweb2_fat (Fante web text), up
+    from 5%, per held-out spec v1.1.0, so the Fante non-religious held-out set can
+    reach 20K tokens per split (KD6). Cost: about 15% of the Fante web text (~0.08M
+    est. tokens) leaves training. Also on record: tokenizer v0 at vocab 40,960 is
+    the working tokenizer (sha256 aeba3fe9...), human has not objected'
+- ts: '2026-12-08'
+  event: compute_decision
+  by: human
+  note: 'Keep the 140M model regardless of measured T4 speed: the RFC-0003 s7.1 step-down
+    rule (89M variant at 75-95%, stop below 75%) is set aside and the programme may
+    exceed the 200 h estimate. No new cap figure was given, so gpu_hours_cap stays
+    200 as the planning figure; the 80% phase pauses and the 8 GPU-hour go-ahead rule
+    remain in force and are where overruns get approved. No separate S0 speed test;
+    throughput is read from real-run logs'
+- ts: '2026-12-08'
+  event: compute_decision
+  by: human
+  note: 'No separate throughput test (RFC-0003 S0) and NO waiver of Invariant 1: looped
+    code is not written before the Stage 3 gates PASS. Human: the speed test is not
+    necessary, we just keep training until we finish. Throughput is therefore read
+    from the logs of the first real runs (dense baseline in Stage 3, looped in Stage
+    4). OPEN: whether this also sets aside the RFC-0003 s7.1 step-down rule and the
+    200 h cap if T4s are slower than estimated (orchestrator has asked; until answered,
+    the cap and the 80% phase pauses still apply)'
+- ts: '2026-12-08'
+  event: deployment_target
+  by: human
+  note: 'Edge targets (resolves RFC-0003 AS-1): Raspberry Pi 5 with an NPU accelerator,
+    minimum 4 GB RAM; laptops with Intel integrated GPUs; mobile phones. Human expects
+    the ~140M size to be fine. Lab note: memory is not the constraint (est. ~70 MB
+    weights at 4-bit); on-device speed and export of a weight-shared looped model
+    to NPU / Intel GPU / phone runtimes are unmeasured and should be tested with random
+    weights at no GPU cost'
+- ts: '2026-12-08'
+  event: stage_advance
+  by: program-orchestrator
+  note: STAGE_2 -> STAGE_3 (eval calibration). Data cleaning complete, eval suite
+    assembled, tokenizer v0 code ready. No method/model code until stage_3_eval_noise_calibrated
+    and stage_3_contamination_clear are PASS
+- ts: '2026-12-08'
+  event: rfc_approved
+  by: human
+  note: 'RFC-0003 (139.6M looped v1, PyTorch fp16, free Kaggle 2xT4, 3.0B tokens,
+    continued-pretraining contingency) and amended RFC-0002 (data recipe, register
+    control, arms C1/SV/E1) APPROVED as drafted, with the options the orchestrator
+    put to the human in the approval question: context 2,048; second data arm = E1
+    (recipe), NT only if the silver gate fails; KS2/KS7 native rating on 100 pairs
+    (draft said 60; thresholds to be recomputed exactly by the statistician). Accepted
+    with the drafts: 30 h/week quota assumption, 200 h cap in 2xT4 session-hours,
+    two-step fallback (looped -> dense twin), de-risk above 25%, D-F at 3 seeds, 3-point
+    LR grid, 10% LR floor, C3/H3 and H4 arms not tested, silver pure-first rule. H7
+    registered; H1 withdrawn before test. Phase allocations reset to 10/45/40/5 to
+    match the approved budget table (14.3 / 85.3 / 75.7 / 6.9 h charged; 17.8 h unallocated).
+    Still open: target edge device + RAM; real weekly Kaggle quota; statistician confirmation
+    of the director rulings on the suite; go-ahead per block over 8 GPU-hours'
+- ts: '2026-12-08'
+  event: training_decision
+  by: human
+  note: 'P1 pretraining budget confirmed at ~3.0B tokens (Option B). Contingency:
+    if the model is not good enough after P1, do a short CONTINUED PRETRAINING phase
+    on unused data before post-training (P2/P3). To be pre-registered in RFC-0003
+    BEFORE P1 starts: the trigger (which metrics, which thresholds), the token budget
+    and hours, the data it draws on (English seen 3.0B of 10.71B; all Akan already
+    used), the LR schedule for the continuation, and the Akan share so Twi is not
+    diluted. Not a licence to extend training after seeing test results'
+- ts: '2026-12-08'
+  event: architecture_decision
+  by: human
+  note: 'Model size: Option B of rfcs/RFC-0001-AMEND-002.md chosen on the research-director''s
+    recommendation: ~139.6M looped (v0 shape at half width), ~3.0B pretraining tokens,
+    PyTorch on free Kaggle 2xT4, est. 181 h whole programme (unmeasured). H1 at 495M
+    is withdrawn before any test (not a failed hypothesis); a new hypothesis is to
+    be pre-registered in RFC-0003 and RFC-0002 fully amended. Still open from the
+    human: target edge device + RAM, real weekly Kaggle GPU quota, whether the 200
+    h cap is counted per 2xT4 session-hour, fallback chain (looped -> dense twin,
+    dropping looped MoE), de-risk share above 25%'
+- ts: '2026-12-08'
+  event: compute_decision
+  by: human
+  note: 'Hardware is FREE Kaggle 2xT4 only (PyTorch, fp16). No paid GPUs; TPU/TRC
+    route dropped. Human also intends a SMALLER model than 500M so it can run inference
+    on an edge device without a large GPU. Target size and target device NOT yet given.
+    Consequence: RFC-0001 (500M looped, approved) must be amended or superseded by
+    the research-director with re-costed size options; RFC-0002 budgets likewise.
+    Data cleaning finished 2026-12-08 (see task_ledger)'
+- ts: '2026-12-07'
+  event: compute_decision
+  by: human
+  note: 'Training stack is PyTorch (supersedes RFC-0001 row 47 JAX/Flax). OPEN consequences,
+    not yet resolved: PyTorch/XLA is archived, so PyTorch means the GPU route (Kaggle
+    2xT4, fp16 + loss scaling), not Kaggle TPU or TRC; all RFC-0001/0002 budgets are
+    in v5e-8 TPU-h and must be re-costed (lab estimate, unmeasured: 500M looped P1
+    at 10B tokens ~385 h on 2xT4 vs ~29 h v5e-8; gpu_hours_cap is 200). RFC-0001 needs
+    a director amendment; RQ7 throughput measurement becomes a T4 measurement'
+- ts: '2026-12-06'
+  event: data_decision
+  by: human
+  note: 'Register control for Akan: the model must produce BOTH pure Twi and natural
+    EN-Twi mixing on request. Implement all four levers: (1) per-doc English-word
+    share, with silver kept mostly-Twi (strict cutoff; mixed silver capped); (2) decay
+    phase uses human-written Akan only; (3) register tags (pure vs mixed) as controllable
+    training conditioning, plus pure-Twi default in P3; (4) Twi-purity metric plus
+    an H5 kill criterion if silver raises unwanted mixing. Lab picks the thresholds;
+    human will not measure. Native silver scoring paused, to be redone on the filtered
+    pool'
+- ts: '2026-12-02'
+  event: program_brief_set
+  by: human
+  note: Bilingual EN/Twi developmental-curriculum 1B model; phases P1-P3
+- ts: '2026-12-04'
+  event: artifact_published
+  by: human
+  note: Recipe (RFC-0002 draft, manifests, configs, dataset card) pushed to PRIVATE
+    HF dataset repo williamboy868/drago-p1-data; anonymous access returns 401 (verified)
+- ts: '2026-12-04'
+  event: scope_check
+  by: human
+  note: Considered a language-first pivot (drop hard maths, standard dense, smaller
+    model); human decided to CONTINUE the current plan unchanged (RFC-0001 500M looped,
+    maths kept). Data pipeline to run as a Kaggle notebook; dataset + recipe saved
+    to private HF dataset repo
+- ts: '2026-12-04'
+  event: data_decision
+  by: human
+  note: Include machine-transcribed Akan speech (silver tier, ~40M words est.) with
+    filtering; amend RFC-0002 with silver arm
+- ts: '2026-12-04'
+  event: data_decision
+  by: human
+  note: Use existing transcribed Twi speech datasets (e.g. KasaSpeech, Apache-2.0)
+    as text sources before any new ASR transcription; KasaSpeech train->training,
+    test->eval-only
+- ts: '2026-12-03'
+  event: compute_decision
+  by: human
+  note: Data cleaning runs on Modal (serverless; Starter plan $30/mo credits, payment
+    method required, per-second billing). Cleaning is CPU-parallel; GPUs only for
+    model-based steps. Training stays on Kaggle/Colab/TRC. Durable output stays in
+    HF private dataset repo; HF token via Modal Secret
+- ts: '2026-12-03'
+  event: rfc_decision
+  by: human
+  note: 'RFC-0002 Q(c) REVISED: code stays 0% in P1, NO code test arm (supersedes
+    the 2% arm decision). Scripting/code is left to P2 mid-training'
+- ts: '2026-12-03'
+  event: rfc_decision
+  by: human
+  note: 'RFC-0002 Q(c): add a 2% code test arm in P1 proxy campaign (not 0%, not 4.5%)'
+- ts: '2026-12-03'
+  event: standing_policy
+  by: human
+  note: 'STANDING: licence/copyright risk is accepted by default for all data sources
+    (non-commercial research for public good). Agents do not ask per source; they
+    still record provenance and licence per source so a release-time filter is possible.
+    Quality exclusions (machine-translated text) and eval-contamination rules still
+    apply'
+- ts: '2026-12-03'
+  event: risk_acceptance
+  by: human
+  note: Include modern Internet Archive Akan books despite likely copyright; tag ia_modern_risk
+- ts: '2026-12-03'
+  event: data_decision
+  by: human
+  note: Add Internet Archive public-domain Akan books (1855-1930) to the P1 recipe;
+    fetch at training time
+- ts: '2026-12-03'
+  event: compute_decision
+  by: human
+  note: 'Apply to Google TPU Research Cloud (TRC). Human submits the form; draft at
+    docs/applications/trc_application_draft.md. Obligations: publish research, give
+    feedback, AI Principles; non-TPU GCP costs (VM, bucket) not free'
+- ts: '2026-12-03'
+  event: data_decision
+  by: human
+  note: 'Twi tweet datasets (AsanteTwiSenti, AfriSenti Twi) are EVAL-ONLY: code-switching
+    test/dev set'
+- ts: '2026-12-03'
+  event: risk_acceptance
+  by: human
+  note: Include MoE Ghana SHS Akan curriculum PDFs (all 3 varieties) despite no open
+    licence; fetch at training time; provenance-tagged
+- ts: '2026-12-03'
+  event: risk_acceptance
+  by: human
+  note: Include jw.org New World Translation (all Akan varieties) despite ToS text-mining
+    prohibition; provenance-tagged for removal before public release
+- ts: '2026-12-03'
+  event: data_decision
+  by: human
+  note: Include Akan Bible translations for all varieties in the P1 data recipe (licence
+    per version; JW excluded by default; share capped)
+- ts: '2026-12-03'
+  event: rfc_approved
+  by: human
+  note: RFC-0001 architecture v0 approved; H1 registered. Data recipe track opened
+    (RQ1, RQ2, RQ3, RQ8)
+- ts: '2026-12-03'
+  event: fallback_chain_extended
+  by: human
+  note: K7 (Stage 5 scale-check failure) also triggers the fallback chain
+- ts: '2026-12-03'
+  event: fallback_chain_set
+  by: human
+  note: Looped dense -> looped MoE -> standard dense
+- ts: '2026-12-03'
+  event: architecture_decision
+  by: human
+  note: Keep GQA; drop MLA/GTA comparison arm (ATT) from AMEND-001 for time. MoE not
+    used in v0 (committee 4-2), registered as first pivot candidate if looping fails
+- ts: '2026-12-03'
+  event: stage_advance
+  by: program-orchestrator
+  note: STAGE_1 -> STAGE_2 (architecture track); 4 literature reviews complete, citation
+    verification in progress
+- ts: '2026-12-02'
+  event: stage_advance
+  by: program-orchestrator
+  note: STAGE_0 -> STAGE_1 (architecture track). Budget caps still provisional; deadline/token
+    cap pending human
+- ts: '2026-12-02'
+  event: architecture_constraints_clarified
+  by: human
+  note: Constraints are family-level; variants within each family allowed
+- ts: '2026-12-02'
+  event: architecture_constraints_amended
+  by: human
+  note: BPE tokenizer and RoPE positional encoding fixed
+- ts: '2026-12-02'
+  event: architecture_constraints
+  by: human
+  note: Autoregressive, SwiGLU, looped transformer fixed; rest delegated to lab, human
+    reviews RFC-0001
+- ts: '2026-12-02'
+  event: storage_decision
+  by: human
+  note: Hugging Face Hub for training checkpoints
+- ts: '2026-12-02'
+  event: scope_final
+  by: human
+  note: 500M final, trained directly; all Akan varieties kept; RQ12 tool-assisted
+    maths added
+- ts: '2026-12-02'
+  event: scope_change
+  by: human
+  note: Model size 1B -> 500M unique params; looped transformer proposed as leading
+    architecture hypothesis (RQ9)
+- ts: '2026-12-02'
+  event: compute_envelope_set
+  by: human
+  note: No local NVIDIA GPU; Kaggle/Colab free tiers with checkpointing
+- ts: '2026-12-02'
+  event: program_brief_amended
+  by: human
+  note: All Akan varieties; code-switching supported; owner is native-speaker evaluator;
+    teacher model deferred; context target 32K (floor 16K) delegated to lab
+- ts: '2026-12-19T07:31:00'
+  event: gate_signed
+  hypothesis: H7
+  gate: stage_3_contamination_clear
+  verdict: PASS
+  sha256: 5b7b7c2473898a344edf117f3f0c991d52fa99d63257c15e56bfe6acfc4c00ea
+  signed_by: evaluation-statistician
+- ts: '2026-12-31T00:56:14'
+  event: gate_signed
+  hypothesis: H7
+  gate: stage_9_citations_100pct_live
+  verdict: PASS
+  sha256: 382c6a61444a8d1c97e5407f6126a3a53c1a10481d0a5b8537e7d4c7cd6c6001
+  signed_by: blind-peer-reviewer
