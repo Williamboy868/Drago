@@ -191,6 +191,17 @@
       "forward_progress": true,
       "next_agent": "human (Akan reduce on Kaggle with the new bundle; English light reduce running)",
       "notes": "386 tests pass (orchestrator verified, offline). Human instruction 2026-12-07: nothing is run from the local machine against the hub; all pipeline runs stay on Kaggle. Uncommitted."
+    },
+    {
+      "ts": "2026-12-31T03:58:00",
+      "stage": "STAGE_5_SFT_RFC0006",
+      "agent": "program-orchestrator",
+      "prompt_summary": "Record RFC-0006 Run 1 SEND block; verify MoR on hub; upload sealed set C and probe inputs",
+      "milestone_satisfied": true,
+      "loop_detected": false,
+      "forward_progress": true,
+      "next_agent": "human (Run 2 notebook on Kaggle)",
+      "notes": "MoR r6-lr1e-4 01024c68; 1.43 GPU-h"
     }
   ]
 }

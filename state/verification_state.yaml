@@ -450,7 +450,7 @@ budget:
   token_usd_cap: 1500.0
   token_usd_spent: 0.0
   gpu_hours_cap: 200.0
-  gpu_hours_spent: 93.71
+  gpu_hours_spent: 95.14
   phase_allocations:
     discovery_pct: 10
     derisk_pct: 45
@@ -576,6 +576,8 @@ failed_hypotheses:
     items 1-5); a repetition-capped decay is a NEW hypothesis, not a rescue of this
     one
 audit_log:
+- { ts: "2026-12-31T03:57", event: "experiment_result", by: "program-orchestrator", note: "RFC-0006 Run 1 complete, 1.43 GPU-h (wall), bundle e9daa55f, mix_r6 e81997d5. Dev rule 2.3: lr6e-5 ineligible (EOT 42/50); lr1e-4 ELIGIBLE (EOT 50/50, Twi->EN 23/25, EN rise 2.32%, rows 13-16 identical); lr1.5e-4 ineligible (EOT 46/50, EN rise 3.23%). Model of record Drago-138M-chat-en = r6-lr1e-4 sha 01024c68b7cdce8fc4d924a3f0f9e3a1a7044287a885bfc56ff6d00c17f35a8b; hub train/sft-rfc0005-r6-lr1e-4/ checkpoint sha and result.json (mix sha) verified by orchestrator. gpu_hours_spent 93.71 -> 95.14. Dev rule pass is descriptive single-seed; S1-S5 decide." }
+- { ts: "2026-12-31T03:58", event: "artifact_published", by: "program-orchestrator", note: "After MoR sha recorded: set_C.jsonl 5322d0bd, set_C_seeds.json b8274fe2, probe_r6.jsonl 4fae9abd, probe_r6_seeds.json 86f04999 uploaded write-once to private sft/rfc0006/inputs/; all four match the seal d95bbb13 and re-download sha; no text printed. Run 2 inputs complete." }
 - { ts: "2027-01-01", event: "build_ready", by: "evaluation-statistician", note: "RFC-0006 Run 2 input formats PASS against the runner (set_C 5322d0bd, seeds b8274fe2, probe 4fae9abd, probe seeds 86f04999; no file changed). S3 copy-scan CPU notebook kaggle_r6_s3_copyscan_cpu.ipynb 3f450b9e (outbox manifest 1c2e716d): reads Run 2 gens, mix_r6, s1/s1a shards; prints hashes and counts only; ~4-5 h CPU, 0 GPU-h; run 01-04/05 after Run 2. Seal at sft/rfc0006/inputs/sft_seal.json confirmed d95bbb13 (uploaded and verified 2027-01-01)" }
 - { ts: "2027-01-01", event: "artifact_published", by: "program-orchestrator", note: "RFC-0006 Run 2 code bundle sft/rfc0006/code/sft_code_bundle_33864802813c.tar.xz (33864802, commit c450c83c) uploaded and verified; notebook kaggle_sft_r6_run2.ipynb 6db7b41d staged. s2_payload and seal present on hub. set_C, set_C_seeds, probe_r6 and probe seeds go to sft/rfc0006/inputs/ only after the Run 1 model of record is recorded. S3 copy-scan notebook dispatched to statistician" }
 - { ts: "2027-01-01", event: "build_ready", by: "program-orchestrator", note: "RFC-0006 Run 1 ready: expected mix_r6 sha e81997d5 unchanged; NOTE-1 report fields kept in separate file state/handoff/sft_r6/note1_report_fields.json (818884b1; manifest not changed): en_chat repeats 230 (88 distinct), rule (e) drops 5 twi_chat ids, pronunciation misses 0 (no defect). Notebook fe41b82d staged; UNIQUE_NOTE_SHA256 1fa397ef. pytest 1200 passed. r6 trainer not yet run on GPU" }

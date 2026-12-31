@@ -651,3 +651,5 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2026-12-31: RFC-0006 seal d95bbb13 recorded; copied to state/handoff/sft_seal_r6 and sft_blocklists_r6 (gitignored). Human to schedule a ~3 h Kaggle CPU copy-scan session between 01-04 and 01-07.
 
 - 2026-12-31: PRISMA table updated from canonical 1.3.0; metrics.tex regenerated (1861 macros); pending 2 (deferred compute); lint OK; 55 cites. Remaining paper items: citation verification (reviewer running), first LaTeX compile (latexmk missing), then Stage 9 blind review.
+
+- 2026-12-31: RFC-0006 Run 1 done (1.43 GPU-h; budget 95.14/200). Only lr1e-4 eligible (EOT 50/50, Twi->EN 23/25 = exactly the bar, EN rise 2.32%). MoR Drago-138M-chat-en sha 01024c68 verified on hub. Set C + probe files uploaded and verified. Next: human runs kaggle_sft_r6_run2.ipynb (MODEL_OF_RECORD_SHA256 = 01024c68..., MAX_HOURS 2.5) by 2027-01-04; then S3 copy-scan CPU notebook.
