@@ -683,3 +683,9 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2027-01-01: Fair-baseline notebook staged (f46f48e4), payload on hub (38ca16c9). Human to run on Kaggle T4 x1 and paste SEND block.
 
 - 2027-01-01: Copy-scan scored 0/160 copied. Release prep: statistician P1/P2 (export chat numbers + override note), then card (P4) + auditor final, then HF upload cc-by-nc-4.0.
+
+- 2027-01-01: Stage 10 chat preview FINAL_PASS; card R1-R6 applied; release files staged and verified in D:/drago_work/hf_release. Awaiting human OK for public HF repo williamboy868/Drago-138M-chat-en. Note: C: drive full (76 MB free).
+
+- 2027-01-01: Drago-138M-chat-en PUBLIC on HF (verified). Fair-baseline run done (0.71 GPU-h; budget 96.5/200); one check false (pythia short docs). Human to download baselines_fair_d138 output folder; statistician to verify, rule on the check, and add to canonical; then author revision pass.
+
+- 2027-01-01: HUMAN: release base model Drago-138M (Apache-2.0) after the revision pass. Sequence: baseline folder -> statistician -> author revision (paper + base card) -> auditor Stage 10 (base) -> HF upload -> Stage 9 round 2.

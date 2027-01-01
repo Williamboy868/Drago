@@ -450,7 +450,7 @@ budget:
   token_usd_cap: 1500.0
   token_usd_spent: 0.0
   gpu_hours_cap: 200.0
-  gpu_hours_spent: 95.79
+  gpu_hours_spent: 96.5
   phase_allocations:
     discovery_pct: 10
     derisk_pct: 45
@@ -591,6 +591,10 @@ failed_hypotheses:
     items 1-5); a repetition-capped decay is a NEW hypothesis, not a rescue of this
     one
 audit_log:
+- { ts: "2027-01-01", event: "decision", by: "human", note: "Release the base model d138-main-a (fp32 15a54e4b) publicly on HF as williamboy868/Drago-138M under Apache-2.0, after the Stage 8 revision pass: card paper/manuscript/MODEL_CARD.md filled from metrics.tex and aligned with RFC-0003-ADDENDUM-1 and the fair-baseline results, then adversarial-auditor Stage 10 check, then private upload, hash check, public." }
+- { ts: "2027-01-01", event: "release", by: "program-orchestrator", note: "Human-approved: public HF model repo williamboy868/Drago-138M-chat-en created private, uploaded (model.safetensors LFS sha 01024c68 verified; tokenizer.json 2ce5027c, README.md 0d737afa, configs/model/twin138_dense.yaml 47bba3e9 re-downloaded and verified), then made public. CC-BY-NC-4.0, research preview, failed acceptance. Stage 10 FINAL_PASS b20def38." }
+- { ts: "2027-01-01", event: "experiment_result", by: "program-orchestrator", note: "Fair-baseline scoring run (spec 4cb1666f, tool f4d12764): 0.71 GPU-h T4 x1, test split, 3223 docs. results_baselines_fair_d138.json cf589e1f; outputs_manifest 31136f62. HARNESS_MISMATCH False; all_checks_pass False (pythia_160m_short_docs false) - statistician to rule. Headline (descriptive): EN nats/byte Drago 0.6742 vs SmolLM2 0.6025 (Drago worse) and Pythia 0.6940 (Drago better); T_clean Drago 1.0528 vs 1.6940 / 1.8575 (Drago better than both); BLiMP Drago 0.7878 vs SmolLM2 0.8041 (worse) and Pythia 0.7859 (tie, CI contains 0). gpu_hours_spent 95.79 -> 96.5." }
+- { ts: "2027-01-01", event: "audit_result", by: "adversarial-auditor", note: "Stage 10 chat-en preview FINAL_PASS (audits/integrity/STAGE10_CHAT_EN_PREVIEW.md b20def38), conditional on card changes R1-R6 and the approved upload list. Orchestrator applied exactly R1-R6 to README.template.md and re-rendered README.md (0d737afa). Upload files staged outside the repo in D:/drago_work/hf_release/Drago-138M-chat-en/ and verified: model.safetensors 01024c68, tokenizer.json 2ce5027c, configs/model/twin138_dense.yaml 47bba3e9, README.md 0d737afa. Awaiting human approval to create the public HF repo. Relayed by orchestrator." }
 - { ts: "2027-01-01", event: "artifact_published", by: "program-orchestrator", note: "Chat preview card drafted: release/Drago-138M-chat-en/README.template.md + render_card.py -> README.md, numbers filled from eval_vault/outbox_r6/chat_card_numbers.json (d49ea2f0, canonical 1.3.4 600f358d); cc-by-nc-4.0, failed-acceptance label, Built with Llama disclosure. Sent to adversarial-auditor for P4 review and FINAL verdict before any HF upload." }
 - { ts: "2027-01-01", event: "experiment_result", by: "evaluation-statistician", note: "RFC-0006 S3 copy half: 0/160 copied (EN 0/100, TW 0/40, CS 0/20; s1 0, s1a 0, mix_r6 0); max 13-gram share 0.247 (C-TW-017). S3 stays FAIL on broken 11/160. eval_vault/SFT_R6_ACCEPTANCE_PART2.md 7ec7e3fb, chat_s3full_s4.json 73ac4b93. Probe not covered by the scan. Meets auditor Stage 10 PASS row (copied 0-8, no copied PII). Relayed by orchestrator." }
 - { ts: "2027-01-01", event: "experiment_result", by: "program-orchestrator", note: "RFC-0006 S3 copy-scan CPU notebook complete (1.15 CPU-h, no GPU): gens e2d3a87d, MoR 01024c68, seal d95bbb13, list 00d9bf0c (12,184 distinct hashes). Reports complete, list_sha_ok: mix_r6 9d8a40a1 (33 hashes matched), s1 c66e2618 (0), s1a d9839a70 (2). Copied-reply count owed by statistician from the report files (human to download the Kaggle output folder)." }

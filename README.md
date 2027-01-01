@@ -9,18 +9,22 @@ Most multilingual models see only a few million Akan tokens, mostly religious te
 first-class language. Its data comes from school curriculum, books, web text, Wikipedia and speech
 transcripts, and a native speaker evaluates the model.
 
-> **Status (25 Dec 2026):** the **138M base model is trained** (3.0B tokens) and has been through its
-> acceptance tests. It is a research base model, not yet a working assistant (see *Results*). A combined
-> **chat + tool-calling fine-tune** (RFC-0005) is being prepared: its training data is being generated on
-> Kaggle now. The deadline for the model and the technical report is **9 January 2027**.
+> **Status (1 Jan 2027):**
+> - The **138M base model is trained** (3.0B tokens) and has been through its acceptance tests. It is a research
+>   base model, not a working assistant (see *Results*). Its public release (Apache-2.0) follows the report's
+>   revision pass.
+> - An English-replying chat fine-tune, **[Drago-138M-chat-en](https://huggingface.co/williamboy868/Drago-138M-chat-en)**,
+>   is public as a **research preview that failed its pre-registered acceptance tests** (CC-BY-NC-4.0). Read its
+>   model card before using it.
+> - The **technical report** (base model only) is in blind review. The deadline is **9 January 2027**.
 
 ## Plan
 
 | Phase | What it teaches | Status |
 |---|---|---|
 | **P1 pretraining** | English and Akan language competence | Done: base model `d138-main-a` |
-| **P2 tool calling** | Calling any developer-defined tool, including unseen ones, in English, Twi and mixed Twi–English | In progress, combined with chat (RFC-0005) |
-| **P3 chat** | Following instructions and holding a conversation | In progress, combined with P2 (RFC-0005) |
+| **P2 tool calling** | Calling developer-defined tools in English, Twi and mixed Twi–English | Not achieved: the combined chat + tool fine-tune (RFC-0005) failed its rehearsals and was cut. The tool tokens are reserved but untrained |
+| **P3 chat** | Following instructions and holding a conversation | Research preview only: English replies (RFC-0006), failed acceptance |
 
 Maths and coding were **removed** from the plan on 24 Dec 2026: a 138M model is too small to be good at them,
 so effort goes into tool calling instead. Drago is meant to get facts from tools and retrieval rather
@@ -58,7 +62,7 @@ The base model was tested against acceptance checks fixed before it was scored:
 
 | Check | Result |
 |---|---|
-| W1: English and Akan held-out loss | PASS |
+| W1: loads and runs on GPU and CPU with matching loss | PASS |
 | W2: English grammar (BLiMP) and English held-out loss | PASS |
 | W3: Twi held-out loss (non-religious text) | PASS. Fante: **not tested**, so no claim that the model works in Fante |
 | W4: native-speaker fluency rating | **Not counted**: the rating checks did not meet their pre-set thresholds, so the score is reported but not used |
@@ -68,26 +72,42 @@ The base model was tested against acceptance checks fixed before it was scored:
 Because W4 and W6 did not pass, the base model is **not** described as a working model. A post-hoc decoding
 study found that blocking repeated 4-grams removes most repetition loops; the model card will recommend it.
 
-One data hypothesis failed and is on record: putting repeated, human-written Akan text into the final decay
-phase of training made Twi held-out loss worse, not better (see `failed_hypotheses` in
-[state/verification_state.yaml](state/verification_state.yaml)).
+One data hypothesis failed and is on record. The recipe put repeated, human-written Akan text into the final
+learning-rate decay, expecting held-out Akan loss to improve. Instead, held-out Akan loss rose during the decay
+while loss on the repeated training text fell. One run cannot separate the data mix from the decay itself, so
+the cause is not identified (see `failed_hypotheses` in [state/verification_state.yaml](state/verification_state.yaml)
+and [rfcs/RFC-0003-ADDENDUM-1.md](rfcs/RFC-0003-ADDENDUM-1.md)).
 
-## Chat + tool fine-tune (RFC-0005, in progress)
+A fair comparison with public models of the same size (SmolLM2-135M and Pythia-160m) on the same held-out
+text and BLiMP has been run for the technical report and is being checked.
 
-One supervised fine-tune on the base model teaches both chat and tool calling:
+## Fine-tuning
 
-- **Format:** tools are given as one JSON spec per line under `# Tools`; the model answers, asks a
-  clarifying question, or emits a tool call; results come back in a tool-result turn.
-- **Data (about 63k conversations):** public tool-calling and chat datasets (xLAM, ToolACE, Hermes, glaive,
-  when2call, smoltalk, aya and others, each tagged by source), programmatic tool conversations, about
-  3,000 English conversations written by **Qwen2.5-7B-Instruct** as a teacher, and Twi and mixed Twi–English
-  versions made with **NLLB-200** translation and checked by a native speaker.
-- **Training:** a learning-rate sweep of three runs, after a rehearsal on the 48M model, about 20 GPU-hours
-  in all on Kaggle.
-- **Acceptance:** sealed chat and tool test sets (S1–S5, T1–T4) built before training. The fine-tuned model
-  ships only if its must-pass checks pass.
+### Chat + tool calling (RFC-0005): failed, cut
 
-See [rfcs/RFC-0005.md](rfcs/RFC-0005.md) and its addenda, and [rfcs/P2_TOOL_CALLING_SCOPE.md](rfcs/P2_TOOL_CALLING_SCOPE.md).
+One supervised fine-tune was meant to teach both chat and tool calling, with Twi and mixed Twi–English data made
+with **NLLB-200** translation. On the 48M rehearsal model the combined version failed its end-of-turn check twice,
+so tool calling was cut. The chat-only version then produced no run that met its training checks, so it was cut
+too. Both are recorded as failed hypotheses. See [rfcs/RFC-0005.md](rfcs/RFC-0005.md) and its addenda.
+
+### English-reply chat (RFC-0006): research preview, failed acceptance
+
+A new pre-registered attempt trained the base model to **reply in English** to English, Twi and mixed
+prompts, because at 138M parameters its written Twi is not reliably fluent.
+
+- **Data:** English chat (smol-smoltalk, whose replies were written by other models including Llama 3.1, plus
+  human-written aya rows), and Twi and mixed first user turns made with NLLB-200, paired with the original
+  English replies. About 12% of training tokens replayed pretraining text.
+- **Result:** it replied in English to almost every prompt, English, Twi or mixed, and copied no training text.
+  It **failed** two must-pass checks: English grammar (BLiMP) dropped more than allowed, and too many replies
+  were broken (loops, or never ending the turn). Native-speaker judgement of Twi understanding was not counted.
+- **Release:** the pre-registered rule said no release. By the project owner's decision, after a copy scan and a
+  safety review, it is published as a clearly labelled research preview:
+  **[williamboy868/Drago-138M-chat-en](https://huggingface.co/williamboy868/Drago-138M-chat-en)** (CC-BY-NC-4.0).
+  It has no safety tuning, gives confident wrong advice and invents facts. It is not for end users.
+
+Instruction-tuning experiments used 12.66 GPU-hours in all. See [rfcs/RFC-0006.md](rfcs/RFC-0006.md) and the
+model card source in [release/Drago-138M-chat-en/](release/Drago-138M-chat-en/).
 
 ## Data (RFC-0002)
 
@@ -130,7 +150,7 @@ state stored on the Hub.
 
 The suite was built and locked before any model code:
 
-- **English:** BLiMP (grammar), ARC-Easy (school science).
+- **English:** BLiMP (grammar), plus ARC-Easy, SciQ, PIQA and HellaSwag as descriptive benchmarks.
 - **Akan:** a benchmark built from BECE Asante Twi exam papers, AfriMMLU, and the AfriSenti and
   AsanteTwiSenti tweet sets for informal and code-switched Twi.
 - **Register control:** an automatic measure of how much English the model produces when asked for pure Twi
@@ -149,14 +169,16 @@ Test items, held-out splits and blocklists are kept out of this repository.
 | `src/drago_shard/` | Tokenised training shards |
 | `src/drago_model/` | Model code and generation (including chat generation) |
 | `src/drago_train/` | Pretraining stack: campaign runner, checkpoints, bundle verification |
-| `src/drago_sft/` | Chat + tool fine-tune: chat template, tool harness, data generation, training, Kaggle notebooks |
+| `src/drago_sft/` | Fine-tuning stack (RFC-0005): chat template, tool harness, data generation, training, Kaggle notebooks |
+| `src/drago_r6/`, `src/drago_r6_run2/` | English-reply chat fine-tune and its acceptance generation (RFC-0006) |
+| `release/` | Model card sources for Hugging Face releases |
 | `configs/` | Data, held-out, shard, model and training configs |
 | `tests/` | Unit tests |
 | `rfcs/` | Design documents (RFCs), addenda and rulings |
 | `literature/` | Literature reviews, licence checks and verified references |
 | `state/` | Lab state: decisions, task ledger, progress ledger |
 | `eval_vault/`, `audits/` | Evaluation specs, rulings and integrity audits (access-restricted roles; test items are not committed) |
-| `paper/` | Technical report (in preparation) |
+| `paper/` | Technical report on the base model (in blind review) |
 | `scripts/` | Lab tooling: state validation, gate signing, citation verification, metric export |
 
 ## Quick start
@@ -192,13 +214,17 @@ The operating rules are in [CLAUDE.md](CLAUDE.md) and [GEMINI.md](GEMINI.md).
 
 ## Release
 
-The code is public. After a safety review we plan to release:
-- the **138M base model** openly;
-- the **chat + tool model** under a **non-commercial** licence (CC-BY-NC-4.0), because its Twi data was
-  translated with NLLB-200, which is non-commercial;
-- a technical report and, where source licences allow, the new Akan and code-switching evaluation sets.
+The code is public. Every model release goes through a safety review first.
+
+| Release | Licence | Status |
+|---|---|---|
+| [Drago-138M-chat-en](https://huggingface.co/williamboy868/Drago-138M-chat-en) (research preview, failed acceptance) | CC-BY-NC-4.0, because its Twi prompts were translated with NLLB-200, which is non-commercial | **Public** (1 Jan 2027) |
+| Drago-138M base model | Apache-2.0 | After the technical report's revision pass |
+| Technical report | | In blind review |
+| New Akan and code-switching evaluation sets | | Later, where source licences allow |
 
 The training datasets stay private; each source's provenance is tracked so a release can be filtered.
+Total compute so far is about 96.5 GPU-hours on free Kaggle GPUs.
 
 ## Team
 
