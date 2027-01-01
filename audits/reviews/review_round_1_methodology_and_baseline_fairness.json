@@ -1,0 +1,81 @@
+{
+  "round": 1,
+  "track": "methodology_and_baseline_fairness",
+  "verdict": "BACKTRACK_TO_EXPERIMENTS",
+  "signed_by": "blind-peer-reviewer",
+  "date": "2027-01-01",
+  "inputs_reviewed": [
+    "paper/manuscript/main.tex and sections/*.tex, checklist.tex, preamble_macros.tex, pending_macros.tex",
+    "paper/metrics.tex (header sha256 acca71da...; not recomputed, Bash policy allows only verify_citations.py)",
+    "eval_vault/results_canonical.json (spot checks)",
+    "state/verification_state.yaml (budget, H7 gates, failed_hypotheses, audit_log, protocol deviations)",
+    "literature/verified_refs.bib, literature/verified_refs.bib.report.json, audits/reviews/stage_9_citations_100pct_live.json"
+  ],
+  "summary": "The report is candid: one seed, a failed must-pass check (W6), an uncounted rating (W4), Fante not tested, benchmarks labelled descriptive. Macro-to-JSON fidelity holds on every value spot-checked, and every benchmark-prose statement checked against its interval is correct. Two defects in controls cannot be fixed by rewording. (1) The only registered baseline for the held-out loss checks (W2/W3), which the abstract and conclusion report as a result, cannot fail by construction, and the fair same-size baseline was left out even though it needs only evaluation compute. (2) A listed contribution blames held-out Akan loss on packing repeated Akan text into the decay. The paper itself says this cannot be separated from the learning-rate anneal, and no matched-mixture decay control was run. Under the No-Patchwork Veto, the 'Weak comparison' limitation bullet and the in-section caveat are scope-narrowing in place of missing experiments.",
+  "blockers": [
+    {
+      "severity": "major",
+      "defect": "The registered W2/W3 baseline is non-diagnostic, and a fair baseline is missing. The comparison model (nf1101) has 47.5M parameters and 0.40B tokens, against 138.4M and 3.0B for the model under test: 2.9x the parameters and 7.5x the tokens. Its Akan mixture also kept the religious-site text (about 29% religious share, a KD5 deviation). The main run excluded that text, and so does the Twi-clean test block. The W2/W3 'PASS' verdicts therefore carry almost no information. Yet the abstract ('loss per byte on English and on Twi ... are lower than those of a smaller comparison model') and the conclusion ('has lower held-out loss than a smaller comparison model') present them as findings. Nuisance-HP tuning was roughly symmetric: a 3-point LR sweep for each model, at about 1% of run length for the main model and 25% for nf1101. That does not fix the size, token and data confound. The same-size public models already in the harness (SmolLM2-135M, Pythia-160m) were never scored on BLiMP or on the held-out English / Twi-clean / Twi-all nats-per-byte blocks. Limitations say so explicitly ('Public models were scored only on the descriptive benchmarks, not on BLiMP or the held-out loss blocks'). The harness already computes tokenizer-agnostic nats/byte for these models on the tweet sets. Required experiment: score SmolLM2-135M and Pythia-160m, fp32 and with the same windows and paired document bootstrap, on the sealed English, Twi-clean, Twi-all and source-labelled Fante test blocks, and score both on BLiMP with the same skip rule. Pre-register the scoring spec by hash first. Report these beside nf1101. The W2/W3 verdicts stay as registered. The new rows are descriptive baselines for the comparative sentences in the abstract and conclusion.",
+      "evidence": "paper/manuscript/sections/model.tex lines 54-59 (comparison model: \\SummaryDesignSafetyNetParamsMillion=47.5256, \\MetricsNfoneonezerooneValTokens=399,900,672; data 'predate the religious-site exclusions'); paper/metrics.tex \\MetricsTrainRunUniqueParams=138,443,264, \\MetricsTrainRunTokensSeen=2,999,975,936; state/verification_state.yaml protocol_deviation 2026-12-19 (nf1101 on s1 with about 29% religious share) and data_decision 2026-12-19 (jw.org and religious sites excluded from the main run only, 'nf1101 keeps 8bee05bb'); sections/limitations.tex line 12-13 ('Weak comparison ... Public models were scored only on the descriptive benchmarks'); sections/abstract.tex lines 5-7; sections/conclusion.tex line 3; sections/benchmarks.tex Table tab:bench-tweets shows the harness already produces nats/byte for SmolLM2/Pythia; appendix compute row \\ComputeBenchmarksDonethreeeightGpuHours=0.63 GPU-h for all three models, so the missing scoring is well under 1 GPU-h."
+    },
+    {
+      "severity": "major",
+      "defect": "The decay-phase negative result is stated as a cause without a control. The Introduction lists as a contribution: 'concentrating repeated Akan text in the learning-rate decay made held-out Akan worse in this run'. The conclusion draws a recipe from it ('cap repetition wherever a learning rate is annealed'). The paper's own decay section concedes: 'One run and one seed cannot separate repetition packed into the decay from any learning-rate anneal over such a pool.' It also says the stratum-level pattern was noticed only after the fact. The pre-registered hypothesis ('concentrating ... improves held-out Akan loss over the decay') is validly falsified by the within-run rise alone. The positive causal claim that the concentration produced the rise has no control arm. Required experiment: branch from the fp32 0.8 milestone and run the same WSD decay (same LR schedule, same token count, same seed) with the stable-phase Akan mixture (akan_pure about 15.2%, bilingual reference about 33.1% of Akan tokens) instead of decay_rebalance. Score Twi-clean, Twi-all, source-labelled Fante and pure-Akan validation with the same paired document bootstrap, and pre-register the reading before scoring. Estimated cost is about 0.6B tokens, roughly 12-14 GPU-h on 2xT4 at the measured throughput. That exceeds the 8 GPU-h go-ahead rule and needs a human decision. If the branch is not run, the contribution cannot be stated as causal, and Arc D applies to this claim.",
+      "evidence": "paper/manuscript/sections/introduction.tex lines 20-21; sections/decay.tex lines 41-45 (inseparability admission; post-hoc stratum observation); sections/conclusion.tex lines 4-5; sections/failed.tex lines 2-5; state/verification_state.yaml failed_hypotheses H2-D15-DECAY-AKAN ('FALSIFIED, descriptive, one run'; consequence: 'a repetition-capped decay is a NEW hypothesis'); paper/metrics.tex \\MetricsMixByPhaseAkanPureStable=0.1520 vs Decay=0.4180, \\MetricsDiagDecayTCleanRelPct=4.7710 [3.6840, 5.7210], \\MetricsDiagStableTCleanDelta=0.0014 [-0.0076, 0.0083]; \\MetricsTrainRunDecayStartFraction=0.8000; session throughput about 21.7k-28.4k tokens/s on 2 GPUs."
+    },
+    {
+      "severity": "minor",
+      "defect": "The seed-variance calibration gate was never passed. H7.stage_3_eval_noise_calibrated is PENDING, and the ten noise-floor seeds (nf1102-1110) were deferred, so every interval in the paper is over documents or items only. The paper discloses this (Introduction 'What we do not claim'; Limitations; checklist item 7 'No'). The W2/W3 effects (-14.8% and -18.6% relative) are large next to plausible seed noise, so this does not by itself overturn a verdict. Still, no sentence may read a between-model difference as a model property, including the descriptive SmolLM2/Pythia paired differences. The charter's Invariant 1 (no model training before both Stage 3 gates PASS) was also not met for the main run. That is a process deviation the orchestrator should record explicitly, beyond the human re-plan entry.",
+      "evidence": "state/verification_state.yaml H7.must_work_gates.stage_3_eval_noise_calibrated status PENDING, stage_6_rliable_10seed_iqm PENDING; plan_approved 2026-12-17 ('9 remaining noise-floor seeds after the main run'); protocol_deviation 2026-12-19 ('REFUSED for nf1102-1110 on s1'); sections/limitations.tex line 3-4; checklist.tex item 'Statistical significance'."
+    },
+    {
+      "severity": "minor",
+      "defect": "The benchmark protocol handicaps the model under test on the Twi tasks. Options are scored 'with no register tag', but the model was trained with the pure-Twi tag on pure Akan documents. W5 shows that untagged pure-Twi prompts roughly double the English share (0.0906 untagged vs 0.0484 under the pure-Twi tag). The reference models have no such tags, so the untagged choice is not neutral between systems. The scoring spec was sealed by hash, so no re-scoring is requested for the verdict. The text should state that the protocol may disadvantage this model on the Twi sets.",
+      "evidence": "sections/benchmarks.tex line 18 ('no register tag'); paper/metrics.tex \\MetricsWfiveConditionsPTwiUntaggedEnRate=0.0906 vs \\MetricsWfiveConditionsPTwiTwiEnRate=0.0484; sections/data.tex lines 63-66 (tagging rule)."
+    },
+    {
+      "severity": "minor",
+      "defect": "The GSM8K contamination call rests on a point estimate at the rounding edge. The Min-K%++ AUROC is 0.5999 against a pre-registered threshold of 0.60, and the 95% interval [0.5794, 0.6236] contains the threshold. The comparison model scores 0.569 on the same check. 'Just below the pre-registered threshold' is literally true but hides that the interval straddles it. State that the interval includes the threshold, so GSM8K is neither shown clean nor shown contaminated by this check. No GSM8K performance score is reported, so the impact is limited.",
+      "evidence": "sections/evaluation.tex lines 68-72; paper/metrics.tex \\MetricsContamBenchmarksGsmeightkMinkAuroc=0.5999, CiLow=0.5794, CiHigh=0.6236, \\MetricsContamPositiveControlThresholdMink=0.6000, \\MetricsContamBenchmarksGsmeightkMinkAurocNfoneonezeroone=0.5690."
+    },
+    {
+      "severity": "minor",
+      "defect": "Nuisance-HP parity with the comparison model is under-reported. The main model's LR check ran 3 rates at 29.9M tokens (about 1% of its run), and the tie-break rule chose the lowest rate although the middle rate scored better (1.5411 vs 1.5328, inside the 0.01 margin). The comparison model's sweep ran 3 rates at 99.9M tokens (about 25% of its run). The paper says schedule shape, warmup and weight decay were 'fixed and not tuned' for the main model only. It should state whether the comparison model used the same fixed values, so readers can judge tuning parity per the tuning-playbook.",
+      "evidence": "sections/model.tex lines 30-36 and 54-57; paper/metrics.tex \\MetricsLronethreeeightATokens=29,884,416, \\MetricsLronethreeeightAEoneTclean=1.5411, \\MetricsLronethreeeightBEoneTclean=1.5328, \\MetricsLronethreeeightAMargin=0.0100, \\MetricsSthreelrFoureightmTokensPerRun=99,876,864, \\MetricsNfoneonezerooneValTokens=399,900,672."
+    },
+    {
+      "severity": "minor",
+      "defect": "Compute accounting is incomplete against the checklist SOP. The SOP requires GPU-hours summed from every experiments/**/run_log.jsonl of every status, including failed and preliminary runs. The appendix excludes smoke tests, crashed attempts, speed benchmarks and rehearsals, and calls the total a lower bound. The listed items do sum correctly: 70.74+2.47+3.76+3.98+0.37+0.68+0.63 = 82.63 logged, plus a 0.50 estimate gives 83.13; adding 12.66 instruction-tuning hours gives 95.79, which equals budget.gpu_hours_spent. The excluded categories should still be summed from the run logs and reported, or shown to be zero GPU-h.",
+      "evidence": "paper/manuscript/sections/appendix.tex lines 29-35; paper/metrics.tex \\ComputeBaseModelTotalGpuHoursLogged=82.6316, \\ComputeBaseModelTotalGpuHoursWithEstimates=83.1316, \\SummaryComputeProjectTotalGpuHours=95.7900; state/verification_state.yaml budget.gpu_hours_spent=95.79; .claude/skills/neurips-checklist SOP 'Compute accounting'."
+    },
+    {
+      "severity": "minor",
+      "defect": "The paper may breach a usage restriction on the comparison model. The KD5 deviation that allowed nf1101 lists its permitted uses as 'contamination check, W2/W3 comparison, private safety net; NOT for noise-floor pooling, H5-H7 control or publication'. The paper publishes nf1101's test losses and its GSM8K AUROC. If 'publication' there means the weights only (compare 'The 48M s1 models stay private'), no change is needed. The orchestrator or research-director should record which reading applies before the paper is released.",
+      "evidence": "state/verification_state.yaml protocol_deviation 2026-12-19 (research-director) and data_decision 2026-12-19; sections/results.tex Table tab:loss 'Comparison' column; sections/evaluation.tex line 72."
+    }
+  ],
+  "claim_to_json_fidelity": {
+    "status": "PASS on spot checks",
+    "checked": [
+      "blimp_acc 0.7877845539816564 -> \\MetricsWtwoBlimpAcc 0.7878",
+      "W1 relative_difference 1.9364925e-08 -> \\MetricsWoneRelativeDifferencePpb 19.3649",
+      "en_delta -0.11689367 -> \\MetricsWtwoEnDelta -0.1169",
+      "controls_yes 14 -> \\MetricsWfourControlsYes 14",
+      "broken 14 -> \\MetricsWsixBroken 14",
+      "unique_params 138443264 -> \\MetricsTrainRunUniqueParams",
+      "safety_net_params_million 47.525632 -> \\SummaryDesignSafetyNetParamsMillion 47.5256",
+      "decay_rate_ratio 2.9 -> \\SummaryDiagDecayRateRatio",
+      "instruction_tuning_gpu_hours 12.66, project_total_gpu_hours 95.79 -> Summary macros"
+    ],
+    "prose_vs_interval_checks": "Every benchmark-paragraph statement was checked against its macros: Twi choice-task intervals include chance; SmolLM2 SIB-200 is above chance and the paired differences exclude zero; the tweet nats/byte paired differences exclude zero; the English 'below SmolLM2 on the five above-chance sets' and the mixed Pythia picture (SciQ CI [-0.0475, -0.0010]). W6 breakdown 6+4+2+2 = 14, and 10 > 7 without the non-loop cases. W4 21/40 is below the pass mark of 24. All consistent.",
+    "not_verified": "The sha256 in the metrics.tex header was not recomputed against results_canonical.json, because reviewer Bash policy allows only verify_citations.py. Hard-coded numbers in the .tex files were not machine-linted by this reviewer."
+  },
+  "citation_audit": {
+    "total": 55,
+    "verified": 55,
+    "failed_keys": [],
+    "method": "50 keys VERIFIED by the live cascade (literature/verified_refs.bib.report.json). The 5 URL-only keys (bm_bece_twi_wiseman, das_kasaspeech_hf, de_doc_cosmopedia_ds, de_doc_fineweb_edu, dm_card_finemath) return NOT_FOUND from scholarly APIs by design. This reviewer re-fetched all five live on 2027-01-01, and title, licence and author/DOI match the bib (the Wiseman page names neither BECE nor WAEC, and the paper correctly attributes the BECE label to the author). Counted as live-verified under the recorded 2027-01-01 human decision. Every \\citep key in the manuscript (55 distinct) is present in verified_refs.bib. The mandated input literature/raw_refs.bib does not exist, so the cascade was re-run in report-only mode on literature/verified_refs.bib; verified_refs.bib was not rewritten."
+  },
+  "appendix_audit": "The compute table matches the macros and the budget state (see the minor compute finding). The paired-difference table matches the benchmark prose. The PRISMA table carries reliability footnotes. Checklist answers are honest: 'No' for reproducibility, significance, compute and licences. Checklist item 1 says 'no ... cause is claimed', which contradicts the causal contribution bullet in the Introduction (major blocker 2).",
+  "routing": "Arc D to Stage 5/6 for the two missing controls. Blocker 1 is evaluation-only, under 1 GPU-h. Blocker 2 is a roughly 12-14 GPU-h decay branch from the 0.8 milestone and needs a human go-ahead under the 8 GPU-h rule. Minor items go to manuscript-author at Stage 8 once the experiments return."
+}

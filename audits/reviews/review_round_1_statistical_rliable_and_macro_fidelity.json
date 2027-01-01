@@ -1,0 +1,57 @@
+{
+  "round": 1,
+  "track": "statistical_rliable_and_macro_fidelity",
+  "verdict": "MINOR_REVISION",
+  "signed_by": "blind-peer-reviewer",
+  "date": "2027-01-01",
+  "scope": "paper/manuscript/main.tex and sections/*.tex, appendix.tex, checklist.tex; paper/metrics.tex; eval_vault/results_canonical.json (builder 1.3.2); state/verification_state.yaml (gates, budget, failed_hypotheses).",
+  "pass_1_structure": "The paper claims resources and checkpoint-level measurements only: pre-registered acceptance checks W1-W6 (W2/W3 PASS, W4 NOT COUNTED, W6 FAIL, W5 report-only), descriptive single-seed benchmarks, and one falsified recipe hypothesis (decay-phase Akan concentration). It explicitly makes no method-superiority or causal claim, and states H7 (looped vs dense) was not tested. The evidence chain from canonical JSON to macros to text is complete for every number checked.",
+  "pass_2_audit": {
+    "macro_fidelity": "PASS. metrics.tex header records source sha acca71da..., which matches the results_canonical.json 1.3.2 entry in the verification_state audit_log. About 150 macros spot-checked against the JSON (w1, w2, w2_blimp_terms, w3_twi, w3_fante_full, heldout_test_*, w4, w5, w5_conditions, w6, train_run, train_sessions, diag_decay_t_clean, drawn decay_heavy, contam_positive_control/benchmarks incl. GSM8K and nf1101, benchmark rows BECE and HellaSwag, summary.design/data/audit/diag/lr/prisma/compute, compute.*): all match at the exported 4-decimal precision. pending_macros.tex is empty (no TODO numbers). A regex sweep of sections/*.tex found no hard-coded experimental numbers, only dataset/model names. The full file SHA-256 was not recomputed because reviewer Bash is restricted to verify_citations.py.",
+    "internal_consistency": "Relative changes recompute from levels (EN -0.11689/0.79108 = -14.78%; Twi-clean -0.24038/1.29316 = -18.59%; T-full -9.39%; Fante -2.12%; decay Twi-clean 0.0485/1.0168 = +4.77%; decay-heavy pieces -54.16%). BLiMP chance-normalised (0.7878-0.5)/0.5 = 0.5756. AfriSenti bits to nats conversion is consistent (3.7321 x ln2 = 2.5869). W6: 14 - 2 - 2 = 10 loop cases, still above the limit of 7. LR rule: A-B = 0.0083 < 0.01 margin, C-B = 0.0149 > margin, lower rate chosen, consistent with peak_lr 3.33e-4. Compute: sessions 19.6194 + 22.1671 + 21.9351 + 7.0152 = 70.7368; base total 82.6316 logged, 83.1316 with estimate; + 12.66 SFT = 95.79 = budget.gpu_hours_spent.",
+    "interval_methods": "Correct for the claims made. Clopper-Pearson recomputed: 14/140 gives [0.0558, 0.1621], 6/40 gives [0.0571, 0.2984], 8/100 gives [0.0352, 0.1516]. Wilson 21/40 gives [0.375, 0.6706]. BLiMP interval ([0.7848, 0.7907]) is slightly narrower than the pooled binomial (about +/-0.0033), as a paradigm-stratified bootstrap would be. Paired document bootstraps (10,000 reps) are the right unit for checkpoint-vs-checkpoint loss.",
+    "seeds_and_rliable": "One training seed (1201) for the model, one for the comparison model. No rliable IQM or stratified bootstrap over seeds is possible or reported. Gate stage_6_rliable_10seed_iqm is PENDING, and the paper makes no claim-grade comparative statement that would need it (Introduction 'What we do not claim', Limitations, checklist item 7 answered No). Under invariant 3 this is consistent, not a defect: every stated result is a property of a named checkpoint, with intervals explicitly over items or documents.",
+    "baseline_fairness": "The W2/W3 comparison model (47.5M, 0.4B tokens) had its own learning-rate sweep (S3-LR, 3 rates), and the main model had its own 3-rate check, so the LR nuisance parameter was tuned per model. Schedule, warmup and weight decay were fixed for both. The comparison is weak (different size, tokens and data), but it is used only as a pre-registered acceptance floor with no causal reading (model.tex, limitations). Reference models in the benchmarks are context only. No defective baseline is used to support a claim.",
+    "contamination": "Disclosed: 13-gram scans, number-masked scans (23 flagged test items, clean-subset scores shown for ARC-Easy), Min-K%++ behavioural check with a positive control (Akan informative, English uninformative and stated as such). The English public benchmark sets are stated as not audited.",
+    "compute": "Per-item and total GPU-h reconcile with results_canonical.compute and budget.gpu_hours_spent (95.79). The total is declared a lower bound: smoke tests, speed benchmarks and rehearsals are excluded. No experiments/**/run_log.jsonl files exist from which to sum them."
+  },
+  "blockers": [
+    {
+      "defect": "The first contribution bullet attributes the rise in held-out Akan loss to a cause ('concentrating repeated Akan text in the learning-rate decay made held-out Akan worse in this run'), but the paper's own evidence cannot separate that cause from a learning-rate anneal over an already heavily repeated pool. No control decay arm exists, such as a decay from the 0.8 milestone with the stable-phase mixture.",
+      "evidence": "introduction.tex line 20-21 vs decay.tex lines 43-44 ('One run and one seed cannot separate repetition packed into the decay from any learning-rate anneal over such a pool'). The registered hypothesis in failed.tex and verification_state failed_hypotheses H2-D15-DECAY-AKAN is absolute ('improves held-out Akan loss over the decay'). The observed rise falsifies it with no control needed, so the fix is to state the registered, observed result (loss rose over a decay that concentrated repeated Akan text) rather than a causal 'made worse'. This removes a claim the registration never made; it does not narrow a registered one.",
+      "severity": "minor"
+    },
+    {
+      "defect": "The BLiMP item count cannot be reconciled from the paper. It reports 60,293 items in 67 paradigms with 7 skipped, but the full BLiMP has 67,000 pairs, and the 6,700 pairs held out as a dev split (60,300 test) are never mentioned.",
+      "evidence": "results.tex lines 28-30 and evaluation.tex W2 row. eval_vault/SUITE.md line 13 ('6,700 / 60,300') and eval_vault/specs/acceptance_w4_w6.md line 95 ('60,293 of the 60,300 test items') show the split exists. Add one clause naming the dev/test split and that the dev split was used for continuation triggers (SUITE.md line 83).",
+      "severity": "minor"
+    },
+    {
+      "defect": "The GSM8K Min-K%++ contamination decision rests on the fourth decimal of a point estimate whose 95% interval contains the pre-registered threshold. The text reports 'just below the threshold' without saying that the interval does not exclude it.",
+      "evidence": "evaluation.tex lines 68-72. Macros MetricsContamBenchmarksGsmeightkMinkAuroc 0.5999, CiLow 0.5794, CiHigh 0.6236, threshold MetricsContamPositiveControlThresholdMink 0.6000. State explicitly that the interval includes 0.60, so the check neither flags nor clears GSM8K (no GSM8K score is reported, so no result changes).",
+      "severity": "minor"
+    },
+    {
+      "defect": "Compute accounting omits preliminary runs, which checklist item 8 requires to be included. Smoke tests (including crashed attempts), speed benchmarks and rehearsals are excluded from both the paper total and, since the totals match, apparently from budget.gpu_hours_spent. No per-run logs exist to audit the gap.",
+      "evidence": "appendix.tex lines 29-31; checklist.tex item 8 answered No; results_canonical.json compute.base_model_total.note ('excludes smoke/speed tests, earlier rehearsals'); Glob experiments/**/run_log*.jsonl returns no files. The fix is to sum the logged hours of the excluded runs (or give a bounded estimate per category) into the appendix table and the budget ledger. This is accounting only; no new experiment is needed.",
+      "severity": "minor"
+    },
+    {
+      "defect": "The canonical results file that every macro derives from was built from a dirty working tree, so the git_sha it records does not pin the code that produced the numbers.",
+      "evidence": "eval_vault/results_canonical.json lines 9-10: git_sha b9ab6454..., git_dirty true. Rebuild from a clean commit (builder 1.3.2, sha 1812e32b...) and regenerate metrics.tex, or record the diff hash of the dirty tree.",
+      "severity": "minor"
+    },
+    {
+      "defect": "Governance inconsistency relevant to statistical power: gate stage_3_eval_noise_calibrated is still PENDING, although the model was trained and evaluated. Invariant 1 requires it to PASS before model code. No seed-noise floor exists for any metric.",
+      "evidence": "state/verification_state.yaml active_hypotheses H7 must_work_gates.stage_3_eval_noise_calibrated status PENDING; limitations.tex line 4 ('The planned ten-seed noise floor was deferred'). No paper claim depends on it: W2/W3 margins (-14.8%, -18.6%) are checkpoint-level and far above typical seed variation, and no comparative claim is made. It must not be cited as satisfied, and any later claim-grade comparison (H7, recipe vs shuffled control) needs the calibration first. Flagged for the orchestrator's record, not as a manuscript rewrite.",
+      "severity": "minor"
+    }
+  ],
+  "no_patchwork_assessment": "No major defect. No claim in the manuscript rests on a defective control, an untuned baseline or insufficient seeds. Every comparative or causal statement that would need them is either absent or already stated as not made, and H7 is correctly reported as deferred, neither supported nor failed. The one overreach (blocker 1) is a causal phrasing the registration never made, and removing it does not replace a missing experiment. BACKTRACK_TO_EXPERIMENTS is therefore not warranted on this track.",
+  "citation_audit": {
+    "total": 55,
+    "verified": 50,
+    "failed_keys": ["bm_bece_twi_wiseman", "das_kasaspeech_hf", "de_doc_cosmopedia_ds", "de_doc_fineweb_edu", "dm_card_finemath"],
+    "note": "Prescribed input literature/raw_refs.bib does not exist (FileNotFoundError). The manuscript bibliography is literature/verified_refs.bib. A live --report-only re-check of that file (2027-01-01, report in the reviewer scratchpad) gave 50 of 55 verified by the Crossref/Semantic Scholar/OpenAlex/arXiv cascade. The same 5 keys failed as in the earlier cascade report, literature/verified_refs.bib.report.json. All 5 are URL-only dataset/web pages that no scholarly index can match. They count as live-verified only under the recorded human decision of 2027-01-01 (audits/reviews/stage_9_citations_100pct_live.json, basis_for_url_only_keys), so this track raises no new citation finding. Strictly under the script rule, the gate rests on that human decision, not on the cascade. Running with --out literature/verified_refs.bib was deliberately avoided: it would overwrite the curated bib with VERIFIED-only entries and drop those 5 cited keys."
+  }
+}

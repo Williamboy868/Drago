@@ -673,3 +673,9 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2027-01-01: Stage 7 CLEAN, gate signed (5fc69f63). F1 conclusion fix with manuscript-author; then Stage 9 three blind tracks (round 1).
 
 - 2027-01-01: F1 fixed (conclusion.tex); main.pdf 16 pp, lint OK. Tech report (article class), no venue page limit. Stage 9 round 1 launched: methodology_and_baseline_fairness + statistical_rliable_and_macro_fidelity (blind-peer-reviewer), hackbench_trajectory_integrity (adversarial-auditor). Blind prompts only.
+
+- 2027-01-01: Stage 9 round 1: trajectory PASS; methodology BACKTRACK (2 major: fair baseline eval <1 GPU-h; decay control ~12-14 GPU-h needs human go-ahead). Statistics track pending. verified_refs.bib intact (6d0a03bb).
+
+- 2027-01-01: HUMAN: run fair-baseline scoring (<1 GPU-h), no decay control; decay question to research-director. Dispatched statistician (spec + Kaggle notebook: SmolLM2-135M, Pythia-160m on BLiMP + held-out per-byte) and research-director (Arc D ruling on decay wording vs Invariant 6).
+
+- 2027-01-01: Director ruling RFC-0003-ADDENDUM-1: decay item -> Stage 8 rewrite (pass 1/2) under F1-F7/P1-P8. Waiting on fair-baseline notebook before the single author revision pass.
