@@ -679,3 +679,7 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2027-01-01: HUMAN: run fair-baseline scoring (<1 GPU-h), no decay control; decay question to research-director. Dispatched statistician (spec + Kaggle notebook: SmolLM2-135M, Pythia-160m on BLiMP + held-out per-byte) and research-director (Arc D ruling on decay wording vs Invariant 6).
 
 - 2027-01-01: Director ruling RFC-0003-ADDENDUM-1: decay item -> Stage 8 rewrite (pass 1/2) under F1-F7/P1-P8. Waiting on fair-baseline notebook before the single author revision pass.
+
+- 2027-01-01: Fair-baseline notebook staged (f46f48e4), payload on hub (38ca16c9). Human to run on Kaggle T4 x1 and paste SEND block.
+
+- 2027-01-01: Copy-scan scored 0/160 copied. Release prep: statistician P1/P2 (export chat numbers + override note), then card (P4) + auditor final, then HF upload cc-by-nc-4.0.

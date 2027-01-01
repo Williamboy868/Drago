@@ -1791,33 +1791,33 @@
   },
   "eval_vault/tools/build_results_canonical.py": {
    "dataset": "results_canonical",
-   "sha256": "1812e32bc3034a9572220b816237e90b782b09939ccfa0eb559a6ccb272aef3a",
-   "version": "1.3.2",
+   "sha256": "0b5eb203592db7bb4ed06c28edfb0aea3bc3a9ed58b55b0a11a12d51a5a1ba9a",
+   "version": "1.3.4",
    "previous": {
-    "version": "1.3.1",
-    "sha256": "cf34ba2971a349e7baf4497950dada1ad739ec95210a7cdfc849823e9af99d13"
+    "version": "1.3.3",
+    "sha256": "db2817f96ee33622419ba8a7b1e90cb86fba92cf7f28a3cbbfdbd177194c520b"
    },
-   "note": "builder of results_canonical.json; 1.3.2 counts the drafts job (record df9184d8 checked) as the 11th instruction-tuning part and asserts base + instruction tuning = project total at 2 dp"
+   "note": "builder; 1.3.4 adds the RFC-0006 3-arm dev-rule table (selection e6f48207 checked against each arm's result.json, rule re-derived)"
   },
   "eval_vault/results_canonical.json": {
    "dataset": "results_canonical",
-   "sha256": "acca71da203d665d9f42d68df44aaed8398f6df07d150acab5ccc41dbac55440",
-   "version": "1.3.2",
+   "sha256": "600f358d3743075bd1e19f1c1c02caf8674447836c04ec8efeebe072b661888f",
+   "version": "1.3.4",
    "previous": {
-    "version": "1.3.1",
-    "sha256": "5f45657af844632c1c8d7c5dc064509af11033db4074ffe9101bfc4daea21d82"
+    "version": "1.3.3",
+    "sha256": "3fe88748baea07dfac3a682874336cab77bc61390e8eac01e9f68a2b0bb41426"
    },
-   "note": "base model d138-main-a fp32 1.0; 1.3.2: summary.compute.instruction_tuning_gpu_hours 12.66 (11 parts, SFT eval-set NLLB drafts reclassified) and project_total_gpu_hours 95.79 = base with estimates + instruction tuning (wall-clock session GPU-h, lower bound); sft section records RFC-0006 no release; metrics unchanged"
+   "note": "1.3.4: adds sft.rfc0006.results.dev_rule; otherwise as 1.3.3 (metrics/summary/compute identical to 1.3.2)"
   },
   "eval_vault/RESULTS_CANONICAL_NOTES.md": {
    "dataset": "results_canonical",
-   "sha256": "7b7051bfcb367926349d2252791e106c0eb7b528453d222ebbff44d8aee3aea1",
-   "version": "1.4.0",
+   "sha256": "4b440a3fe56eb374e8cc78c98b016be2bb605309596b21f4d8c4ac28868df4ed",
+   "version": "1.6.0",
    "previous": {
-    "version": "1.2.0",
-    "sha256": "9919905b555b7b7f8830a369214d840a7decad5919c37df11e11d521c33d578f"
+    "version": "1.5.0",
+    "sha256": "549f867ca03b84daef05ac222d92c2e95de810bc5aa818b263751fba13109cd1"
    },
-   "note": "companion notes; 1.4.0 adds the 1.3.1 and 1.3.2 sections (final compute keys, drafts reclassification)"
+   "note": "companion notes; 1.6.0 adds the 1.3.4 section (dev-rule table)"
   },
   "eval_vault/sft_acceptance/packet_2026-12-27/packet_27dec_mt_spotcheck.xlsx": {
    "dataset": "sft_acceptance_rfc0005",
@@ -2184,6 +2184,106 @@
    "sha256": "1c2e716dfce360afa771d97e9cd0ae9767e496edee78957ae153c5fd6bbb1cea",
    "version": "2",
    "note": "Run 2 outbox manifest + format check + copy-scan notebook"
+  },
+  "eval_vault/specs/baselines_fair_d138.md": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5",
+   "version": "1.0.0",
+   "note": "spec of the same-size reference-model scoring on W2/W3 measurements (Stage 9 round 1 MAJOR 1); hashed before any reference score; descriptive, single seed"
+  },
+  "eval_vault/SFT_R6_ACCEPTANCE_PART2.md": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "7ec7e3fb180ae7abc824eedcbe729b237313cd2a4a3969f935d3aebc2c01a511",
+   "version": "1",
+   "note": "RFC-0006 S3 copied half: 0/160 copied; S3 FAIL on broken 11/160"
+  },
+  "eval_vault/outbox_r6/part2_s3copy_handoff.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "7f72fb733a57f50a32482b1e3c77809c5a28d12e809ae1a070aaa19a608c8991",
+   "version": "1",
+   "note": "RFC-0006 S3 copied-half handoff (counts and shas only)"
+  },
+  "eval_vault/sft_acceptance_r6/scored_run2/chat_s3full_s4.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "73ac4b9376127fe3a20bd0ee272bf7d67d94c180624131024f589d0a02637ee6",
+   "version": "1",
+   "note": "sealed grader chat with the three copy reports (S3 full + S4, per-row flags)"
+  },
+  "eval_vault/sft_acceptance_r6/copyscan_r6/lists/w6_cont13.txt": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "00d9bf0c2423b7d9ac0772d8155a4fa47abfeaafc3ad08b3cc8e0958c8c4cfab",
+   "version": "1",
+   "note": "byte copy of the Kaggle copy-scan list (160 set-C replies, 13-gram hashes)"
+  },
+  "eval_vault/sft_acceptance_r6/copyscan_r6/scan_mix_r6/verify_scan_report.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "9d8a40a143ab4959cd41cbcb49d96155e64c44e1b3c505f719baf4bf3f1aadb2",
+   "version": "1",
+   "note": "byte copy, Kaggle r6 copy scan mix_r6 report"
+  },
+  "eval_vault/sft_acceptance_r6/copyscan_r6/scan_s1/verify_scan_report.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "c66e2618191264387ef766c1317b7cb4b3d9b399cfee141c7c77b67f62102c64",
+   "version": "1",
+   "note": "byte copy, Kaggle r6 copy scan s1 report"
+  },
+  "eval_vault/sft_acceptance_r6/copyscan_r6/scan_s1a/verify_scan_report.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "d9839a70e4adb11288c318ffd27ab546455b2096e4fc6fedbd1f752e2c82f4a3",
+   "version": "1",
+   "note": "byte copy, Kaggle r6 copy scan s1a report"
+  },
+  "eval_vault/tools/r6_copy_shares.py": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "b9cb2e690d70e61cb1dd107b52a035af4a121e24eedd8ebd773b938d06597c8f",
+   "version": "1.0.0",
+   "note": "per-reply 13-gram overlap shares for S3 (descriptive; verdict from the sealed grader)"
+  },
+  "eval_vault/sft_acceptance_r6/scored_run2/s3_copy_shares.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "ec86f23a78f2a0d57964f1cc56bf8c3b8e8522f88b734c0558cc6b2a7d2ad2ee",
+   "version": "1.0.0",
+   "note": "S3 copy overlap shares: 0 copied, 9 with any overlap, max 0.2468 (item ids, no text)"
+  },
+  "eval_vault/tools/build_chat_card_numbers.py": {
+   "dataset": "results_canonical",
+   "sha256": "f7d4be1dc39ac07c126b5c01c09f1350c5477c5fca4718b977059b526559b80e",
+   "version": "1.0.0",
+   "note": "generates outbox_r6/chat_card_numbers.json from canonical sft.rfc0006"
+  },
+  "eval_vault/outbox_r6/chat_card_numbers.json": {
+   "dataset": "results_canonical",
+   "sha256": "d49ea2f04b855fbdab7f468af8bf6c59ba9b8cd37cdb7a7c22c06d67c81b8c78",
+   "version": "1.1.0",
+   "previous": {
+    "version": "1.0.0",
+    "sha256": "057521f1f0480e4ccd84dda026c5e62ff737e4455e8dbc57274b1de1ec407940"
+   },
+   "note": "chat-model card numbers generated from results_canonical.json 1.3.4"
+  },
+  "eval_vault/sft_acceptance_r6/run1_inputs/selection.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "e6f48207227a7645477d8ccef5c2eb305afe02e56b28c409ceb782740bbcca25",
+   "version": "1",
+   "note": "byte copy of the hub RFC-0006 Run 1 record (sft/rfc0006/r6/selection.json)"
+  },
+  "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr6e-5.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "2b69afe15f6bc9785d0e99923f152cdba8eae466b381b78ae48e29637d4e5f01",
+   "version": "1",
+   "note": "byte copy of the hub RFC-0006 Run 1 record (train/sft-rfc0005-r6-lr6e-5/result.json)"
+  },
+  "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr1e-4.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "ae6a0f33bfe3dc636ad0b793419d717b162b2b587e1d9ee5ac3a25a2d1b58f35",
+   "version": "1",
+   "note": "byte copy of the hub RFC-0006 Run 1 record (train/sft-rfc0005-r6-lr1e-4/result.json)"
+  },
+  "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr1.5e-4.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "28d53aac318a491341c3bb24b798e46f3492adff404971dad17c6b950f1b4ae4",
+   "version": "1",
+   "note": "byte copy of the hub RFC-0006 Run 1 record (train/sft-rfc0005-r6-lr1.5e-4/result.json)"
   }
  },
  "schema": "eval_vault manifest v1"

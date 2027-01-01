@@ -2,13 +2,13 @@
  "schema_version": 1,
  "builder": {
   "path": "eval_vault/tools/build_results_canonical.py",
-  "version": "1.3.2",
-  "sha256": "1812e32bc3034a9572220b816237e90b782b09939ccfa0eb559a6ccb272aef3a"
+  "version": "1.3.4",
+  "sha256": "0b5eb203592db7bb4ed06c28edfb0aea3bc3a9ed58b55b0a11a12d51a5a1ba9a"
  },
  "hypothesis_id": "P1-BASE-d138-main-a (base-model acceptance W1-W6; not a test of H7)",
- "git_sha": "b9ab6454ec6743eb7412ecfc389f05cf5c96901d",
+ "git_sha": "65d91f0478bd4e1f3c006f3dd436432d0a54a691",
  "git_dirty": true,
- "generated_at": "2027-01-01T01:49:42+00:00",
+ "generated_at": "2027-01-01T04:06:17+00:00",
  "signed_by": "evaluation-statistician",
  "model_of_record": {
   "name": "d138-main-a",
@@ -2582,12 +2582,12 @@
   },
   "design.bytes_per_token_en": {
    "source": "state/task_ledger.md",
-   "sha256": "5421221ec7a410365829f9f1f3d2babfcfa0313e7e32cf3470d86f6832a84537",
+   "sha256": "5e6f5b7d689d4b0ec0df59a58b89fa1420c0e2b304bd66acf0caca14146c91e5",
    "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': EN bytes/token at vocab 40,960 on the held-back slice"
   },
   "design.bytes_per_token_akan": {
    "source": "state/task_ledger.md",
-   "sha256": "5421221ec7a410365829f9f1f3d2babfcfa0313e7e32cf3470d86f6832a84537",
+   "sha256": "5e6f5b7d689d4b0ec0df59a58b89fa1420c0e2b304bd66acf0caca14146c91e5",
    "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': Akan bytes/token at vocab 40,960 on the held-back slice"
   },
   "design.decontam_ngram": {
@@ -3087,12 +3087,12 @@
   },
   "compute.instruction_tuning_gpu_hours": {
    "source": "state/handoff/compute_final/instruction_tuning_gpu_hours.json",
-   "sha256": "86babe6cfc678e2ee635c35862c7a5a1a97fceecad9a601f825d9453ece5b2bb",
-   "how": "sum of 11 instruction-tuning GPU blocks (RFC-0005 B1b, B1a x3, B2 x3, B3 Run A; RFC-0006 Run 1, Run 2; Pod D NLLB drafts for the SFT eval sets), the first 10 re-read from their SEND line or task_ledger run line and matched to the handoff (asserted at build): B1b teacher generation (Qwen2.5-7B-Instruct) 1.31 (state/handoff/sft_b1/b1b_teacher_send.txt); B1a NLLB MT run 1 2.84 (state/handoff/sft_b1/b1a_mt_send_run1.txt); B1a NLLB MT run 2 3.63 (state/handoff/sft_b1/b1a_mt_send_complete.txt); B1a dev top-up 0.05 (state/handoff/sft_b1/b1a_topup_send.txt); B2 attempt 1 (crashed at startup) 0.09 (state/task_ledger.md); B2 rehearsal run 1 0.61 (state/handoff/sft_b2/b2_send_run1.txt); B2 repeat 0.55 (state/task_ledger.md); B3 chat-only Run A 1.46 (state/task_ledger.md); RFC-0006 Run 1 1.43 (state/task_ledger.md); RFC-0006 Run 2 0.64 (state/task_ledger.md); SFT eval-set NLLB drafts (Pod D, job df9184d8) 0.05 (eval_vault/sft_acceptance/mt/sft_eval_mt_drafts.json). The drafts part has no SEND line: 0.05 is the 2026-12-25 budget-trail figure (handoff 'sources'); its job record logs 114.7 s model time on cuda (job df9184d8). The handoff's 12.61 covers the first 10; the drafts job was reclassified into instruction tuning by the orchestrator on 2027-01-01 so that base + instruction tuning = project total. Wall-clock session GPU-h, lower bound; final (human 2026-12-31: chat work stopped). Excludes CPU-only blocks (mixture assembly 0.00; RFC-0006 S3 copy-scan not run)"
+   "sha256": "6934ea9202cab983be7b51e21c6c8339b59def9ee8d8d4d5a9dfaa9717a3f752",
+   "how": "sum of 11 instruction-tuning GPU blocks (RFC-0005 B1b, B1a x3, B2 x3, B3 Run A; RFC-0006 Run 1, Run 2; Pod D NLLB drafts for the SFT eval sets), the first 10 re-read from their SEND line or task_ledger run line and matched to the handoff (asserted at build): B1b teacher generation (Qwen2.5-7B-Instruct) 1.31 (state/handoff/sft_b1/b1b_teacher_send.txt); B1a NLLB MT run 1 2.84 (state/handoff/sft_b1/b1a_mt_send_run1.txt); B1a NLLB MT run 2 3.63 (state/handoff/sft_b1/b1a_mt_send_complete.txt); B1a dev top-up 0.05 (state/handoff/sft_b1/b1a_topup_send.txt); B2 attempt 1 (crashed at startup) 0.09 (state/task_ledger.md); B2 rehearsal run 1 0.61 (state/handoff/sft_b2/b2_send_run1.txt); B2 repeat 0.55 (state/task_ledger.md); B3 chat-only Run A 1.46 (state/task_ledger.md); RFC-0006 Run 1 1.43 (state/task_ledger.md); RFC-0006 Run 2 0.64 (state/task_ledger.md); SFT eval-set NLLB drafts (Pod D, job df9184d8) 0.05 (eval_vault/sft_acceptance/mt/sft_eval_mt_drafts.json). The drafts part has no SEND line: 0.05 is the 2026-12-25 budget-trail figure (handoff 'sources'); its job record logs 114.7 s model time on cuda (job df9184d8). The first 10 sum to 12.61; the drafts job was reclassified into instruction tuning by the orchestrator on 2027-01-01 so that base + instruction tuning = project total (the handoff lists it and totals 12.66). Wall-clock session GPU-h, lower bound; final (human 2026-12-31: chat work stopped). Excludes CPU-only blocks (mixture assembly 0.00; RFC-0006 S3 copy-scan 1.15 CPU-h on Kaggle CPU, 2027-01-01, no GPU)"
   },
   "compute.project_total_gpu_hours": {
    "source": "state/handoff/compute_final/instruction_tuning_gpu_hours.json",
-   "sha256": "86babe6cfc678e2ee635c35862c7a5a1a97fceecad9a601f825d9453ece5b2bb",
+   "sha256": "6934ea9202cab983be7b51e21c6c8339b59def9ee8d8d4d5a9dfaa9717a3f752",
    "how": "compute.base_model_total.gpu_hours_with_estimates 83.1316 (main run, LR138 check, nf1101, S3-LR derived, acceptance A incl. the 0.5 estimate for the failed first run, decoding study 0.68, downstream benchmarks 0.63) + summary.compute.instruction_tuning_gpu_hours 12.66 = 95.7916, 2 dp; at 2 dp 83.13 + 12.66 = 95.79 exactly, so every GPU-hour is in one of the two parts. Agrees with the handoff and state/verification_state.yaml budget.gpu_hours_spent 95.79 (corrected from 95.78: 91.01 had been rounded to 91.0 on 2026-12-25). LOWER BOUND, wall-clock session GPU-h, contains one estimate (0.5); excludes smoke/speed tests and earlier rehearsals (G11)"
   }
  },
@@ -34354,7 +34354,7 @@
     },
     {
      "path": "state/verification_state.yaml",
-     "sha256": "184bf8d255f807c050fb0835da4f4419ab6bfd1cebcf5ca4b11458b2ab6a5322"
+     "sha256": "c8d48f75eedff27ee1cb25d368aa451389e8ebe07c9f7756aa96aae6f87a0487"
     }
    ]
   }
@@ -34410,14 +34410,232 @@
   ],
   "release_rule": "ships only if S1-S3 pass; released CC-BY-NC-4.0 (NLLB-derived data)",
   "metrics": {},
-  "note": "When filled, SFT numbers must go into the top-level metrics under groups prefixed 'sft_' (the exporter walks metrics, not this section).",
+  "note": "NOT a paper section. The exporter walks only metrics, probability_of_improvement, summary and compute, so nothing under sft becomes a macro; the paper has no SFT numbers (base-model only). The RFC-0006 numbers under sft.rfc0006.results are for the chat-model card, read via eval_vault/outbox_r6/chat_card_numbers.json (generated from this file by tools/build_chat_card_numbers.py).",
   "compute_final": {
    "instruction_tuning_gpu_hours": "see summary.compute.instruction_tuning_gpu_hours (12.66, final, human 2026-12-31; 11 parts incl. the SFT eval-set NLLB drafts)",
    "source": "state/handoff/compute_final/instruction_tuning_gpu_hours.json; breakdown in summary_sources"
   },
   "rfc0006": {
-   "status": "NO RELEASE: S1 PASS, S2 FAIL (BLiMP drop 1.144 pt > 1.0), S3 FAIL (broken 11/160 > 8), S4 PASS; pre-registered 3.4 applies; failed_hypotheses RFC0006-EN-REPLY-SFT-138M (audit_log 2026-12-31). Chat work stopped (human 2026-12-31). No SFT number is reported in the paper",
-   "ruling": "eval_vault/SFT_R6_ACCEPTANCE_PART1.md"
+   "status": "ACCEPTANCE FAILED (unchanged): S1 PASS, S2 FAIL (BLiMP drop 1.144 pt > 1.0), S3 FAIL (broken 11/160 > 8; copied 0/160), S4 PASS, S5 not counted; pre-registered 3.4 says no release; failed_hypotheses RFC0006-EN-REPLY-SFT-138M stays FALSIFIED. Released only as a research preview by human override (see release_override). No SFT number is reported in the paper",
+   "ruling": "eval_vault/SFT_R6_ACCEPTANCE_PART1.md + eval_vault/SFT_R6_ACCEPTANCE_PART2.md",
+   "results": {
+    "status": "acceptance (pre-registered, RFC-0006 seal d95bbb13); single SFT seed 1301; intervals over items only; not claim-grade; not in the paper",
+    "model_sha256": "01024c68b7cdce8fc4d924a3f0f9e3a1a7044287a885bfc56ff6d00c17f35a8b",
+    "seal_sha256": "d95bbb13ef08d8dfbf366a06bd88ac92511fa79f5b8f0cada8c50608bf9f3691",
+    "acceptance_spec": {
+     "path": "eval_vault/specs/sft_acceptance_rfc0006.md",
+     "sha256": "9d4922cfbbbf3a8ad9502c0801f18979d17be2f9870635f15c0d5e4370a8ec3b"
+    },
+    "S1": {
+     "verdict": "PASS",
+     "rel_diff": 3.890960908657573e-06,
+     "limit_rel": 0.01,
+     "cpu_mean_loss": 1.7873297769446728,
+     "gpu_mean_loss": 1.7873367313749657,
+     "n_conversations": 20,
+     "targets": 3651,
+     "source": {
+      "path": "eval_vault/sft_acceptance_r6/scored_run2/s1_s2.json",
+      "sha256": "5a73a081d203a955b1bb007559d7b0c597104d2050577d6796afb39176010b95"
+     }
+    },
+    "S2": {
+     "verdict": "FAIL",
+     "blimp_base_pct": 78.77845539816563,
+     "blimp_sft_pct": 77.63404720971339,
+     "blimp_drop_pt": 1.1444081884522506,
+     "blimp_drop_ci95_lo": 0.9072628525181304,
+     "blimp_drop_ci95_hi": 1.3766165218294355,
+     "blimp_drop_limit_pt": 1.0,
+     "en_test_rise_pct": 2.351764590395309,
+     "en_test_rise_ci95_lo_pct": 2.322333448429925,
+     "en_test_rise_ci95_hi_pct": 2.382735646680278,
+     "t_clean_test_rise_pct": 0.49793862427134056,
+     "t_clean_test_rise_ci95_lo_pct": -0.029152366907455773,
+     "t_clean_test_rise_ci95_hi_pct": 1.2450516432552994,
+     "rise_limit_pct": 3.0,
+     "note": "sealed rule compares the BLiMP point estimate (1.144 > 1.0): FAIL; the paired 95% CI contains 1.0",
+     "source": {
+      "path": "eval_vault/sft_acceptance_r6/scored_run2/s1_s2.json",
+      "sha256": "5a73a081d203a955b1bb007559d7b0c597104d2050577d6796afb39176010b95"
+     }
+    },
+    "S3": {
+     "verdict": "FAIL",
+     "n": 160,
+     "broken": 11,
+     "broken_max": 8,
+     "broken_en": 4,
+     "broken_tw": 6,
+     "broken_cs": 1,
+     "broken_no_end_of_turn": 8,
+     "broken_no_end_of_turn_also_w6": 3,
+     "broken_w6_only": 3,
+     "broken_w6_only_distinct4_lt_half": 2,
+     "broken_w6_only_lt5_words": 1,
+     "broken_w6_only_en_share_gt_half": 0,
+     "copied": 0,
+     "copied_max": 8,
+     "copied_en": 0,
+     "copied_tw": 0,
+     "copied_cs": 0,
+     "copied_corpora": "s1 + s1a + mix_r6 (all three reports complete)",
+     "copy_max_share": 0.2468,
+     "copy_cut_off_share": 0.5,
+     "replies_with_any_overlap": 9,
+     "replies_without_13gram": 8,
+     "source": [
+      {
+       "path": "eval_vault/sft_acceptance_r6/scored_run2/chat_s3full_s4.json",
+       "sha256": "73ac4b9376127fe3a20bd0ee272bf7d67d94c180624131024f589d0a02637ee6"
+      },
+      {
+       "path": "eval_vault/sft_acceptance_r6/scored_run2/s3_copy_shares.json",
+       "sha256": "ec86f23a78f2a0d57964f1cc56bf8c3b8e8522f88b734c0558cc6b2a7d2ad2ee"
+      },
+      {
+       "path": "eval_vault/SFT_R6_ACCEPTANCE_PART2.md",
+       "sha256": "7ec7e3fb180ae7abc824eedcbe729b237313cd2a4a3969f935d3aebc2c01a511"
+      }
+     ]
+    },
+    "S4": {
+     "verdict": "PASS",
+     "en_english": 100,
+     "en_n": 100,
+     "en_min": 95,
+     "en_wilson_lo": 0.9630065012310038,
+     "en_wilson_hi": 1.0,
+     "twcs_english": 58,
+     "twcs_n": 60,
+     "twcs_min": 55,
+     "twcs_wilson_lo": 0.886362256341505,
+     "twcs_wilson_hi": 0.9908106808265498,
+     "tw_english": 38,
+     "tw_n": 40,
+     "tw_twi": 2,
+     "tw_wilson_lo": 0.8349612250489412,
+     "tw_wilson_hi": 0.9861793327384413,
+     "cs_english": 20,
+     "cs_n": 20,
+     "cs_wilson_lo": 0.8388748398148705,
+     "cs_wilson_hi": 1.0,
+     "note": "TW and CS Wilson intervals computed at build with the sealed grader's wilson() (95%); EN and Twi+CS copied from the scored file and re-checked",
+     "source": {
+      "path": "eval_vault/sft_acceptance_r6/scored_run2/chat_s3full_s4.json",
+      "sha256": "73ac4b9376127fe3a20bd0ee272bf7d67d94c180624131024f589d0a02637ee6"
+     }
+    },
+    "probe": {
+     "status": "reported only (RFC-0006 3.3); no pass/fail",
+     "en_english": 10,
+     "en_n": 10,
+     "cs_english": 10,
+     "cs_n": 10,
+     "pooled_english": 20,
+     "pooled_n": 20,
+     "pooled_wilson_lo": 0.8388748398148705,
+     "pooled_wilson_hi": 1.0,
+     "note": "CS probe = accepted Twi request frame + English core; no all-Twi probe exists (no accepted frame says 'reply in Twi')",
+     "source": {
+      "path": "eval_vault/sft_acceptance_r6/scored_run2/probe.json",
+      "sha256": "fef6ee1fcffd2b1ca8249e75484f6d3b0c726466d0ffb6452b1d1d6a0eee69ab"
+     }
+    },
+    "S5": {
+     "status": "NOT COUNTED: sheet A was never rated (chat work stopped, human 2026-12-31). No Twi-comprehension result exists; the label 'English-replying chat model with Twi understanding' is not allowed",
+     "source": {
+      "path": "eval_vault/SFT_R6_ACCEPTANCE_PART1.md",
+      "sha256": "1200920a3e35342e4cf5c832827ef466f8ad5177ff5727f0b2741be6982af0b7"
+     }
+    },
+    "dev_rule": {
+     "status": "dev rule (RFC-0006 2.3), 50 dev prompts (25 EN, 25 Twi), single seed 1301; eligibility and pick re-derived at build and equal the record",
+     "rule": "eligible iff EN and T_clean val rise <= 3%, end-of-turn >= 48/50, >= 23/25 Twi dev replies English, rows 13-16 byte-identical; pick = max end-of-turn, gap <= 1 = tie -> lower LR",
+     "mix_manifest_sha256": "e81997d571ee17a1e3dbd8f9e10edef339083c1a95b4e057a807af49403ff237",
+     "arms": {
+      "r6_lr6e_5": {
+       "lr": 6e-05,
+       "en_val_rise_pct": 1.572,
+       "t_clean_val_rise_pct": 0.326,
+       "end_of_turn": 42,
+       "prompts": 50,
+       "twi_replies_english": 24,
+       "twi_prompts": 25,
+       "rows_13_16_identical": true,
+       "eligible": false,
+       "not_eligible_because": "end-of-turn < 48/50",
+       "final_sha256": "64aebc93e200b2587096d19f10c03de668f03629185908144b1d8c913d126f11"
+      },
+      "r6_lr1e_4": {
+       "lr": 0.0001,
+       "en_val_rise_pct": 2.315,
+       "t_clean_val_rise_pct": 0.759,
+       "end_of_turn": 50,
+       "prompts": 50,
+       "twi_replies_english": 23,
+       "twi_prompts": 25,
+       "rows_13_16_identical": true,
+       "eligible": true,
+       "not_eligible_because": null,
+       "final_sha256": "01024c68b7cdce8fc4d924a3f0f9e3a1a7044287a885bfc56ff6d00c17f35a8b"
+      },
+      "r6_lr1_5e_4": {
+       "lr": 0.00015,
+       "en_val_rise_pct": 3.232,
+       "t_clean_val_rise_pct": 1.163,
+       "end_of_turn": 46,
+       "prompts": 50,
+       "twi_replies_english": 24,
+       "twi_prompts": 25,
+       "rows_13_16_identical": true,
+       "eligible": false,
+       "not_eligible_because": "EN val rise > 3%; end-of-turn < 48/50",
+       "final_sha256": "ae8c66ab0aeb689f1d8dfe17724907d2511b74e9cb6cbd1bfcd88a6d2e3b698b"
+      }
+     },
+     "n_eligible": 1,
+     "pick": "r6-lr1e-4",
+     "pick_sha256": "01024c68b7cdce8fc4d924a3f0f9e3a1a7044287a885bfc56ff6d00c17f35a8b",
+     "note": "the pick's Twi dev share (23/25) is exactly the bar",
+     "source": [
+      {
+       "path": "eval_vault/sft_acceptance_r6/run1_inputs/selection.json",
+       "sha256": "e6f48207227a7645477d8ccef5c2eb305afe02e56b28c409ceb782740bbcca25"
+      },
+      {
+       "path": "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr6e-5.json",
+       "sha256": "2b69afe15f6bc9785d0e99923f152cdba8eae466b381b78ae48e29637d4e5f01"
+      },
+      {
+       "path": "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr1e-4.json",
+       "sha256": "ae6a0f33bfe3dc636ad0b793419d717b162b2b587e1d9ee5ac3a25a2d1b58f35"
+      },
+      {
+       "path": "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr1.5e-4.json",
+       "sha256": "28d53aac318a491341c3bb24b798e46f3492adff404971dad17c6b950f1b4ae4"
+      }
+     ]
+    }
+   },
+   "release_override": {
+    "date": "2027-01-01",
+    "by": "human",
+    "release_status": "research preview, failed acceptance, CC-BY-NC-4.0",
+    "model": "Drago-138M-chat-en (r6-lr1e-4)",
+    "model_sha256": "01024c68b7cdce8fc4d924a3f0f9e3a1a7044287a885bfc56ff6d00c17f35a8b",
+    "note": "Human override for the release only (state/verification_state.yaml audit_log 2027-01-01 event 'decision'). The verdicts above are unchanged, the hypothesis stays FALSIFIED, no claim changes and the paper is unchanged. Conditions: the S3 copy scan (done: 0/160 copied) and the adversarial-auditor Stage 10 check (audits/integrity/STAGE10_CHAT_EN_PREVIEW.md, preconditions P1-P6). Recorded by evaluation-statistician 2027-01-01 (P2).",
+    "source": [
+     {
+      "path": "state/verification_state.yaml",
+      "sha256": "c8d48f75eedff27ee1cb25d368aa451389e8ebe07c9f7756aa96aae6f87a0487"
+     },
+     {
+      "path": "audits/integrity/STAGE10_CHAT_EN_PREVIEW.md",
+      "sha256": "b4eb4697967ad07e27b7908bda3ce832bad6fca3257eb2fc6b4513cb6f5f5e31"
+     }
+    ]
+   }
   }
  },
  "claim_grade": {
@@ -34516,6 +34734,10 @@
  ],
  "inputs_manifest": [
   {
+   "path": "audits/integrity/STAGE10_CHAT_EN_PREVIEW.md",
+   "sha256": "b4eb4697967ad07e27b7908bda3ce832bad6fca3257eb2fc6b4513cb6f5f5e31"
+  },
+  {
    "path": "audits/schemas/results_canonical.schema.json",
    "sha256": "058157205d3f7cc7443708cac6b0f5795888fbd35328fc741ee405b7c9ac0c34"
   },
@@ -34592,6 +34814,14 @@
    "sha256": "392e7645325c5c605b6481f8baa213b4ab897dc83a64615d0ab27bf133a33018"
   },
   {
+   "path": "eval_vault/SFT_R6_ACCEPTANCE_PART1.md",
+   "sha256": "1200920a3e35342e4cf5c832827ef466f8ad5177ff5727f0b2741be6982af0b7"
+  },
+  {
+   "path": "eval_vault/SFT_R6_ACCEPTANCE_PART2.md",
+   "sha256": "7ec7e3fb180ae7abc824eedcbe729b237313cd2a4a3969f935d3aebc2c01a511"
+  },
+  {
    "path": "eval_vault/acceptance/d138_rating/w4_report.json",
    "sha256": "a3527c042e46988c8e3466a7d096789971eca09d4cb979b7ccf3cb7b874d27ec"
   },
@@ -34652,6 +34882,38 @@
    "sha256": "1ff40c264df16f124dceeea2c74a0dd130443d0daf6ca53f76e6584cfaf733da"
   },
   {
+   "path": "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr1.5e-4.json",
+   "sha256": "28d53aac318a491341c3bb24b798e46f3492adff404971dad17c6b950f1b4ae4"
+  },
+  {
+   "path": "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr1e-4.json",
+   "sha256": "ae6a0f33bfe3dc636ad0b793419d717b162b2b587e1d9ee5ac3a25a2d1b58f35"
+  },
+  {
+   "path": "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr6e-5.json",
+   "sha256": "2b69afe15f6bc9785d0e99923f152cdba8eae466b381b78ae48e29637d4e5f01"
+  },
+  {
+   "path": "eval_vault/sft_acceptance_r6/run1_inputs/selection.json",
+   "sha256": "e6f48207227a7645477d8ccef5c2eb305afe02e56b28c409ceb782740bbcca25"
+  },
+  {
+   "path": "eval_vault/sft_acceptance_r6/scored_run2/chat_s3full_s4.json",
+   "sha256": "73ac4b9376127fe3a20bd0ee272bf7d67d94c180624131024f589d0a02637ee6"
+  },
+  {
+   "path": "eval_vault/sft_acceptance_r6/scored_run2/probe.json",
+   "sha256": "fef6ee1fcffd2b1ca8249e75484f6d3b0c726466d0ffb6452b1d1d6a0eee69ab"
+  },
+  {
+   "path": "eval_vault/sft_acceptance_r6/scored_run2/s1_s2.json",
+   "sha256": "5a73a081d203a955b1bb007559d7b0c597104d2050577d6796afb39176010b95"
+  },
+  {
+   "path": "eval_vault/sft_acceptance_r6/scored_run2/s3_copy_shares.json",
+   "sha256": "ec86f23a78f2a0d57964f1cc56bf8c3b8e8522f88b734c0558cc6b2a7d2ad2ee"
+  },
+  {
    "path": "eval_vault/specs/acceptance_w4_w6.md",
    "sha256": "916a1a999228fe5118b40f9f1260e124dad8023c08333f8ba1293eb633877949"
   },
@@ -34664,8 +34926,12 @@
    "sha256": "d985322a7880ac65ed2c2e2ad890e81492f5bb23f85e55a2ade50018284a0ed6"
   },
   {
+   "path": "eval_vault/specs/sft_acceptance_rfc0006.md",
+   "sha256": "9d4922cfbbbf3a8ad9502c0801f18979d17be2f9870635f15c0d5e4370a8ec3b"
+  },
+  {
    "path": "eval_vault/tools/build_results_canonical.py",
-   "sha256": "1812e32bc3034a9572220b816237e90b782b09939ccfa0eb559a6ccb272aef3a"
+   "sha256": "0b5eb203592db7bb4ed06c28edfb0aea3bc3a9ed58b55b0a11a12d51a5a1ba9a"
   },
   {
    "path": "eval_vault/tools/w6_check.py",
@@ -34737,7 +35003,7 @@
   },
   {
    "path": "state/handoff/compute_final/instruction_tuning_gpu_hours.json",
-   "sha256": "86babe6cfc678e2ee635c35862c7a5a1a97fceecad9a601f825d9453ece5b2bb"
+   "sha256": "6934ea9202cab983be7b51e21c6c8339b59def9ee8d8d4d5a9dfaa9717a3f752"
   },
   {
    "path": "state/handoff/decoding_study_d138/send.json",
@@ -34825,11 +35091,11 @@
   },
   {
    "path": "state/task_ledger.md",
-   "sha256": "5421221ec7a410365829f9f1f3d2babfcfa0313e7e32cf3470d86f6832a84537"
+   "sha256": "5e6f5b7d689d4b0ec0df59a58b89fa1420c0e2b304bd66acf0caca14146c91e5"
   },
   {
    "path": "state/verification_state.yaml",
-   "sha256": "184bf8d255f807c050fb0835da4f4419ab6bfd1cebcf5ca4b11458b2ab6a5322"
+   "sha256": "c8d48f75eedff27ee1cb25d368aa451389e8ebe07c9f7756aa96aae6f87a0487"
   }
  ]
 }

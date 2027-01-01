@@ -31,7 +31,7 @@ Under the pre-registered definition the base model is **not a working model**. W
 - **Not exported.** `main_results`, `entries` (status, provenance with sha256, verdicts, wording rules), `curves` (per-step training log, held-out val per milestone, stratum epochs at milestones, LR138 curves), `failed_hypotheses` (H2-D15-DECAY-AKAN), `post_hoc_model_card_only`, `sft`, `claim_grade`, `gaps` and `inputs_manifest` (41 files with sha256).
 - **Held-out test by group** (`heldout_test_d138` / `_nf1101`). Religious-site and other documents are split as point values. They reproduce the registered T_clean, T, F and EN values to 1e-9. No new interval is computed.
 - **Decoding study.** Its numbers are deliberately absent, because its signed ruling says none go into this file. The model card reads them from `DECODING_STUDY_D138_RESULT.md`. It is labelled post-hoc and never framed as fixing W6.
-- **SFT.** The section is empty and pending. When the SFT ruling exists (due 2027-01-03), add its numbers to `metrics` as `sft_*` groups.
+- **SFT.** The section is not exported. Since 1.3.3 it holds the RFC-0006 chat-model acceptance numbers for the model card only (`sft.rfc0006.results`). They are never in `metrics` or `summary`, because the paper reports no SFT number. (This supersedes the 2026-12-25 plan to add `sft_*` metric groups.)
 
 ## Known gaps (details in `gaps`)
 - **G1.** T_clean on val exists only at 0.7-1.0.
@@ -87,3 +87,26 @@ Built by `tools/build_results_canonical.py` 1.3.2. The only value that changed i
 - **Project total** is unchanged at 95.79. It is now computed as base with estimates 83.1316 + 12.66 = 95.7916. At 2 decimals, 83.13 + 12.66 = 95.79 exactly, which the build checks, so the appendix claim that base with estimates + instruction tuning = project total holds.
 - The 1.3.1 bullet saying the drafts job is not part of instruction tuning is superseded by this version.
 - `failed_hypotheses` provenance shas changed only because the state files changed. Regenerate `paper/metrics.tex`.
+
+## Version 1.3.3 (2027-01-01)
+Built by `tools/build_results_canonical.py` 1.3.3. `metrics`, `summary`, `compute`, `curves`, `main_results` and the benchmark rows are identical to 1.3.2 (`acca71da...`). Exporting at the paper's precision gives the same macro lines as the current `paper/metrics.tex`. Only its header line changes, because it carries the canonical sha.
+- **P1 of `audits/integrity/STAGE10_CHAT_EN_PREVIEW.md`.** `sft.rfc0006.results` holds S1, S2, S3, S4 and the probe for the chat model r6-lr1e-4 `01024c68`, each with its scored source file and sha256. S5 is recorded as not counted.
+  - S3 gives broken 11/160 with its breakdown, and copied 0/160 from the three complete copy-scan reports. The max overlap share is 0.247, from `scored_run2/s3_copy_shares.json`, tool `r6_copy_shares.py`.
+  - S4 gives TW and CS Wilson bounds, computed at build with the sealed grader's `wilson()`. The EN and Twi+CS bounds are copied from the scored file and re-checked.
+- **Dev-rule table: pending.** The Run 1 selection record (hub `sft/rfc0006/r6/selection.json`) is not in eval_vault, and the hub was not readable from the statistician session. It is added in the next build once the file is placed at `eval_vault/sft_acceptance_r6/run1_inputs/selection.json`.
+- **P2.** `sft.rfc0006.release_override` records the human release override of 2027-01-01 (audit_log event `decision`) with the status "research preview, failed acceptance, CC-BY-NC-4.0". The verdicts are unchanged, and RFC0006-EN-REPLY-SFT-138M stays FALSIFIED. The old "NO RELEASE" status string is replaced by "ACCEPTANCE FAILED (unchanged) ... released only as a research preview by human override".
+- **Card numbers.** `outbox_r6/chat_card_numbers.json` is generated from this file by `tools/build_chat_card_numbers.py`. It holds key -> value and fixed display strings, plus the canonical sha. The card uses only these.
+- **Builder fix.** The orchestrator rewrote the compute handoff after 1.3.2 was built: it now lists the drafts job itself and totals 12.66. The assertion now follows the rewritten handoff, and the values are unchanged. The instruction-tuning source note now says the S3 copy scan ran on CPU (1.15 CPU-h, no GPU).
+- Provenance shas of `state/` files changed only because those files changed.
+
+## Version 1.3.4 (2027-01-01)
+Built by `tools/build_results_canonical.py` 1.3.4. Only `sft.rfc0006.results.dev_rule` is new. Everything else is as in 1.3.3 (`3fe88748...`), and the macro lines are still identical to `paper/metrics.tex`.
+- **Dev-rule table (RFC-0006 2.3, 3 arms, seed 1301).**
+  - **Record.** From the Run 1 selection record `sft_acceptance_r6/run1_inputs/selection.json` `e6f48207...`. The orchestrator downloaded it from hub `sft/rfc0006/r6/selection.json`, and it equals the hub file.
+  - **Checks.** Each row is checked against that arm's hub `train/sft-rfc0005-r6-<lr>/result.json`, copied to `run1_inputs/result_r6-<lr>.json`, for final sha, val rises, end-of-turn, Twi dev share and rows 13-16. Every arm records mix manifest `e81997d5...`, base `15a54e4b...` and seed 1301.
+  - **Eligibility and pick.** Both are re-derived at build and equal the record.
+- **Arm results.**
+  - **lr6e-5:** not eligible (end-of-turn 42/50).
+  - **lr1.5e-4:** not eligible (EN val rise 3.23%, end-of-turn 46/50).
+  - **lr1e-4:** the only eligible arm and the pick: end-of-turn 50/50, Twi dev replies English 23/25 (exactly the bar), EN val rise 2.315% (the card shows 2.31%: float 2.315 rounds down), T_clean val rise 0.76%. Its final sha is `01024c68...`, the model of record.
+- `outbox_r6/chat_card_numbers.json` is regenerated from 1.3.4.
