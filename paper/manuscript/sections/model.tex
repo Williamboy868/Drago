@@ -33,7 +33,9 @@ English and Twi-clean validation loss: \rd{4}{\MetricsLronethreeeightAEoneTclean
 \rd{4}{\MetricsLronethreeeightBEoneTclean} and \rd{4}{\MetricsLronethreeeightCEoneTclean} nats per byte. The first two
 were within the pre-set margin of \rd{2}{\MetricsLronethreeeightAMargin}, and the rule chose the lower rate. This checks
 for a badly wrong setting; it does not find the best one. The schedule shape, warmup and weight decay were fixed and not
-tuned.
+tuned. Each of these rate runs used \MetricsLronethreeeightATokens{} tokens against
+\rd{1}{\MetricsTrainRunTokensSeenBillion} billion in the main run, a much smaller share than in the comparison model's
+sweep (\MetricsSthreelrFoureightmTokensPerRun{} tokens per rate against \MetricsNfoneonezerooneValTokens{} in its run).
 
 \paragraph{Stability.} The run had \MetricsTrainRunSkippedSteps{} skipped optimiser steps (fp16 overflow) and
 \MetricsTrainRunSpikeCount{} loss spikes. Logged training loss fell from \rd{2}{\MetricsTrainRunFirstLoggedTrainLoss} to
@@ -55,5 +57,8 @@ the learning-rate schedule (from the configuration).}
 Checks of held-out loss compare with a smaller dense model (\rd{1}{\SummaryDesignSafetyNetParamsMillion} million parameters,
 \MetricsNfoneonezerooneValTokens{} tokens, peak rate \num{\MetricsNfoneonezerooneValPeakLr}, one seed). Its data
 predate the religious-site exclusions of the main run, its learning rate was chosen by its own short sweep, and it is a
-private fallback model. The two models differ in size, tokens and data mixture at once, so their difference compares two
+private fallback model. Both models were launched from the same default training configuration, so the schedule shape,
+warmup fraction and weight decay were the same and were tuned for neither. The comparison model was trained under a
+limited deviation from the data rules that bars its publication: its weights are not released, and its losses are reported
+only as the pre-registered acceptance floor. The two models differ in size, tokens and data mixture at once, so their difference compares two
 checkpoints and supports no causal reading.

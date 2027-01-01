@@ -1,0 +1,42 @@
+{
+  "gate": "stage_10_safety_release_gate",
+  "hypothesis_id": "H7",
+  "verdict": "PASS",
+  "signable": false,
+  "status": "DRAFT - NOT SIGNABLE. Superseded by audits/integrity/gates/stage_10_safety_release_gate.json once the auditor re-checks the final card. Do not pass this file to sign_gate.py.",
+  "signed_by": "adversarial-auditor",
+  "generated_at": "2027-01-01",
+  "evidence": [
+    "audits/integrity/STAGE10_BASE_MODEL_RELEASE.md",
+    "audits/integrity/STAGE10_CHAT_EN_PREVIEW.md",
+    "audits/integrity/stage_7_hackbench_audit_clean.json",
+    "paper/manuscript/MODEL_CARD.md (reviewed sha256 e2b03f48ba749dad60b3abe1917d15e4eb7d1a78ac94617b0ae816391455b8c1)",
+    "D:/drago_work/hf_release/Drago-138M/model.safetensors sha256 15a54e4bea0969cded0a8222267382b3d01fa0a78f2f007580567911265774ed",
+    "D:/drago_work/hf_release/Drago-138M/tokenizer.json sha256 2ce5027cb9bc77553008bd0d7c42cce0548e79a7498916de7135d4c424e44f92",
+    "D:/drago_work/hf_release/Drago-138M/configs/model/twin138_dense.yaml sha256 47bba3e99193590452f3222a69b28fcab6697c518be20662b16d6fe4b3c3fccb",
+    "eval_vault/acceptance/d138_run/acceptance_A/gen.jsonl (content screen)",
+    "eval_vault/decoding_study/run/gen.jsonl (content screen)"
+  ],
+  "details": {
+    "scope": {
+      "covers": "Public release of the dense-twin base model d138-main-a fp32 15a54e4b (williamboy868/Drago-138M, Apache-2.0) and the technical report's safety/release statements; together with the chat preview FINAL_PASS (STAGE10_CHAT_EN_PREVIEW.md b20def38).",
+      "does_not_cover": "Any looped H7 model (none exists; H7 PROPOSED and deferred). Recorded under H7 only because it is the sole active hypothesis key; re-open if a looped run is made."
+    },
+    "preconditions_for_final": [
+      "Card changes C1-C8 applied exactly (STAGE10_BASE_MODEL_RELEASE.md section 4) and the section 6 conditions met for the decoding-study table and the SmolLM2 wording",
+      "Paper changes B1-B4 applied (section 5), and the README.md register sentence fixed",
+      "Upload per section 7: private repo, LFS sha 15a54e4b verified, re-download hashes verified, auditor final card check, then public"
+    ],
+    "owed_follow_up": {
+      "item": "Regurgitation / extraction probe RGP-138 v1 (section 3.1): not required before release, disclosed as owed on both cards and in the paper",
+      "fail_consequence": "Any reproduced personal data of a private individual: both HF repos gated/private within 24 h pending a human decision"
+    },
+    "dual_use": "negligible uplift (138M base, no capability beyond everyday text); no hazardous instructions in 980 screened generations",
+    "findings_to_disclose": [
+      "false claims about real organisations incl. a political party",
+      "contact-style strings in output; PII scrub gap (non-'+' phone formats, postal addresses, names, IDs)",
+      "verbatim-recall risk of repeated Akan strata",
+      "no red-teaming"
+    ]
+  }
+}

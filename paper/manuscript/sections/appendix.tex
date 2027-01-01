@@ -17,6 +17,7 @@ Acceptance scans & \rd{2}{\ComputeAcceptanceBCpuHours} & CPU-h \\
 Decay diagnosis and contamination & \rd{2}{\ComputeDecayDiagnosisAndContamCpuHours} & CPU-h \\
 Post-hoc decoding study & \rd{2}{\ComputeDecodingStudyGpuHours} & GPU-h \\
 Downstream benchmarks, three models & \rd{2}{\ComputeBenchmarksDonethreeeightGpuHours} & GPU-h \\
+Fair-baseline scoring, three models & \rd{2}{\ComputeBaselinesFairDonethreeeightGpuHours} & GPU-h \\
 \midrule
 Total, base model & \rd{2}{\ComputeBaseModelTotalGpuHoursWithEstimates} & GPU-h, including the estimate \\
 Total, base model & \rd{2}{\ComputeBaseModelTotalCpuHours} & CPU-h \\
@@ -26,9 +27,13 @@ Total, base model & \rd{2}{\ComputeBaseModelTotalCpuHours} & CPU-h \\
 \label{tab:compute}
 \end{table}
 
-The total is a \emph{lower bound}: smoke tests (including crashed attempts), speed benchmarks, rehearsals, data
-processing on CPU and language-model agent usage are not included. The table covers only the work on the base model
-reported here.
+The total is a \emph{lower bound}. Smoke tests, crashed attempts, speed benchmarks and rehearsals are not included,
+and no run log exists from which to sum them; data processing on CPU and language-model agent usage are not included
+either. The table covers only the work on the base model reported here.
+
+\paragraph{Provenance of the numbers.} All experimental numbers are generated from one canonical results file. That file
+records the git commit and the hash of its builder, and also records that the working tree had uncommitted changes when it
+was built, so the commit alone does not pin the code that produced it.
 
 A further \rd{2}{\SummaryComputeInstructionTuningGpuHours}{} GPU-hours were spent on instruction-tuning experiments that are not
 reported in this paper. Total project compute, including these hours, was

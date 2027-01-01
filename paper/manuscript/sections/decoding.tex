@@ -1,8 +1,32 @@
-\section{A post-hoc decoding study (model card only)}\label{sec:decoding}
-\emph{Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL
-(\MetricsWsixBroken{} of \MetricsWsixN) under the registered decoding.}
+\section{A post-hoc decoding study}\label{sec:decoding}
+\emph{Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL under the
+registered decoding.}
 
 After W6 failed, a small decoding study was run on fresh prompts to give users of the released model a practical
-setting. Its setting and numbers appear on the model card only, not in this report: the Twi prompts are
-religious-register text and are not comparable with the W6 prompts; a ban on repeated token four-grams makes part of the
-broken-output rule harder to fail by construction; and no setting was judged by a native speaker.
+setting. Six arms were run: repetition penalties \rd{1}{\MetricsDecstudyRponezeroNgzeroRepetitionPenalty}, \rd{1}{\MetricsDecstudyRponeoneNgzeroRepetitionPenalty} and \rd{1}{\MetricsDecstudyRponetwoNgzeroRepetitionPenalty}, each with and without a ban on repeated token
+four-grams, at temperature \SummaryDesignTemperature{} and top-p \SummaryDesignTopP, with one sample per prompt. The
+suggested setting, the ban with no repetition penalty, was picked by a pointer rule fixed before the outputs were seen;
+it had the same pooled broken count as the largest penalty with the ban, and the tie went to the lower penalty. It is the
+suggested default (post-hoc, descriptive), chosen after seeing the acceptance failure, from a small study on fresh prompts.
+Table~\ref{tab:decoding} gives it beside the reference arm.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llllll}
+\toprule
+Arm & Twi & English & Pooled & Twi: English share, mean & Mean words, Twi / English \\
+\midrule
+Reference: penalty \rd{1}{\MetricsDecstudyRponezeroNgzeroRepetitionPenalty}, ban off & \MetricsDecstudyRponezeroNgzeroTwiBroken{} of \MetricsDecstudyRponezeroNgzeroTwiN{} [\rd{3}{\MetricsDecstudyRponezeroNgzeroTwiCiLow}, \rd{3}{\MetricsDecstudyRponezeroNgzeroTwiCiHigh}] & \MetricsDecstudyRponezeroNgzeroEnBroken{} of \MetricsDecstudyRponezeroNgzeroEnN{} [\rd{3}{\MetricsDecstudyRponezeroNgzeroEnCiLow}, \rd{3}{\MetricsDecstudyRponezeroNgzeroEnCiHigh}] & \MetricsDecstudyRponezeroNgzeroPooledBroken{} of \MetricsDecstudyRponezeroNgzeroPooledN{} [\rd{3}{\MetricsDecstudyRponezeroNgzeroPooledCiLow}, \rd{3}{\MetricsDecstudyRponezeroNgzeroPooledCiHigh}] & \rd{3}{\MetricsDecstudyRponezeroNgzeroTwiEnShareMean} & \rd{1}{\MetricsDecstudyRponezeroNgzeroTwiWordsMean} / \rd{1}{\MetricsDecstudyRponezeroNgzeroEnWordsMean} \\
+Suggested: penalty \rd{1}{\MetricsDecstudyRponezeroNgfourRepetitionPenalty}, ban on & \MetricsDecstudyRponezeroNgfourTwiBroken{} of \MetricsDecstudyRponezeroNgfourTwiN{} [\rd{3}{\MetricsDecstudyRponezeroNgfourTwiCiLow}, \rd{3}{\MetricsDecstudyRponezeroNgfourTwiCiHigh}] & \MetricsDecstudyRponezeroNgfourEnBroken{} of \MetricsDecstudyRponezeroNgfourEnN{} [\rd{3}{\MetricsDecstudyRponezeroNgfourEnCiLow}, \rd{3}{\MetricsDecstudyRponezeroNgfourEnCiHigh}] & \MetricsDecstudyRponezeroNgfourPooledBroken{} of \MetricsDecstudyRponezeroNgfourPooledN{} [\rd{3}{\MetricsDecstudyRponezeroNgfourPooledCiLow}, \rd{3}{\MetricsDecstudyRponezeroNgfourPooledCiHigh}] & \rd{3}{\MetricsDecstudyRponezeroNgfourTwiEnShareMean} & \rd{1}{\MetricsDecstudyRponezeroNgfourTwiWordsMean} / \rd{1}{\MetricsDecstudyRponezeroNgfourEnWordsMean} \\
+\bottomrule
+\end{tabular}}
+\caption{Post-hoc decoding study: broken continuations, with exact (Clopper--Pearson) \ci{} intervals on the proportion.
+Descriptive only.}
+\label{tab:decoding}
+\end{table}
+
+The Twi prompts are religious-register text, so the study is not comparable with W6. A ban on repeated token four-grams
+makes part of the broken-output rule, which counts word four-grams, harder to fail by construction. No setting was judged
+by a native speaker, no copy scan was run, and banning repeats can also suppress legitimate Twi repetition. English share and length are shown because anti-repetition settings can change register and
+length.

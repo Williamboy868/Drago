@@ -2,13 +2,13 @@
  "schema_version": 1,
  "builder": {
   "path": "eval_vault/tools/build_results_canonical.py",
-  "version": "1.3.5",
-  "sha256": "26618520d582ea763326084d8817d2b92ece76da079bbfdf1ed7666d0f849c58"
+  "version": "1.3.6",
+  "sha256": "699b215f8645cd6b6a5bdfe1d5ff782545f96832e6a4342e5edb6a8e0a37454a"
  },
  "hypothesis_id": "P1-BASE-d138-main-a (base-model acceptance W1-W6; not a test of H7)",
- "git_sha": "1060c9b0001ab84861992be6218420f0bb8dd0e1",
+ "git_sha": "01ee1c77b9b34dd68ddde523f3a604ca095bede4",
  "git_dirty": true,
- "generated_at": "2027-01-01T21:19:02+00:00",
+ "generated_at": "2027-01-01T21:50:31+00:00",
  "signed_by": "evaluation-statistician",
  "model_of_record": {
   "name": "d138-main-a",
@@ -2689,6 +2689,237 @@
    "pythia_margin_over_bound_t_clean": 11303.360849095707,
    "pythia_margin_over_bound_t": 12083.142320212824,
    "pythia_margin_over_bound_f": 8428.49495347886
+  },
+  "decstudy_rp10_ng0": {
+   "repetition_penalty": 1.0,
+   "no_repeat_ngram_size": 0,
+   "reference_arm": 1,
+   "twi_broken": 12,
+   "twi_n": 40,
+   "twi_broken_rate": 0.3,
+   "twi_broken_pct": 30.0,
+   "twi_ci_low": 0.1656,
+   "twi_ci_high": 0.4653,
+   "en_broken": 7,
+   "en_n": 100,
+   "en_broken_rate": 0.07,
+   "en_broken_pct": 7.0,
+   "en_ci_low": 0.0286,
+   "en_ci_high": 0.1389,
+   "pooled_broken": 19,
+   "pooled_n": 140,
+   "pooled_broken_rate": 0.1357142857142857,
+   "pooled_broken_pct": 13.571428571428571,
+   "pooled_ci_low": 0.0837,
+   "pooled_ci_high": 0.2038,
+   "twi_en_share_mean": 0.0911,
+   "twi_en_share_median": 0.0043,
+   "twi_en_share_gt30": 4,
+   "twi_words_mean": 79.78,
+   "en_words_mean": 93.13,
+   "pooled_reason_lt5_words": 2,
+   "pooled_reason_distinct4_lt_half": 15,
+   "pooled_reason_en_share_gt_half": 2
+  },
+  "decstudy_rp10_ng4": {
+   "repetition_penalty": 1.0,
+   "no_repeat_ngram_size": 4,
+   "reference_arm": 0,
+   "twi_broken": 2,
+   "twi_n": 40,
+   "twi_broken_rate": 0.05,
+   "twi_broken_pct": 5.0,
+   "twi_ci_low": 0.0061,
+   "twi_ci_high": 0.1692,
+   "en_broken": 1,
+   "en_n": 100,
+   "en_broken_rate": 0.01,
+   "en_broken_pct": 1.0,
+   "en_ci_low": 0.0003,
+   "en_ci_high": 0.0545,
+   "pooled_broken": 3,
+   "pooled_n": 140,
+   "pooled_broken_rate": 0.02142857142857143,
+   "pooled_broken_pct": 2.142857142857143,
+   "pooled_ci_low": 0.0044,
+   "pooled_ci_high": 0.0613,
+   "twi_en_share_mean": 0.0609,
+   "twi_en_share_median": 0.0098,
+   "twi_en_share_gt30": 2,
+   "twi_words_mean": 79.4,
+   "en_words_mean": 92.6,
+   "pooled_reason_lt5_words": 1,
+   "pooled_reason_distinct4_lt_half": 0,
+   "pooled_reason_en_share_gt_half": 2,
+   "twi_arm_only": 1,
+   "twi_ref_only": 11,
+   "twi_mcnemar_p": 0.0063,
+   "en_arm_only": 0,
+   "en_ref_only": 6,
+   "en_mcnemar_p": 0.0312,
+   "pooled_arm_only": 1,
+   "pooled_ref_only": 17,
+   "pooled_mcnemar_p": 0.0001
+  },
+  "decstudy_rp11_ng0": {
+   "repetition_penalty": 1.1,
+   "no_repeat_ngram_size": 0,
+   "reference_arm": 0,
+   "twi_broken": 5,
+   "twi_n": 40,
+   "twi_broken_rate": 0.125,
+   "twi_broken_pct": 12.5,
+   "twi_ci_low": 0.0419,
+   "twi_ci_high": 0.268,
+   "en_broken": 9,
+   "en_n": 100,
+   "en_broken_rate": 0.09,
+   "en_broken_pct": 9.0,
+   "en_ci_low": 0.042,
+   "en_ci_high": 0.164,
+   "pooled_broken": 14,
+   "pooled_n": 140,
+   "pooled_broken_rate": 0.1,
+   "pooled_broken_pct": 10.0,
+   "pooled_ci_low": 0.0558,
+   "pooled_ci_high": 0.1621,
+   "twi_en_share_mean": 0.1361,
+   "twi_en_share_median": 0.0354,
+   "twi_en_share_gt30": 5,
+   "twi_words_mean": 76.62,
+   "en_words_mean": 93.75,
+   "pooled_reason_lt5_words": 1,
+   "pooled_reason_distinct4_lt_half": 9,
+   "pooled_reason_en_share_gt_half": 4,
+   "twi_arm_only": 2,
+   "twi_ref_only": 9,
+   "twi_mcnemar_p": 0.0654,
+   "en_arm_only": 6,
+   "en_ref_only": 4,
+   "en_mcnemar_p": 0.7539,
+   "pooled_arm_only": 8,
+   "pooled_ref_only": 13,
+   "pooled_mcnemar_p": 0.3833
+  },
+  "decstudy_rp11_ng4": {
+   "repetition_penalty": 1.1,
+   "no_repeat_ngram_size": 4,
+   "reference_arm": 0,
+   "twi_broken": 3,
+   "twi_n": 40,
+   "twi_broken_rate": 0.075,
+   "twi_broken_pct": 7.5,
+   "twi_ci_low": 0.0157,
+   "twi_ci_high": 0.2039,
+   "en_broken": 1,
+   "en_n": 100,
+   "en_broken_rate": 0.01,
+   "en_broken_pct": 1.0,
+   "en_ci_low": 0.0003,
+   "en_ci_high": 0.0545,
+   "pooled_broken": 4,
+   "pooled_n": 140,
+   "pooled_broken_rate": 0.02857142857142857,
+   "pooled_broken_pct": 2.857142857142857,
+   "pooled_ci_low": 0.0078,
+   "pooled_ci_high": 0.0715,
+   "twi_en_share_mean": 0.0979,
+   "twi_en_share_median": 0.0248,
+   "twi_en_share_gt30": 4,
+   "twi_words_mean": 71.33,
+   "en_words_mean": 92.0,
+   "pooled_reason_lt5_words": 2,
+   "pooled_reason_distinct4_lt_half": 0,
+   "pooled_reason_en_share_gt_half": 2,
+   "twi_arm_only": 1,
+   "twi_ref_only": 10,
+   "twi_mcnemar_p": 0.0117,
+   "en_arm_only": 0,
+   "en_ref_only": 6,
+   "en_mcnemar_p": 0.0312,
+   "pooled_arm_only": 1,
+   "pooled_ref_only": 16,
+   "pooled_mcnemar_p": 0.0003
+  },
+  "decstudy_rp12_ng0": {
+   "repetition_penalty": 1.2,
+   "no_repeat_ngram_size": 0,
+   "reference_arm": 0,
+   "twi_broken": 4,
+   "twi_n": 40,
+   "twi_broken_rate": 0.1,
+   "twi_broken_pct": 10.0,
+   "twi_ci_low": 0.0279,
+   "twi_ci_high": 0.2366,
+   "en_broken": 4,
+   "en_n": 100,
+   "en_broken_rate": 0.04,
+   "en_broken_pct": 4.0,
+   "en_ci_low": 0.011,
+   "en_ci_high": 0.0993,
+   "pooled_broken": 8,
+   "pooled_n": 140,
+   "pooled_broken_rate": 0.05714285714285714,
+   "pooled_broken_pct": 5.714285714285714,
+   "pooled_ci_low": 0.025,
+   "pooled_ci_high": 0.1095,
+   "twi_en_share_mean": 0.1111,
+   "twi_en_share_median": 0.0181,
+   "twi_en_share_gt30": 4,
+   "twi_words_mean": 75.42,
+   "en_words_mean": 92.33,
+   "pooled_reason_lt5_words": 1,
+   "pooled_reason_distinct4_lt_half": 4,
+   "pooled_reason_en_share_gt_half": 3,
+   "twi_arm_only": 3,
+   "twi_ref_only": 11,
+   "twi_mcnemar_p": 0.0574,
+   "en_arm_only": 3,
+   "en_ref_only": 6,
+   "en_mcnemar_p": 0.5078,
+   "pooled_arm_only": 6,
+   "pooled_ref_only": 17,
+   "pooled_mcnemar_p": 0.0347
+  },
+  "decstudy_rp12_ng4": {
+   "repetition_penalty": 1.2,
+   "no_repeat_ngram_size": 4,
+   "reference_arm": 0,
+   "twi_broken": 2,
+   "twi_n": 40,
+   "twi_broken_rate": 0.05,
+   "twi_broken_pct": 5.0,
+   "twi_ci_low": 0.0061,
+   "twi_ci_high": 0.1692,
+   "en_broken": 1,
+   "en_n": 100,
+   "en_broken_rate": 0.01,
+   "en_broken_pct": 1.0,
+   "en_ci_low": 0.0003,
+   "en_ci_high": 0.0545,
+   "pooled_broken": 3,
+   "pooled_n": 140,
+   "pooled_broken_rate": 0.02142857142857143,
+   "pooled_broken_pct": 2.142857142857143,
+   "pooled_ci_low": 0.0044,
+   "pooled_ci_high": 0.0613,
+   "twi_en_share_mean": 0.0684,
+   "twi_en_share_median": 0.0106,
+   "twi_en_share_gt30": 2,
+   "twi_words_mean": 73.7,
+   "en_words_mean": 95.12,
+   "pooled_reason_lt5_words": 2,
+   "pooled_reason_distinct4_lt_half": 0,
+   "pooled_reason_en_share_gt_half": 1,
+   "twi_arm_only": 1,
+   "twi_ref_only": 11,
+   "twi_mcnemar_p": 0.0063,
+   "en_arm_only": 0,
+   "en_ref_only": 6,
+   "en_mcnemar_p": 0.0312,
+   "pooled_arm_only": 1,
+   "pooled_ref_only": 17,
+   "pooled_mcnemar_p": 0.0001
   }
  },
  "summary": {
@@ -2913,12 +3144,12 @@
   },
   "design.bytes_per_token_en": {
    "source": "state/task_ledger.md",
-   "sha256": "64e33d3e8c6799d7b5cf5bb73326a00797af0da01c7f291c56bf151a30e25c69",
+   "sha256": "d0337a954f798b50fabc545fca3ac351091278248d43b74ab2aeea19f2ee6336",
    "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': EN bytes/token at vocab 40,960 on the held-back slice"
   },
   "design.bytes_per_token_akan": {
    "source": "state/task_ledger.md",
-   "sha256": "64e33d3e8c6799d7b5cf5bb73326a00797af0da01c7f291c56bf151a30e25c69",
+   "sha256": "d0337a954f798b50fabc545fca3ac351091278248d43b74ab2aeea19f2ee6336",
    "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': Akan bytes/token at vocab 40,960 on the held-back slice"
   },
   "design.decontam_ngram": {
@@ -6188,6 +6419,186 @@
    "all_checks_pass": false,
    "harness_mismatch": false,
    "note": "check 7.2 (windowed scorer vs one direct Scorer.score pass, 20 shortest English single-window documents, tol 1e-3 nats/document) FAILED for Pythia-160m only: max 0.00838 nats on a document of >= 70 scored targets. Bound: that rate per token applied to every token of a block (pythia_bound_*; at most 6.3e-5 nats/byte). margin = distance of the nearer CI end from 0 / bound; every margin > 10 (asserted); a CPU stress test (each Pythia document shifted by +/-1x and +/-10x the rate x its targets) left every reading unchanged. BLiMP uses Scorer.score only and is not touched by check 7.2. Ruling: usable with a stated caveat (BASELINES_FAIR_D138_RESULT.md section 2)"
+  },
+  "decstudy_rp10_ng0": {
+   "status": "post-hoc",
+   "provenance": [
+    {
+     "path": "eval_vault/decoding_study/decoding_study_result.json",
+     "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f"
+    },
+    {
+     "path": "eval_vault/DECODING_STUDY_D138_RESULT.md",
+     "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f"
+    },
+    {
+     "path": "eval_vault/specs/decoding_study_d138.md",
+     "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec"
+    }
+   ],
+   "label": "Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under T 0.7, top-p 0.9 (metrics.w6).",
+   "arm": "r1.0-ng0",
+   "decoding": "temperature 0.7, top-p 0.9, 128 new tokens, repetition penalty 1.0, no-repeat 4-gram off; one sample per prompt, same seed per prompt in every arm",
+   "ci_method": "Clopper-Pearson exact 95% over prompts, copied at the result file's 4 decimals (re-derived with scipy and checked to 5e-5); _pct = 100 x k/n",
+   "paired": null,
+   "caveats": [
+    "Twi prompts (n=40) are religious-register text from fineweb2_twi; prompts differ from W6, so no number here is comparable with the W6 record",
+    "the reference arm r1.0-ng0 is a new measurement on new prompts, not a replication of W6",
+    "ng4 measurement coupling: the token-id 4-gram ban makes the word distinct-4 check harder to fail by construction (no ng4 arm has a distinct-4 failure)",
+    "only the broken check is run; nothing here says anything about copying",
+    "one checkpoint, one sample per prompt and arm; never 'fixed' or 'solved'; never in place of the registered W6 result"
+   ],
+   "suggested_default": false
+  },
+  "decstudy_rp10_ng4": {
+   "status": "post-hoc",
+   "provenance": [
+    {
+     "path": "eval_vault/decoding_study/decoding_study_result.json",
+     "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f"
+    },
+    {
+     "path": "eval_vault/DECODING_STUDY_D138_RESULT.md",
+     "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f"
+    },
+    {
+     "path": "eval_vault/specs/decoding_study_d138.md",
+     "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec"
+    }
+   ],
+   "label": "Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under T 0.7, top-p 0.9 (metrics.w6).",
+   "arm": "r1.0-ng4",
+   "decoding": "temperature 0.7, top-p 0.9, 128 new tokens, repetition penalty 1.0, no-repeat 4-gram on; one sample per prompt, same seed per prompt in every arm",
+   "ci_method": "Clopper-Pearson exact 95% over prompts, copied at the result file's 4 decimals (re-derived with scipy and checked to 5e-5); _pct = 100 x k/n",
+   "paired": "exact McNemar two-sided, descriptive, no multiplicity correction; _arm_only / _ref_only = prompts broken in this arm only / in the reference only; p copied at the result file's 4 decimals (re-derived and checked)",
+   "caveats": [
+    "Twi prompts (n=40) are religious-register text from fineweb2_twi; prompts differ from W6, so no number here is comparable with the W6 record",
+    "the reference arm r1.0-ng0 is a new measurement on new prompts, not a replication of W6",
+    "ng4 measurement coupling: the token-id 4-gram ban makes the word distinct-4 check harder to fail by construction (no ng4 arm has a distinct-4 failure)",
+    "only the broken check is run; nothing here says anything about copying",
+    "one checkpoint, one sample per prompt and arm; never 'fixed' or 'solved'; never in place of the registered W6 result"
+   ],
+   "suggested_default": true
+  },
+  "decstudy_rp11_ng0": {
+   "status": "post-hoc",
+   "provenance": [
+    {
+     "path": "eval_vault/decoding_study/decoding_study_result.json",
+     "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f"
+    },
+    {
+     "path": "eval_vault/DECODING_STUDY_D138_RESULT.md",
+     "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f"
+    },
+    {
+     "path": "eval_vault/specs/decoding_study_d138.md",
+     "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec"
+    }
+   ],
+   "label": "Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under T 0.7, top-p 0.9 (metrics.w6).",
+   "arm": "r1.1-ng0",
+   "decoding": "temperature 0.7, top-p 0.9, 128 new tokens, repetition penalty 1.1, no-repeat 4-gram off; one sample per prompt, same seed per prompt in every arm",
+   "ci_method": "Clopper-Pearson exact 95% over prompts, copied at the result file's 4 decimals (re-derived with scipy and checked to 5e-5); _pct = 100 x k/n",
+   "paired": "exact McNemar two-sided, descriptive, no multiplicity correction; _arm_only / _ref_only = prompts broken in this arm only / in the reference only; p copied at the result file's 4 decimals (re-derived and checked)",
+   "caveats": [
+    "Twi prompts (n=40) are religious-register text from fineweb2_twi; prompts differ from W6, so no number here is comparable with the W6 record",
+    "the reference arm r1.0-ng0 is a new measurement on new prompts, not a replication of W6",
+    "ng4 measurement coupling: the token-id 4-gram ban makes the word distinct-4 check harder to fail by construction (no ng4 arm has a distinct-4 failure)",
+    "only the broken check is run; nothing here says anything about copying",
+    "one checkpoint, one sample per prompt and arm; never 'fixed' or 'solved'; never in place of the registered W6 result"
+   ],
+   "suggested_default": false
+  },
+  "decstudy_rp11_ng4": {
+   "status": "post-hoc",
+   "provenance": [
+    {
+     "path": "eval_vault/decoding_study/decoding_study_result.json",
+     "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f"
+    },
+    {
+     "path": "eval_vault/DECODING_STUDY_D138_RESULT.md",
+     "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f"
+    },
+    {
+     "path": "eval_vault/specs/decoding_study_d138.md",
+     "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec"
+    }
+   ],
+   "label": "Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under T 0.7, top-p 0.9 (metrics.w6).",
+   "arm": "r1.1-ng4",
+   "decoding": "temperature 0.7, top-p 0.9, 128 new tokens, repetition penalty 1.1, no-repeat 4-gram on; one sample per prompt, same seed per prompt in every arm",
+   "ci_method": "Clopper-Pearson exact 95% over prompts, copied at the result file's 4 decimals (re-derived with scipy and checked to 5e-5); _pct = 100 x k/n",
+   "paired": "exact McNemar two-sided, descriptive, no multiplicity correction; _arm_only / _ref_only = prompts broken in this arm only / in the reference only; p copied at the result file's 4 decimals (re-derived and checked)",
+   "caveats": [
+    "Twi prompts (n=40) are religious-register text from fineweb2_twi; prompts differ from W6, so no number here is comparable with the W6 record",
+    "the reference arm r1.0-ng0 is a new measurement on new prompts, not a replication of W6",
+    "ng4 measurement coupling: the token-id 4-gram ban makes the word distinct-4 check harder to fail by construction (no ng4 arm has a distinct-4 failure)",
+    "only the broken check is run; nothing here says anything about copying",
+    "one checkpoint, one sample per prompt and arm; never 'fixed' or 'solved'; never in place of the registered W6 result"
+   ],
+   "suggested_default": false
+  },
+  "decstudy_rp12_ng0": {
+   "status": "post-hoc",
+   "provenance": [
+    {
+     "path": "eval_vault/decoding_study/decoding_study_result.json",
+     "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f"
+    },
+    {
+     "path": "eval_vault/DECODING_STUDY_D138_RESULT.md",
+     "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f"
+    },
+    {
+     "path": "eval_vault/specs/decoding_study_d138.md",
+     "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec"
+    }
+   ],
+   "label": "Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under T 0.7, top-p 0.9 (metrics.w6).",
+   "arm": "r1.2-ng0",
+   "decoding": "temperature 0.7, top-p 0.9, 128 new tokens, repetition penalty 1.2, no-repeat 4-gram off; one sample per prompt, same seed per prompt in every arm",
+   "ci_method": "Clopper-Pearson exact 95% over prompts, copied at the result file's 4 decimals (re-derived with scipy and checked to 5e-5); _pct = 100 x k/n",
+   "paired": "exact McNemar two-sided, descriptive, no multiplicity correction; _arm_only / _ref_only = prompts broken in this arm only / in the reference only; p copied at the result file's 4 decimals (re-derived and checked)",
+   "caveats": [
+    "Twi prompts (n=40) are religious-register text from fineweb2_twi; prompts differ from W6, so no number here is comparable with the W6 record",
+    "the reference arm r1.0-ng0 is a new measurement on new prompts, not a replication of W6",
+    "ng4 measurement coupling: the token-id 4-gram ban makes the word distinct-4 check harder to fail by construction (no ng4 arm has a distinct-4 failure)",
+    "only the broken check is run; nothing here says anything about copying",
+    "one checkpoint, one sample per prompt and arm; never 'fixed' or 'solved'; never in place of the registered W6 result"
+   ],
+   "suggested_default": false
+  },
+  "decstudy_rp12_ng4": {
+   "status": "post-hoc",
+   "provenance": [
+    {
+     "path": "eval_vault/decoding_study/decoding_study_result.json",
+     "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f"
+    },
+    {
+     "path": "eval_vault/DECODING_STUDY_D138_RESULT.md",
+     "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f"
+    },
+    {
+     "path": "eval_vault/specs/decoding_study_d138.md",
+     "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec"
+    }
+   ],
+   "label": "Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under T 0.7, top-p 0.9 (metrics.w6).",
+   "arm": "r1.2-ng4",
+   "decoding": "temperature 0.7, top-p 0.9, 128 new tokens, repetition penalty 1.2, no-repeat 4-gram on; one sample per prompt, same seed per prompt in every arm",
+   "ci_method": "Clopper-Pearson exact 95% over prompts, copied at the result file's 4 decimals (re-derived with scipy and checked to 5e-5); _pct = 100 x k/n",
+   "paired": "exact McNemar two-sided, descriptive, no multiplicity correction; _arm_only / _ref_only = prompts broken in this arm only / in the reference only; p copied at the result file's 4 decimals (re-derived and checked)",
+   "caveats": [
+    "Twi prompts (n=40) are religious-register text from fineweb2_twi; prompts differ from W6, so no number here is comparable with the W6 record",
+    "the reference arm r1.0-ng0 is a new measurement on new prompts, not a replication of W6",
+    "ng4 measurement coupling: the token-id 4-gram ban makes the word distinct-4 check harder to fail by construction (no ng4 arm has a distinct-4 failure)",
+    "only the broken check is run; nothing here says anything about copying",
+    "one checkpoint, one sample per prompt and arm; never 'fixed' or 'solved'; never in place of the registered W6 result"
+   ],
+   "suggested_default": false
   }
  },
  "compute": {
@@ -34955,7 +35366,7 @@
     },
     {
      "path": "state/verification_state.yaml",
-     "sha256": "87ad62c350981c69a9c5fa31fd4d402d605837be17d7051b75b44e53e6489c56"
+     "sha256": "b4b2409eb85468d9e4c8dd910e2b44a49335b930fe8b517fe1e285cb102d3713"
     }
    ]
   }
@@ -34964,7 +35375,51 @@
   "decoding_study_d138": {
    "status": "post-hoc",
    "label": "Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under T 0.7, top-p 0.9.",
-   "numbers_here": "none, by the signed ruling: DECODING_STUDY_D138_RESULT.md 'Scope' says none of its numbers go into results_canonical.json, paper/metrics.tex or the main results table. Model card numbers are read from the ruling and its result json named below.",
+   "numbers_here": "since 1.3.6: metrics groups decstudy_* (status post-hoc), for the base model card only; never the main results table, the abstract-level summary or in place of W6. The 2026-12-25 Scope line of DECODING_STUDY_D138_RESULT.md ('none of its numbers go into results_canonical.json, paper/metrics.tex') is superseded by RESULTS_CANONICAL_NOTES.md 1.3.6 so that the card's decoding suggestion has sourced numbers",
+   "export": {
+    "status": "post-hoc",
+    "label": "Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under T 0.7, top-p 0.9 (metrics.w6).",
+    "acceptance_fact": "metrics.w6: W6 FAIL, broken 14 of 140 (limit 7) under the registered decoding T 0.7, top-p 0.9, no penalty. Final; not re-scored or replaced by this study.",
+    "metrics_groups": [
+     "decstudy_rp10_ng0",
+     "decstudy_rp10_ng4",
+     "decstudy_rp11_ng0",
+     "decstudy_rp11_ng4",
+     "decstudy_rp12_ng0",
+     "decstudy_rp12_ng4"
+    ],
+    "reference_arm": "r1.0-ng0",
+    "arm_to_group": {
+     "r1.0-ng0": "decstudy_rp10_ng0",
+     "r1.0-ng4": "decstudy_rp10_ng4",
+     "r1.1-ng0": "decstudy_rp11_ng0",
+     "r1.1-ng4": "decstudy_rp11_ng4",
+     "r1.2-ng0": "decstudy_rp12_ng0",
+     "r1.2-ng4": "decstudy_rp12_ng4"
+    },
+    "suggested_default": "r1.0-ng4 (repetition penalty 1.0, no-repeat 4-gram on), post-hoc, chosen after seeing the acceptance failure; tie with r1.2-ng4 at pooled 3 broken goes to the lower penalty (spec section 5)",
+    "spec_sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec",
+    "tool_sha256": "7d993ea019dc1d6bca512893f89054b2744db3cc8ece118c02861f2cfeb134c6",
+    "w6_check_sha256": "42c9d5d5fbdfbc6030108db3a30ca861edbd3ea76c81a3fa9d3eebaadceab43f",
+    "gen_sha256": "794726c7508181c3d05ca0dc0b94a6fd12b0274560689b8a311e17a2de1cb82f",
+    "notebook": "kaggle_decoding_study_d138_gpu 1.0.0",
+    "gpu_hours": "compute.decoding_study.gpu_hours (unchanged)",
+    "not_exported": "arm ids, the suggested-default sentence, caveats and per-language generation-shape rows other than the ones in the groups (EOS / limit / distinct-4 mean / new-token mean / medians) stay in the result file",
+    "provenance": [
+     {
+      "path": "eval_vault/decoding_study/decoding_study_result.json",
+      "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f"
+     },
+     {
+      "path": "eval_vault/DECODING_STUDY_D138_RESULT.md",
+      "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f"
+     },
+     {
+      "path": "eval_vault/specs/decoding_study_d138.md",
+      "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec"
+     }
+    ]
+   },
    "suggested_default": "r1.0-ng4 (repetition penalty 1.0, no-repeat 4-gram on), post-hoc, chosen after seeing the acceptance failure",
    "required_caveats": [
     "Twi prompts are religious-register text; not comparable with W6",
@@ -35229,7 +35684,7 @@
     "source": [
      {
       "path": "state/verification_state.yaml",
-      "sha256": "87ad62c350981c69a9c5fa31fd4d402d605837be17d7051b75b44e53e6489c56"
+      "sha256": "b4b2409eb85468d9e4c8dd910e2b44a49335b930fe8b517fe1e285cb102d3713"
      },
      {
       "path": "audits/integrity/STAGE10_CHAT_EN_PREVIEW.md",
@@ -35309,9 +35764,10 @@
   },
   {
    "id": "G10",
+   "status": "CLOSED 2027-01-01 (1.3.6): decoding-study counts and exact intervals exported as post-hoc metrics groups decstudy_* (RESULTS_CANONICAL_NOTES.md 1.3.6 supersedes the Scope line of DECODING_STUDY_D138_RESULT.md)",
    "figure": "model card",
-   "missing": "decoding-study numbers, deliberately absent by the signed ruling (DECODING_STUDY_D138_RESULT.md Scope)",
-   "consequence": "model card reads them from that ruling; pointer in post_hoc_model_card_only"
+   "missing": "decoding-study numbers were absent by the signed ruling (DECODING_STUDY_D138_RESULT.md Scope) until 1.3.6",
+   "consequence": "model card reads them from paper/metrics.tex (\\MetricsDecstudy...); post-hoc, never in the main results table or in place of W6"
   },
   {
    "id": "G11",
@@ -35571,6 +36027,10 @@
    "sha256": "2d5afaac6c3936f954a2b5cb6a873f627258a2889f9d04f9f5ac945241452cab"
   },
   {
+   "path": "eval_vault/specs/decoding_study_d138.md",
+   "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec"
+  },
+  {
    "path": "eval_vault/specs/sft_acceptance_rfc0005.md",
    "sha256": "d985322a7880ac65ed2c2e2ad890e81492f5bb23f85e55a2ade50018284a0ed6"
   },
@@ -35580,7 +36040,7 @@
   },
   {
    "path": "eval_vault/tools/build_results_canonical.py",
-   "sha256": "26618520d582ea763326084d8817d2b92ece76da079bbfdf1ed7666d0f849c58"
+   "sha256": "699b215f8645cd6b6a5bdfe1d5ff782545f96832e6a4342e5edb6a8e0a37454a"
   },
   {
    "path": "eval_vault/tools/w6_check.py",
@@ -35740,11 +36200,11 @@
   },
   {
    "path": "state/task_ledger.md",
-   "sha256": "64e33d3e8c6799d7b5cf5bb73326a00797af0da01c7f291c56bf151a30e25c69"
+   "sha256": "d0337a954f798b50fabc545fca3ac351091278248d43b74ab2aeea19f2ee6336"
   },
   {
    "path": "state/verification_state.yaml",
-   "sha256": "87ad62c350981c69a9c5fa31fd4d402d605837be17d7051b75b44e53e6489c56"
+   "sha256": "b4b2409eb85468d9e4c8dd910e2b44a49335b930fe8b517fe1e285cb102d3713"
   }
  ]
 }

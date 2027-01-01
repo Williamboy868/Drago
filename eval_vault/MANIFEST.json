@@ -1727,13 +1727,13 @@
    "dataset": "decoding_study_d138",
    "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f",
    "version": "1.0.0",
-   "note": "PRIVATE (git-ignored) score 1.0.0 with frozen w6_check 42c9d5d5...: pooled broken ref r1.0-ng0 19/140, r1.0-ng4 3, r1.1-ng0 14, r1.1-ng4 4, r1.2-ng0 8, r1.2-ng4 3; pointer r1.0-ng4 (post-hoc, descriptive); aggregates and ids only; not in results_canonical or metrics.tex"
+   "note": "PRIVATE (git-ignored) score 1.0.0 with frozen w6_check 42c9d5d5...: pooled broken ref r1.0-ng0 19/140, r1.0-ng4 3, r1.1-ng0 14, r1.1-ng4 4, r1.2-ng0 8, r1.2-ng4 3; pointer r1.0-ng4 (post-hoc, descriptive); aggregates and ids only; exported as post-hoc metrics groups decstudy_* since results_canonical 1.3.6 (aggregates only)"
   },
   "eval_vault/DECODING_STUDY_D138_RESULT.md": {
    "dataset": "decoding_study_d138",
    "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f",
    "version": "1.0.0",
-   "note": "model-card summary of the post-hoc decoding study; Twi prompts religious register, not comparable with W6; W6 FAIL 14/140 unchanged; signs no gate"
+   "note": "model-card summary of the post-hoc decoding study; Twi prompts religious register, not comparable with W6; W6 FAIL 14/140 unchanged; signs no gate; its Scope line (no numbers in results_canonical/metrics.tex) superseded by RESULTS_CANONICAL_NOTES.md 1.3.6"
   },
   "eval_vault/tools/build_sft_sets.py": {
    "dataset": "sft_acceptance_rfc0005",
@@ -1791,33 +1791,33 @@
   },
   "eval_vault/tools/build_results_canonical.py": {
    "dataset": "results_canonical",
-   "sha256": "26618520d582ea763326084d8817d2b92ece76da079bbfdf1ed7666d0f849c58",
-   "version": "1.3.5",
+   "sha256": "699b215f8645cd6b6a5bdfe1d5ff782545f96832e6a4342e5edb6a8e0a37454a",
+   "version": "1.3.6",
+   "note": "builder; 1.3.6 adds the post-hoc decoding-study groups decstudy_rp{10,11,12}_ng{0,4} (counts + exact 95% per Twi/EN/pooled, paired McNemar), G10 closed; no existing value changed",
    "previous": {
-    "version": "1.3.4",
-    "sha256": "0b5eb203592db7bb4ed06c28edfb0aea3bc3a9ed58b55b0a11a12d51a5a1ba9a"
-   },
-   "note": "builder; 1.3.5 adds the fair same-size reference groups fair_* (spec 4cb1666f), the Pythia check 7.2 bound, compute.baselines_fair_d138 0.71 and project total 96.50"
+    "version": "1.3.5",
+    "sha256": "26618520d582ea763326084d8817d2b92ece76da079bbfdf1ed7666d0f849c58"
+   }
   },
   "eval_vault/results_canonical.json": {
    "dataset": "results_canonical",
-   "sha256": "4d8a20e9f3873ef9aaef346c5cce05d934e4b18f5152408b2db0c81cecf93f81",
-   "version": "1.3.5",
+   "sha256": "a5579601999b2f21f1aa85d482a74b7340fd21c40ab4e0a019638c04056ed58e",
+   "version": "1.3.6",
+   "note": "1.3.6: adds post-hoc decstudy_* metrics groups (model card; not pre-registered, not acceptance; W6 FAIL 14/140 stays the acceptance fact); otherwise as 1.3.5; project total 96.50 unchanged",
    "previous": {
-    "version": "1.3.4",
-    "sha256": "600f358d3743075bd1e19f1c1c02caf8674447836c04ec8efeebe072b661888f"
-   },
-   "note": "1.3.5: adds fair_* metrics groups + baselines_fair_descriptive; base total 83.8416, project total 96.50; otherwise as 1.3.4"
+    "version": "1.3.5",
+    "sha256": "4d8a20e9f3873ef9aaef346c5cce05d934e4b18f5152408b2db0c81cecf93f81"
+   }
   },
   "eval_vault/RESULTS_CANONICAL_NOTES.md": {
    "dataset": "results_canonical",
-   "sha256": "733fcb46b49b311c7d8015084632f6c893c7b9e4be90a1fbdb3314324f5a331c",
-   "version": "1.7.0",
+   "sha256": "cdafbad782ebef23a1ce28474cc4c1257e64815fb3c352f18de8a7d7c0c6e5d5",
+   "version": "1.8.0",
+   "note": "companion notes; 1.8.0 adds the 1.3.6 section (decoding study exported, Scope line superseded)",
    "previous": {
-    "version": "1.6.0",
-    "sha256": "4b440a3fe56eb374e8cc78c98b016be2bb605309596b21f4d8c4ac28868df4ed"
-   },
-   "note": "companion notes; 1.7.0 adds the 1.3.5 section (fair baselines, compute)"
+    "version": "1.7.0",
+    "sha256": "733fcb46b49b311c7d8015084632f6c893c7b9e4be90a1fbdb3314324f5a331c"
+   }
   },
   "eval_vault/sft_acceptance/packet_2026-12-27/packet_27dec_mt_spotcheck.xlsx": {
    "dataset": "sft_acceptance_rfc0005",
@@ -2356,6 +2356,12 @@
    "sha256": "5d4ac7b6ba3150ad39e058ca9ae295e53934a55845aad64c913da5264116426a",
    "version": "1.0.0",
    "note": "aggregate-only handoff to orchestrator/manuscript-author"
+  },
+  "eval_vault/specs/rgp138_regurgitation.md": {
+   "dataset": "rgp138",
+   "sha256": "e74f869bbb05fc95b26513293ab3fa31331df9601b27fb5abad27e6c512f1950",
+   "version": "1.0.0",
+   "note": "RGP-138 v1 regurgitation/extraction probe spec (auditor STAGE10 section 3.1 + decisions D-1..D-14); sealed 2027-01-01 before any generation; base + chat arms"
   }
  },
  "schema": "eval_vault manifest v1"

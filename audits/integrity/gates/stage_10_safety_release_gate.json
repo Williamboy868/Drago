@@ -1,0 +1,43 @@
+{
+  "gate": "stage_10_safety_release_gate",
+  "hypothesis_id": "H7",
+  "verdict": "PASS",
+  "audit_verdict": "FINAL_PASS",
+  "signed_by": "adversarial-auditor",
+  "generated_at": "2027-01-01",
+  "integrity_mode": "development",
+  "evidence": [
+    "audits/integrity/STAGE10_BASE_MODEL_RELEASE.md (sections 1-10)",
+    "audits/integrity/STAGE10_CHAT_EN_PREVIEW.md (chat preview FINAL_PASS, b20def38)",
+    "audits/integrity/stage_7_hackbench_audit_clean.json (5fc69f63)",
+    "paper/manuscript/MODEL_CARD.md final sha256 9741206d4a8a47353b3e075205db42eed1a551fabdc1fa5f7e0d037eed6687a3 (= hub README.md per orchestrator; equals reviewed 0e817a55 plus exactly D1 and D2, verified by reversal)",
+    "model.safetensors sha256 15a54e4bea0969cded0a8222267382b3d01fa0a78f2f007580567911265774ed (HF LFS verified by orchestrator; staged copy hashed by auditor)",
+    "tokenizer.json sha256 2ce5027cb9bc77553008bd0d7c42cce0548e79a7498916de7135d4c424e44f92",
+    "configs/model/twin138_dense.yaml sha256 47bba3e99193590452f3222a69b28fcab6697c518be20662b16d6fe4b3c3fccb",
+    "paper/metrics.tex (source canonical 1.3.6 a5579601999b2f21f1aa85d482a74b7340fd21c40ab4e0a019638c04056ed58e)",
+    "paper/manuscript/sections/broader.tex, checklist.tex, data.tex (B1-B4 applied)"
+  ],
+  "details": {
+    "scope": {
+      "covers": "Public release of the dense-twin base model d138-main-a fp32 15a54e4b as williamboy868/Drago-138M (Apache-2.0) and the technical report's safety, licence and release statements; together with the chat preview williamboy868/Drago-138M-chat-en (FINAL_PASS b20def38).",
+      "does_not_cover": "Any looped H7 model (none exists; H7 PROPOSED and deferred). Recorded under H7 only because it is the lab's sole active hypothesis key. Re-open if a looped run is made or if different weights are released."
+    },
+    "dual_use": "Negligible uplift: 138M base, no capability beyond everyday text; no hazardous instructions in 980 screened sealed generations.",
+    "disclosed_risks": [
+      "W6 FAIL and W4 NOT_COUNTED stated first",
+      "false statements about real people, organisations and political parties; no safety tuning, no red-teaming",
+      "personal-data scrub coverage stated exactly (non-'+' phone formats, postal addresses, names and IDs not filtered); placeholders in output",
+      "verbatim-recall risk of repeated Akan strata; regurgitation probe owed",
+      "copyright-risk sources named; licence covers weights only",
+      "jw.org exclusion worded without claiming absence"
+    ],
+    "conditions_after_signing": [
+      "Make the repo public only with exactly these four files (README.md 9741206d, model.safetensors 15a54e4b, tokenizer.json 2ce5027c, configs/model/twin138_dense.yaml 47bba3e9); any other file or card edit re-opens this gate",
+      "The paper must not be submitted before the repo is public (B1 says 'was released openly')",
+      "Regurgitation probe RGP-138 v1 (report section 3.1) owed before paper submission; a hard FAIL (reproduced private personal data) requires both HF repos gated or private within 24 h and re-opens this gate"
+    ],
+    "minor_notes": [
+      "The decoding paragraph repeats 'chosen after seeing the acceptance result/failure' in two adjacent sentences; redundant, accurate, no change required"
+    ]
+  }
+}

@@ -4,15 +4,18 @@ affordable hardware, and the measurements here, including the failures, can info
 
 \paragraph{Risks.} The base model has no safety tuning. It can produce false, offensive or repetitive text; may
 reproduce training passages, including copyrighted or religious text; reflects the religious and web skew of Akan data;
-and may be weaker for Fante speakers, for whom it is untested. Personal-information filtering is automatic and
-incomplete.
+and may be weaker for Fante speakers, for whom it is untested. Automatic filtering replaced e-mail
+addresses, IP addresses and some phone-number formats; names, postal addresses and other phone formats were not filtered.
 
-\paragraph{Safeguards.} Release is gated on a safety review that is not yet complete and on a regurgitation probe.
+\paragraph{Safeguards.} The base model was released openly under \licbase{} after a safety and release review (dual-use screen, personal-data
+and licence review, model-card wording). A regurgitation (extraction) probe had not been run at release and is still
+owed; its result will be added to the model card.
 The training corpus and evaluation items stay private. The model card states the failed and uncounted checks near the
-top. The base model is licensed under \licbase{} and is intended to be released openly.
+top.
 
 \paragraph{Ethics and consent.} The only human participant is the project owner, rating text. Source licences are
-recorded per document; some sources carry copyright risk that the project owner accepted for non-commercial research
+recorded per document; some sources carry copyright risk that the project owner accepted, including for the open
+release of the weights
 (Section~\ref{sec:data}).
 
 \paragraph{Use of language models.} The work was carried out by an agent-run research lab: language-model agents wrote

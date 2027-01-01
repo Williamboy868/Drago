@@ -2,14 +2,14 @@
 \newcommand{\clitem}[4]{\item \textbf{#1.} \emph{#2} #3 (#4)}
 \begin{enumerate}
 \clitem{Claims}{Yes.}{The abstract and introduction state resources and measurements, the failed check, the uncounted
-rating, the negative result and the descriptive benchmarks; no superiority or cause is claimed.}{Abstract; Section~\ref{sec:results}}
+rating, the negative result and the descriptive comparisons; no method superiority and no cause is claimed.}{Abstract; Section~\ref{sec:results}}
 \clitem{Limitations}{Yes.}{Single seed, failed and uncounted checks, untested Fante, single rater, memorisation and
-contamination limits.}{Section~\ref{sec:limitations}}
+contamination limits, the open noise-floor gate and the limits of the public-model comparison.}{Section~\ref{sec:limitations}}
 \clitem{Theory, assumptions and proofs}{NA.}{The report contains no theoretical result.}{---}
 \clitem{Experimental reproducibility}{No.}{Architecture, optimiser, schedule, data rules and checkpoint hash are given,
 but the training corpus, held-out splits and test items are private, so an outside reader cannot reproduce the run
 exactly.}{Sections~\ref{sec:data}--\ref{sec:evaluation}}
-\clitem{Open access to data and code}{No.}{Code is public; model weights are planned for release after a safety review.
+\clitem{Open access to data and code}{No.}{Code is public; the base-model weights are released under \licbase{} after a safety review.
 The corpus is not released because of source licences, and test items are withheld to avoid contamination.}
 {Section~\ref{sec:impact}}
 \clitem{Experimental setting and details}{Yes.}{Splits, the learning-rate selection rule and what was left untuned are
@@ -18,18 +18,18 @@ stated; benchmark scoring was fixed before scoring; full configurations are in t
 \clitem{Statistical significance}{No.}{Intervals are bootstraps or exact intervals over items, documents or prompts, with
 the method named per result. There is one training seed, so no interval reflects training variance and no interquartile
 mean over seeds is computed.}{Sections~\ref{sec:results},~\ref{sec:limitations}}
-\clitem{Compute resources}{No.}{Hardware and per-item hours are given, including a failed run (estimated). Smoke tests,
-speed benchmarks and rehearsals are not included. The total project figure also counts GPU-hours of instruction-tuning
-experiments that are not reported here; it is a lower bound.}{Appendix~\ref{app:compute}}
+\clitem{Compute resources}{No.}{Hardware and per-item hours are given, including one failed run (estimated). Smoke tests,
+crashed attempts, speed benchmarks and rehearsals are not included, and no run log exists to sum them, so the totals are
+lower bounds. The total project figure also counts GPU-hours of instruction-tuning experiments that are not reported
+here.}{Appendix~\ref{app:compute}}
 \clitem{Code of ethics}{Yes.}{Licence and copyright risks are disclosed; the only human participant is the project
 owner.}{Section~\ref{sec:impact}}
 \clitem{Broader impacts}{Yes.}{Benefits and risks are discussed.}{Section~\ref{sec:impact}}
-\clitem{Safeguards}{Yes.}{Release is gated on a safety review and a regurgitation probe, both still owed at the time of
-writing; corpus and test items stay private.}{Section~\ref{sec:impact}}
+\clitem{Safeguards}{Yes.}{The base model was released after a safety review; a regurgitation probe is still owed and is disclosed on
+the model card; corpus and test items stay private.}{Section~\ref{sec:impact}}
 \clitem{Licences for existing assets}{No.}{Licences and risk tags are recorded per source, but not every source licence
 is listed here or verified against its live page, no open licence was found for one source, and the licences of the
-benchmark sets and reference models are not yet listed. To be completed at the
-release gate.}{Section~\ref{sec:data}}
+benchmark sets and reference models are not yet listed. This is not yet complete.}{Section~\ref{sec:data}}
 \clitem{New assets}{Yes.}{The model is documented by a model card with intended use, known issues, provenance and the
 \licbase{} licence. The new
 evaluation sets are not released with this report.}{Model card}

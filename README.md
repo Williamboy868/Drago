@@ -2,8 +2,8 @@
 
 Drago is a small bilingual **English + Akan (Twi)** language model built by Niena Labs (Ghana). The base
 model has 138M parameters and is sized to run on edge devices: a Raspberry Pi 5 with an NPU, laptops
-with integrated GPUs, and phones. It is meant to write pure Twi when asked, and the English–Twi mix that
-Ghanaians use every day when asked for that.
+with integrated GPUs, and phones. The goal is a model that writes pure Twi when asked, and the English–Twi mix that
+Ghanaians use every day when asked for that; the base model does not yet do this reliably (see *Results*).
 
 Most multilingual models see only a few million Akan tokens, mostly religious text. Drago treats Akan as a
 first-class language. Its data comes from school curriculum, books, web text, Wikipedia and speech
@@ -11,8 +11,8 @@ transcripts, and a native speaker evaluates the model.
 
 > **Status (1 Jan 2027):**
 > - The **138M base model is trained** (3.0B tokens) and has been through its acceptance tests. It is a research
->   base model, not a working assistant (see *Results*). Its public release (Apache-2.0) follows the report's
->   revision pass.
+>   base model, not a working assistant (see *Results*). It is public as
+>   **[Drago-138M](https://huggingface.co/williamboy868/Drago-138M)** (Apache-2.0).
 > - An English-replying chat fine-tune, **[Drago-138M-chat-en](https://huggingface.co/williamboy868/Drago-138M-chat-en)**,
 >   is public as a **research preview that failed its pre-registered acceptance tests** (CC-BY-NC-4.0). Read its
 >   model card before using it.
@@ -127,9 +127,10 @@ Decisions made along the way:
 - MAFAND-MT training text is excluded because it shares articles with an evaluation set.
 - Twi tweet corpora are **evaluation only**.
 
-Every Akan document is labelled by how much English it contains (pure, lightly mixed, mixed), which is what
-lets the model be trained to produce pure Twi or mixed Twi on request. Akan is measured as two groups: Twi
-(Asante + Akuapem pooled) and Fante.
+Every Akan document is labelled by how much English it contains (pure, lightly mixed, mixed), and training
+used register tags (`<|twi|>`, `<|twi-en|>`) to try to make pure or mixed Twi controllable. The tags shift
+register, but the test did not show that the mixed tag produces more English than the pure one, so mixing
+control is not shown. Akan is measured as two groups: Twi (Asante + Akuapem pooled) and Fante.
 
 ### The data pipeline (`src/drago_data/`)
 
@@ -219,7 +220,7 @@ The code is public. Every model release goes through a safety review first.
 | Release | Licence | Status |
 |---|---|---|
 | [Drago-138M-chat-en](https://huggingface.co/williamboy868/Drago-138M-chat-en) (research preview, failed acceptance) | CC-BY-NC-4.0, because its Twi prompts were translated with NLLB-200, which is non-commercial | **Public** (1 Jan 2027) |
-| Drago-138M base model | Apache-2.0 | After the technical report's revision pass |
+| [Drago-138M](https://huggingface.co/williamboy868/Drago-138M) base model | Apache-2.0 | **Public** (1 Jan 2027) |
 | Technical report | | In blind review |
 | New Akan and code-switching evaluation sets | | Later, where source licences allow |
 

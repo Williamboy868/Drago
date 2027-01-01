@@ -691,3 +691,7 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2027-01-01: HUMAN: release base model Drago-138M (Apache-2.0) after the revision pass. Sequence: baseline folder -> statistician -> author revision (paper + base card) -> auditor Stage 10 (base) -> HF upload -> Stage 9 round 2.
 
 - 2027-01-01: Fair baselines ruled; canonical 1.3.5 (4d8a20e9). Dispatch manuscript-author: Stage 8 revision pass 1/2 (paper + base model card).
+
+- 2027-01-01: Drago-138M base model PUBLIC (Apache-2.0), Stage 10 gate signed. Chat card linked to base. Next: RGP-138 probe notebook (statistician), Stage 9 round 2 review.
+
+- 2027-01-01: Stage 9 round 2 launched (methodology, statistics: blind-peer-reviewer; trajectory: adversarial-auditor). main.pdf 18 pp, metrics from canonical 1.3.6 a5579601, lint OK. HUMAN intends to release the paper on HF after review + RGP-138.

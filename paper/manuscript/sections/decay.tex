@@ -1,4 +1,4 @@
-\section{The decay phase made held-out Akan worse in this run}\label{sec:decay}
+\section{Held-out Akan loss rose over the learning-rate decay in this run}\label{sec:decay}
 The recipe concentrated clean, mostly pure Akan text in the final decay phase. Between the stable and decay phases the
 planned share of pure Akan among Akan tokens went from \frpct{\MetricsMixByPhaseAkanPureStable} to
 \frpct{\MetricsMixByPhaseAkanPureDecay}, and bilingual reference text from
@@ -41,7 +41,9 @@ matches the pre-registered memorisation reading. The re-scored curve reproduces 
 precision explains the rise. The decay gave the most repeated small pure-Akan strata about
 \rd{1}{\SummaryDiagDecayRateRatio} times their stable-phase rate (a rounded figure), over a pool read
 \SummaryDiagAkanEpochsLow{} to \SummaryDiagAkanEpochsHigh{} times. One run and one seed cannot separate repetition
-packed into the decay from any learning-rate anneal over such a pool. The observation that the rise is largest where
+packed into the decay from any learning-rate anneal over such a pool. The cause of the rise is therefore not
+identified; separating the two would need a control decay that keeps the stable-phase Akan mixture, which was not run
+(future work, Section~\ref{sec:limitations}). The observation that the rise is largest where
 repeated text was added (source-labelled Fante and pure Akan) and smallest where it was not was made after the fact.
 
 We keep the final model, as registered before the run: choosing an earlier milestone because its Akan validation loss is
