@@ -69,7 +69,14 @@
     {"id":"X08","title":"MixtureVitae","ids":{"arxiv":"2509.25531"},"stage":"title","decision":"exclude","reason":"general permissive-data corpus; deferred (candidate for licence-clean general data track)","screened_at":"2026-12-03"},
     {"id":"X09","title":"A Survey on LLM Mid-training","ids":{"arxiv":"2510.23081"},"stage":"title","decision":"exclude","reason":"survey, not read; primary mid-training reports used instead","screened_at":"2026-12-03"}
   ],
-  "counts": {"identified": 40, "duplicates_removed": 0, "screened": 40, "fulltext_assessed": 28, "included": 31, "excluded": 9,
-             "breakdown": "papers 29 (20 included: 17 fulltext html partially read, 3 abstract-level; 9 excluded) + 11 dataset cards (all included)",
-             "note_on_fulltext": "fulltext_assessed = 17 paper HTML reads + 11 dataset cards; several HTML reads were truncated at 100k chars (see notes)"}
+  "counts": {
+    "identified": 29, "duplicates_removed": 0, "screened": 29, "excluded_at_screening": 9,
+    "fulltext_assessed": 17, "excluded_at_fulltext": 0, "included": 17,
+    "included_without_fulltext": 3,
+    "other_sources": {"identified": 11, "included": 11, "type": "dataset cards (R21-R31)"},
+    "included_total": 31,
+    "note": "Paper path only in the top-level counts. included = included after full-text assessment. included_without_fulltext = R04, R19, R20 (abstract-level). X02 was excluded on its abstract and is counted at screening. Several HTML reads were truncated at 100k chars (see notes)."
+  },
+  "counts_original": {"identified": 40, "duplicates_removed": 0, "screened": 40, "fulltext_assessed": 28, "included": 31, "excluded": 9},
+  "count_corrections": [{"date": "2026-12-29", "by": "literature-surveyor", "change": "Moved 11 dataset cards to an other_sources path and out of fulltext_assessed; split 20 included papers into 17 after full text + 3 abstract-level. No inclusion decision changed.", "why": "included exceeded fulltext_assessed, which also mixed paper reads with dataset cards"}]
 }

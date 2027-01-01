@@ -108,14 +108,14 @@
     {"id": "X22", "arxiv": "2401.02385", "title": "TinyLlama", "stage": "title", "decision": "exclude", "reason": "already covered in components track notes (d:/Drago/literature/notes/components/2401.02385.md)"}
   ],
   "counts": {
-    "identified": 64,
-    "duplicates_removed": 1,
-    "screened": 56,
-    "fulltext_assessed": 15,
-    "included": 34,
-    "included_docs": 8,
-    "excluded": 22,
+    "identified": 56, "duplicates_removed": 1, "screened": 55, "excluded_at_screening": 21,
+    "fulltext_assessed": 15, "excluded_at_fulltext": 0, "included": 15,
+    "included_without_fulltext": 19,
+    "other_sources": {"identified": 8, "included": 8, "type": "dataset and terms documentation (D01-D08)"},
+    "included_total": 42,
     "bib_entries": 42,
-    "note": "identified = 34 included papers + 8 docs + 22 excluded; duplicates_removed counts TinyLlama (already in components track)"
-  }
+    "note": "Paper path only in the top-level counts. included = included after full-text assessment. included_without_fulltext = 18 abstract-level + 1 title-level (R14). X22 (TinyLlama, already in the components track) is counted as the duplicate, not as a screening exclusion."
+  },
+  "counts_original": {"identified": 64, "duplicates_removed": 1, "screened": 56, "fulltext_assessed": 15, "included": 34, "included_docs": 8, "excluded": 22},
+  "count_corrections": [{"date": "2026-12-29", "by": "literature-surveyor", "change": "Moved the 8 documentation records to an other_sources path; split 34 included papers into 15 after full text + 19 without; counted X22 as the duplicate (it was counted both as duplicate and as screened/excluded). No inclusion decision changed.", "why": "included exceeded fulltext_assessed; identified - duplicates did not equal screened + docs"}]
 }

@@ -44,7 +44,15 @@
     {"id": "R15", "title": "Promptzone TorchTPU summary", "year": 2026, "ids": {}, "stage": "title", "decision": "exclude", "reason": "unreliable aggregator"},
     {"id": "R16", "title": "Documentation/web sources (30 entries, see raw_refs.stack.bib st_doc_*, st_web_*)", "year": 2026, "ids": {}, "stage": "fulltext", "decision": "include", "reason": "official docs for platform facts; st_web_* flagged low reliability"}
   ],
-  "counts": {"identified": 128, "duplicates_removed": 0, "screened": 128, "fulltext_assessed": 14, "included": 11, "included_docs_and_web": 31,
-    "note": "identified = sum of search hits reported for paper searches (S001-S010: 1+3+1+1+8+335 etc. truncated to records actually listed) is not meaningful for web searches; identified here counts distinct records examined: 11 included papers + 1 excluded paper + ~8 FlashAttention variants + 4 MoR derivatives + ~31 doc/web sources + ~70 web result links. Approximate."},
+  "counts": {
+    "identified": 97, "duplicates_removed": 0, "screened": 97, "excluded_at_screening": 86,
+    "fulltext_assessed": 4, "excluded_at_fulltext": 0, "included": 4,
+    "included_without_fulltext": 7,
+    "other_sources": {"identified": 31, "included": 31, "type": "official documentation and web pages"},
+    "included_total": 42,
+    "note": "included = included after full-text assessment (R01-R04). included_without_fulltext = R05-R11 (abstract only). identified and screened are approximate: the original 128 distinct records less the 31 documentation and web sources."
+  },
+  "counts_original": {"identified": 128, "duplicates_removed": 0, "screened": 128, "fulltext_assessed": 14, "included": 11, "included_docs_and_web": 31},
+  "count_corrections": [{"date": "2026-12-29", "by": "literature-surveyor", "change": "fulltext_assessed 14 to 4 from the per-record stage field; included split into 4 after full text + 7 abstract-only; documentation and web sources moved to other_sources. No inclusion decision changed.", "why": "abstract-only records counted as full-text assessed; consistent flow across tracks", "open": "raw_refs.stack.bib holds 32 st_doc_/st_web_ entries; the log says 31 in counts and 30 in record R16."}],
   "verification": "Paper IDs confirmed via live arXiv/OpenAlex APIs 2026-12-02. citation verifier script not run by this agent (report-only run recommended: uv run python scripts/lab/verify_citations.py literature/raw_refs.stack.bib --report-only)."
 }

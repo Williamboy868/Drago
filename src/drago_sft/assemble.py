@@ -8,7 +8,7 @@ Addendum 6: call-only EN tool refill so the 8/7/7 quotas can act; long-reply EN 
 Addendum 5 (addendum5.py): id guard, frozen dev set before the teacher filter, EN tool refill, schema floors, B1a byte identity.
 
 Reads the B1a pools and MT output and the B1b teacher chunks, removes everything that hits the blocklists or a held-out tool, applies the
-MT mode, samples the strata of RFC 4.1, checks every share of 4.1/4.6/4.7, and freezes under sft/rfc0005/v2/mix/:
+MT mode, samples the strata of RFC 4.1, checks every share of 4.1/4.6/4.7, and freezes under sft/rfc0005/v2/mix_a9/ (Addendum 9):
 mixture.jsonl.gz, replay.npz, dev.jsonl.gz, dev_chat.jsonl.gz, build_report.json, manifest.json. A missed check stops the build.
 """
 from __future__ import annotations
@@ -80,6 +80,11 @@ ADDENDUM6_NOTE1 = ("RFC-0005-ADDENDUM-6-NOTE-1 (2026-12-25, before any real asse
 A6N1_SALT, TWI_NOCALL_CEILING = "a6n1-twi-ceiling", 0.30
 A8N1_SALT, A8N1_MAX_REMOVED = "a8n1-twi-chat-long", 0.10
 ADDENDUM8_NOTE1 = 'RFC-0005-ADDENDUM-8-NOTE-1 (2026-12-26, after the ADDENDUM-8 dry run BUILD OK, before real assembly, training or any model output): six fix-B readings confirmed (K3/K6 cured only inside a pure K2/K4/K5 restore, post-check all K1-K8; refusal when the span has operands outside the number region; $..$ LaTeX by the standard spacing rule; 1,000,000 one number; segments joined while an English bracket or backtick is open; draw((0,0)--(15,0)); test corrected); A6 R3 step B unchanged; new step B2 only if share3 < 0.80 with no long-reply EN chat left: Twi/CS chat items with first reply > 300 tokens removed whole by stable_hash("a8n1-twi-chat-long",1301,id) until >= 0.80, stop at Twi+CS < 0.22, > 10% of Twi+CS chat removed, or none left; step T 4% guard applies to the class being removed from; no threshold changed.'
+# Addendum 9 R1 / R2: chat reply cap, tokens after <|assistant|> through <|end_turn|>
+A9_CAP, A9_FALLBACK_CAP = 230, 200
+A9_UNDER_12K_REASON = "ADDENDUM-9 R1 reply cap"
+ADDENDUM9 = 'RFC-0005-ADDENDUM-9 (2026-12-28, after B2 run 1 FAIL on B2-c 31/50 only, before the B2 repeat, B3 or any acceptance generation; no pipeline bug found; 4.1 vs 7 B2-c/8.3 S3 spec conflict resolved as a pipeline (mixture) fix under 7): chat reply length = tokens after <|assistant|> through <|end_turn|>; Twi/CS chat items with a reply > 230 dropped; EN chat kept to the longest prefix of turn pairs with all replies <= 230, dropped if the first is > 230; no refill, no reuse, no truncation inside a reply; all share checks unchanged; if Twi+CS < 0.22, one rebuild at cap 200, else stop; the B2 repeat uses the rebuilt mixture and is the only repeat (a further failure = cut 5); B2-c, S3 and all thresholds unchanged; sealed sets untouched.'
+MIX_PATH = "mix_a9"                  # sft/rfc0005/v2/<this>/; "mix" holds the frozen run-1 mixture 31e4a4e5 and is never written again
 UNDER_12K_REASON = "A6 R3 step B (long-reply items only)"
 USER_ONLY_AMENDMENT = "RFC-0005-ADDENDUM-2/R1"            # the only accepted amendment string
 UO_MIN_TWI_TOKEN_SHARE, UO_POOLED_NOCALL_PCT, UO_REPORT_CUT_ITEMS = 0.05, 17, 3000          # R1 U4, U3, U5
@@ -155,6 +160,58 @@ def render_len(rec: dict, tk) -> int:
 
 def view_key(text: str) -> str:
     return " ".join(text.split()).casefold()
+
+
+# ------------------------------------------------------------------------------------------------------- Addendum 9 reply cap
+def reply_tokens(rec: dict, tk) -> list[int]:
+    """Length of every assistant text reply as trained: ids after <|assistant|> up to and including its <|end_turn|>."""
+    ids = T.render(to_messages(rec), tk).ids
+    return [ids.index(T.END_TURN, i) - i for i, x in enumerate(ids) if x == T.ASSISTANT]
+
+
+def cap_chat_replies(mix: dict[str, list[dict]], lengths: dict[str, int], tk, cap: int) -> dict:
+    """Addendum 9 R1 (only the chat strata change, in place). Twi/CS: an item with a reply over `cap` is dropped. EN: the longest
+    opening run of turn pairs whose replies are all <= cap is kept; the item is dropped if the first reply is over it. Whole turns only;
+    nothing is refilled. Returns per stratum the items and reply turns removed."""
+    out = {}
+    for s in ("en_chat",) + TWI_CHAT:
+        keep, c = [], Counter(items_dropped=0, items_cut=0, turns_removed=0)
+        c["items_in"] = len(mix.get(s, []))
+        for r in mix.get(s, []):
+            ns = reply_tokens(r, tk)
+            good = next((i for i, n in enumerate(ns) if n > cap), len(ns))         # replies before the first long one
+            if good == len(ns):
+                keep.append(r)
+                continue
+            if good == 0 or s in TWI_CHAT:
+                c["items_dropped"] += 1
+                c["turns_removed"] += len(ns)
+                continue
+            ends = [i for i, m in enumerate(r["messages"]) if m["role"] == "assistant"]
+            r = dict(r, messages=r["messages"][: ends[good - 1] + 1])
+            lengths[r["id"]] = render_len(r, tk)
+            c["items_cut"] += 1
+            c["turns_removed"] += len(ns) - good
+            keep.append(r)
+        mix[s] = keep
+        out[s] = dict(c, items_kept=len(keep))
+    return out
+
+
+def reply_length_stats(mix: dict[str, list[dict]], tk) -> dict:
+    """max and 95th percentile (nearest rank) of the reply lengths of each chat stratum."""
+    out = {}
+    for s in ("en_chat",) + TWI_CHAT:
+        v = sorted(n for r in mix.get(s, []) for n in reply_tokens(r, tk))
+        out[s] = {"replies": len(v), "max": v[-1] if v else 0, "p95": v[-(-95 * len(v) // 100) - 1] if v else 0}
+    return out
+
+
+def only_twi_share_low(report: dict | None) -> bool:
+    """Addendum 9 R2: the one case that allows the rebuild at the lower cap: the Twi+CS share is under 0.22 and nothing else failed."""
+    if not report or report["shares"]["twi_cs_token_share"] >= TWI_TOKEN_FLOOR or not report["failures"]:
+        return False
+    return all(str(f).startswith(("Twi+CS token share", "ADDENDUM-6 R3: Twi+CS share under")) for f in report["failures"])
 
 
 # ------------------------------------------------------------------------------------------------------------- dev split
@@ -845,7 +902,8 @@ def build(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, mt
           n_rated: int = N_RATED, min_schemas: int = 1000, user_only_amendment_sha: str | None = None,
           twi_min_tool_items: int = TWI_SHRINK_MIN_TOOL_ITEMS, log=print, dev_sources: list[dict] = (), topup_ids: frozenset = frozenset(),
           min_prog_schemas: int = A5.MIN_PROG_SCHEMAS, en_tool_floor: int | None = None, argilla_accepted: int | None = None,
-          on_dev_frozen=None, dev_mt_items: list[dict] = (), b1a_chat_drops: dict | None = None, en_chat_min: int = A6_EN_CHAT_MIN) -> dict:
+          on_dev_frozen=None, dev_mt_items: list[dict] = (), b1a_chat_drops: dict | None = None, en_chat_min: int = A6_EN_CHAT_MIN,
+          chat_cap: int | None = None) -> dict:
     """pools: {stratum: [records]} before any removal. Returns {"mix", "dev", "dev_chat", "report"}; raises BuildStop on a missed check.
     dev_sources: the B1a pool/dev_* records (spares included). en_tool_floor defaults to the sum of the EN tool targets (25,000)."""
     en_tool_floor = sum(targets[s] for s in EN_TOOL) if en_tool_floor is None else en_tool_floor
@@ -1014,6 +1072,11 @@ def build(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, mt
     uniq_pool = dict(twi_pool, twi_chat=mix["twi_chat"], cs_chat=mix["cs_chat"])
     n_dup = unique_twi_targets(uniq_pool, tk)
     mix.update(twi_chat=uniq_pool["twi_chat"], cs_chat=uniq_pool["cs_chat"])
+    # Addendum 9 R1: after the fixes, the dev-chat reservation and the sampling of the chat strata, so that nothing refills or reuses
+    # what is removed (and the 50 dev chat prompts stay those of run 1); before the tool selection, step T and A6 R3
+    a9_removed = cap_chat_replies(mix, lengths, tk, chat_cap) if chat_cap else None
+    if a9_removed:
+        log(f"[mix] ADDENDUM-9 cap {chat_cap}: {a9_removed}")
     twi_pool = {s: uniq_pool[s] for s in TWI_TOOL}
     chat = {s: mix[s] for s in ("en_chat", "twi_chat", "cs_chat")}
     tok = lambda recs: sum(lengths[r["id"]] for r in recs)
@@ -1137,7 +1200,8 @@ def build(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, mt
                             "note1_amendment": ADDENDUM6_NOTE1, "twi_ceiling_step_t": step_t,
                             **{k: r3[k] for k in ("en_chat_items_kept", "en_chat_tokens_kept", "removed_step_b", "removed_step_c")},
                             "en_chat_under_rfc10_12k": under_12k,
-                            "en_chat_under_rfc10_12k_reason": UNDER_12K_REASON if under_12k and r3["removed_step_b"] else None,
+                            "en_chat_under_rfc10_12k_reason": (A9_UNDER_12K_REASON if under_12k and chat_cap else
+                                                               UNDER_12K_REASON if under_12k and r3["removed_step_b"] else None),
                             "checks": {"twi_cs_token_share": sh["twi_cs_token_share"], "nocall_share_en": sh["nocall_share_en"],
                                        "nocall_share_twi_cs": sh["nocall_share_twi_cs"], "chat_replies_le_300_share": sh["chat_replies_le_300_share"],
                                        "multi_turn_share": sh["multi_turn_share"], "sequential_share": sh["sequential_share"],
@@ -1157,11 +1221,32 @@ def build(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, mt
                        "classes_under_4pct_before_t": step_t["classes_under_4pct_before_t"]},
               "a8n2_cross_sentence_paren_residual": cross_sentence_paren_residual(mix, mt_items),
               "dev_frozen": frozen}
+    if chat_cap:
+        report["addendum9"] = {"amendment": ADDENDUM9, "cap_tokens": chat_cap, "fallback_used": chat_cap != A9_CAP, "removed": a9_removed,
+                               "reply_tokens": reply_length_stats(mix, tk), "items": sh["items"], "tokens": sh["tokens"],
+                               "shares": {k: sh[k] for k in ("twi_cs_token_share", "nocall_share_en", "nocall_share_twi_cs",
+                                                             "chat_replies_le_300_share")},
+                               "projection": projection(sum(sh["tokens"].values())), "dev_sha256": frozen["sha256"],
+                               "dev_chat_sha256": A5.dev_sha256(dev_chat)}
     if failures:
         stop = BuildStop("BUILD STOP (RFC-0005): " + "; ".join(map(str, failures)) + "\nreport: " + json.dumps(report, ensure_ascii=False)[:6000])
         stop.report = report                      # the whole report, for diagnosis (the message is cut)
         raise stop
     return {"mix": mix, "dev": dev, "dev_chat": dev_chat, "report": report, "mt_fix_changes": a8_changes}
+
+
+def build_capped(pools: dict, dev_in: list, mt_items: list, tk, dec: SftDecontam, *, log=print, **kw) -> dict:
+    """Addendum 9 R2: build at cap 230; if only the Twi+CS share is under 0.22, once more at cap 200; otherwise, and then, stop."""
+    try:
+        return build(copy.deepcopy(pools), copy.deepcopy(dev_in), mt_items, tk, dec, log=log, chat_cap=A9_CAP, **kw)
+    except BuildStop as e:
+        first = getattr(e, "report", None)
+        if not only_twi_share_low(first):
+            raise
+    log(f"[mix] ADDENDUM-9 R2: Twi+CS share {first['shares']['twi_cs_token_share']:.4f} < 0.22 at cap {A9_CAP}; one rebuild at {A9_FALLBACK_CAP}")
+    res = build(copy.deepcopy(pools), copy.deepcopy(dev_in), mt_items, tk, dec, log=log, chat_cap=A9_FALLBACK_CAP, **kw)
+    res["report"]["addendum9"]["first_attempt"] = {"cap_tokens": A9_CAP, "failures": first["failures"], "shares": first["addendum9"]["shares"]}
+    return res
 
 
 # ------------------------------------------------------------------------------------------------------------- downloads and CLI
@@ -1316,16 +1401,19 @@ def main(argv=None) -> int:
     ap.add_argument("--user-only-amendment-sha", default=None, help="sha256 of rfcs/RFC-0005-ADDENDUM-2.md, passed by the orchestrator")
     ap.add_argument("--bundle-sha", default="")
     ap.add_argument("--blocklists", default=None, help="local blocklist directory; default: sft/rfc0005/v2/inputs/blocklists/ from the hub")
+    ap.add_argument("--mix-path", default=MIX_PATH, help="folder under sft/rfc0005/v2/ the mixture is frozen in (never 'mix')")
     a = ap.parse_args(argv)
+    if not re.fullmatch(r"mix_[a-z0-9_]+", a.mix_path):
+        raise BuildStop(f"--mix-path {a.mix_path!r}: a new folder named mix_<...> (mix/ holds the run-1 mixture and is write-once)")
     if a.mt_mode == "USER_ONLY" and not re.fullmatch(r"[0-9a-f]{64}", a.user_only_amendment_sha or ""):
         raise BuildStop("USER_ONLY mode needs --user-only-amendment-sha (64 hex characters)")
     t0 = time.time()
     work, out = Path(a.work), Path(a.out)
     work.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
-    hub = Hub(a.hub_repo, "mix")
+    hub = Hub(a.hub_repo, a.mix_path)
     if any(f.endswith("/manifest.json") for f in hub.files()):
-        raise BuildStop("a frozen mixture is already on the hub (sft/rfc0005/v2/mix/); it is not overwritten")
+        raise BuildStop(f"a frozen mixture is already on the hub (sft/rfc0005/v2/{a.mix_path}/); it is not overwritten")
     blocks = {b: Hub(a.hub_repo, b) for b in ("b1a", "b1b", "inputs")}
     for b, h in blocks.items():
         if b != "b1b" or a.teacher == "b1b":
@@ -1353,7 +1441,7 @@ def main(argv=None) -> int:
     pools, dev, mt_items = load_pools(work / "b1a", work / "b1b" if a.teacher == "b1b" else None)
     rated = load_rated(work / "inputs" / "rated_items.json")
     frames = set() if a.rejected_frames == "none" else {x.strip() for x in a.rejected_frames.split(",")}
-    res = build(pools, dev, mt_items, tk, dec, mt_mode=a.mt_mode, rated=rated, rejected_frames=frames,
+    res = build_capped(pools, dev, mt_items, tk, dec, mt_mode=a.mt_mode, rated=rated, rejected_frames=frames,
                 user_only_amendment=a.user_only_amendment, user_only_amendment_sha=a.user_only_amendment_sha,
                 on_dev_frozen=lambda f: (out / "dev_frozen.json").write_text(json.dumps(f, indent=1), encoding="utf-8"),
                 **load_dev_inputs(work / "b1a"))
@@ -1374,7 +1462,7 @@ def main(argv=None) -> int:
                   tokens_per_epoch_total=conv + replay_tokens, tokenizer_sha256=TOKENIZER_SHA256, b1a_manifest_sha256=a.b1a_manifest_sha,
                   teacher=a.teacher, cs_frames_sha256=file_sha256(Path(__file__).parent / "data" / "cs_frames.json"))
     (out / "build_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    m = write_manifest(out, "mix", {"status": "frozen", "bundle_sha256": a.bundle_sha, "gpu_hours": 0.0, "cpu_hours": (time.time() - t0) / 3600})
+    m = write_manifest(out, a.mix_path, {"status": "frozen", "bundle_sha256": a.bundle_sha, "gpu_hours": 0.0, "cpu_hours": (time.time() - t0) / 3600})
     hub.push(out, "rfc0005 frozen mixture")
     send_block(m, out, a.hub_repo, [f"items: {report['shares']['items']}", f"twi+cs share: {report['shares']['twi_cs_token_share']:.3f}  "
                                     f"nocall en/twi: {report['shares']['nocall_share_en']:.3f}/{report['shares']['nocall_share_twi_cs']:.3f}",
@@ -1386,6 +1474,7 @@ def main(argv=None) -> int:
                                     f"english replay per epoch: {report['replay']['en_strata_by_epoch']}",
                                     f"exact-list removals: {report['exact_list_removals']}",
                                     f"EN originals removed for the Twi dev chat prompts: {report['en_originals_removed_for_dev_chat']}",
+                                    f"ADDENDUM-9: {({k: v for k, v in report['addendum9'].items() if k != 'amendment'})}",
                                     f"step S: {report['step_s']}",
                                     f"ADDENDUM-6: {({k: v for k, v in report['addendum6'].items() if k != 'amendment'})}",
                                     f"ADDENDUM-4 chat: cap {report['addendum4']['cap_tokens']} raised {report['addendum4']['cap_raised']}; {report['addendum4']['chat']}; "

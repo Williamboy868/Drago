@@ -23,3 +23,7 @@ blocks:
   b3: {model: twin138_dense, stage: sweep, max_hours: 8.0,
        runs: [{name: b3-lr3e-5, lr: 3.0e-5, seed: 1301}, {name: b3-lr1e-4, lr: 1.0e-4, seed: 1301}, {name: b3-lr2e-4, lr: 2.0e-4, seed: 1301}]}
   b4: {model: twin138_dense, stage: seeds, max_hours: 2.5, seeds: [1302, 1303]}
+  # ADDENDUM-10 (cut 5): B3 chat-only on mix_c5. eot_seed = the B2 per-item seeds; max_run_hours (2.0) applies per run
+  # interleave: how strata are spread over an epoch ("items" as in B2; "tokens" for chat-only B3, ADDENDUM-10-NOTE-1 N1)
+  b3chat: {model: twin138_dense, stage: chat_sweep, max_hours: 3.0, step_windows: 32, interleave: tokens, reinit_ids: [9, 10, 11, 12], eot_seed: 1300,
+           runs: [{name: b3chat-lr3e-5, lr: 3.0e-5, seed: 1301}, {name: b3chat-lr1e-4, lr: 1.0e-4, seed: 1301}, {name: b3chat-lr2e-4, lr: 2.0e-4, seed: 1301}]}

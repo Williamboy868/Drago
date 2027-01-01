@@ -2,7 +2,7 @@
 \newcommand{\clitem}[4]{\item \textbf{#1.} \emph{#2} #3 (#4)}
 \begin{enumerate}
 \clitem{Claims}{Yes.}{The abstract and introduction state resources and measurements, the failed check, the uncounted
-rating and the negative result; no superiority or cause is claimed.}{Abstract; Section~\ref{sec:results}}
+rating, the negative result and the descriptive benchmarks; no superiority or cause is claimed.}{Abstract; Section~\ref{sec:results}}
 \clitem{Limitations}{Yes.}{Single seed, failed and uncounted checks, untested Fante, single rater, memorisation and
 contamination limits.}{Section~\ref{sec:limitations}}
 \clitem{Theory, assumptions and proofs}{NA.}{The report contains no theoretical result.}{---}
@@ -13,21 +13,25 @@ exactly.}{Sections~\ref{sec:data}--\ref{sec:evaluation}}
 The corpus is not released because of source licences, and test items are withheld to avoid contamination.}
 {Section~\ref{sec:impact}}
 \clitem{Experimental setting and details}{Yes.}{Splits, the learning-rate selection rule and what was left untuned are
-stated; full configurations are in the code repository.}{Sections~\ref{sec:model},~\ref{sec:evaluation}}
+stated; benchmark scoring was fixed before scoring; full configurations are in the code repository.}
+{Sections~\ref{sec:model},~\ref{sec:evaluation},~\ref{sec:benchmarks}}
 \clitem{Statistical significance}{No.}{Intervals are bootstraps or exact intervals over items, documents or prompts, with
 the method named per result. There is one training seed, so no interval reflects training variance and no interquartile
 mean over seeds is computed.}{Sections~\ref{sec:results},~\ref{sec:limitations}}
 \clitem{Compute resources}{No.}{Hardware and per-item hours are given, including a failed run (estimated). Smoke tests,
-speed benchmarks and rehearsals are not included, so the total is a lower bound.}{Appendix~\ref{app:compute}}
+speed benchmarks and rehearsals are not included. The total project figure also counts GPU-hours of instruction-tuning
+experiments that are not reported here; it is a lower bound.}{Appendix~\ref{app:compute}}
 \clitem{Code of ethics}{Yes.}{Licence and copyright risks are disclosed; the only human participant is the project
 owner.}{Section~\ref{sec:impact}}
 \clitem{Broader impacts}{Yes.}{Benefits and risks are discussed.}{Section~\ref{sec:impact}}
 \clitem{Safeguards}{Yes.}{Release is gated on a safety review and a regurgitation probe, both still owed at the time of
 writing; corpus and test items stay private.}{Section~\ref{sec:impact}}
 \clitem{Licences for existing assets}{No.}{Licences and risk tags are recorded per source, but not every source licence
-is listed here or verified against its live page, and no open licence was found for one source. To be completed at the
+is listed here or verified against its live page, no open licence was found for one source, and the licences of the
+benchmark sets and reference models are not yet listed. To be completed at the
 release gate.}{Section~\ref{sec:data}}
-\clitem{New assets}{Yes.}{The model is documented by a model card with intended use, known issues and provenance. The new
+\clitem{New assets}{Yes.}{The model is documented by a model card with intended use, known issues, provenance and the
+\licbase{} licence. The new
 evaluation sets are not released with this report.}{Model card}
 \clitem{Crowdsourcing and human subjects}{NA.}{No crowdsourcing. The single rater is the project owner.}
 {Section~\ref{sec:evaluation}}

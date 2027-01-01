@@ -63,5 +63,14 @@
     {"id": "2407.06204,2503.11486,2507.09955", "title": "surveys/reviews", "year": 2024, "ids": {}, "stage": "title", "decision": "exclude", "reason": "survey or commentary"},
     {"id": "various MoE non-LM", "title": "MoE in vision/speech/driving/RL/graph/DST (approx 25 titles)", "year": 2025, "ids": {}, "stage": "title", "decision": "exclude", "reason": "off-topic (non-LM domain)"}
   ],
-  "counts": {"identified": 282, "duplicates_removed": 12, "screened": 270, "fulltext_assessed": 30, "included": 28, "note": "identified = sum of reported hit totals S001-S006 (77+40+101+12+30+22; S002 total unreported so 40 used); only the first 40/40/40/12/30/22 records were title-screened, remainder not screened; duplicates approximate. Of 28 included: 3 abstract-only (2506.02523, 2607.23054, 2604.24827), many full texts read only to first 100k chars."}
+  "counts": {
+    "identified": 282, "duplicates_removed": 12, "not_screened": 86, "screened": 184, "excluded_at_screening": 155,
+    "fulltext_assessed": 26, "excluded_at_fulltext": 1, "included": 25,
+    "included_without_fulltext": 3,
+    "other_sources": {"identified": 0, "included": 0},
+    "included_total": 28,
+    "note": "included = included after full-text assessment. included_without_fulltext = 2506.02523, 2607.23054, 2604.24827 (abstract only). Excluded at full text: 2609.29618. identified = sum of reported hit totals S001-S006 (77+40+101+12+30+22; S002 total unreported so 40 used). Only the first 40/40/40/12/30/22 records (184) were title-screened; screened assumes the 12 duplicates (approximate) are not among them. Many full texts read only to first 100k chars."
+  },
+  "counts_original": {"identified": 282, "duplicates_removed": 12, "screened": 270, "fulltext_assessed": 30, "included": 28},
+  "count_corrections": [{"date": "2026-12-29", "by": "literature-surveyor", "change": "fulltext_assessed 30 to 26 (the 30 counted fetches in S010, including 3 abstract-only inclusions and abstract-only exclusion 2611.37471); included split into 25 + 3; screened 270 to 184 with 86 not screened, per the log's own note. No inclusion decision changed.", "why": "abstract-only records counted as full-text assessed; screened included records never screened"}]
 }

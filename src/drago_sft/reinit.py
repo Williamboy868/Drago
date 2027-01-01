@@ -45,14 +45,16 @@ def embedding_matrices(model: nn.Module) -> tuple[nn.Parameter, nn.Parameter | N
     return inp, out, False
 
 
-def reinit_special_rows(model: nn.Module, seed: int, noise_scale: float = NOISE_SCALE) -> dict:
+def reinit_special_rows(model: nn.Module, seed: int, noise_scale: float = NOISE_SCALE, ids=REINIT_IDS) -> dict:
     """Modify the model in place and return the manifest record."""
     names = special_names()
     if tuple(names[i] for i in REINIT_IDS) != _EXPECTED:
         raise ValueError("specials.py no longer has the chat and tool tokens at ids 9-16")
     inp, out, tied = embedding_matrices(model)
     gen = torch.Generator(device="cpu").manual_seed(int(seed))
-    idx = list(REINIT_IDS)
+    idx = [int(i) for i in ids]                  # ADDENDUM-10 chat-only: 9-12, leaving 13-16 as in the base model
+    if not idx or not set(idx) <= set(REINIT_IDS):
+        raise ValueError(f"only ids {REINIT_IDS} may be re-initialised, got {idx}")
     report = {"seed": int(seed), "ids": idx, "noise_scale": float(noise_scale), "tied": tied, "matrices": []}
     for label, w in (("input", inp), ("output", out)):
         if w is None:

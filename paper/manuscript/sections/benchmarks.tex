@@ -1,0 +1,94 @@
+\section{Downstream benchmarks (descriptive, single seed)}\label{sec:benchmarks}
+These benchmarks were run after the acceptance results were known. They were \textbf{not} pre-registered as acceptance
+checks, change no verdict in Table~\ref{tab:acceptance} and support no claim that one model is better than another. The
+scoring specification was fixed by hash before any score on these items existed. Each model has one training run;
+intervals are over test items, and seed variance is not measured.
+
+\paragraph{Tasks.} The Akan and Twi sets are Asante Twi past examination questions~\citep{bm_bece_twi_wiseman}, AfriMMLU and
+AfriXNLI~\citep{bm_irokobench2025}, AfriSenti~\citep{bm_afrisenti2023}, AsanteTwiSenti~\citep{bm_asantetwisenti2025} and
+SIB-200~\citep{bm_sib2002024}. % lint-ok: dataset name
+The past questions, which we label BECE, are posted on a third-party education site (Wiseman's Education Site); the
+project's datasheet labels them as BECE Paper~1. The cited page states no examining body, and the items are not an
+official release; the author, a native speaker, confirmed that they are BECE past questions. The English sets are ARC~\citep{bm_arc2018}, SciQ~\citep{bm_sciq2017},
+PIQA~\citep{bm_piqa2020}, WinoGrande~\citep{bm_winogrande2020}, HellaSwag~\citep{bm_hellaswag2019},
+LAMBADA~\citep{bm_lambada2016} and the English sides of AfriMMLU and AfriXNLI.
+
+\paragraph{Protocol.} The same harness and items are used for this model and for two public base models of similar size,
+SmolLM2-135M~\citep{cp_smollm2_2025} and Pythia-160m~\citep{cp_pythia2023}, shown as context only. Options are scored by
+summed log-likelihood in fp32 with no sampling and no register tag. Most tasks are zero-shot; sentiment and topic tasks
+use fixed few-shot exemplars and a content-free calibration. The reference models saw different, and as reported much
+larger, training data, which the project did not audit.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Benchmark & Items & Chance & This model & SmolLM2-135M & Pythia-160m \\
+\midrule
+BECE (Asante, Paper~1) & \MetricsBenchBeceAsantePoneN & \rd{3}{\MetricsBenchBeceAsantePoneChance} & \rd{3}{\MetricsBenchBeceAsantePoneDragoAccNorm} [\rd{3}{\MetricsBenchBeceAsantePoneDragoAccNormCiLow}, \rd{3}{\MetricsBenchBeceAsantePoneDragoAccNormCiHigh}] & \rd{3}{\MetricsBenchBeceAsantePoneSmollmAccNorm} [\rd{3}{\MetricsBenchBeceAsantePoneSmollmAccNormCiLow}, \rd{3}{\MetricsBenchBeceAsantePoneSmollmAccNormCiHigh}] & \rd{3}{\MetricsBenchBeceAsantePonePythiaAccNorm} [\rd{3}{\MetricsBenchBeceAsantePonePythiaAccNormCiLow}, \rd{3}{\MetricsBenchBeceAsantePonePythiaAccNormCiHigh}] \\
+AfriMMLU Twi & \MetricsBenchAfrimmluTwiN & \rd{3}{\MetricsBenchAfrimmluTwiChance} & \rd{3}{\MetricsBenchAfrimmluTwiDragoAccNorm} [\rd{3}{\MetricsBenchAfrimmluTwiDragoAccNormCiLow}, \rd{3}{\MetricsBenchAfrimmluTwiDragoAccNormCiHigh}] & \rd{3}{\MetricsBenchAfrimmluTwiSmollmAccNorm} [\rd{3}{\MetricsBenchAfrimmluTwiSmollmAccNormCiLow}, \rd{3}{\MetricsBenchAfrimmluTwiSmollmAccNormCiHigh}] & \rd{3}{\MetricsBenchAfrimmluTwiPythiaAccNorm} [\rd{3}{\MetricsBenchAfrimmluTwiPythiaAccNormCiLow}, \rd{3}{\MetricsBenchAfrimmluTwiPythiaAccNormCiHigh}] \\
+AfriXNLI Twi & \MetricsBenchAfrixnliTwiN & \rd{3}{\MetricsBenchAfrixnliTwiChance} & \rd{3}{\MetricsBenchAfrixnliTwiDragoAcc} [\rd{3}{\MetricsBenchAfrixnliTwiDragoAccCiLow}, \rd{3}{\MetricsBenchAfrixnliTwiDragoAccCiHigh}] & \rd{3}{\MetricsBenchAfrixnliTwiSmollmAcc} [\rd{3}{\MetricsBenchAfrixnliTwiSmollmAccCiLow}, \rd{3}{\MetricsBenchAfrixnliTwiSmollmAccCiHigh}] & \rd{3}{\MetricsBenchAfrixnliTwiPythiaAcc} [\rd{3}{\MetricsBenchAfrixnliTwiPythiaAccCiLow}, \rd{3}{\MetricsBenchAfrixnliTwiPythiaAccCiHigh}] \\
+SIB-200 Twi & \MetricsBenchSibtwozerozeroTwiN & \rd{3}{\MetricsBenchSibtwozerozeroTwiChance} & \rd{3}{\MetricsBenchSibtwozerozeroTwiDragoAcc} [\rd{3}{\MetricsBenchSibtwozerozeroTwiDragoAccCiLow}, \rd{3}{\MetricsBenchSibtwozerozeroTwiDragoAccCiHigh}] & \rd{3}{\MetricsBenchSibtwozerozeroTwiSmollmAcc} [\rd{3}{\MetricsBenchSibtwozerozeroTwiSmollmAccCiLow}, \rd{3}{\MetricsBenchSibtwozerozeroTwiSmollmAccCiHigh}] & \rd{3}{\MetricsBenchSibtwozerozeroTwiPythiaAcc} [\rd{3}{\MetricsBenchSibtwozerozeroTwiPythiaAccCiLow}, \rd{3}{\MetricsBenchSibtwozerozeroTwiPythiaAccCiHigh}] \\ % lint-ok: dataset name
+SIB-200 Akan & \MetricsBenchSibtwozerozeroAkaN & \rd{3}{\MetricsBenchSibtwozerozeroAkaChance} & \rd{3}{\MetricsBenchSibtwozerozeroAkaDragoAcc} [\rd{3}{\MetricsBenchSibtwozerozeroAkaDragoAccCiLow}, \rd{3}{\MetricsBenchSibtwozerozeroAkaDragoAccCiHigh}] & \rd{3}{\MetricsBenchSibtwozerozeroAkaSmollmAcc} [\rd{3}{\MetricsBenchSibtwozerozeroAkaSmollmAccCiLow}, \rd{3}{\MetricsBenchSibtwozerozeroAkaSmollmAccCiHigh}] & \rd{3}{\MetricsBenchSibtwozerozeroAkaPythiaAcc} [\rd{3}{\MetricsBenchSibtwozerozeroAkaPythiaAccCiLow}, \rd{3}{\MetricsBenchSibtwozerozeroAkaPythiaAccCiHigh}] \\ % lint-ok: dataset name
+\midrule
+ARC-Easy & \MetricsBenchArcEasyN & \rd{3}{\MetricsBenchArcEasyChance} & \rd{3}{\MetricsBenchArcEasyDragoAccNorm} [\rd{3}{\MetricsBenchArcEasyDragoAccNormCiLow}, \rd{3}{\MetricsBenchArcEasyDragoAccNormCiHigh}] & \rd{3}{\MetricsBenchArcEasySmollmAccNorm} [\rd{3}{\MetricsBenchArcEasySmollmAccNormCiLow}, \rd{3}{\MetricsBenchArcEasySmollmAccNormCiHigh}] & \rd{3}{\MetricsBenchArcEasyPythiaAccNorm} [\rd{3}{\MetricsBenchArcEasyPythiaAccNormCiLow}, \rd{3}{\MetricsBenchArcEasyPythiaAccNormCiHigh}] \\
+SciQ & \MetricsBenchSciqN & \rd{3}{\MetricsBenchSciqChance} & \rd{3}{\MetricsBenchSciqDragoAccNorm} [\rd{3}{\MetricsBenchSciqDragoAccNormCiLow}, \rd{3}{\MetricsBenchSciqDragoAccNormCiHigh}] & \rd{3}{\MetricsBenchSciqSmollmAccNorm} [\rd{3}{\MetricsBenchSciqSmollmAccNormCiLow}, \rd{3}{\MetricsBenchSciqSmollmAccNormCiHigh}] & \rd{3}{\MetricsBenchSciqPythiaAccNorm} [\rd{3}{\MetricsBenchSciqPythiaAccNormCiLow}, \rd{3}{\MetricsBenchSciqPythiaAccNormCiHigh}] \\
+PIQA & \MetricsBenchPiqaN & \rd{3}{\MetricsBenchPiqaChance} & \rd{3}{\MetricsBenchPiqaDragoAccNorm} [\rd{3}{\MetricsBenchPiqaDragoAccNormCiLow}, \rd{3}{\MetricsBenchPiqaDragoAccNormCiHigh}] & \rd{3}{\MetricsBenchPiqaSmollmAccNorm} [\rd{3}{\MetricsBenchPiqaSmollmAccNormCiLow}, \rd{3}{\MetricsBenchPiqaSmollmAccNormCiHigh}] & \rd{3}{\MetricsBenchPiqaPythiaAccNorm} [\rd{3}{\MetricsBenchPiqaPythiaAccNormCiLow}, \rd{3}{\MetricsBenchPiqaPythiaAccNormCiHigh}] \\
+WinoGrande & \MetricsBenchWinograndeN & \rd{3}{\MetricsBenchWinograndeChance} & \rd{3}{\MetricsBenchWinograndeDragoAcc} [\rd{3}{\MetricsBenchWinograndeDragoAccCiLow}, \rd{3}{\MetricsBenchWinograndeDragoAccCiHigh}] & \rd{3}{\MetricsBenchWinograndeSmollmAcc} [\rd{3}{\MetricsBenchWinograndeSmollmAccCiLow}, \rd{3}{\MetricsBenchWinograndeSmollmAccCiHigh}] & \rd{3}{\MetricsBenchWinograndePythiaAcc} [\rd{3}{\MetricsBenchWinograndePythiaAccCiLow}, \rd{3}{\MetricsBenchWinograndePythiaAccCiHigh}] \\
+HellaSwag & \MetricsBenchHellaswagN & \rd{3}{\MetricsBenchHellaswagChance} & \rd{3}{\MetricsBenchHellaswagDragoAccNorm} [\rd{3}{\MetricsBenchHellaswagDragoAccNormCiLow}, \rd{3}{\MetricsBenchHellaswagDragoAccNormCiHigh}] & \rd{3}{\MetricsBenchHellaswagSmollmAccNorm} [\rd{3}{\MetricsBenchHellaswagSmollmAccNormCiLow}, \rd{3}{\MetricsBenchHellaswagSmollmAccNormCiHigh}] & \rd{3}{\MetricsBenchHellaswagPythiaAccNorm} [\rd{3}{\MetricsBenchHellaswagPythiaAccNormCiLow}, \rd{3}{\MetricsBenchHellaswagPythiaAccNormCiHigh}] \\
+LAMBADA & \MetricsBenchLambadaOpenaiN & --- & \rd{3}{\MetricsBenchLambadaOpenaiDragoAcc} [\rd{3}{\MetricsBenchLambadaOpenaiDragoAccCiLow}, \rd{3}{\MetricsBenchLambadaOpenaiDragoAccCiHigh}] & \rd{3}{\MetricsBenchLambadaOpenaiSmollmAcc} [\rd{3}{\MetricsBenchLambadaOpenaiSmollmAccCiLow}, \rd{3}{\MetricsBenchLambadaOpenaiSmollmAccCiHigh}] & \rd{3}{\MetricsBenchLambadaOpenaiPythiaAcc} [\rd{3}{\MetricsBenchLambadaOpenaiPythiaAccCiLow}, \rd{3}{\MetricsBenchLambadaOpenaiPythiaAccCiHigh}] \\
+AfriMMLU English & \MetricsBenchAfrimmluEnN & \rd{3}{\MetricsBenchAfrimmluEnChance} & \rd{3}{\MetricsBenchAfrimmluEnDragoAccNorm} [\rd{3}{\MetricsBenchAfrimmluEnDragoAccNormCiLow}, \rd{3}{\MetricsBenchAfrimmluEnDragoAccNormCiHigh}] & \rd{3}{\MetricsBenchAfrimmluEnSmollmAccNorm} [\rd{3}{\MetricsBenchAfrimmluEnSmollmAccNormCiLow}, \rd{3}{\MetricsBenchAfrimmluEnSmollmAccNormCiHigh}] & \rd{3}{\MetricsBenchAfrimmluEnPythiaAccNorm} [\rd{3}{\MetricsBenchAfrimmluEnPythiaAccNormCiLow}, \rd{3}{\MetricsBenchAfrimmluEnPythiaAccNormCiHigh}] \\
+AfriXNLI English & \MetricsBenchAfrixnliEngN & \rd{3}{\MetricsBenchAfrixnliEngChance} & \rd{3}{\MetricsBenchAfrixnliEngDragoAcc} [\rd{3}{\MetricsBenchAfrixnliEngDragoAccCiLow}, \rd{3}{\MetricsBenchAfrixnliEngDragoAccCiHigh}] & \rd{3}{\MetricsBenchAfrixnliEngSmollmAcc} [\rd{3}{\MetricsBenchAfrixnliEngSmollmAccCiLow}, \rd{3}{\MetricsBenchAfrixnliEngSmollmAccCiHigh}] & \rd{3}{\MetricsBenchAfrixnliEngPythiaAcc} [\rd{3}{\MetricsBenchAfrixnliEngPythiaAccCiLow}, \rd{3}{\MetricsBenchAfrixnliEngPythiaAccCiHigh}] \\
+\bottomrule
+\end{tabular}}
+\caption{Choice tasks: accuracy with \ci{} item-level bootstrap intervals; Akan and Twi above the rule, English below. BECE, AfriMMLU, ARC-Easy, SciQ, PIQA and HellaSwag use byte-length-normalised accuracy, the others plain accuracy. Descriptive, one training run per model.}
+\label{tab:bench-choice}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Task and metric & Items & This model & SmolLM2-135M & Pythia-160m \\
+\midrule
+AfriSenti Twi, macro-F1 & \MetricsBenchAfrisentiTwiSentN & \rd{3}{\MetricsBenchAfrisentiTwiSentDragoMacroFone} [\rd{3}{\MetricsBenchAfrisentiTwiSentDragoMacroFoneCiLow}, \rd{3}{\MetricsBenchAfrisentiTwiSentDragoMacroFoneCiHigh}] & \rd{3}{\MetricsBenchAfrisentiTwiSentSmollmMacroFone} [\rd{3}{\MetricsBenchAfrisentiTwiSentSmollmMacroFoneCiLow}, \rd{3}{\MetricsBenchAfrisentiTwiSentSmollmMacroFoneCiHigh}] & \rd{3}{\MetricsBenchAfrisentiTwiSentPythiaMacroFone} [\rd{3}{\MetricsBenchAfrisentiTwiSentPythiaMacroFoneCiLow}, \rd{3}{\MetricsBenchAfrisentiTwiSentPythiaMacroFoneCiHigh}] \\
+AsanteTwiSenti, macro-F1 & \MetricsBenchAsantetwisentiSentN & \rd{3}{\MetricsBenchAsantetwisentiSentDragoMacroFone} [\rd{3}{\MetricsBenchAsantetwisentiSentDragoMacroFoneCiLow}, \rd{3}{\MetricsBenchAsantetwisentiSentDragoMacroFoneCiHigh}] & \rd{3}{\MetricsBenchAsantetwisentiSentSmollmMacroFone} [\rd{3}{\MetricsBenchAsantetwisentiSentSmollmMacroFoneCiLow}, \rd{3}{\MetricsBenchAsantetwisentiSentSmollmMacroFoneCiHigh}] & \rd{3}{\MetricsBenchAsantetwisentiSentPythiaMacroFone} [\rd{3}{\MetricsBenchAsantetwisentiSentPythiaMacroFoneCiLow}, \rd{3}{\MetricsBenchAsantetwisentiSentPythiaMacroFoneCiHigh}] \\
+AfriSenti Twi, nats/byte & \MetricsBenchAfrisentiTwiLossN & \rd{3}{\MetricsBenchAfrisentiTwiLossDragoNatsPerByte} [\rd{3}{\MetricsBenchAfrisentiTwiLossDragoNatsPerByteCiLow}, \rd{3}{\MetricsBenchAfrisentiTwiLossDragoNatsPerByteCiHigh}] & \rd{3}{\MetricsBenchAfrisentiTwiLossSmollmNatsPerByte} [\rd{3}{\MetricsBenchAfrisentiTwiLossSmollmNatsPerByteCiLow}, \rd{3}{\MetricsBenchAfrisentiTwiLossSmollmNatsPerByteCiHigh}] & \rd{3}{\MetricsBenchAfrisentiTwiLossPythiaNatsPerByte} [\rd{3}{\MetricsBenchAfrisentiTwiLossPythiaNatsPerByteCiLow}, \rd{3}{\MetricsBenchAfrisentiTwiLossPythiaNatsPerByteCiHigh}] \\
+AsanteTwiSenti, nats/byte & \MetricsBenchAsantetwisentiLossN & \rd{3}{\MetricsBenchAsantetwisentiLossDragoNatsPerByte} [\rd{3}{\MetricsBenchAsantetwisentiLossDragoNatsPerByteCiLow}, \rd{3}{\MetricsBenchAsantetwisentiLossDragoNatsPerByteCiHigh}] & \rd{3}{\MetricsBenchAsantetwisentiLossSmollmNatsPerByte} [\rd{3}{\MetricsBenchAsantetwisentiLossSmollmNatsPerByteCiLow}, \rd{3}{\MetricsBenchAsantetwisentiLossSmollmNatsPerByteCiHigh}] & \rd{3}{\MetricsBenchAsantetwisentiLossPythiaNatsPerByte} [\rd{3}{\MetricsBenchAsantetwisentiLossPythiaNatsPerByteCiLow}, \rd{3}{\MetricsBenchAsantetwisentiLossPythiaNatsPerByteCiHigh}] \\
+\bottomrule
+\end{tabular}}
+\caption{Twi tweet tasks, with \ci{} item-level bootstrap intervals. Macro-F1: higher is better. Loss: lower is better. Descriptive, one training run per model.}
+\label{tab:bench-tweets}
+\end{table}
+
+\paragraph{Twi choice tasks.} Every interval of this model on BECE, AfriMMLU, AfriXNLI and SIB-200 includes uniform % lint-ok: dataset name
+chance: it shows no usable ability on them. The reference intervals on BECE, AfriMMLU and AfriXNLI include uniform
+chance too, so these three sets cannot rank the three models. On SIB-200 it is different: SmolLM2 is above uniform % lint-ok: dataset name
+chance on both sets, and the paired differences put this model below SmolLM2 on both
+(Table~\ref{tab:bench-paired}). SmolLM2's intervals there still include the majority-class rate, so they are not
+evidence of topic knowledge beyond predicting the most frequent label. This model and Pythia are not separated.
+
+\paragraph{Sentiment and topic tasks.} The calibrated predictions collapse onto very few labels, for all three models on
+sentiment. This model's AfriSenti macro-F1 falls below chance for that reason; its uncalibrated accuracy is
+\rd{3}{\MetricsBenchAfrisentiTwiSentDragoAccUncalibrated}. These scores say nothing about sentiment knowledge in either
+direction, and they were not re-scored with another rule.
+
+\paragraph{Twi tweet likelihood.} This model has the lowest loss per byte of the three on both tweet sets, and the
+paired intervals against each reference exclude zero (Table~\ref{tab:bench-paired}). The margin is small on
+AsanteTwiSenti, whose tweets mix in much English. This is a statement about likelihood, not fluency or usefulness, and
+the reference models are English-centred.
+
+\paragraph{English.} The model is above uniform chance on ARC-Easy, SciQ, PIQA, HellaSwag and LAMBADA. WinoGrande is
+best read as near chance, and AfriMMLU and AfriXNLI English are at chance for all three models. It scores below
+SmolLM2-135M on each of the five sets where it is above chance. Against Pythia-160m the picture is mixed: higher on
+ARC-Easy and HellaSwag, lower on LAMBADA and SciQ, with intervals including zero elsewhere.
+
+\paragraph{Contamination.} For the locked Akan sets the behavioural check detects only text read many times
+(Section~\ref{sec:contam}); the two sentiment sets rest on n-gram scans alone. The new Twi public sets had no long
+n-gram hit against the Akan training text. The English public sets were \textbf{not audited}. Removing the test items
+flagged by the n-gram scans barely moves the scores (ARC-Easy, this model:
+\rd{3}{\MetricsBenchArcEasyDragoCleanAccNorm} on the clean subset against
+\rd{3}{\MetricsBenchArcEasyDragoAccNorm}). The answer keys of the Twi lab sets are not verified by a second person, and
+the public sets were not checked by the project.

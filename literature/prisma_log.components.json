@@ -55,5 +55,14 @@
     {"id": "2610.39223", "title": "Where Position Matters: Layer-Wise RoPE Allocation", "year": 2026, "ids": {"arxiv": "2610.39223"}, "stage": "title", "decision": "exclude", "reason": "not read; flagged for follow-up (layer-wise RoPE could relate to looped layers)"},
     {"id": "loop-others-S008", "title": "10 other looped-LM papers from S008 (2608.18171, 2610.10625, 2610.18127, 2610.05265, 2609.23033, 2610.07940, 2603.19714, 2611.24576, 2608.18230, 2605.09165)", "year": 2026, "ids": {}, "stage": "title", "decision": "exclude", "reason": "belongs to loop-topic surveyor"}
   ],
-  "counts": {"identified": 45, "duplicates_removed": 1, "screened": 44, "fulltext_assessed": 20, "included": 26, "notes": "fulltext pages fetched via summarising reader; first ~100k chars of long pages only"}
+  "counts": {
+    "identified": 45, "duplicates_removed": 1, "screened": 44, "excluded_at_screening": 18,
+    "fulltext_assessed": 20, "excluded_at_fulltext": 0, "included": 20,
+    "included_without_fulltext": 6,
+    "other_sources": {"identified": 0, "included": 0},
+    "included_total": 26,
+    "notes": "included = included after full-text assessment. included_without_fulltext = 1 abstract-only (2510.25741, HTML 404) + 5 metadata-only foundational citations (2002.05202, 1910.07467, 2010.04245, 2203.03466, 1911.02150). fulltext pages fetched via summarising reader; first ~100k chars of long pages only"
+  },
+  "counts_original": {"identified": 45, "duplicates_removed": 1, "screened": 44, "fulltext_assessed": 20, "included": 26},
+  "count_corrections": [{"date": "2026-12-29", "by": "literature-surveyor", "change": "Split included 26 into 20 after full text + 6 without full text, from the per-record stage field. No record or inclusion decision changed.", "why": "included exceeded fulltext_assessed"}]
 }

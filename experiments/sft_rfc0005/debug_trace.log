@@ -1,0 +1,44 @@
+==== 2026-12-28 debug-specialist: RFC-0005 B2 rehearsal, B2-c FAIL (end-of-turn 31/50) ====
+ledger at start: debug_depth 0, consecutive_crashes 0. Depth used: 1.
+inputs (read-only hub download, williamboy868/drago-p1-data -> D:/drago_tmp_b1a_dev/debug_b2/hub):
+  sft/rfc0005/v2/mix/{manifest,build_report,mixture,dev,dev_chat}; train/sft-rfc0005-b2-nf1101-lr3e-4/{result.json,dev_rows.json,log.jsonl,final/model.safetensors f8230cca}
+  tokenizer D:/drago_tmp_b1a_dev/tok/tokenizer/v0/vocab=40960/tokenizer.json (pinned sha checked by load_tokenizer)
+  No dev chat generations are stored on the hub; result.json end_of_turn = {n 50, ended 31, rate 0.62}.
+
+[1] label mask   cmd: uv run python -I experiments/sft_rfc0005/debug/b2c_data_audit.py <mix> <tokenizer>
+  template.render: assistant content/call + closing END_TURN(12) are True in the aligned mask; <|assistant|> itself is False.
+  packing.window_arrays: y[i]=ids[i+1], m[i]=mask[i+1]; model.forward does no second shift (targets passed as given).
+  frozen mixture, 48,929 conversations: 90,163 assistant turns, 90,163 closing END_TURN targets, 0 missing.
+  real packed windows (seed 1300 epoch 0 order, first 200 windows): (y==12 & m) = 1592 = expected 1592; no target across a segment boundary.
+  -> NOT a mask bug.
+[2] data: every assistant turn ends with 12 after templating (above, all strata incl. chat/tool/Twi/CS). Chat records have no tools
+  block (system present in ~50%, same in dev_chat: 24/50 with system, 0 with tools). Clarify/no_call/no_fit tool items all start with a text turn.
+[3] decoding   cmd: uv run python -I experiments/sft_rfc0005/debug/b2c_regen.py <mix> <tokenizer> <final weights> D:/drago_tmp_b1a_dev/debug_b2/regen_rows.json
+  CHAT_STOP_IDS = (12, 2); suppressed = 0..511 minus {2,12,13,14} (role ids 9-11 can neither be emitted nor end a turn); max 256 new tokens;
+  ended = last id in stop set. Matches RFC 2.4 / 8.4. chat_end_of_turn renders with tools=[] and add_generation_prompt (ends with id 11).
+  CPU reproduction with the B2 weights, seeds 1300*1000+n: ended 31/50 (EN 15/25, Twi 16/25) == GPU result exactly. Deterministic.
+  All 31 stops are id 12 (none on eos 2). The 19 failures contain NO control ids at all (no 13/14, no role ids): plain text to 256.
+  Failure shapes (debug/fail_view.txt): 7/19 degenerate loops (4-gram repeat share > 0.3, e.g. "Kruskal Kruskal ...", "at the end of the response,
+  please let me know"), the rest coherent-ish long essays/lists/role-play on prompts that ask for long answers. Mean 4-gram repeat share
+  0.285 in failures vs 0.138 in ended replies. Greedy: 24/50 ended (worse, more looping).
+[4] chat reply lengths in the frozen mixture (tokens incl. 12), first assistant reply (what the dev chat prompt asks for):
+  en_chat  n 9923 median 112, share > 256 tokens 0.130
+  twi_chat n 4919 median 258, share > 256 tokens 0.503
+  cs_chat  n 1260 median 249, share > 256 tokens 0.490
+  all chat replies (any turn): 31.1% > 256; 55.2% of chat-reply target tokens sit in replies > 256.
+  RFC 4.1 only requires >= 80% of chat replies <= 300 tokens POOLED (build: 0.80) and drops > 600; that is met, but it lets Twi/CS sit at ~50% > 256.
+  A model that matched the training length distribution exactly would end within 256 on about 0.5*(0.87+0.50) = 0.69 of 25 EN + 25 Twi prompts.
+  B2 got 0.62. 95% is not reachable by fitting this mixture, at any capacity.
+[5] spurious calls 0.66: dev prompts = default system + tools, same form as training tool items (600/600 have system+tools). Training
+  first-turn shape is correct (clarify/no_call/no_fit all text-first; non-call share ~23% EN). dev_rows: clarify called 86/90, no-call/no-fit
+  called 53/120. A learned call bias at 48M/401 steps, not a prompt mismatch. Not a pipeline bug.
+[6] B3 projection: train.py builds a fresh twin138_dense and times it with time_micro WITHOUT compile; "mode": "eager" is hard-coded. B3 itself
+  runs train.py with configs compile: true (falls back to eager only on a compile error, recorded). So 4.314 h is an eager upper bound;
+  the compiled B3 should be faster. By design, not a defect.
+ROOT CAUSE: no pipeline bug. B2-c fails on data length (Twi/CS chat replies ~50% > 256 tokens, EN 13%) plus 48M degeneration (repetition).
+  The 95% bar conflicts with the RFC 4.1 length rule as built. The same applies to S3 at 138M ("no end-of-turn within 256 counts as broken",
+  at most 8/160): high risk there too.
+regression guards added: tests/test_sft_b2c_end_turn.py (5 tests) pin packed END_TURN targets, chat-check prompt form/counting, stop/suppressed ids.
+no src/ change; no code bundle rebuild needed. Escalation: research-director (spec-level conflict; a repeat of the unchanged pipeline should
+  score about 31/50 again, since the run is deterministic in seed).
+full suite: uv run pytest tests/ -q --basetemp=D:/drago_tmp_b1a_dev/debug_b2/pt_full -> 1112 passed, 1 skipped (incl. 5 new in tests/test_sft_b2c_end_turn.py)

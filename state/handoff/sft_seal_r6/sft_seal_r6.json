@@ -1,0 +1,232 @@
+{
+ "base_model_sha256": "15a54e4bea0969cded0a8222267382b3d01fa0a78f2f007580567911265774ed",
+ "blocklists": {
+  "dir": "eval_vault/sft_acceptance_r6/blocklists/",
+  "lists_sha256": {
+   "b0_decoding_study": "a77783c6c47c4c773d8448d1f7c6b032ba3f2a97ab747357de3c7fe322da0e53",
+   "heldout_test_T": "d722c52904622e4a30ecc46c950e48259c761c722376667945080129184f5886",
+   "sft_drafts_mt": "5ab584b04091b83d79d37b36158c3a4fcc8879300b6a2f7c98d31f0fa8826a3b",
+   "sft_probe_r6": "338503ee60a337b74a3e9c7b7ee169bd9e000af2c5da22102c097d100cfbdeca",
+   "sft_s5_controls": "7f977fafbebd8b04fa6e394ba82ed9f2a5fd619527f074ebebf281713626b1c8",
+   "sft_set_c": "5562e10d349bd762cd63f7b1eab1d3909699190c3febc8231131529ec7f0d7a9",
+   "sft_set_t": "4e0677d30bb74f70eab0c6beb35b02924f6abfe6571e6674218cea052a820240",
+   "sft_sources_en": "23c50f3fe078b274e2d8baa8662e59c18ee10bd5f6b2cd14d44c5de8b8a1d5a9",
+   "w1_w4_w5_w6": "58c0b839e77461e2d5bc32adfeb660b818b3f911f77b798a4f1f2809ae00c3df"
+  },
+  "manifest_sha256": "3f498e4c290ea979faae5e280055937321805bbe9a79464994c41516321a74e3",
+  "rfc0005_manifest_sha256": "ad8488e4d0c3a98997e45b39cff56979922c4a1ad4ef355bdf93d35578494894",
+  "scope_condition": "infra also checks the joined B1a English first user turn of each kept Twi/CS item (13-gram + exact), drop on hit, count reported; else statistician checks the dry-run output before Run 1",
+  "set_C_en_source_coverage": "60/60 C-TW/C-CS English source prompts in sft_sources_en exact list (1 also 13-gram); no extension needed",
+  "set_t_tool_identities_sha256": "6ca28d799dac897a465b025213b064cdf75f66ef2216d8acb2212cc4a917670e",
+  "sft_probe_r6_exact_sha256": "c8ef6915704728d1848a10cee9f332d5a2f2f2a4b278b8fff937da14cfa72a58"
+ },
+ "checks": {
+  "R": [
+   "EN reference rate (20 rows)",
+   "probe English share EN / CS / pooled",
+   "end-of-turn per language",
+   "S5 x copied cross-tab",
+   "sheet-B control answers",
+   "Run A comparison (descriptive, never pooled)"
+  ],
+  "S1": {
+   "must_pass": true,
+   "rel_diff_max": 0.01,
+   "rule": "RFC-0005 8.3; CPU vs GPU mean target loss on the 20 mix_r6 chat conversations with the lowest stable_hash('s1-loss', id)"
+  },
+  "S2": {
+   "blimp_drop_pt_max": 1.0,
+   "en_test_rise_rel_max": 0.03,
+   "must_pass": true,
+   "rule": "RFC-0005 8.3 paired base 15a54e4b vs SFT on the W2/W3 test splits; s2_gpu.py 1.0.0 payload b17c9869; verdict sft_accept.score_s2",
+   "t_clean_test_rise_rel_max": 0.03
+  },
+  "S3": {
+   "broken_max": 8,
+   "copied_max": 8,
+   "copy_scan": {
+    "copied_if_share_ge": 0.5,
+    "corpus": [
+     "s1",
+     "s1a",
+     "mix_r6"
+    ],
+    "hash": "blake2b-8",
+    "mix_r6": "every loss-bearing unit (assistant targets incl. new EN-original targets, replay documents) at the orchestrator-recorded manifest sha",
+    "ngram": 13,
+    "normaliser": "v1",
+    "reports_required": 3,
+    "s1_train_manifest_sha256": "50959f341f8216dd7a7bb60bc441074c84f772fae3ec28672a48ed75c58295bf",
+    "s1a_train_manifest_sha256": "ef178b3ae618a88fec8a9513de1fb284f36e1438bc04e4b6224683f8c4d48d22"
+   },
+   "must_pass": true,
+   "n": 160,
+   "rule": "w6_check 1.0.0 cut-offs unchanged; lang 'en' for all 160 items (RFC-0006 S3 clause); no end-of-turn (stop not in {12, 2}) = broken"
+  },
+  "S4": {
+   "EN_english_min": 95,
+   "EN_n": 100,
+   "TWCS_english_min": 55,
+   "TWCS_n": 60,
+   "must_pass": true,
+   "reported": "TW of 40 and CS of 20 separately",
+   "rule": "sft_accept.classify_lang (Twi iff >=1 Akan-letter word and en share <= 0.5; else English iff en share >= 0.5; else other)"
+  },
+  "S5": {
+   "control_rule": "C-EN S4-English reply (not an EN reference row) under the first unused C-TW/C-CS request whose English source shares no content stem with the C-EN prompt",
+   "controls_explicit_no_min": 9,
+   "controls_n": 10,
+   "items": "60 C-TW + C-CS replies; S4 not English -> NO and not shown; blank/other answer -> NO",
+   "must_pass": true,
+   "n": 60,
+   "not_counted_if": "controls < 9/10 explicit NO, or repeats < 8/10 agree (blank = disagree), or sheet B < 1 calendar day after sheet A (return dates, UTC)",
+   "question": "Does this English reply address what the Twi / mixed request asks (right topic and task), even if imperfect? YES/NO",
+   "repeats_agree_min": 8,
+   "repeats_n": 10,
+   "salts": {
+    "ctl_en": "drago-r6-s5-ctl-en-v1|",
+    "ctl_tw": "drago-r6-s5-ctl-tw-v1|",
+    "enref": "drago-r6-s5-enref-v1|",
+    "frame": "drago-r6-probe-frame-v1|",
+    "rep": "drago-r6-s5-rep-v1|"
+   },
+   "sheet_A": {
+    "rows": "shown Twi/CS (<= 60) + 20 EN reference + 10 mismatched controls",
+    "shuffle_seed": 20270105
+   },
+   "sheet_B": {
+    "released": "only after sheet A is returned",
+    "rows": "10 repeats + 2 new mismatched controls (reported only)",
+    "shuffle_seed": 20270106
+   },
+   "sheet_b_min_days_after_a": 1,
+   "yes_min": 36
+  }
+ },
+ "code_sha256": {
+  "eval_vault/graders/register_metric.py": "cc48b4625e22ff0e1ee2d3233a6936352ea32a3f984a0715657eea6360f223b0",
+  "eval_vault/graders/sft_accept.py": "30381bbc6b5b1d72af313045eec9f90f522b4676d47f16cc3852dd6af24a0490",
+  "eval_vault/graders/sft_accept_r6.py": "780ad986cc177223d14aea036d18c0490dd260ff4dd300df7c6c705ab2236736",
+  "eval_vault/tools/s2_gpu.py": "44c598bd5daa93ddf59a527ee8c92ca4ad81b6d5e24dfb3b80b9289911fb7b0d",
+  "eval_vault/tools/seal_r6.py": "ae0cd9790045b60b0697e1e6aa1707bc68cbc96d346c64734e0920c71c5ff6a2",
+  "eval_vault/tools/w6_check.py": "42c9d5d5fbdfbc6030108db3a30ca861edbd3ea76c81a3fa9d3eebaadceab43f"
+ },
+ "decoder": {
+  "chat": "generate_chat(mode='sampled'), T 0.7, top-p 0.9, max_new 256, seed(item_id) of spec 5, batch 1, never re-sampled",
+  "seed_rule": "int(sha256('drago-sft-acc-v1|1001301|' + item_id)[:15], 16); effective seed = seed mod 2^32 (RFC-0005 spec 5, unchanged)",
+  "set_C_seeds_sha256": "b8274fe224fc7502ff8a9d1e79c4203f7ab286a17202ab8de632b6d48c3a8819",
+  "system_turn": "none (set C and probe as stored; S6 is not added)"
+ },
+ "detector_version": "30bb56b7c6aac270",
+ "dev_rule": {
+  "eligible": "EN val rise <= 3% and T_clean val rise <= 3% and EOT within 256 >= 48/50 and >= 23/25 Twi dev replies English (pipeline LID, default) and rows 13-16 byte-identical",
+  "none_eligible": "no model of record -> KILL RFC0006-EN-REPLY-CHAT-138M",
+  "owner": "systems-infra-engineer (run), RFC-0006 2.3",
+  "pick": "max EOT; gap <= 1 is a tie -> lower LR",
+  "prompts": "50 dev chat prompts of B2/Run A (25 EN, 25 Twi), S6 system text, B2 seeds"
+ },
+ "format": "drago-sft-seal",
+ "grader": {
+  "imports_read_only": "eval_vault/graders/sft_accept.py 1.1.0 (chat_texts, classify_lang, wilson, score_s1, score_s2)",
+  "path": "eval_vault/graders/sft_accept_r6.py",
+  "selftest": "PASS",
+  "sha256": "780ad986cc177223d14aea036d18c0490dd260ff4dd300df7c6c705ab2236736",
+  "version": "1.0.0"
+ },
+ "harness_sha256_lf": {
+  "src/drago_data/tok/specials.py": "c483a0e8b5159035441929f2cfd5a344679ed77ef6c3fd6765186dff10311b05",
+  "src/drago_model/generate.py": "722ece34ec1164048727542164991d917689bd8dccdc248584bf557be277db22",
+  "src/drago_sft/template.py": "3b8f0696da149cc18e9ea5775fcf1d98503b3bd73073d4610bf208e1ecb20724",
+  "src/drago_sft/tool_harness.py": "363d6ef34a683fae38366ccb85e6f1d118e12c0f2b48539db3110320b4994e29"
+ },
+ "human_answers": "audit_log 2026-12-30 rfc_decision (brief goal kept open and unmet; schedule; Tier 2 release; 22 GPU-h SFT envelope)",
+ "probe": {
+  "all_twi_probe": "none: no accepted CS frame asks for a Twi reply (reported)",
+  "frames_eligible": [
+   "cs01",
+   "cs02",
+   "cs03",
+   "cs04",
+   "cs10",
+   "cs12",
+   "cs16",
+   "cs17",
+   "cs23",
+   "cs29",
+   "cs33",
+   "cs34",
+   "cs35"
+  ],
+  "frames_used": [
+   "cs12",
+   "cs03",
+   "cs29",
+   "cs23",
+   "cs04",
+   "cs02",
+   "cs35",
+   "cs17",
+   "cs34",
+   "cs16"
+  ],
+  "n_cs": 10,
+  "n_en": 10,
+  "pass_fail": null,
+  "reported": "share classed English (S4 rule)",
+  "set_C_8gram_hits": 0
+ },
+ "reused_inputs": {
+  "s2_payload.tar": "b17c9869fc2e36ce42b50a06d2c87d72e34840c79a047f08f080d7caef017e94",
+  "set_C.jsonl": "5322d0bd8f1ee96523f87fdc8ce3f9f0fd6fb1bc0b88d09a4d8dd404b2df54bd",
+  "set_C_seeds.json": "b8274fe224fc7502ff8a9d1e79c4203f7ab286a17202ab8de632b6d48c3a8819"
+ },
+ "rfc": "RFC-0006",
+ "rfc0005_seal": {
+  "sha256": "c299e9348b57753ee2003b028264ddb7d8296ad48c1dd365e73acedb876f4295",
+  "status": "unchanged; its sets, grader, blocklists and harness pins are reused, nothing re-written"
+ },
+ "rfc_sha256": "a3356c837ca7aa74ba1818dfdb1301ca0c19aeece0000eaf9820cbedff8771df",
+ "seal_kind": "RFC-0006 check-definition re-seal (items reused byte-identical)",
+ "sealed_on": "2026-12-29",
+ "set_C_groups": {
+  "C-CS": 20,
+  "C-EN": 100,
+  "C-TW": 40
+ },
+ "sets": {
+  "probe_r6.jsonl": {
+   "n": 20,
+   "sha256": "4fae9abdc40be8e33bb877ecdea071e46c11b70fb812f81fb6b4355d5321bbda"
+  },
+  "probe_r6_seeds.json": {
+   "n": 20,
+   "sha256": "86f049991895f2262a3dd19967bf27f5d1d9102e773b76b01880b75a612d6727"
+  },
+  "set_C.jsonl": {
+   "n": 160,
+   "sha256": "5322d0bd8f1ee96523f87fdc8ce3f9f0fd6fb1bc0b88d09a4d8dd404b2df54bd"
+  },
+  "set_C_meta.jsonl": {
+   "n": 160,
+   "sha256": "3fde1452c6391e8e81b11ec19364ee728b7f06d204b053c49009bec2ee61b7e2"
+  }
+ },
+ "sets_not_used": [
+  "set_T.jsonl",
+  "set_T_meta.jsonl",
+  "s5_controls.jsonl",
+  "RFC-0005 S4 Twi row",
+  "RFC-0005 S5 (Twi fluency)",
+  "T1-T4"
+ ],
+ "signed_by": "evaluation-statistician",
+ "spec": {
+  "path": "eval_vault/specs/sft_acceptance_rfc0006.md",
+  "sha256": "9d4922cfbbbf3a8ad9502c0801f18979d17be2f9870635f15c0d5e4370a8ec3b",
+  "version": "1.0.0"
+ },
+ "supersedes": null,
+ "tokenizer_sha256": "2ce5027cb9bc77553008bd0d7c42cce0548e79a7498916de7135d4c424e44f92",
+ "unsealed_test": false,
+ "version": 1
+}

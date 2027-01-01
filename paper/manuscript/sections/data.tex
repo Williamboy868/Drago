@@ -19,27 +19,30 @@ and number-masked scans are used for auditing (Section~\ref{sec:contam}).
 \toprule
 Language & Source & Kind & Token pool (millions) \\
 \midrule
-English & FineWeb-Edu~\citep{de_fineweb2024} & web & \SummaryDataEnglishFineweb \\
-English & FineMath~\citep{dm_card_finemath} & mathematical web & \SummaryDataEnglishFinemath \\
-English & Cosmopedia~\citep{de_doc_cosmopedia_ds} & synthetic textbooks & \SummaryDataEnglishCosmopedia \\
-Akan & FineWeb2 Twi~\citep{da_penedo2025fineweb2} & web & \SummaryDataAkanFinewebTwi \\
-Akan & FineWeb2 Fante~\citep{da_penedo2025fineweb2} & web & \SummaryDataAkanFinewebFante \\
-Akan & Internet Archive books & old and modern books & \SummaryDataAkanArchive \\
-Akan & Ministry of Education curriculum & school text & \SummaryDataAkanCurriculum \\
-Akan & WAXAL~\citep{das_diack2026waxal} & human-transcribed speech & \SummaryDataAkanWaxal \\
-Akan & KasaSpeech~\citep{das_kasaspeech_hf} & code-switched transcripts & \SummaryDataAkanKasaspeech \\
-Akan & Twi Wikipedia, GhanaNLP, GlotStoryBook & added increment & \SummaryDataAkanIncrement \\
+English & FineWeb-Edu~\citep{de_fineweb2024} & web & \rd{2}{\SummaryDataEnglishFineweb} \\
+English & FineMath~\citep{dm_card_finemath} & mathematical web & \rd{2}{\SummaryDataEnglishFinemath} \\
+English & Cosmopedia~\citep{de_doc_cosmopedia_ds} & synthetic textbooks & \rd{2}{\SummaryDataEnglishCosmopedia} \\
+Akan & FineWeb2 Twi~\citep{da_penedo2025fineweb2} & web & \rd{2}{\SummaryDataAkanFinewebTwi} \\
+Akan & FineWeb2 Fante~\citep{da_penedo2025fineweb2} & web & \rd{2}{\SummaryDataAkanFinewebFante} \\
+Akan & Internet Archive books & old and modern books & \rd{2}{\SummaryDataAkanArchive} \\
+Akan & Ministry of Education curriculum & school text & \rd{2}{\SummaryDataAkanCurriculum} \\
+Akan & WAXAL~\citep{das_diack2026waxal} & human-transcribed speech & \rd{2}{\SummaryDataAkanWaxal} \\
+Akan & KasaSpeech~\citep{das_kasaspeech_hf} & code-switched transcripts (not used) & \rd{2}{\SummaryDataAkanKasaspeech} \\
+Akan & Twi Wikipedia, GhanaNLP, GlotStoryBook & added increment & \rd{2}{\SummaryDataAkanIncrement} \\
 \bottomrule
 \end{tabular}
-\caption{Sources of the training mixture. Pool sizes are before repetition. Akan is up-sampled by repetition within
-per-source epoch caps; English is a subset of a much larger pool. Akan was
-\frpct{\MetricsMixByPhaseAkanShareOfAllTokensStable} of training tokens.}
+\caption{Sources of the training mixture. A source's token pool counts its kept windows of
+\SummaryDesignContextLen{} tokens: what the main run sampled from, after the load-time skip list and the held-out
+carve-out and before repetition. KasaSpeech was prepared but contributed no training tokens: all of its strata fell
+under the tiny-stratum rule. Akan is up-sampled by repetition within per-source epoch caps; English is a subset of much
+larger public datasets. Akan was \frpct{\MetricsMixByPhaseAkanShareOfAllTokensStable} of training tokens.}
 \label{tab:sources}
 \end{table}
 
 Akan gold text is human-written or human-transcribed. Machine-transcribed speech was prepared but not used in this run.
 The mixture gave each gold stratum up to \SummaryDataAkanEpochCap{} epochs, capped religious strata at
-\SummaryDataReligiousEpochCap{} epochs, and capped religious text at \SummaryDataReligiousCapPct\% of Akan tokens.
+\SummaryDataReligiousEpochCap{} epochs, and limited religious text to a registered maximum of
+\SummaryDataReligiousCapPct\% of Akan tokens in every phase (the planner aimed slightly below it).
 Mathematical text was part of this pretraining mixture; mathematics was later dropped as a goal of the project.
 
 \subsection{Exclusions}

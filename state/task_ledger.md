@@ -596,3 +596,76 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2026-12-26 orchestrator: 34 files uploaded in 5 batches (last commit 6a78a2cb), all verified by sha256. Assembly notebook 2e921cbc sent to the human for a Kaggle CPU run (B1A 4a4a5a55, MT_MODE FULL, REJECTED_CS_FRAMES none, TEACHER b1b).
 - 2026-12-28 Human ran the assembly on Kaggle CPU: mixture FROZEN, manifest 31e4a4e52f5843dab8a6066de25c5c2476477c819c967958b3a9c49b36222409, failures []. Items en_tool_public 7617, en_tool_prog 15555, en_tool_teacher 1828, twi_tool 5000, cs_tool 2827, en_chat 9923, twi_chat 4919, cs_chat 1260; Twi+CS 0.261; no-call EN 0.232 / Twi+CS 0.29999 (step T ran, removed 3 no_fit); short replies 0.800 after step B (1112 long EN chat left); replay 8604 docs 0.08; dev 600 f7afe1ab; decontam gaps none; 23.94M conv tokens/epoch, 398 steps, B3 est 2.56 h. SEND block saved state/handoff/sft_b2/mix_send.txt. Human asked for a commit: bac9104 (84 files; blocklists, trajectory logs and .tmp_pytest excluded; not pushed). B2 notebook ec4595a0 staged in D:/drago_work/kaggle_upload/ for the human (T4x2, ~1.0 GPU-h).
 - 2026-12-28 orchestrator: hub mix/manifest.json sha256 = 31e4a4e5 (matches SEND); 8 files in sft/rfc0005/v2/mix/. Build report addendum8: twi_tool fix A 1158 items / 1361 segments, fix B dropped 57 (1.03%), restored 73; cs_tool fix A 652 / 774, B dropped 11; A_skipped_me_object 0; Ma wani nnye 437 twi_tool + 229 cs_tool; step B2 did not run; a8n2 residual 3 (twi-smoltalk-172512, -58533, -7400).
+- 2026-12-28 B2 attempt 1 CRASHED at startup (0.09 GPU-h, before any training step): FileNotFoundError configs/heldout/s1_neardup_drops.json missing from the slim code bundle ad776884 (needed by drago_train.heldout.load_pinned via ValEvaluator). Packaging bug from the notebook slimming, not a rehearsal FAIL. budget.gpu_hours_spent 91.09. Infra dispatched to rebuild the bundle with every file the old embedded payload had, add a test that the unpacked bundle can load the pinned list, and confirm a rerun is not blocked by hub state from the crash.
+- 2026-12-28 infra: bundle rebuilt as sft_code_bundle_df0c790e1998.tar.xz (adds configs/heldout/s1_neardup_drops.json; the old embedded payload also lacked it, so the bug predates the slimming); assembly path unchanged, mixture 31e4a4e5 valid; plain rerun of B2 (REPEAT=False) starts fresh (no hub state from the crash); tests 1107 passed, 1 skipped; notebooks assemble 444e4daa, b2 61640d55, b3 7c3176fb, b4 c932ec65, baseline b4a2e9e9. Real held-out val load not verified locally (hub disconnects). Orchestrator uploaded the bundle (hub commit 50c1b8a5, sha verified by re-download) and staged b2 61640d55 for the human; old staged notebooks moved to old_v3/.
+- 2026-12-28 B2 run 1 complete, REHEARSAL FAIL (0.61 GPU-h; budget 91.70): B2-c end-of-turn within 256 tokens on 31/50 dev chat prompts (needs >= 48/50, 95%). All else PASS: P1-P11, 401 steps 0 skipped, assistant loss 2.874->2.111, pooled dev valid-call 0.686 (>= 0.50), CPU/GPU 5.5e-6, B3 projection 4.31 h (eager, 14,061 tok/s; training itself ran compiled at 36,814 tok/s on the 48M). Also noted, not pass conditions: spurious call rate 0.66, clarify_no_call 0.04, EN val rise +0.029, T_clean -0.125. Final sha f8230cca. RFC 7: fix the pipeline and repeat once; a second FAIL triggers cut 5 (chat-only, ids 13-16 reserved, T1-T4 not tested). Debug-specialist dispatched to diagnose before any repeat. SEND saved state/handoff/sft_b2/b2_send_run1.txt.
+- 2026-12-28 debug-specialist (depth 1): B2-c is NOT a pipeline bug (confidence ~0.9). Label mask correct (all 90,163 assistant turns' closing id 12 are targets; 200 real packed windows exact), every assistant turn ends with 12, decoder stops on (12,2) per RFC 2.4/8.4, CPU regen reproduces 31/50 exactly (19 failures are plain run-on text, 7 repetition loops). Cause: chat reply length in mixture 31e4a4e5, first reply > 256 tokens en_chat 13.0%, twi_chat 50.3%, cs_chat 49.0%; a model matching the data would end within 256 on ~0.69 of the B2-c prompts, so the 95% bar is unreachable on this mixture. Same conflict threatens S3 at 138M (no end-of-turn in 256 counts as broken, <= 8/160). Spurious calls 0.66 = learned call bias at 48M (no prompt mismatch). B3 eager projection is by design (upper bound; B3 runs compiled). Regression tests tests/test_sft_b2c_end_turn.py; suite 1112 passed, 1 skipped; no src change, no bundle rebuild. Repeat NOT spent. Infra asked for what-if numbers on length caps before a director ruling (spec conflict RFC 4.1 length rule vs RFC 7/S3 end-of-turn bar).
+- 2026-12-28 infra what-if (read-only; D:/drago_tmp_b1a_dev/lenfix/results.json): tool strata unchanged in all options. Opt1/2 drop first reply >256: en 9183 / twi 2456 / cs 649, Twi+CS 0.2200, first-reply <=256 pooled 1.000, all turns 0.874. Opt3 (>300): Twi+CS 0.2200, pooled 0.870. Opt4 cut EN multi-turn at the last pair with all replies <=256 (Twi/CS single-turn so dropped if >256): en 11538 / twi 2456 / cs 649, Twi+CS 0.2220, all chat turns 1.000 <=256, 358 steps, B3 2.38 h. Opt5a cut at 230: Twi+CS 0.226, 344 steps. Opt5b at 200: 0.230. Refill from unused Twi/CS short items not possible (<=31/6, likely rated). 256-token limit includes the end token, so the rule should be <=255. Rebuild needs an assemble.py rule (director amendment), new bundle, new mixture manifest; dev unchanged. Infra had one auto-mode denial (command named audits/; not run, not retried). Escalated to research-director.
+- 2026-12-28 research-director RFC-0005-ADDENDUM-9 (8f3d4826): chat reply cap 230 (option 5a), fallback 200 once, B2 repeat on the rebuilt mixture. Infra dispatched: implement + tests + addendum9 block, local dry run with the real handoff blocklists, new bundle and notebooks; real build on Kaggle CPU by the human to a new hub path (mix/ is write-once).
+- 2026-12-28 infra: ADDENDUM-9 implemented; local dry run with real blocklists and rated ids BUILD OK at cap 230 (no fallback): en_chat 10128 (3236 cut shorter), twi_chat 2161, cs_chat 575; tool strata unchanged; Twi+CS 0.2263, no-call Twi+CS 0.29999 / EN 0.232, chat <= 300 1.000, reply max 230 / p95 218-222; 342 steps, B3 est 2.31 h; paren residual 2. 2,018 en_chat items new vs run 1 (from the already-sampled chat set, no longer removed by step B). Also fixed: B2 repeat --suffix argparse crash, re-launch of a finished repeat, repeat-only-in-B2 guard. Mixture written to sft/rfc0005/v2/mix_a9/ (mix/ refused). Tests 1130 passed, 1 skipped. Notebooks assemble 75b538d6, b2 aedf4e5e, b3 a8c822ce, b4 9997ce79, baseline de80c405. Orchestrator uploaded bundle c559b0c3 (hub commit c2dcaa8e, sha verified) and staged assemble + b2 for the human.
+
+### 2026-12-29 — mix_a9 frozen (ADDENDUM-9)
+- Kaggle CPU assembly done; manifest 1e3692c38d63553457933a96972be9f338e37a54c91d153785d2f5b606dab46f, verified on the hub.
+- Twi+CS 0.226 (no fallback), failures [], reply max 230, 342 steps. Identical to the dry run.
+- Next: human runs the B2 repeat (T4 x2, REPEAT=True, MIX_PATH mix_a9). The only allowed repeat; a FAIL means cut 5 (chat-only).
+
+### 2026-12-29 — B2 repeat FAIL (B2-c 44/50): cut 5 applies
+- All B2 checks PASS except B2-c: 44/50 dev chat prompts ended within 256 tokens (needs 48/50). Run 1 was 31/50, so the cap helped but not enough.
+- 0.55 GPU-h (total 92.25). Final sha 587995ed.
+- Rule (RFC-0005 9.3 cut 5, ADDENDUM-9): tool part stops; SFT runs chat-only, ids 13-16 reserved, T1-T4 "not tested".
+- No chat-only code or mixture spec exists. research-director to define it (ADDENDUM-10); cut 6 clock: model of record by 2026-12-30 23:59.
+
+### 2026-12-29 — ADDENDUM-10 (chat-only, cut 5) recorded
+- sha 3131290d. failed_hypotheses RFC0005-COMBINED-MIX-EOT-48M added; agentrxiv memo written.
+- Next: infra implements mix_c5 derivation + B3/B5 chat-only notebooks; dry run gives expected manifest sha. Run A must launch by 2026-12-30 18:00.
+
+- 2026-12-29: human confirmed Run A launch by 30 Dec 18:00 and the two S5 rating days by 3 Jan.
+
+- 2026-12-29: ADDENDUM-10-NOTE-1 recorded (tokens interleave; replay nearest-to-quota rebuild; ids 13-16 shielded from weight decay). Infra re-runs dry run for new expected sha.
+
+- 2026-12-29: bundle 2207f5f8 uploaded (hub 28b5a5f6, verified). Expected mix_c5 sha 48f5d638 recorded. Run A notebook 4c8bae60 staged in D:\drago_work\kaggle_upload. Next: human launches Run A by 30 Dec 18:00; infra builds Run B (B5 chat).
+
+- 2026-12-29: Run B inputs uploaded (bundle a22fe413, seeds b8274fe2, S2 payload b17c9869). set_C waits for the Run A model-of-record sha. Run B notebook a1a6eebe staged; use MAX_HOURS 3.0.
+
+### 2026-12-30 — Run A (chat-only B3): NO MODEL OF RECORD, cut 6
+- lr3e-5: EOT 0/50; lr1e-4: 2/50; lr2e-4: 45/50 but EN val rise 3.29% (> 3%). None eligible. 1.46 GPU-h (total 93.71).
+- Cut 6: deliverable = base model 15a54e4b + paper; paper omits SFT (may report the attempt as a negative result per R5 wording, via metrics.tex only).
+- set_C not uploaded; Run B not run. failed_hypotheses RFC0005-CHAT-ONLY-SFT-138M added.
+- Cosmetic bug: notebook's NO MODEL line misstates the rows 13-16 condition (values were true).
+- Next: paper on the base model (metrics.tex regen, cites, benchmarks); hub cleanup of b3chat checkpoints only with human approval.
+
+- 2026-12-30: human: paper first (base model only), new chat SFT attempt after the paper as a new hypothesis. Dispatching statistician (pending summary keys), blind-peer-reviewer (citation verification), manuscript-author (SFT removal, benchmarks, author/licence).
+
+- 2026-12-30: human: new SFT attempt now with English-only replies (Twi understood, not spoken). research-director drafting RFC-0006.
+
+- 2026-12-30: human: paper gets one generic compute line for all instruction-tuning GPU-h (RFC-0005 so far + RFC-0006), via a macro filled when RFC-0006 compute is final.
+
+- 2026-12-30: author added the instruction-tuning compute sentence + project total (macros SummaryComputeInstructionTuningGpuHours, SummaryComputeProjectTotalGpuHours, pending). 373 pending macros, 55 cites. Regenerate metrics.tex before first LaTeX compile (siunitx + TODO boxes).
+
+- 2026-12-30: RFC-0006 pre-registered (sha recorded). Waiting on human answers (brief goal, schedule, S5-fail release, envelope) before dispatching statistician seal + infra build.
+
+- 2026-12-30: human answered RFC-0006 questions (keep goal open; schedule OK; release honest tier if S5 fails; use SFT envelope). metrics.tex regenerated, 2 pending. Dispatching statistician (RFC-0006 seal) and infra (mix_r6 build + Run 1 notebook).
+
+- 2026-12-30: PRISMA logs corrected in all tracks (strict split: included after full text / without full text / other sources; counts_original kept; no decision changed). literature/prisma_akan_limits.md added. Pending: statistician regenerates summary.prisma.* (after the RFC-0006 seal finishes, to avoid concurrent eval_vault writes), then author updates the PRISMA table (2 new columns, no cross-track sum, Akan footnote).
+
+- 2026-12-31: RFC-0006 seal d95bbb13 recorded; copied to state/handoff/sft_seal_r6 and sft_blocklists_r6 (gitignored). Human to schedule a ~3 h Kaggle CPU copy-scan session between 01-04 and 01-07.
+
+- 2026-12-31: PRISMA table updated from canonical 1.3.0; metrics.tex regenerated (1861 macros); pending 2 (deferred compute); lint OK; 55 cites. Remaining paper items: citation verification (reviewer running), first LaTeX compile (latexmk missing), then Stage 9 blind review.
+
+- 2026-12-31: RFC-0006 Run 1 done (1.43 GPU-h; budget 95.14/200). Only lr1e-4 eligible (EOT 50/50, Twi->EN 23/25 = exactly the bar, EN rise 2.32%). MoR Drago-138M-chat-en sha 01024c68 verified on hub. Set C + probe files uploaded and verified. Next: human runs kaggle_sft_r6_run2.ipynb (MODEL_OF_RECORD_SHA256 = 01024c68..., MAX_HOURS 2.5) by 2027-01-04; then S3 copy-scan CPU notebook.
+
+- 2026-12-31: RFC-0006 Run 2 done (0.64 GPU-h; budget 95.78/200); outputs verified on hub. Dispatching statistician: S1, S2, S4 verdicts + S5 sheet A. Human: S3 copy-scan CPU notebook (kaggle_r6_s3_copyscan_cpu.ipynb, MODEL_OF_RECORD_SHA256 only).
+
+- 2026-12-31: RFC-0006 RULING: S2 FAIL (BLiMP drop 1.144 pt) and S3 FAIL (11/160 broken) -> no release (3.4). Failed hypothesis RFC0006-EN-REPLY-SFT-138M recorded. SFT GPU-h total final unless another attempt is approved. Awaiting human: next step (paper focus vs. new pre-registered chat attempt).
+
+- 2026-12-31: HUMAN: stop chat work, finish the paper. Instruction tuning final 12.61 GPU-h; project 95.79. Dispatch statistician (fill 2 compute keys), then author (regenerate metrics.tex). No LaTeX on this machine: first compile needs MiKTeX or Overleaf.
+
+- 2027-01-01: canonical 1.3.2 (acca71da); metrics.tex regenerated (1863 macros, pending 0, lint OK); appendix base total at 2 dp so 83.13 + 12.66 = 95.79. Paper inputs complete. Next: first LaTeX compile (MiKTeX or Overleaf, awaiting human), then Stage 9 blind review.
+
+- 2027-01-01: HUMAN: release chat model as failed-acceptance research preview after copy-scan + Stage 10 safety check. Human runs kaggle_r6_s3_copyscan_cpu.ipynb; auditor dispatched.
+
+- 2027-01-01: MiKTeX installed (winget, auto-install packages on). First compile OK: main.pdf 16 pages, 0 undefined refs/cites, 0 overfull boxes, lint OK; bibtex warns only on entry fields (10 empty-journal / no-author sort keys). Not visually checked (no PDF renderer). Next: Stage 9 blind review.
+
+- 2027-01-01: Auditor Stage 10 chat preview PRELIMINARY_PASS; waiting on copy-scan (human), Llama naming (human), then statistician P1/P2, card (P4, auditor review), HF upload cc-by-nc-4.0.
+
+- 2027-01-01: Stage 9 precondition not met (stage_7_hackbench_audit_clean PENDING). HUMAN: run Stage 7 first. Adversarial-auditor dispatched on base-model scope; Stage 9 blind review follows if CLEAN.

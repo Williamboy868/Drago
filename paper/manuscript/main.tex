@@ -20,7 +20,7 @@
 \input{pending_macros.tex}
 
 \title{Drago: a small bilingual English--Akan (Twi) base model,\\its corpus, evaluation and acceptance results}
-\author{Niena Labs}
+\author{Williams Adusei\\Niena Labs}
 \date{Technical report (draft)}
 
 \begin{document}
@@ -33,17 +33,17 @@
 \input{sections/model}
 \input{sections/evaluation}
 \input{sections/results}
+\input{sections/benchmarks}
 \input{sections/decay}
 \input{sections/decoding}
 \input{sections/failed}
 \input{sections/limitations}
-\ifsftsection\input{sections/sft}\fi
 \input{sections/broader}
 \input{sections/conclusion}
 
 \bibliographystyle{plainnat}
-% Keys are live-verified before Stage 9; then this list is replaced by ../../literature/verified_refs.
-\bibliography{../../literature/raw_refs.components,../../literature/raw_refs.data_akan,../../literature/raw_refs.data_akan_speech,../../literature/raw_refs.data_english,../../literature/raw_refs.data_math,../../literature/raw_refs.data_mixing,../../literature/raw_refs.looped,../../literature/raw_refs.stack,../../literature/raw_refs.tokenizer}
+% Verified entries only.
+\bibliography{../../literature/verified_refs}
 
 \appendix
 \input{sections/appendix}

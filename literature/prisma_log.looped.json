@@ -56,10 +56,17 @@
     "identified_note": "rows returned across S001-S009 (arXiv listings); cross-query duplicates not mechanically removed (est. 30-40)",
     "duplicates_removed": null,
     "screened": 219,
-    "fulltext_assessed": 20,
-    "fulltext_assessed_note": "18 read (17 included + 1 excluded), 2 fetch failures deferred",
-    "included": 19,
+    "excluded_at_screening": 199,
+    "fulltext_assessed": 18,
+    "excluded_at_fulltext": 1,
+    "included": 17,
+    "included_without_fulltext": 2,
+    "other_sources": {"identified": 0, "included": 0},
+    "included_total": 19,
     "included_breakdown": {"with_method_notes": 17, "foundational_metadata_only": 2},
-    "deferred_pending_fetch": 9
-  }
+    "deferred_pending_fetch": 9,
+    "note": "included = included after full-text assessment. included_without_fulltext = R001, R002 (metadata only). excluded_at_screening includes the 9 deferred records. Duplicates were not removed (est. 30-40), so identified and screened are overstated."
+  },
+  "counts_original": {"identified": 219, "duplicates_removed": null, "screened": 219, "fulltext_assessed": 20, "included": 19},
+  "count_corrections": [{"date": "2026-12-29", "by": "literature-surveyor", "change": "fulltext_assessed 20 to 18 (2 failed fetches were not assessed); included split into 17 after full text + 2 metadata-only. No inclusion decision changed.", "why": "consistent flow across tracks"}]
 }

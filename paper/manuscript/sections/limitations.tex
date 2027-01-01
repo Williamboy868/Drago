@@ -9,16 +9,16 @@ test text exists.
 \item \textbf{One rater, who is the project owner.} No inter-rater agreement.
 \item \textbf{Small Akan test blocks.} Twi-clean has \MetricsWthreeTwiDocs{} test documents. Variety-level results are
 not interpretable.
-\item \textbf{Weak comparison.} The loss comparison is against a smaller model that differs in several ways. No public
-model was scored.
-\item \textbf{Narrow evaluation.} The downstream benchmarks prepared for English and Twi have not been scored on this
-model.
+\item \textbf{Weak comparison.} The loss comparison is against a smaller model that differs in several ways. Public
+models were scored only on the descriptive benchmarks, not on BLiMP or the held-out loss blocks.
+\item \textbf{Narrow evaluation.} The downstream benchmarks are post-acceptance, single-seed and zero- or few-shot.
+No generation-based or native-judged task was run, and the English public sets were not audited for contamination.
 \item \textbf{Memorisation.} The model fitted repeated Akan strata closely; near-verbatim recall is a risk that the
 copied-output check does not exclude. The sources involved include school curriculum text, Wikipedia, speech
 transcripts and web Twi.
 \item \textbf{Contamination.} The behavioural check is uninformative for English and detects only repeated exposure for
 Akan.
 \item \textbf{Register labels} come from an unvalidated lexicon detector.
-\item \textbf{Scope.} A base model: no instruction following, tool use, safety tuning or factual reliability is claimed.
+\item \textbf{Scope.} A base model that continues text: no safety tuning or factual reliability is claimed.
 Target edge devices were not measured.
 \end{itemize}

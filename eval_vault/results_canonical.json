@@ -2,13 +2,13 @@
  "schema_version": 1,
  "builder": {
   "path": "eval_vault/tools/build_results_canonical.py",
-  "version": "1.1.0",
-  "sha256": "9e8ac4511bf45575c044c47dced064bda7646e14544c9109e7146040b3d4e4a1"
+  "version": "1.3.2",
+  "sha256": "1812e32bc3034a9572220b816237e90b782b09939ccfa0eb559a6ccb272aef3a"
  },
  "hypothesis_id": "P1-BASE-d138-main-a (base-model acceptance W1-W6; not a test of H7)",
- "git_sha": "ba79f7664588e89a1aaf319cf7af185eadcd33a8",
+ "git_sha": "b9ab6454ec6743eb7412ecfc389f05cf5c96901d",
  "git_dirty": true,
- "generated_at": "2026-12-25T17:41:55+00:00",
+ "generated_at": "2027-01-01T01:49:42+00:00",
  "signed_by": "evaluation-statistician",
  "model_of_record": {
   "name": "d138-main-a",
@@ -359,7 +359,7 @@
   "provenance": [
    {
     "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-    "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+    "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
    },
    {
     "path": "eval_vault/benchmarks_d138/benchmarks_d138/results_benchmarks_d138.json",
@@ -2360,6 +2360,742 @@
    "diff_drago_minus_pythia_ci_high": 0.01902
   }
  },
+ "summary": {
+  "design": {
+   "layers": 17,
+   "model_dim": 768,
+   "query_heads": 6,
+   "kv_heads": 2,
+   "ffn_dim": 2048,
+   "vocab_size": 40960,
+   "special_ids": 512,
+   "context_len": 2048,
+   "seed": 1201,
+   "batch_tokens": 131072,
+   "weight_decay": 0.1,
+   "grad_clip": 1.0,
+   "safety_net_params_million": 47.525632,
+   "bytes_per_token_en": 4.462,
+   "bytes_per_token_akan": 4.321,
+   "decontam_ngram": 13,
+   "max_new_tokens": 128,
+   "temperature": 0.7,
+   "top_p": 0.9,
+   "broken_min_words": 5,
+   "broken_distinct_pct": 50,
+   "broken_english_pct": 50
+  },
+  "data": {
+   "english_fineweb": 4685.656064,
+   "english_finemath": 254.414848,
+   "english_cosmopedia": 56.655872,
+   "akan_fineweb_twi": 2.371584,
+   "akan_fineweb_fante": 0.06144,
+   "akan_archive": 2.992128,
+   "akan_curriculum": 0.802816,
+   "akan_waxal": 0.495616,
+   "akan_kasaspeech": 0.0,
+   "akan_increment": 2.015232,
+   "akan_epoch_cap": 16,
+   "religious_epoch_cap": 8,
+   "religious_cap_pct": 10
+  },
+  "audit": {
+   "flagged_test_items": 23,
+   "skipped_docs": 87,
+   "blimp_short_pairs": 26954
+  },
+  "diag": {
+   "decay_rate_ratio": 2.9,
+   "akan_epochs_low": 13,
+   "akan_epochs_high": 16
+  },
+  "lr": {
+   "peak_micro": {
+    "low": 333,
+    "mid": 667,
+    "high": 1330
+   }
+  },
+  "prisma": {
+   "akan": {
+    "identified": 58,
+    "screened": 50,
+    "fulltext": 4,
+    "included": 4,
+    "included_without_fulltext": 17,
+    "other_sources": 17,
+    "included_total": 38
+   },
+   "components": {
+    "identified": 45,
+    "screened": 44,
+    "fulltext": 20,
+    "included": 20,
+    "included_without_fulltext": 6,
+    "other_sources": 0,
+    "included_total": 26
+   },
+   "english": {
+    "identified": 56,
+    "screened": 55,
+    "fulltext": 15,
+    "included": 15,
+    "included_without_fulltext": 19,
+    "other_sources": 8,
+    "included_total": 42
+   },
+   "looped": {
+    "identified": 219,
+    "screened": 219,
+    "fulltext": 18,
+    "included": 17,
+    "included_without_fulltext": 2,
+    "other_sources": 0,
+    "included_total": 19
+   },
+   "math": {
+    "identified": 29,
+    "screened": 29,
+    "fulltext": 17,
+    "included": 17,
+    "included_without_fulltext": 3,
+    "other_sources": 11,
+    "included_total": 31
+   },
+   "mixing": {
+    "identified": 117,
+    "screened": 111,
+    "fulltext": 30,
+    "included": 30,
+    "included_without_fulltext": 10,
+    "other_sources": 0,
+    "included_total": 40
+   },
+   "moe": {
+    "identified": 282,
+    "screened": 184,
+    "fulltext": 26,
+    "included": 25,
+    "included_without_fulltext": 3,
+    "other_sources": 0,
+    "included_total": 28
+   },
+   "speech": {
+    "identified": 33,
+    "screened": 29,
+    "fulltext": 23,
+    "included": 19,
+    "included_without_fulltext": 2,
+    "other_sources": 0,
+    "included_total": 21
+   },
+   "stack": {
+    "identified": 97,
+    "screened": 97,
+    "fulltext": 4,
+    "included": 4,
+    "included_without_fulltext": 7,
+    "other_sources": 31,
+    "included_total": 42
+   },
+   "tokenizer": {
+    "identified": 120,
+    "screened": 62,
+    "fulltext": 15,
+    "included": 15,
+    "included_without_fulltext": 3,
+    "other_sources": 0,
+    "included_total": 18
+   }
+  },
+  "compute": {
+   "instruction_tuning_gpu_hours": 12.66,
+   "project_total_gpu_hours": 95.79
+  }
+ },
+ "summary_sources": {
+  "design.layers": {
+   "source": "configs/model/twin138_dense.yaml",
+   "sha256": "47bba3e99193590452f3222a69b28fcab6697c518be20662b16d6fe4b3c3fccb",
+   "how": "n_layers"
+  },
+  "design.model_dim": {
+   "source": "configs/model/twin138_dense.yaml",
+   "sha256": "47bba3e99193590452f3222a69b28fcab6697c518be20662b16d6fe4b3c3fccb",
+   "how": "d_model"
+  },
+  "design.query_heads": {
+   "source": "configs/model/twin138_dense.yaml",
+   "sha256": "47bba3e99193590452f3222a69b28fcab6697c518be20662b16d6fe4b3c3fccb",
+   "how": "n_heads"
+  },
+  "design.kv_heads": {
+   "source": "configs/model/twin138_dense.yaml",
+   "sha256": "47bba3e99193590452f3222a69b28fcab6697c518be20662b16d6fe4b3c3fccb",
+   "how": "n_kv_heads"
+  },
+  "design.ffn_dim": {
+   "source": "configs/model/twin138_dense.yaml",
+   "sha256": "47bba3e99193590452f3222a69b28fcab6697c518be20662b16d6fe4b3c3fccb",
+   "how": "ffn_hidden (SwiGLU hidden width)"
+  },
+  "design.vocab_size": {
+   "source": "configs/model/twin138_dense.yaml",
+   "sha256": "47bba3e99193590452f3222a69b28fcab6697c518be20662b16d6fe4b3c3fccb",
+   "how": "vocab_size; equals configs/data/tokenizer.yaml vocab_sizes[0]; run tokenizer sha aeba3fe9"
+  },
+  "design.special_ids": {
+   "source": "configs/data/tokenizer.yaml",
+   "sha256": "71807d4daa2a3f975fc025d24acfadfd4bda5b5b30a19364478ee04215b09c35",
+   "how": "n_reserved_specials (ids 0..511)"
+  },
+  "design.context_len": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "meta.data.seq_len; equals model max_seq_len and main_d138.yaml seq_len"
+  },
+  "design.seed": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "seed (the single training seed)"
+  },
+  "design.batch_tokens": {
+   "source": "configs/train/main_d138.yaml",
+   "sha256": "6cc35fb75e8d390afa0bcb3046db98fe6288641c6f76ed824c5d58f5aad2c7a1",
+   "how": "global_batch_tokens; checked: run manifest tokens_seen = final_step x 131,072"
+  },
+  "design.weight_decay": {
+   "source": "configs/train/dense_base.yaml",
+   "sha256": "6ac89bb9c126012e13c3c8c256af87e68534fe9c0f7d8ba1fc2314c8b910aa71",
+   "how": "weight_decay (fixed recipe of every plain dense run, RFC-0003 4.4; not on norm weights or the tied embedding)"
+  },
+  "design.grad_clip": {
+   "source": "configs/train/dense_base.yaml",
+   "sha256": "6ac89bb9c126012e13c3c8c256af87e68534fe9c0f7d8ba1fc2314c8b910aa71",
+   "how": "grad_clip (fixed recipe of every plain dense run)"
+  },
+  "design.safety_net_params_million": {
+   "source": "configs/model/p48.yaml",
+   "sha256": "35cbb29f2d4c857cd31cbc7f8827ec99ff7daec8fded2ca500bcf4ffe0a6f798",
+   "how": "rfc_expected_params 47,525,632 / 1e6 (RFC-0003 4.1 count; not re-counted from the nf1101 weights, cf. G13)"
+  },
+  "design.bytes_per_token_en": {
+   "source": "state/task_ledger.md",
+   "sha256": "5421221ec7a410365829f9f1f3d2babfcfa0313e7e32cf3470d86f6832a84537",
+   "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': EN bytes/token at vocab 40,960 on the held-back slice"
+  },
+  "design.bytes_per_token_akan": {
+   "source": "state/task_ledger.md",
+   "sha256": "5421221ec7a410365829f9f1f3d2babfcfa0313e7e32cf3470d86f6832a84537",
+   "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': Akan bytes/token at vocab 40,960 on the held-back slice"
+  },
+  "design.decontam_ngram": {
+   "source": "configs/data/decontam.yaml",
+   "sha256": "7155b3d78c0bd1c34adb706b77a49e5ca97e0108003875d15f51c2386edb8acb",
+   "how": "ngram of the training-side filter; the W6 copy check uses the same n (w6_check.py COPY_N = 13)"
+  },
+  "design.max_new_tokens": {
+   "source": "eval_vault/specs/acceptance_w4_w6.md",
+   "sha256": "916a1a999228fe5118b40f9f1260e124dad8023c08333f8ba1293eb633877949",
+   "how": "acceptance_w4_w6.md 'Decoding (both sets)'"
+  },
+  "design.temperature": {
+   "source": "eval_vault/specs/acceptance_w4_w6.md",
+   "sha256": "916a1a999228fe5118b40f9f1260e124dad8023c08333f8ba1293eb633877949",
+   "how": "acceptance_w4_w6.md 'Decoding (both sets)'"
+  },
+  "design.top_p": {
+   "source": "eval_vault/specs/acceptance_w4_w6.md",
+   "sha256": "916a1a999228fe5118b40f9f1260e124dad8023c08333f8ba1293eb633877949",
+   "how": "acceptance_w4_w6.md 'Decoding (both sets)'"
+  },
+  "design.broken_min_words": {
+   "source": "eval_vault/tools/w6_check.py",
+   "sha256": "42c9d5d5fbdfbc6030108db3a30ca861edbd3ea76c81a3fa9d3eebaadceab43f",
+   "how": "w6_check.py MIN_WORDS (broken if fewer than 5 words)"
+  },
+  "design.broken_distinct_pct": {
+   "source": "eval_vault/tools/w6_check.py",
+   "sha256": "42c9d5d5fbdfbc6030108db3a30ca861edbd3ea76c81a3fa9d3eebaadceab43f",
+   "how": "w6_check.py DISTINCT_MIN 0.5 x 100 (broken if under half of the 4-word sequences are distinct)"
+  },
+  "design.broken_english_pct": {
+   "source": "eval_vault/tools/w6_check.py",
+   "sha256": "42c9d5d5fbdfbc6030108db3a30ca861edbd3ea76c81a3fa9d3eebaadceab43f",
+   "how": "w6_check.py EN_MAX 0.5 x 100 (broken if English share above 50% under <|twi|>)"
+  },
+  "data.english_fineweb": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "sum over the source's strata of kept_windows x seq_len 2,048 in the run manifest meta.data.epoch_table: the pool the main run sampled from, after the load-time skip list (list A 7816e0d2) and the held-out carve-out, before repetition (recipe c1_s1a plan_from_windows); millions of tokens; sources ['c_fineweb_edu_s2', 'c_fineweb_edu_s3']"
+  },
+  "data.english_finemath": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "sum over the source's strata of kept_windows x seq_len 2,048 in the run manifest meta.data.epoch_table: the pool the main run sampled from, after the load-time skip list (list A 7816e0d2) and the held-out carve-out, before repetition (recipe c1_s1a plan_from_windows); millions of tokens; sources ['c_finemath_4plus']"
+  },
+  "data.english_cosmopedia": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "sum over the source's strata of kept_windows x seq_len 2,048 in the run manifest meta.data.epoch_table: the pool the main run sampled from, after the load-time skip list (list A 7816e0d2) and the held-out carve-out, before repetition (recipe c1_s1a plan_from_windows); millions of tokens; sources ['c_cosmo_auto_math_text', 'c_cosmo_khanacademy', 'c_cosmo_openstax']"
+  },
+  "data.akan_fineweb_twi": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "sum over the source's strata of kept_windows x seq_len 2,048 in the run manifest meta.data.epoch_table: the pool the main run sampled from, after the load-time skip list (list A 7816e0d2) and the held-out carve-out, before repetition (recipe c1_s1a plan_from_windows); millions of tokens; sources ['fineweb2_twi']"
+  },
+  "data.akan_fineweb_fante": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "sum over the source's strata of kept_windows x seq_len 2,048 in the run manifest meta.data.epoch_table: the pool the main run sampled from, after the load-time skip list (list A 7816e0d2) and the held-out carve-out, before repetition (recipe c1_s1a plan_from_windows); millions of tokens; sources ['fineweb2_fat']"
+  },
+  "data.akan_archive": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "sum over the source's strata of kept_windows x seq_len 2,048 in the run manifest meta.data.epoch_table: the pool the main run sampled from, after the load-time skip list (list A 7816e0d2) and the held-out carve-out, before repetition (recipe c1_s1a plan_from_windows); millions of tokens; sources ['ia_akan']"
+  },
+  "data.akan_curriculum": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "sum over the source's strata of kept_windows x seq_len 2,048 in the run manifest meta.data.epoch_table: the pool the main run sampled from, after the load-time skip list (list A 7816e0d2) and the held-out carve-out, before repetition (recipe c1_s1a plan_from_windows); millions of tokens; sources ['moe_curriculum']"
+  },
+  "data.akan_waxal": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "sum over the source's strata of kept_windows x seq_len 2,048 in the run manifest meta.data.epoch_table: the pool the main run sampled from, after the load-time skip list (list A 7816e0d2) and the held-out carve-out, before repetition (recipe c1_s1a plan_from_windows); millions of tokens; sources ['waxal_aka']"
+  },
+  "data.akan_kasaspeech": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "sum over the source's strata of kept_windows x seq_len 2,048 in the run manifest meta.data.epoch_table: the pool the main run sampled from, after the load-time skip list (list A 7816e0d2) and the held-out carve-out, before repetition (recipe c1_s1a plan_from_windows); millions of tokens; sources ['kasaspeech']; ZERO: every kasaspeech stratum is in meta.data.excluded_strata (tiny-stratum rule, 0 windows), so KasaSpeech contributed no training tokens to the main run"
+  },
+  "data.akan_increment": {
+   "source": "state/handoff/main_run_logs/d138-main-a_run_manifest.json",
+   "sha256": "8a0f18c84dcafac88279aa49f0d1c7c9bb7414478f2a11df6ef00c50ca662d1b",
+   "how": "sum over the source's strata of kept_windows x seq_len 2,048 in the run manifest meta.data.epoch_table: the pool the main run sampled from, after the load-time skip list (list A 7816e0d2) and the held-out carve-out, before repetition (recipe c1_s1a plan_from_windows); millions of tokens; sources ['wikipedia_tw', 'ghananlp_parallel_twi', 'glot_storybook']"
+  },
+  "data.akan_epoch_cap": {
+   "source": "configs/train/recipes/c1_s1a.yaml",
+   "sha256": "10b6f3981262fa19c22a2ceb3b94bcb4910d2e286304a273b7c037db08148a51",
+   "how": "akan.epoch_cap of the main-run recipe c1_s1a (RFC-0002 row 11); Twi Wikipedia set to 13 (akan.s1a_source_epoch_cap), religious strata 8"
+  },
+  "data.religious_epoch_cap": {
+   "source": "configs/train/recipes/c1_s1a.yaml",
+   "sha256": "10b6f3981262fa19c22a2ceb3b94bcb4910d2e286304a273b7c037db08148a51",
+   "how": "akan.religious_epoch_cap of c1_s1a (RFC-0002 row 12, applied per religious stratum)"
+  },
+  "data.religious_cap_pct": {
+   "source": "rfcs/RFC-0002.md",
+   "sha256": "fbb687b06ae921db45dc42bdfcac18bf52273efd87233a06f2016705e26244ed",
+   "how": "RFC-0002 row 12 / KD5 limit: religious <= 10% of Akan tokens in every phase. The planner used 9.7% (c1_s1a akan.religious_cap 0.097) so the audited share stays under the limit"
+  },
+  "audit.flagged_test_items": {
+   "source": "eval_vault/FOUR_WEEK_RULING.md",
+   "sha256": "3b666c23a5bc54ecd54c3b507f25e5da8b6e7411e4b09cc8d21370235f926696",
+   "how": "FOUR_WEEK_RULING.md contamination wording rule (s1: arc_easy 19, afrimmlu_twi 2, asantetwisenti 2; CONTAMINATION_PLAN.md section 9); s1a added 0 (S3LR_AUDIT_S1A_ACCEPTANCE.md S8)"
+  },
+  "audit.skipped_docs": {
+   "source": "eval_vault/FOUR_WEEK_RULING.md",
+   "sha256": "3b666c23a5bc54ecd54c3b507f25e5da8b6e7411e4b09cc8d21370235f926696",
+   "how": "FOUR_WEEK_RULING.md: the 87 contamination skip-list documents (8bee05bb). The main run used list A 7816e0d2 = 87 + 1,723 religious-site entries (FANTE_AND_CORRECTED_MIX_RULING.md; run manifest skip_list_sha256), so all 87 were skipped in the main run; the other 1,723 are religious-site exclusions, not contamination"
+  },
+  "audit.blimp_short_pairs": {
+   "source": "eval_vault/CONTAMINATION_PLAN.md",
+   "sha256": "d03ecc080c5a1d7e55c0866ae226c69adfa3a5182de95ff9da710401f50c7c61",
+   "how": "CONTAMINATION_PLAN.md section 5 'Short items': BLiMP pairs under 13 tokens"
+  },
+  "diag.decay_rate_ratio": {
+   "source": "eval_vault/MAINRUN_DECAY_AKAN_RISE_RULING.md",
+   "sha256": "3ec26e492edf0127d175d8ac57ce2601e0ffa90bb244788b3c2b2dd3d1895374",
+   "how": "MAINRUN_DECAY_AKAN_RISE_RULING.md: pure strata of waxal_aka, moe_curriculum, ghananlp and Twi Wikipedia; stated to 1 decimal ('about'); same figure in MAINRUN_DECAY_DIAGNOSIS_RESULT.md section 7 item 1"
+  },
+  "diag.akan_epochs_low": {
+   "source": "eval_vault/MAINRUN_DECAY_DIAGNOSIS_RESULT.md",
+   "sha256": "5ffb67eeb86fdb5151ae9efa4c3fdfbf06fdacee9f5ebac97a95e23497ec26b8",
+   "how": "MAINRUN_DECAY_DIAGNOSIS_RESULT.md 'What it does not show'"
+  },
+  "diag.akan_epochs_high": {
+   "source": "eval_vault/MAINRUN_DECAY_DIAGNOSIS_RESULT.md",
+   "sha256": "5ffb67eeb86fdb5151ae9efa4c3fdfbf06fdacee9f5ebac97a95e23497ec26b8",
+   "how": "MAINRUN_DECAY_DIAGNOSIS_RESULT.md 'What it does not show'"
+  },
+  "lr.peak_micro.low": {
+   "source": "state/handoff/main_run_logs/lr138_decision.json",
+   "sha256": "84c58044be7db62e35e92db90b5c6a5ce22542caac0c2185eb1599e14e1e3639",
+   "how": "runs.lr138a.lr x 1e6"
+  },
+  "lr.peak_micro.mid": {
+   "source": "state/handoff/main_run_logs/lr138_decision.json",
+   "sha256": "84c58044be7db62e35e92db90b5c6a5ce22542caac0c2185eb1599e14e1e3639",
+   "how": "runs.lr138b.lr x 1e6"
+  },
+  "lr.peak_micro.high": {
+   "source": "state/handoff/main_run_logs/lr138_decision.json",
+   "sha256": "84c58044be7db62e35e92db90b5c6a5ce22542caac0c2185eb1599e14e1e3639",
+   "how": "runs.lr138c.lr x 1e6"
+  },
+  "prisma.akan.identified": {
+   "source": "literature/prisma_log.data_akan.json",
+   "sha256": "60a224f1980689f83cce414a3b41a3e5a79cfacbfc5b754670a304fc7c9dc52f",
+   "how": "counts.identified, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks); LOW RELIABILITY: identified and screened are upper bounds, fulltext and included lower bounds, included_without_fulltext an upper bound (literature/prisma_akan_limits.md)"
+  },
+  "prisma.akan.screened": {
+   "source": "literature/prisma_log.data_akan.json",
+   "sha256": "60a224f1980689f83cce414a3b41a3e5a79cfacbfc5b754670a304fc7c9dc52f",
+   "how": "counts.screened, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks); LOW RELIABILITY: identified and screened are upper bounds, fulltext and included lower bounds, included_without_fulltext an upper bound (literature/prisma_akan_limits.md)"
+  },
+  "prisma.akan.fulltext": {
+   "source": "literature/prisma_log.data_akan.json",
+   "sha256": "60a224f1980689f83cce414a3b41a3e5a79cfacbfc5b754670a304fc7c9dc52f",
+   "how": "counts.fulltext_assessed, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks); LOW RELIABILITY: identified and screened are upper bounds, fulltext and included lower bounds, included_without_fulltext an upper bound (literature/prisma_akan_limits.md)"
+  },
+  "prisma.akan.included": {
+   "source": "literature/prisma_log.data_akan.json",
+   "sha256": "60a224f1980689f83cce414a3b41a3e5a79cfacbfc5b754670a304fc7c9dc52f",
+   "how": "counts.included, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks); LOW RELIABILITY: identified and screened are upper bounds, fulltext and included lower bounds, included_without_fulltext an upper bound (literature/prisma_akan_limits.md)"
+  },
+  "prisma.akan.included_without_fulltext": {
+   "source": "literature/prisma_log.data_akan.json",
+   "sha256": "60a224f1980689f83cce414a3b41a3e5a79cfacbfc5b754670a304fc7c9dc52f",
+   "how": "counts.included_without_fulltext, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks); LOW RELIABILITY: identified and screened are upper bounds, fulltext and included lower bounds, included_without_fulltext an upper bound (literature/prisma_akan_limits.md)"
+  },
+  "prisma.akan.other_sources": {
+   "source": "literature/prisma_log.data_akan.json",
+   "sha256": "60a224f1980689f83cce414a3b41a3e5a79cfacbfc5b754670a304fc7c9dc52f",
+   "how": "counts.other_sources.included (= identified), strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks); LOW RELIABILITY: identified and screened are upper bounds, fulltext and included lower bounds, included_without_fulltext an upper bound (literature/prisma_akan_limits.md)"
+  },
+  "prisma.akan.included_total": {
+   "source": "literature/prisma_log.data_akan.json",
+   "sha256": "60a224f1980689f83cce414a3b41a3e5a79cfacbfc5b754670a304fc7c9dc52f",
+   "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks); LOW RELIABILITY: identified and screened are upper bounds, fulltext and included lower bounds, included_without_fulltext an upper bound (literature/prisma_akan_limits.md)"
+  },
+  "prisma.components.identified": {
+   "source": "literature/prisma_log.components.json",
+   "sha256": "c2e5eb31c92fcfb8b3466102380075c6f6877b52dd071d41061d74c46400e75f",
+   "how": "counts.identified, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.components.screened": {
+   "source": "literature/prisma_log.components.json",
+   "sha256": "c2e5eb31c92fcfb8b3466102380075c6f6877b52dd071d41061d74c46400e75f",
+   "how": "counts.screened, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.components.fulltext": {
+   "source": "literature/prisma_log.components.json",
+   "sha256": "c2e5eb31c92fcfb8b3466102380075c6f6877b52dd071d41061d74c46400e75f",
+   "how": "counts.fulltext_assessed, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.components.included": {
+   "source": "literature/prisma_log.components.json",
+   "sha256": "c2e5eb31c92fcfb8b3466102380075c6f6877b52dd071d41061d74c46400e75f",
+   "how": "counts.included, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.components.included_without_fulltext": {
+   "source": "literature/prisma_log.components.json",
+   "sha256": "c2e5eb31c92fcfb8b3466102380075c6f6877b52dd071d41061d74c46400e75f",
+   "how": "counts.included_without_fulltext, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.components.other_sources": {
+   "source": "literature/prisma_log.components.json",
+   "sha256": "c2e5eb31c92fcfb8b3466102380075c6f6877b52dd071d41061d74c46400e75f",
+   "how": "counts.other_sources.included (= identified), strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.components.included_total": {
+   "source": "literature/prisma_log.components.json",
+   "sha256": "c2e5eb31c92fcfb8b3466102380075c6f6877b52dd071d41061d74c46400e75f",
+   "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.english.identified": {
+   "source": "literature/prisma_log.data_english.json",
+   "sha256": "6632992a513270fd7d204928245bf92620ef81de9c71d049fdc3bb20e53c9431",
+   "how": "counts.identified, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.english.screened": {
+   "source": "literature/prisma_log.data_english.json",
+   "sha256": "6632992a513270fd7d204928245bf92620ef81de9c71d049fdc3bb20e53c9431",
+   "how": "counts.screened, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.english.fulltext": {
+   "source": "literature/prisma_log.data_english.json",
+   "sha256": "6632992a513270fd7d204928245bf92620ef81de9c71d049fdc3bb20e53c9431",
+   "how": "counts.fulltext_assessed, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.english.included": {
+   "source": "literature/prisma_log.data_english.json",
+   "sha256": "6632992a513270fd7d204928245bf92620ef81de9c71d049fdc3bb20e53c9431",
+   "how": "counts.included, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.english.included_without_fulltext": {
+   "source": "literature/prisma_log.data_english.json",
+   "sha256": "6632992a513270fd7d204928245bf92620ef81de9c71d049fdc3bb20e53c9431",
+   "how": "counts.included_without_fulltext, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.english.other_sources": {
+   "source": "literature/prisma_log.data_english.json",
+   "sha256": "6632992a513270fd7d204928245bf92620ef81de9c71d049fdc3bb20e53c9431",
+   "how": "counts.other_sources.included (= identified), strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.english.included_total": {
+   "source": "literature/prisma_log.data_english.json",
+   "sha256": "6632992a513270fd7d204928245bf92620ef81de9c71d049fdc3bb20e53c9431",
+   "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.looped.identified": {
+   "source": "literature/prisma_log.looped.json",
+   "sha256": "3ec3e9c207df24d0183744e824c20e720341cd0a418aae08ce98f4858bbfb2df",
+   "how": "counts.identified, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.looped.screened": {
+   "source": "literature/prisma_log.looped.json",
+   "sha256": "3ec3e9c207df24d0183744e824c20e720341cd0a418aae08ce98f4858bbfb2df",
+   "how": "counts.screened, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.looped.fulltext": {
+   "source": "literature/prisma_log.looped.json",
+   "sha256": "3ec3e9c207df24d0183744e824c20e720341cd0a418aae08ce98f4858bbfb2df",
+   "how": "counts.fulltext_assessed, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.looped.included": {
+   "source": "literature/prisma_log.looped.json",
+   "sha256": "3ec3e9c207df24d0183744e824c20e720341cd0a418aae08ce98f4858bbfb2df",
+   "how": "counts.included, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.looped.included_without_fulltext": {
+   "source": "literature/prisma_log.looped.json",
+   "sha256": "3ec3e9c207df24d0183744e824c20e720341cd0a418aae08ce98f4858bbfb2df",
+   "how": "counts.included_without_fulltext, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.looped.other_sources": {
+   "source": "literature/prisma_log.looped.json",
+   "sha256": "3ec3e9c207df24d0183744e824c20e720341cd0a418aae08ce98f4858bbfb2df",
+   "how": "counts.other_sources.included (= identified), strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.looped.included_total": {
+   "source": "literature/prisma_log.looped.json",
+   "sha256": "3ec3e9c207df24d0183744e824c20e720341cd0a418aae08ce98f4858bbfb2df",
+   "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.math.identified": {
+   "source": "literature/prisma_log.data_math.json",
+   "sha256": "d90cb8b8a7cdf94fe0c1a960faa5746d196b045c1da85d8c45eb72367744b1d4",
+   "how": "counts.identified, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.math.screened": {
+   "source": "literature/prisma_log.data_math.json",
+   "sha256": "d90cb8b8a7cdf94fe0c1a960faa5746d196b045c1da85d8c45eb72367744b1d4",
+   "how": "counts.screened, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.math.fulltext": {
+   "source": "literature/prisma_log.data_math.json",
+   "sha256": "d90cb8b8a7cdf94fe0c1a960faa5746d196b045c1da85d8c45eb72367744b1d4",
+   "how": "counts.fulltext_assessed, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.math.included": {
+   "source": "literature/prisma_log.data_math.json",
+   "sha256": "d90cb8b8a7cdf94fe0c1a960faa5746d196b045c1da85d8c45eb72367744b1d4",
+   "how": "counts.included, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.math.included_without_fulltext": {
+   "source": "literature/prisma_log.data_math.json",
+   "sha256": "d90cb8b8a7cdf94fe0c1a960faa5746d196b045c1da85d8c45eb72367744b1d4",
+   "how": "counts.included_without_fulltext, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.math.other_sources": {
+   "source": "literature/prisma_log.data_math.json",
+   "sha256": "d90cb8b8a7cdf94fe0c1a960faa5746d196b045c1da85d8c45eb72367744b1d4",
+   "how": "counts.other_sources.included (= identified), strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.math.included_total": {
+   "source": "literature/prisma_log.data_math.json",
+   "sha256": "d90cb8b8a7cdf94fe0c1a960faa5746d196b045c1da85d8c45eb72367744b1d4",
+   "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.mixing.identified": {
+   "source": "literature/prisma_log.data_mixing.json",
+   "sha256": "0037e369bff542834fdc59b1f3064953d707914ef8a2b7e4a55be58cba92607f",
+   "how": "counts.identified, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.mixing.screened": {
+   "source": "literature/prisma_log.data_mixing.json",
+   "sha256": "0037e369bff542834fdc59b1f3064953d707914ef8a2b7e4a55be58cba92607f",
+   "how": "counts.screened, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.mixing.fulltext": {
+   "source": "literature/prisma_log.data_mixing.json",
+   "sha256": "0037e369bff542834fdc59b1f3064953d707914ef8a2b7e4a55be58cba92607f",
+   "how": "counts.fulltext_assessed, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.mixing.included": {
+   "source": "literature/prisma_log.data_mixing.json",
+   "sha256": "0037e369bff542834fdc59b1f3064953d707914ef8a2b7e4a55be58cba92607f",
+   "how": "counts.included, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.mixing.included_without_fulltext": {
+   "source": "literature/prisma_log.data_mixing.json",
+   "sha256": "0037e369bff542834fdc59b1f3064953d707914ef8a2b7e4a55be58cba92607f",
+   "how": "counts.included_without_fulltext, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.mixing.other_sources": {
+   "source": "literature/prisma_log.data_mixing.json",
+   "sha256": "0037e369bff542834fdc59b1f3064953d707914ef8a2b7e4a55be58cba92607f",
+   "how": "counts.other_sources.included (= identified), strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.mixing.included_total": {
+   "source": "literature/prisma_log.data_mixing.json",
+   "sha256": "0037e369bff542834fdc59b1f3064953d707914ef8a2b7e4a55be58cba92607f",
+   "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.moe.identified": {
+   "source": "literature/prisma_log.mla_moe.json",
+   "sha256": "c20834b9195df29da992e45b189918e27da109134246c1679bb10208cccc8cff",
+   "how": "counts.identified, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.moe.screened": {
+   "source": "literature/prisma_log.mla_moe.json",
+   "sha256": "c20834b9195df29da992e45b189918e27da109134246c1679bb10208cccc8cff",
+   "how": "counts.screened, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.moe.fulltext": {
+   "source": "literature/prisma_log.mla_moe.json",
+   "sha256": "c20834b9195df29da992e45b189918e27da109134246c1679bb10208cccc8cff",
+   "how": "counts.fulltext_assessed, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.moe.included": {
+   "source": "literature/prisma_log.mla_moe.json",
+   "sha256": "c20834b9195df29da992e45b189918e27da109134246c1679bb10208cccc8cff",
+   "how": "counts.included, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.moe.included_without_fulltext": {
+   "source": "literature/prisma_log.mla_moe.json",
+   "sha256": "c20834b9195df29da992e45b189918e27da109134246c1679bb10208cccc8cff",
+   "how": "counts.included_without_fulltext, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.moe.other_sources": {
+   "source": "literature/prisma_log.mla_moe.json",
+   "sha256": "c20834b9195df29da992e45b189918e27da109134246c1679bb10208cccc8cff",
+   "how": "counts.other_sources.included (= identified), strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.moe.included_total": {
+   "source": "literature/prisma_log.mla_moe.json",
+   "sha256": "c20834b9195df29da992e45b189918e27da109134246c1679bb10208cccc8cff",
+   "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.speech.identified": {
+   "source": "literature/prisma_log.data_akan_speech.json",
+   "sha256": "d5b0fc10b37426c9096e6b945a3993f30281494b1726096ed45135960e58bc16",
+   "how": "counts.identified, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.speech.screened": {
+   "source": "literature/prisma_log.data_akan_speech.json",
+   "sha256": "d5b0fc10b37426c9096e6b945a3993f30281494b1726096ed45135960e58bc16",
+   "how": "counts.screened, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.speech.fulltext": {
+   "source": "literature/prisma_log.data_akan_speech.json",
+   "sha256": "d5b0fc10b37426c9096e6b945a3993f30281494b1726096ed45135960e58bc16",
+   "how": "counts.fulltext_assessed, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.speech.included": {
+   "source": "literature/prisma_log.data_akan_speech.json",
+   "sha256": "d5b0fc10b37426c9096e6b945a3993f30281494b1726096ed45135960e58bc16",
+   "how": "counts.included, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.speech.included_without_fulltext": {
+   "source": "literature/prisma_log.data_akan_speech.json",
+   "sha256": "d5b0fc10b37426c9096e6b945a3993f30281494b1726096ed45135960e58bc16",
+   "how": "counts.included_without_fulltext, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.speech.other_sources": {
+   "source": "literature/prisma_log.data_akan_speech.json",
+   "sha256": "d5b0fc10b37426c9096e6b945a3993f30281494b1726096ed45135960e58bc16",
+   "how": "counts.other_sources.included (= identified), strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.speech.included_total": {
+   "source": "literature/prisma_log.data_akan_speech.json",
+   "sha256": "d5b0fc10b37426c9096e6b945a3993f30281494b1726096ed45135960e58bc16",
+   "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.stack.identified": {
+   "source": "literature/prisma_log.stack.json",
+   "sha256": "b36a3db37a4890a5d5177f698ebfae9ca1ed079827603751240ddca60fb7cf78",
+   "how": "counts.identified, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.stack.screened": {
+   "source": "literature/prisma_log.stack.json",
+   "sha256": "b36a3db37a4890a5d5177f698ebfae9ca1ed079827603751240ddca60fb7cf78",
+   "how": "counts.screened, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.stack.fulltext": {
+   "source": "literature/prisma_log.stack.json",
+   "sha256": "b36a3db37a4890a5d5177f698ebfae9ca1ed079827603751240ddca60fb7cf78",
+   "how": "counts.fulltext_assessed, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.stack.included": {
+   "source": "literature/prisma_log.stack.json",
+   "sha256": "b36a3db37a4890a5d5177f698ebfae9ca1ed079827603751240ddca60fb7cf78",
+   "how": "counts.included, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.stack.included_without_fulltext": {
+   "source": "literature/prisma_log.stack.json",
+   "sha256": "b36a3db37a4890a5d5177f698ebfae9ca1ed079827603751240ddca60fb7cf78",
+   "how": "counts.included_without_fulltext, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.stack.other_sources": {
+   "source": "literature/prisma_log.stack.json",
+   "sha256": "b36a3db37a4890a5d5177f698ebfae9ca1ed079827603751240ddca60fb7cf78",
+   "how": "counts.other_sources.included (= identified), strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.stack.included_total": {
+   "source": "literature/prisma_log.stack.json",
+   "sha256": "b36a3db37a4890a5d5177f698ebfae9ca1ed079827603751240ddca60fb7cf78",
+   "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.tokenizer.identified": {
+   "source": "literature/prisma_log.tokenizer.json",
+   "sha256": "75782d8d77440c4b4a30b7c5b7d0d388253b64ade12ce8c9d945f5f4352b8b1d",
+   "how": "counts.identified, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.tokenizer.screened": {
+   "source": "literature/prisma_log.tokenizer.json",
+   "sha256": "75782d8d77440c4b4a30b7c5b7d0d388253b64ade12ce8c9d945f5f4352b8b1d",
+   "how": "counts.screened, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.tokenizer.fulltext": {
+   "source": "literature/prisma_log.tokenizer.json",
+   "sha256": "75782d8d77440c4b4a30b7c5b7d0d388253b64ade12ce8c9d945f5f4352b8b1d",
+   "how": "counts.fulltext_assessed, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.tokenizer.included": {
+   "source": "literature/prisma_log.tokenizer.json",
+   "sha256": "75782d8d77440c4b4a30b7c5b7d0d388253b64ade12ce8c9d945f5f4352b8b1d",
+   "how": "counts.included, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.tokenizer.included_without_fulltext": {
+   "source": "literature/prisma_log.tokenizer.json",
+   "sha256": "75782d8d77440c4b4a30b7c5b7d0d388253b64ade12ce8c9d945f5f4352b8b1d",
+   "how": "counts.included_without_fulltext, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.tokenizer.other_sources": {
+   "source": "literature/prisma_log.tokenizer.json",
+   "sha256": "75782d8d77440c4b4a30b7c5b7d0d388253b64ade12ce8c9d945f5f4352b8b1d",
+   "how": "counts.other_sources.included (= identified), strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "prisma.tokenizer.included_total": {
+   "source": "literature/prisma_log.tokenizer.json",
+   "sha256": "75782d8d77440c4b4a30b7c5b7d0d388253b64ade12ce8c9d945f5f4352b8b1d",
+   "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "compute.instruction_tuning_gpu_hours": {
+   "source": "state/handoff/compute_final/instruction_tuning_gpu_hours.json",
+   "sha256": "86babe6cfc678e2ee635c35862c7a5a1a97fceecad9a601f825d9453ece5b2bb",
+   "how": "sum of 11 instruction-tuning GPU blocks (RFC-0005 B1b, B1a x3, B2 x3, B3 Run A; RFC-0006 Run 1, Run 2; Pod D NLLB drafts for the SFT eval sets), the first 10 re-read from their SEND line or task_ledger run line and matched to the handoff (asserted at build): B1b teacher generation (Qwen2.5-7B-Instruct) 1.31 (state/handoff/sft_b1/b1b_teacher_send.txt); B1a NLLB MT run 1 2.84 (state/handoff/sft_b1/b1a_mt_send_run1.txt); B1a NLLB MT run 2 3.63 (state/handoff/sft_b1/b1a_mt_send_complete.txt); B1a dev top-up 0.05 (state/handoff/sft_b1/b1a_topup_send.txt); B2 attempt 1 (crashed at startup) 0.09 (state/task_ledger.md); B2 rehearsal run 1 0.61 (state/handoff/sft_b2/b2_send_run1.txt); B2 repeat 0.55 (state/task_ledger.md); B3 chat-only Run A 1.46 (state/task_ledger.md); RFC-0006 Run 1 1.43 (state/task_ledger.md); RFC-0006 Run 2 0.64 (state/task_ledger.md); SFT eval-set NLLB drafts (Pod D, job df9184d8) 0.05 (eval_vault/sft_acceptance/mt/sft_eval_mt_drafts.json). The drafts part has no SEND line: 0.05 is the 2026-12-25 budget-trail figure (handoff 'sources'); its job record logs 114.7 s model time on cuda (job df9184d8). The handoff's 12.61 covers the first 10; the drafts job was reclassified into instruction tuning by the orchestrator on 2027-01-01 so that base + instruction tuning = project total. Wall-clock session GPU-h, lower bound; final (human 2026-12-31: chat work stopped). Excludes CPU-only blocks (mixture assembly 0.00; RFC-0006 S3 copy-scan not run)"
+  },
+  "compute.project_total_gpu_hours": {
+   "source": "state/handoff/compute_final/instruction_tuning_gpu_hours.json",
+   "sha256": "86babe6cfc678e2ee635c35862c7a5a1a97fceecad9a601f825d9453ece5b2bb",
+   "how": "compute.base_model_total.gpu_hours_with_estimates 83.1316 (main run, LR138 check, nf1101, S3-LR derived, acceptance A incl. the 0.5 estimate for the failed first run, decoding study 0.68, downstream benchmarks 0.63) + summary.compute.instruction_tuning_gpu_hours 12.66 = 95.7916, 2 dp; at 2 dp 83.13 + 12.66 = 95.79 exactly, so every GPU-hour is in one of the two parts. Agrees with the handoff and state/verification_state.yaml budget.gpu_hours_spent 95.79 (corrected from 95.78: 91.01 had been rounded to 91.0 on 2026-12-25). LOWER BOUND, wall-clock session GPU-h, contains one estimate (0.5); excludes smoke/speed tests and earlier rehearsals (G11)"
+  }
+ },
  "entries": {
   "w1": {
    "status": "acceptance (pre-registered)",
@@ -4298,7 +5034,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4331,7 +5067,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4364,7 +5100,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4397,7 +5133,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4430,7 +5166,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4463,7 +5199,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4496,7 +5232,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4533,7 +5269,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4570,7 +5306,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4607,7 +5343,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4640,7 +5376,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4673,7 +5409,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4706,7 +5442,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4739,7 +5475,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4772,7 +5508,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4805,7 +5541,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4838,7 +5574,7 @@
     },
     {
      "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-     "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+     "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
     },
     {
      "path": "eval_vault/specs/benchmarks_d138.md",
@@ -4912,7 +5648,7 @@
    "gpu_hours_with_estimates": 83.13160000000002,
    "cpu_hours": 3.33,
    "gpu_hours_cap_planning": 200.0,
-   "note": "covers main run, LR138 check, nf1101, S3-LR, acceptance A, the decoding study and the downstream benchmark run (0.63, includes the two reference models); excludes smoke/speed tests, earlier rehearsals and all SFT work (see sft section). state/verification_state.yaml budget.gpu_hours_spent is still 0.0 (stale)"
+   "note": "covers main run, LR138 check, nf1101, S3-LR, acceptance A, the decoding study and the downstream benchmark run (0.63, includes the two reference models); excludes smoke/speed tests, earlier rehearsals and all SFT work (see sft section). project total incl. SFT: summary.compute.project_total_gpu_hours"
   }
  },
  "curves": {
@@ -33618,7 +34354,7 @@
     },
     {
      "path": "state/verification_state.yaml",
-     "sha256": "71be121cc9fdb88a9461986c07ebe23024fb2ab882232988612266fafd55fcd9"
+     "sha256": "184bf8d255f807c050fb0835da4f4419ab6bfd1cebcf5ca4b11458b2ab6a5322"
     }
    ]
   }
@@ -33652,14 +34388,14 @@
   }
  },
  "sft": {
-  "status": "PENDING: SFT model not trained; to be added only after the statistician's SFT ruling (paper includes SFT only if ruled by 2027-01-03)",
+  "status": "OMITTED: no SFT model of record. RFC-0005 9.3 cut 6 applies (state/verification_state.yaml failed_hypotheses RFC0005-CHAT-ONLY-SFT-138M; audit_log 2026-12-30): all three Run A arms ineligible under the ADDENDUM-10 dev rule. The paper is base-model only and omits SFT; any later chat SFT is a new pre-registered hypothesis",
   "base_model_sha256": "15a54e4bea0969cded0a8222267382b3d01fa0a78f2f007580567911265774ed",
   "model_sha256": null,
   "ruling": null,
   "due": "2027-01-03",
   "acceptance_spec": {
    "path": "eval_vault/specs/sft_acceptance_rfc0005.md",
-   "sha256": "0d4107615f93617c60ac0820cee93d5fd5147b3a3e6ccafc78e027283089d01b"
+   "sha256": "d985322a7880ac65ed2c2e2ad890e81492f5bb23f85e55a2ade50018284a0ed6"
   },
   "checks": [
    "S1",
@@ -33675,10 +34411,13 @@
   "release_rule": "ships only if S1-S3 pass; released CC-BY-NC-4.0 (NLLB-derived data)",
   "metrics": {},
   "note": "When filled, SFT numbers must go into the top-level metrics under groups prefixed 'sft_' (the exporter walks metrics, not this section).",
-  "compute_so_far": {
-   "b1b_teacher_gpu_hours": 1.31,
-   "b1a_nllb_run1_gpu_hours": 2.84,
-   "source": "state/task_ledger.md 2026-12-25 'B1b and B1a run 1 results' (orchestrator record)"
+  "compute_final": {
+   "instruction_tuning_gpu_hours": "see summary.compute.instruction_tuning_gpu_hours (12.66, final, human 2026-12-31; 11 parts incl. the SFT eval-set NLLB drafts)",
+   "source": "state/handoff/compute_final/instruction_tuning_gpu_hours.json; breakdown in summary_sources"
+  },
+  "rfc0006": {
+   "status": "NO RELEASE: S1 PASS, S2 FAIL (BLiMP drop 1.144 pt > 1.0), S3 FAIL (broken 11/160 > 8), S4 PASS; pre-registered 3.4 applies; failed_hypotheses RFC0006-EN-REPLY-SFT-138M (audit_log 2026-12-31). Chat work stopped (human 2026-12-31). No SFT number is reported in the paper",
+   "ruling": "eval_vault/SFT_R6_ACCEPTANCE_PART1.md"
   }
  },
  "claim_grade": {
@@ -33726,6 +34465,7 @@
   },
   {
    "id": "G6",
+   "status": "CLOSED 2026-12-29: the cap is akan.epoch_cap 16 of configs/train/recipes/c1_s1a.yaml (RFC-0002 row 11) = summary.data.akan_epoch_cap, source in summary_sources; Twi Wikipedia 13, religious strata 8",
    "figure": "7",
    "missing": "the 'registered cap per source = 16' reference line: no signed statistician source for the value was found among the inputs",
    "consequence": "not entered; the figure author needs the config/RFC citation from the orchestrator or director"
@@ -33757,14 +34497,15 @@
   {
    "id": "G11",
    "figure": "compute",
-   "missing": "measured GPU-h of the failed first acceptance-A run (about 0.5, estimate), smoke/speed/rehearsal runs, and the S3-LR GPU-h (only session-h logged); state budget.gpu_hours_spent is still 0.0",
+   "missing": "measured GPU-h of the failed first acceptance-A run (about 0.5, estimate), smoke/speed/rehearsal runs, and the S3-LR GPU-h (only session-h logged); instruction-tuning and project totals are wall-clock session GPU-h",
    "consequence": "compute totals are a lower bound plus one marked estimate"
   },
   {
    "id": "G12",
+   "status": "CLOSED 2026-12-29: RFC-0005 9.3 cut 6, no SFT model of record; the paper omits SFT",
    "figure": "SFT",
-   "missing": "everything about the SFT model (not trained)",
-   "consequence": "sft section pending; to be added after the SFT ruling (by 2027-01-03)"
+   "missing": "nothing for this paper (no SFT model of record)",
+   "consequence": "sft section records the omission; no sft_* metrics"
   },
   {
    "id": "G13",
@@ -33779,6 +34520,34 @@
    "sha256": "058157205d3f7cc7443708cac6b0f5795888fbd35328fc741ee405b7c9ac0c34"
   },
   {
+   "path": "configs/data/decontam.yaml",
+   "sha256": "7155b3d78c0bd1c34adb706b77a49e5ca97e0108003875d15f51c2386edb8acb"
+  },
+  {
+   "path": "configs/data/tokenizer.yaml",
+   "sha256": "71807d4daa2a3f975fc025d24acfadfd4bda5b5b30a19364478ee04215b09c35"
+  },
+  {
+   "path": "configs/model/p48.yaml",
+   "sha256": "35cbb29f2d4c857cd31cbc7f8827ec99ff7daec8fded2ca500bcf4ffe0a6f798"
+  },
+  {
+   "path": "configs/model/twin138_dense.yaml",
+   "sha256": "47bba3e99193590452f3222a69b28fcab6697c518be20662b16d6fe4b3c3fccb"
+  },
+  {
+   "path": "configs/train/dense_base.yaml",
+   "sha256": "6ac89bb9c126012e13c3c8c256af87e68534fe9c0f7d8ba1fc2314c8b910aa71"
+  },
+  {
+   "path": "configs/train/main_d138.yaml",
+   "sha256": "6cc35fb75e8d390afa0bcb3046db98fe6288641c6f76ed824c5d58f5aad2c7a1"
+  },
+  {
+   "path": "configs/train/recipes/c1_s1a.yaml",
+   "sha256": "10b6f3981262fa19c22a2ceb3b94bcb4910d2e286304a273b7c037db08148a51"
+  },
+  {
    "path": "eval_vault/ACCEPTANCE_D138_W1_W6_FINAL.md",
    "sha256": "0ec315048eae31567038bb25e7da40a002b84199ae116c15e79a728f0dbf011e"
   },
@@ -33788,11 +34557,23 @@
   },
   {
    "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
-   "sha256": "15acea5008468b3776429572b311c081495ae9ff9d927741bdaaf3819d556c6c"
+   "sha256": "13504183244e0432c53d633b26c425a1b5a6e86a1a0132cdf49ffbdc66fc2140"
+  },
+  {
+   "path": "eval_vault/CONTAMINATION_PLAN.md",
+   "sha256": "d03ecc080c5a1d7e55c0866ae226c69adfa3a5182de95ff9da710401f50c7c61"
   },
   {
    "path": "eval_vault/DECODING_STUDY_D138_RESULT.md",
    "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f"
+  },
+  {
+   "path": "eval_vault/FANTE_AND_CORRECTED_MIX_RULING.md",
+   "sha256": "cacb637421e7239b655c73dace1c86c88abd25cca2feb4ae2e560c47b9b64bcc"
+  },
+  {
+   "path": "eval_vault/FOUR_WEEK_RULING.md",
+   "sha256": "3b666c23a5bc54ecd54c3b507f25e5da8b6e7411e4b09cc8d21370235f926696"
   },
   {
    "path": "eval_vault/MAINRUN_138M_CONTAMINATION_RESULT.md",
@@ -33805,6 +34586,10 @@
   {
    "path": "eval_vault/MAINRUN_DECAY_DIAGNOSIS_RESULT.md",
    "sha256": "5ffb67eeb86fdb5151ae9efa4c3fdfbf06fdacee9f5ebac97a95e23497ec26b8"
+  },
+  {
+   "path": "eval_vault/S3LR_AUDIT_S1A_ACCEPTANCE.md",
+   "sha256": "392e7645325c5c605b6481f8baa213b4ab897dc83a64615d0ab27bf133a33018"
   },
   {
    "path": "eval_vault/acceptance/d138_rating/w4_report.json",
@@ -33863,20 +34648,80 @@
    "sha256": "5b7b7c2473898a344edf117f3f0c991d52fa99d63257c15e56bfe6acfc4c00ea"
   },
   {
+   "path": "eval_vault/sft_acceptance/mt/sft_eval_mt_drafts.json",
+   "sha256": "1ff40c264df16f124dceeea2c74a0dd130443d0daf6ca53f76e6584cfaf733da"
+  },
+  {
+   "path": "eval_vault/specs/acceptance_w4_w6.md",
+   "sha256": "916a1a999228fe5118b40f9f1260e124dad8023c08333f8ba1293eb633877949"
+  },
+  {
    "path": "eval_vault/specs/benchmarks_d138.md",
    "sha256": "2d5afaac6c3936f954a2b5cb6a873f627258a2889f9d04f9f5ac945241452cab"
   },
   {
    "path": "eval_vault/specs/sft_acceptance_rfc0005.md",
-   "sha256": "0d4107615f93617c60ac0820cee93d5fd5147b3a3e6ccafc78e027283089d01b"
+   "sha256": "d985322a7880ac65ed2c2e2ad890e81492f5bb23f85e55a2ade50018284a0ed6"
   },
   {
    "path": "eval_vault/tools/build_results_canonical.py",
-   "sha256": "9e8ac4511bf45575c044c47dced064bda7646e14544c9109e7146040b3d4e4a1"
+   "sha256": "1812e32bc3034a9572220b816237e90b782b09939ccfa0eb559a6ccb272aef3a"
+  },
+  {
+   "path": "eval_vault/tools/w6_check.py",
+   "sha256": "42c9d5d5fbdfbc6030108db3a30ca861edbd3ea76c81a3fa9d3eebaadceab43f"
+  },
+  {
+   "path": "literature/prisma_akan_limits.md",
+   "sha256": "1f80f094e4e3cc9120a17638ab97de91097a8d92e4ebff088e76c3cf83600229"
+  },
+  {
+   "path": "literature/prisma_log.components.json",
+   "sha256": "c2e5eb31c92fcfb8b3466102380075c6f6877b52dd071d41061d74c46400e75f"
+  },
+  {
+   "path": "literature/prisma_log.data_akan.json",
+   "sha256": "60a224f1980689f83cce414a3b41a3e5a79cfacbfc5b754670a304fc7c9dc52f"
+  },
+  {
+   "path": "literature/prisma_log.data_akan_speech.json",
+   "sha256": "d5b0fc10b37426c9096e6b945a3993f30281494b1726096ed45135960e58bc16"
+  },
+  {
+   "path": "literature/prisma_log.data_english.json",
+   "sha256": "6632992a513270fd7d204928245bf92620ef81de9c71d049fdc3bb20e53c9431"
+  },
+  {
+   "path": "literature/prisma_log.data_math.json",
+   "sha256": "d90cb8b8a7cdf94fe0c1a960faa5746d196b045c1da85d8c45eb72367744b1d4"
+  },
+  {
+   "path": "literature/prisma_log.data_mixing.json",
+   "sha256": "0037e369bff542834fdc59b1f3064953d707914ef8a2b7e4a55be58cba92607f"
+  },
+  {
+   "path": "literature/prisma_log.looped.json",
+   "sha256": "3ec3e9c207df24d0183744e824c20e720341cd0a418aae08ce98f4858bbfb2df"
+  },
+  {
+   "path": "literature/prisma_log.mla_moe.json",
+   "sha256": "c20834b9195df29da992e45b189918e27da109134246c1679bb10208cccc8cff"
+  },
+  {
+   "path": "literature/prisma_log.stack.json",
+   "sha256": "b36a3db37a4890a5d5177f698ebfae9ca1ed079827603751240ddca60fb7cf78"
+  },
+  {
+   "path": "literature/prisma_log.tokenizer.json",
+   "sha256": "75782d8d77440c4b4a30b7c5b7d0d388253b64ade12ce8c9d945f5f4352b8b1d"
   },
   {
    "path": "rfcs/FIGURE_PLAN_138M.md",
    "sha256": "702c542c938d98ea2d2202c5a6a7ad330d38fef3e8e430c35900be8575f54187"
+  },
+  {
+   "path": "rfcs/RFC-0002.md",
+   "sha256": "fbb687b06ae921db45dc42bdfcac18bf52273efd87233a06f2016705e26244ed"
   },
   {
    "path": "state/handoff/acceptance_d138/A_send.json",
@@ -33889,6 +34734,10 @@
   {
    "path": "state/handoff/benchmarks_d138_send.txt",
    "sha256": "d34a667a2c1fca95369262dc3179d781007560919b24b830454c9e9299065043"
+  },
+  {
+   "path": "state/handoff/compute_final/instruction_tuning_gpu_hours.json",
+   "sha256": "86babe6cfc678e2ee635c35862c7a5a1a97fceecad9a601f825d9453ece5b2bb"
   },
   {
    "path": "state/handoff/decoding_study_d138/send.json",
@@ -33955,12 +34804,32 @@
    "sha256": "6d95675392a253a0a39845b84cea6e9d5d69d4c4958299f255fd97752c36ed18"
   },
   {
+   "path": "state/handoff/sft_b1/b1a_mt_send_complete.txt",
+   "sha256": "7fa8b5e855f81054b50b80342ab3edfb7e98314573ce9c2a0075c81423b212fe"
+  },
+  {
+   "path": "state/handoff/sft_b1/b1a_mt_send_run1.txt",
+   "sha256": "7d69163d764b4a3d612cd40a7a27726a54fbd6b2009899a677fd6ac3a3628591"
+  },
+  {
+   "path": "state/handoff/sft_b1/b1a_topup_send.txt",
+   "sha256": "02521a331626c4b83f5ac92c7c94bd4cdd18e4366a9982c8cd10b58b4dcf41be"
+  },
+  {
+   "path": "state/handoff/sft_b1/b1b_teacher_send.txt",
+   "sha256": "c27540281404cb348410f56239855f93ab8e23b3dacaac6f020c2c88d1d57b1f"
+  },
+  {
+   "path": "state/handoff/sft_b2/b2_send_run1.txt",
+   "sha256": "3ccaaad159b14bad8e1e71fc68134b0ef3b132a40ab1573372c20f20f77d86fe"
+  },
+  {
    "path": "state/task_ledger.md",
-   "sha256": "1f0287bdf04452e018dd5c1fb48dfafd611da4ff68d1195c3c0419b7771a4ff9"
+   "sha256": "5421221ec7a410365829f9f1f3d2babfcfa0313e7e32cf3470d86f6832a84537"
   },
   {
    "path": "state/verification_state.yaml",
-   "sha256": "71be121cc9fdb88a9461986c07ebe23024fb2ab882232988612266fafd55fcd9"
+   "sha256": "184bf8d255f807c050fb0835da4f4419ab6bfd1cebcf5ca4b11458b2ab6a5322"
   }
  ]
 }
