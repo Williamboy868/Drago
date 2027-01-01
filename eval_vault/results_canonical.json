@@ -2,13 +2,13 @@
  "schema_version": 1,
  "builder": {
   "path": "eval_vault/tools/build_results_canonical.py",
-  "version": "1.3.4",
-  "sha256": "0b5eb203592db7bb4ed06c28edfb0aea3bc3a9ed58b55b0a11a12d51a5a1ba9a"
+  "version": "1.3.5",
+  "sha256": "26618520d582ea763326084d8817d2b92ece76da079bbfdf1ed7666d0f849c58"
  },
  "hypothesis_id": "P1-BASE-d138-main-a (base-model acceptance W1-W6; not a test of H7)",
- "git_sha": "65d91f0478bd4e1f3c006f3dd436432d0a54a691",
+ "git_sha": "1060c9b0001ab84861992be6218420f0bb8dd0e1",
  "git_dirty": true,
- "generated_at": "2027-01-01T04:06:17+00:00",
+ "generated_at": "2027-01-01T21:19:02+00:00",
  "signed_by": "evaluation-statistician",
  "model_of_record": {
   "name": "d138-main-a",
@@ -56,7 +56,8 @@
   "contamination_recheck_final",
   "lr138_check",
   "mix_by_phase",
-  "downstream_benchmarks_d138"
+  "downstream_benchmarks_d138",
+  "baselines_fair_d138_w2_w3"
  ],
  "main_results": {
   "model": "d138-main-a fp32 1.0 (milestones/step-00022888.safetensors)",
@@ -364,6 +365,67 @@
    {
     "path": "eval_vault/benchmarks_d138/benchmarks_d138/results_benchmarks_d138.json",
     "sha256": "c2809f206d9ddfcc3ca8c482a4dcbe5d34a259bea35c60818dc6661e920f8c54"
+   }
+  ]
+ },
+ "baselines_fair_descriptive": {
+  "status": "descriptive single-seed",
+  "label": "descriptive, single seed (one checkpoint per model); interval over test documents (items); training-seed variance not measured; not an acceptance test, not a gate input; W2/W3 verdicts unchanged (against nf1101)",
+  "spec_sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5",
+  "tool_sha256": "f4d127644178de003e0fcee50b8d8881dbd1c266959cfec14f7e62ff015c961d",
+  "notebook": "kaggle_baselines_fair_d138_gpu 1.0.0",
+  "models": {
+   "drago_d138": "15a54e4bea0969cded0a8222267382b3d01fa0a78f2f007580567911265774ed",
+   "smollm2_135m": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+   "pythia_160m": "29d2e457a664e41c12c735f20a36dc0956a665f614a54ce5db21a32e75965270"
+  },
+  "metrics_groups": [
+   "fair_level_drago",
+   "fair_level_smollm",
+   "fair_level_pythia",
+   "fair_delta_smollm",
+   "fair_delta_pythia",
+   "fair_secondary_smollm",
+   "fair_secondary_pythia",
+   "fair_blimp",
+   "fair_checks"
+  ],
+  "readings": {
+   "smollm.en": "higher",
+   "smollm.en_s3": "higher",
+   "smollm.en_s2": "higher",
+   "smollm.t_clean": "lower",
+   "smollm.t": "lower",
+   "smollm.f": "lower",
+   "smollm.t_clean_wo_largest": "lower",
+   "pythia.en": "lower",
+   "pythia.en_s3": "lower",
+   "pythia.en_s2": "lower",
+   "pythia.t_clean": "lower",
+   "pythia.t": "lower",
+   "pythia.f": "lower",
+   "pythia.t_clean_wo_largest": "lower",
+   "smollm.blimp": "lower",
+   "pythia.blimp": "none"
+  },
+  "pythia_check_ruling": "check 7.2 failed (0.00838 > 0.001 nats/document); the spec fixes no consequence for 7.2 (only 7.3 triggers HARNESS_MISMATCH; 8.8 gates only a Drago < SmolLM2 English result). Conservative reading: Pythia rows USABLE WITH A STATED CAVEAT, because the worst-case bound leaves every reading unchanged by a factor > 10 (fair_checks)",
+  "permitted_sentences": "eval_vault/BASELINES_FAIR_D138_RESULT.md section 3 (word for word)",
+  "provenance": [
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+    "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+    "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+   },
+   {
+    "path": "eval_vault/specs/baselines_fair_d138.md",
+    "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+   },
+   {
+    "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+    "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
    }
   ]
  },
@@ -2358,6 +2420,275 @@
    "diff_drago_minus_pythia": 0.012448,
    "diff_drago_minus_pythia_ci_low": 0.005776,
    "diff_drago_minus_pythia_ci_high": 0.01902
+  },
+  "fair_level_drago": {
+   "en": 0.6741843951770121,
+   "en_lo": 0.666818072605499,
+   "en_hi": 0.6819162274598418,
+   "en_bpb": 0.9726424835666005,
+   "en_docs": 3127,
+   "en_s3": 0.6667678323230745,
+   "en_s3_lo": 0.6580362914805744,
+   "en_s3_hi": 0.6761263206680723,
+   "en_s3_bpb": 0.9619426451167834,
+   "en_s3_docs": 1958,
+   "en_s2": 0.7038506465927625,
+   "en_s2_lo": 0.693487200156989,
+   "en_s2_hi": 0.7140217640280094,
+   "en_s2_bpb": 1.015441837365869,
+   "en_s2_docs": 1169,
+   "t_clean": 1.0527803709887387,
+   "t_clean_lo": 0.9557210671553326,
+   "t_clean_hi": 1.2637137787132768,
+   "t_clean_bpb": 1.5188410203706963,
+   "t_clean_docs": 27,
+   "t": 1.1481332238416757,
+   "t_lo": 1.0749696675320932,
+   "t_hi": 1.2466717785729826,
+   "t_bpb": 1.6564061083162438,
+   "t_docs": 71,
+   "f": 1.3655284086914665,
+   "f_lo": 1.2137598060722203,
+   "f_hi": 1.4857620079408922,
+   "f_bpb": 1.9700410634121766,
+   "f_docs": 25
+  },
+  "fair_level_smollm": {
+   "en": 0.6024977255036791,
+   "en_lo": 0.5963497875038468,
+   "en_hi": 0.6089794811671401,
+   "en_bpb": 0.8692204807310377,
+   "en_docs": 3127,
+   "en_s3": 0.5945789411930448,
+   "en_s3_lo": 0.5873459053312454,
+   "en_s3_hi": 0.602337783164258,
+   "en_s3_bpb": 0.8577960898762164,
+   "en_s3_docs": 1958,
+   "en_s2": 0.6341728627462164,
+   "en_s2_lo": 0.6252581712687435,
+   "en_s2_hi": 0.6429583141655384,
+   "en_s2_bpb": 0.9149180441503237,
+   "en_s2_docs": 1169,
+   "t_clean": 1.6939943596096574,
+   "t_clean_lo": 1.6215828030981478,
+   "t_clean_hi": 1.8462209087456416,
+   "t_clean_bpb": 2.4439172619027283,
+   "t_clean_docs": 27,
+   "t": 1.7740962796185356,
+   "t_lo": 1.7108834259443706,
+   "t_hi": 1.854673030906327,
+   "t_bpb": 2.559479904665221,
+   "t_docs": 71,
+   "f": 1.80544888631213,
+   "f_lo": 1.7318584333063087,
+   "f_hi": 1.876263888788812,
+   "f_bpb": 2.604712154861012,
+   "f_docs": 25
+  },
+  "fair_level_pythia": {
+   "en": 0.6940102682695027,
+   "en_lo": 0.6872643264631593,
+   "en_hi": 0.7008840844402248,
+   "en_bpb": 1.0012451723584308,
+   "en_docs": 3127,
+   "en_s3": 0.6901033152423758,
+   "en_s3_lo": 0.6820710414274755,
+   "en_s3_hi": 0.6984792505015478,
+   "en_s3_bpb": 0.9956086306012085,
+   "en_s3_docs": 1958,
+   "en_s2": 0.7096380803780098,
+   "en_s2_lo": 0.6999160778496335,
+   "en_s2_hi": 0.7192034241579104,
+   "en_s2_bpb": 1.0237913393873184,
+   "en_s2_docs": 1169,
+   "t_clean": 1.8574589011632585,
+   "t_clean_lo": 1.7878100009495974,
+   "t_clean_hi": 2.002342894021398,
+   "t_clean_bpb": 2.679746745363296,
+   "t_clean_docs": 27,
+   "t": 1.9441336116225671,
+   "t_lo": 1.8788635443574044,
+   "t_hi": 2.0281117950201613,
+   "t_bpb": 2.8047919203134275,
+   "t_docs": 71,
+   "f": 1.9714525894067916,
+   "f_lo": 1.8980831743783133,
+   "f_hi": 2.0400595849103285,
+   "f_bpb": 2.844204874084884,
+   "f_docs": 25
+  },
+  "fair_delta_smollm": {
+   "en": 0.07168666967333304,
+   "en_lo": 0.06991263552788914,
+   "en_hi": 0.07359363476391842,
+   "en_rel_pct": 11.89824735245333,
+   "en_rel_pct_lo": 11.650632070297759,
+   "en_rel_pct_hi": 12.153826771152023,
+   "en_s3": 0.07218889113002969,
+   "en_s3_lo": 0.07009328251695003,
+   "en_s3_hi": 0.07443343059417468,
+   "en_s3_rel_pct": 12.141178593574134,
+   "en_s3_rel_pct_lo": 11.847999474045926,
+   "en_s3_rel_pct_hi": 12.446830999416152,
+   "en_s2": 0.0696777838465461,
+   "en_s2_lo": 0.06690233405234203,
+   "en_s2_hi": 0.07268281465605371,
+   "en_s2_rel_pct": 10.987191023093303,
+   "en_s2_rel_pct_lo": 10.589254732941242,
+   "en_s2_rel_pct_hi": 11.427019402075125,
+   "t_clean": -0.6412139886209187,
+   "t_clean_lo": -0.7010733325107577,
+   "t_clean_hi": -0.5435019498856337,
+   "t_clean_rel_pct": -37.852191477701965,
+   "t_clean_rel_pct_lo": -41.8631906887397,
+   "t_clean_rel_pct_hi": -30.457166408223557,
+   "t": -0.6259630557768598,
+   "t_lo": -0.6603134729301224,
+   "t_hi": -0.5842399722604632,
+   "t_rel_pct": -35.28348844243413,
+   "t_rel_pct_lo": -37.68819383489263,
+   "t_rel_pct_hi": -32.214926215008504,
+   "f": -0.43992047762066355,
+   "f_lo": -0.5522822342844002,
+   "f_hi": -0.3652165243276411,
+   "f_rel_pct": -24.36626597163101,
+   "f_rel_pct_lo": -30.944839219033135,
+   "f_rel_pct_hi": -19.85169996075256,
+   "t_clean_wo_largest": -0.6262878608611062,
+   "t_clean_wo_largest_lo": -0.7124568316273447,
+   "t_clean_wo_largest_hi": -0.5157451804807077,
+   "t_clean_largest_doc_bytes": 35585,
+   "f_religious_docs": 19,
+   "f_religious_bytes_pct": 69.47302951487052
+  },
+  "fair_delta_pythia": {
+   "en": -0.01982587309249062,
+   "en_lo": -0.02181659032597736,
+   "en_hi": -0.01778206075218627,
+   "en_rel_pct": -2.8567117806377618,
+   "en_rel_pct_lo": -3.1511308490929277,
+   "en_rel_pct_hi": -2.5515785085775273,
+   "en_s3": -0.02333548291930132,
+   "en_s3_lo": -0.02569265056799289,
+   "en_s3_hi": -0.020902953774898116,
+   "en_s3_rel_pct": -3.3814477345476175,
+   "en_s3_rel_pct_lo": -3.7334934218021565,
+   "en_s3_rel_pct_hi": -3.013028118977601,
+   "en_s2": -0.005787433785247265,
+   "en_s2_lo": -0.009036300504709268,
+   "en_s2_hi": -0.0018230020269380935,
+   "en_s2_rel_pct": -0.8155472409491351,
+   "en_s2_rel_pct_lo": -1.2734448272156478,
+   "en_s2_rel_pct_hi": -0.2568936483591582,
+   "t_clean": -0.8046785301745198,
+   "t_clean_lo": -0.8663884579304088,
+   "t_clean_hi": -0.6989907699339284,
+   "t_clean_rel_pct": -43.321471590600424,
+   "t_clean_rel_pct_lo": -47.24005536071099,
+   "t_clean_rel_pct_hi": -35.92963106318961,
+   "t": -0.7960003877808914,
+   "t_lo": -0.83351370570066,
+   "t_hi": -0.7477123932205072,
+   "t_rel_pct": -40.943707933558755,
+   "t_rel_pct_lo": -43.29005797703471,
+   "t_rel_pct_hi": -37.873709212522435,
+   "f": -0.6059241807153251,
+   "f_lo": -0.718109316252494,
+   "f_hi": -0.5298766823815548,
+   "f_rel_pct": -30.734910084631917,
+   "f_rel_pct_lo": -36.884502893606886,
+   "f_rel_pct_hi": -26.41299932306222,
+   "t_clean_wo_largest": -0.7888740028134427,
+   "t_clean_wo_largest_lo": -0.879116124524078,
+   "t_clean_wo_largest_hi": -0.6663923655423605,
+   "t_clean_largest_doc_bytes": 35585,
+   "f_religious_docs": 19,
+   "f_religious_bytes_pct": 69.47302951487052
+  },
+  "fair_secondary_smollm": {
+   "noeos_en": 0.0720223239033928,
+   "noeos_en_lo": 0.07021248557733828,
+   "noeos_en_hi": 0.07388387316757514,
+   "noeos_t_clean": -0.6403145639852397,
+   "noeos_t_clean_lo": -0.6980079903436763,
+   "noeos_t_clean_hi": -0.5454625531073832,
+   "noeos_t": -0.6250049130453026,
+   "noeos_t_lo": -0.6593927143436262,
+   "noeos_t_hi": -0.5826034465936168,
+   "noeos_f": -0.4392421794253052,
+   "noeos_f_lo": -0.5506273131308147,
+   "noeos_f_hi": -0.36478049267763746,
+   "decoded_den_en": 0.6035712989045044,
+   "decoded_den_en_s3": 0.5955487652469269,
+   "decoded_den_en_s2": 0.6356614335348151,
+   "decoded_den_t_clean": 1.6939943596096574,
+   "decoded_den_t": 1.7740962796185356,
+   "decoded_den_f": 1.80544888631213
+  },
+  "fair_secondary_pythia": {
+   "noeos_en": -0.01953851091650516,
+   "noeos_en_lo": -0.02150992247878558,
+   "noeos_en_hi": -0.017467499096540037,
+   "noeos_t_clean": -0.8040354019440707,
+   "noeos_t_clean_lo": -0.8655080752844868,
+   "noeos_t_clean_hi": -0.7001520201029496,
+   "noeos_t": -0.7953374997128475,
+   "noeos_t_lo": -0.8325266289100529,
+   "noeos_t_hi": -0.7463461299675875,
+   "noeos_f": -0.6054208334154563,
+   "noeos_f_lo": -0.7161770072632311,
+   "noeos_f_hi": -0.528306975552376,
+   "decoded_den_en": 0.6952439176803551,
+   "decoded_den_en_s3": 0.6912289501218132,
+   "decoded_den_en_s2": 0.7113037879145221,
+   "decoded_den_t_clean": 1.8574589011632585,
+   "decoded_den_t": 1.9441336116225671,
+   "decoded_den_f": 1.9714525894067916
+  },
+  "fair_blimp": {
+   "n_items": 60293,
+   "paradigms": 67,
+   "drago_rescored_minus_record": 0.0,
+   "drago": 0.7877845539816564,
+   "drago_lo": 0.7848163039323877,
+   "drago_hi": 0.7906868824980452,
+   "smollm": 0.8040713488048266,
+   "smollm_lo": 0.8012363385828488,
+   "smollm_hi": 0.8069405982936143,
+   "pythia": 0.7858968612248096,
+   "pythia_lo": 0.7829617040227599,
+   "pythia_hi": 0.7888152991445372,
+   "delta_smollm": -0.016286794823170192,
+   "delta_smollm_lo": -0.019571087635196268,
+   "delta_smollm_hi": -0.013086330890495369,
+   "delta_pythia": 0.0018876927568467483,
+   "delta_pythia_lo": -0.001396909054409212,
+   "delta_pythia_hi": 0.005106014787806051
+  },
+  "fair_checks": {
+   "short_docs_n": 20,
+   "short_docs_tol_nats": 0.001,
+   "short_docs_max_diff_nats_pythia": 0.008382441475987434,
+   "short_docs_max_diff_nats_smollm": 0.0002748808328760788,
+   "short_docs_max_diff_nats_drago": 5.9155747294425964e-05,
+   "short_docs_min_targets_pythia": 70,
+   "pythia_worst_rate_micro_nats_per_token": 119.74916394267764,
+   "drago_rescoring_max_rel_diff_ppb": 2.1106911773927095,
+   "en_s3_decoded_bytes_shorter_pct": 0.16279999999999628,
+   "en_s2_decoded_bytes_shorter_pct": 0.23419999999999552,
+   "gpu_hours": 0.71,
+   "pythia_bound_micro_nats_per_byte_en_s3": 25.907552888071073,
+   "pythia_bound_micro_nats_per_byte_en_s2": 25.919924282573216,
+   "pythia_bound_micro_nats_per_byte_t": 61.880624543313125,
+   "pythia_bound_micro_nats_per_byte_t_clean": 61.839198028420824,
+   "pythia_bound_micro_nats_per_byte_f": 62.86729544316193,
+   "pythia_bound_micro_nats_per_byte_en": 25.910027166971503,
+   "pythia_margin_over_bound_en": 686.3003515045997,
+   "pythia_margin_over_bound_en_s3": 806.8285671443216,
+   "pythia_margin_over_bound_en_s2": 70.3320737770733,
+   "pythia_margin_over_bound_t_clean": 11303.360849095707,
+   "pythia_margin_over_bound_t": 12083.142320212824,
+   "pythia_margin_over_bound_f": 8428.49495347886
   }
  },
  "summary": {
@@ -2511,7 +2842,7 @@
   },
   "compute": {
    "instruction_tuning_gpu_hours": 12.66,
-   "project_total_gpu_hours": 95.79
+   "project_total_gpu_hours": 96.5
   }
  },
  "summary_sources": {
@@ -2582,12 +2913,12 @@
   },
   "design.bytes_per_token_en": {
    "source": "state/task_ledger.md",
-   "sha256": "5e6f5b7d689d4b0ec0df59a58b89fa1420c0e2b304bd66acf0caca14146c91e5",
+   "sha256": "64e33d3e8c6799d7b5cf5bb73326a00797af0da01c7f291c56bf151a30e25c69",
    "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': EN bytes/token at vocab 40,960 on the held-back slice"
   },
   "design.bytes_per_token_akan": {
    "source": "state/task_ledger.md",
-   "sha256": "5e6f5b7d689d4b0ec0df59a58b89fa1420c0e2b304bd66acf0caca14146c91e5",
+   "sha256": "64e33d3e8c6799d7b5cf5bb73326a00797af0da01c7f291c56bf151a30e25c69",
    "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': Akan bytes/token at vocab 40,960 on the held-back slice"
   },
   "design.decontam_ngram": {
@@ -3093,7 +3424,7 @@
   "compute.project_total_gpu_hours": {
    "source": "state/handoff/compute_final/instruction_tuning_gpu_hours.json",
    "sha256": "6934ea9202cab983be7b51e21c6c8339b59def9ee8d8d4d5a9dfaa9717a3f752",
-   "how": "compute.base_model_total.gpu_hours_with_estimates 83.1316 (main run, LR138 check, nf1101, S3-LR derived, acceptance A incl. the 0.5 estimate for the failed first run, decoding study 0.68, downstream benchmarks 0.63) + summary.compute.instruction_tuning_gpu_hours 12.66 = 95.7916, 2 dp; at 2 dp 83.13 + 12.66 = 95.79 exactly, so every GPU-hour is in one of the two parts. Agrees with the handoff and state/verification_state.yaml budget.gpu_hours_spent 95.79 (corrected from 95.78: 91.01 had been rounded to 91.0 on 2026-12-25). LOWER BOUND, wall-clock session GPU-h, contains one estimate (0.5); excludes smoke/speed tests and earlier rehearsals (G11)"
+   "how": "compute.base_model_total.gpu_hours_with_estimates 83.8416 (main run, LR138 check, nf1101, S3-LR derived, acceptance A incl. the 0.5 estimate for the failed first run, decoding study 0.68, downstream benchmarks 0.63, fair-baseline scoring 0.71) + summary.compute.instruction_tuning_gpu_hours 12.66 = 96.5016, 2 dp; at 2 dp 83.84 + 12.66 = 96.50 exactly, so every GPU-hour is in one of the two parts. Agrees with state/verification_state.yaml budget.gpu_hours_spent 96.5 (= the compute handoff's 95.79 + the fair-baseline scoring run 0.71 of 2027-01-01, base-model evaluation; 95.79 had been corrected from 95.78 because 91.01 was rounded to 91.0 on 2026-12-25). LOWER BOUND, wall-clock session GPU-h, contains one estimate (0.5); excludes smoke/speed tests and earlier rehearsals (G11)"
   }
  },
  "entries": {
@@ -5593,6 +5924,270 @@
    "ci_method": "95% item-level percentile bootstrap, 10,000 reps, seed 20261225 (stratified by year for BECE, by subject for AfriMMLU); paired differences on the same resampled items, seed 20261226; descriptive only",
    "reference_models": "SmolLM2-135M @ 93efa2f0 (80521b40...), Pythia-160m @ 50f5173d (29d2e457...): context only; training data not audited by the lab",
    "note": null
+  },
+  "fair_level_drago": {
+   "status": "descriptive single-seed",
+   "provenance": [
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+     "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+     "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+    },
+    {
+     "path": "eval_vault/specs/baselines_fair_d138.md",
+     "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+    },
+    {
+     "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+     "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
+    }
+   ],
+   "label": "descriptive, single seed (one checkpoint per model); interval over test documents (items); training-seed variance not measured; not an acceptance test, not a gate input; W2/W3 verdicts unchanged (against nf1101)",
+   "unit": "nats per stored UTF-8 byte (the paper's denominator); _bpb = bits per byte",
+   "ci_method": "document bootstrap of L alone, 10,000 reps, seed 20261224, 95% percentile (EN: within source, 0.8 s3 + 0.2 s2)",
+   "note": "the record values of d138-main-a (equal to heldout_test_d138 to 1e-9); intervals from this run's bootstrap"
+  },
+  "fair_level_smollm": {
+   "status": "descriptive single-seed",
+   "provenance": [
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+     "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+     "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+    },
+    {
+     "path": "eval_vault/specs/baselines_fair_d138.md",
+     "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+    },
+    {
+     "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+     "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
+    }
+   ],
+   "label": "descriptive, single seed (one checkpoint per model); interval over test documents (items); training-seed variance not measured; not an acceptance test, not a gate input; W2/W3 verdicts unchanged (against nf1101)",
+   "unit": "nats per stored UTF-8 byte (the paper's denominator); _bpb = bits per byte",
+   "ci_method": "document bootstrap of L alone, 10,000 reps, seed 20261224, 95% percentile (EN: within source, 0.8 s3 + 0.2 s2)",
+   "note": null
+  },
+  "fair_level_pythia": {
+   "status": "descriptive single-seed",
+   "provenance": [
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+     "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+     "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+    },
+    {
+     "path": "eval_vault/specs/baselines_fair_d138.md",
+     "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+    },
+    {
+     "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+     "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
+    }
+   ],
+   "label": "descriptive, single seed (one checkpoint per model); interval over test documents (items); training-seed variance not measured; not an acceptance test, not a gate input; W2/W3 verdicts unchanged (against nf1101)",
+   "unit": "nats per stored UTF-8 byte (the paper's denominator); _bpb = bits per byte",
+   "ci_method": "document bootstrap of L alone, 10,000 reps, seed 20261224, 95% percentile (EN: within source, 0.8 s3 + 0.2 s2)",
+   "note": "check 7.2 FAILED for this model (max 0.0084 nats/document vs 0.001); usable with the stated caveat (BASELINES_FAIR_D138_RESULT.md section 2)"
+  },
+  "fair_delta_smollm": {
+   "status": "descriptive single-seed",
+   "provenance": [
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+     "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+     "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+    },
+    {
+     "path": "eval_vault/specs/baselines_fair_d138.md",
+     "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+    },
+    {
+     "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+     "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
+    }
+   ],
+   "label": "descriptive, single seed (one checkpoint per model); interval over test documents (items); training-seed variance not measured; not an acceptance test, not a gate input; W2/W3 verdicts unchanged (against nf1101)",
+   "unit": "delta = L(Drago) - L(reference), nats per stored byte; negative = Drago lower; _rel_pct = 100 x delta / L(reference)",
+   "ci_method": "paired document bootstrap, acceptance_d138.paired (de34c696), within source for EN, 10,000 reps, seed 20261224, 95% percentile; T_clean without its largest document 2,000 reps",
+   "readings": {
+    "en": "higher",
+    "en_s3": "higher",
+    "en_s2": "higher",
+    "t_clean": "lower",
+    "t": "lower",
+    "f": "lower",
+    "t_clean_wo_largest": "lower"
+   },
+   "note": "F = source-labelled Fante, 'not tested', descriptive only; print with its religious-site share"
+  },
+  "fair_delta_pythia": {
+   "status": "descriptive single-seed",
+   "provenance": [
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+     "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+     "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+    },
+    {
+     "path": "eval_vault/specs/baselines_fair_d138.md",
+     "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+    },
+    {
+     "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+     "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
+    }
+   ],
+   "label": "descriptive, single seed (one checkpoint per model); interval over test documents (items); training-seed variance not measured; not an acceptance test, not a gate input; W2/W3 verdicts unchanged (against nf1101)",
+   "unit": "delta = L(Drago) - L(reference), nats per stored byte; negative = Drago lower; _rel_pct = 100 x delta / L(reference)",
+   "ci_method": "paired document bootstrap, acceptance_d138.paired (de34c696), within source for EN, 10,000 reps, seed 20261224, 95% percentile; T_clean without its largest document 2,000 reps",
+   "readings": {
+    "en": "lower",
+    "en_s3": "lower",
+    "en_s2": "lower",
+    "t_clean": "lower",
+    "t": "lower",
+    "f": "lower",
+    "t_clean_wo_largest": "lower"
+   },
+   "note": "F = source-labelled Fante, 'not tested', descriptive only; print with its religious-site share"
+  },
+  "fair_secondary_smollm": {
+   "status": "descriptive single-seed",
+   "provenance": [
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+     "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+     "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+    },
+    {
+     "path": "eval_vault/specs/baselines_fair_d138.md",
+     "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+    },
+    {
+     "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+     "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
+    }
+   ],
+   "label": "descriptive, single seed (one checkpoint per model); interval over test documents (items); training-seed variance not measured; not an acceptance test, not a gate input; W2/W3 verdicts unchanged (against nf1101); SECONDARY (spec 4(a)/(b)): reported, never in a comparative sentence",
+   "note": "noeos_* = paired delta with every model's final end-of-text target removed; decoded_den_* = reference L with the decoded-text byte count as denominator. Signs equal the primary readings (asserted)"
+  },
+  "fair_secondary_pythia": {
+   "status": "descriptive single-seed",
+   "provenance": [
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+     "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+     "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+    },
+    {
+     "path": "eval_vault/specs/baselines_fair_d138.md",
+     "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+    },
+    {
+     "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+     "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
+    }
+   ],
+   "label": "descriptive, single seed (one checkpoint per model); interval over test documents (items); training-seed variance not measured; not an acceptance test, not a gate input; W2/W3 verdicts unchanged (against nf1101); SECONDARY (spec 4(a)/(b)): reported, never in a comparative sentence",
+   "note": "noeos_* = paired delta with every model's final end-of-text target removed; decoded_den_* = reference L with the decoded-text byte count as denominator. Signs equal the primary readings (asserted)"
+  },
+  "fair_blimp": {
+   "status": "descriptive single-seed",
+   "provenance": [
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+     "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+     "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+    },
+    {
+     "path": "eval_vault/specs/baselines_fair_d138.md",
+     "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+    },
+    {
+     "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+     "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
+    }
+   ],
+   "label": "descriptive, single seed (one checkpoint per model); interval over test documents (items); training-seed variance not measured; not an acceptance test, not a gate input; W2/W3 verdicts unchanged (against nf1101)",
+   "unit": "paradigm-mean accuracy over 67 paradigms, 60,293 scored items; delta = acc(Drago, rescored) - acc(reference)",
+   "ci_method": "item bootstrap stratified by paradigm, 10,000 reps, seed 20261224; paired on the same resampled items",
+   "readings": {
+    "smollm": "lower",
+    "pythia": "none"
+   },
+   "note": "BLiMP public since 2019 and may be in either reference corpus; not audited. Drago rescored = record 0.7878 exactly"
+  },
+  "fair_checks": {
+   "status": "descriptive single-seed",
+   "provenance": [
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+     "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+     "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+    },
+    {
+     "path": "eval_vault/specs/baselines_fair_d138.md",
+     "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+    },
+    {
+     "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+     "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/scores/heldout_pythia_160m.json",
+     "sha256": "7ee5e8223cf36fce3fe2729dfbae7a4c4aedeb8f46f7d6ae3ffcf443b4ac0218"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/scores/heldout_smollm2_135m.json",
+     "sha256": "d6ff98f9a829d17b308ff36bbd6141f28c664676642a146152dd4efa4f9b56e6"
+    },
+    {
+     "path": "eval_vault/baselines_fair_d138/run_output/scores/heldout_drago_d138.json",
+     "sha256": "bb7b1a50ebdc6624a0378bdf1d3c526df9f4b2b5799b3590c044cbd502b66505"
+    }
+   ],
+   "label": "descriptive, single seed (one checkpoint per model); interval over test documents (items); training-seed variance not measured; not an acceptance test, not a gate input; W2/W3 verdicts unchanged (against nf1101)",
+   "checks": {
+    "drago_blimp_rescoring": true,
+    "drago_rescoring": true,
+    "drago_short_docs": true,
+    "pythia_160m_no_unk": true,
+    "pythia_160m_short_docs": false,
+    "smollm2_135m_no_unk": true,
+    "smollm2_135m_short_docs": true
+   },
+   "all_checks_pass": false,
+   "harness_mismatch": false,
+   "note": "check 7.2 (windowed scorer vs one direct Scorer.score pass, 20 shortest English single-window documents, tol 1e-3 nats/document) FAILED for Pythia-160m only: max 0.00838 nats on a document of >= 70 scored targets. Bound: that rate per token applied to every token of a block (pythia_bound_*; at most 6.3e-5 nats/byte). margin = distance of the nearer CI end from 0 / bound; every margin > 10 (asserted); a CPU stress test (each Pythia document shifted by +/-1x and +/-10x the rate x its targets) left every reading unchanged. BLiMP uses Scorer.score only and is not touched by check 7.2. Ruling: usable with a stated caveat (BASELINES_FAIR_D138_RESULT.md section 2)"
   }
  },
  "compute": {
@@ -5643,12 +6238,18 @@
    "source": "state/handoff/benchmarks_d138_send.txt",
    "status": "descriptive single-seed"
   },
+  "baselines_fair_d138": {
+   "gpu_hours": 0.71,
+   "gpus": 1,
+   "source": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt 'GPU-h (wall, T4 x1) 0.71'",
+   "status": "descriptive single-seed"
+  },
   "base_model_total": {
-   "gpu_hours_logged": 82.63160000000002,
-   "gpu_hours_with_estimates": 83.13160000000002,
+   "gpu_hours_logged": 83.34160000000001,
+   "gpu_hours_with_estimates": 83.84160000000001,
    "cpu_hours": 3.33,
    "gpu_hours_cap_planning": 200.0,
-   "note": "covers main run, LR138 check, nf1101, S3-LR, acceptance A, the decoding study and the downstream benchmark run (0.63, includes the two reference models); excludes smoke/speed tests, earlier rehearsals and all SFT work (see sft section). project total incl. SFT: summary.compute.project_total_gpu_hours"
+   "note": "covers main run, LR138 check, nf1101, S3-LR, acceptance A, the decoding study and the downstream benchmark run (0.63, includes the two reference models) and the fair-baseline scoring run (0.71, 2027-01-01, spec 4cb1666f: base-model evaluation); excludes smoke/speed tests, earlier rehearsals and all SFT work (see sft section). project total incl. SFT: summary.compute.project_total_gpu_hours"
   }
  },
  "curves": {
@@ -34354,7 +34955,7 @@
     },
     {
      "path": "state/verification_state.yaml",
-     "sha256": "c8d48f75eedff27ee1cb25d368aa451389e8ebe07c9f7756aa96aae6f87a0487"
+     "sha256": "87ad62c350981c69a9c5fa31fd4d402d605837be17d7051b75b44e53e6489c56"
     }
    ]
   }
@@ -34628,11 +35229,11 @@
     "source": [
      {
       "path": "state/verification_state.yaml",
-      "sha256": "c8d48f75eedff27ee1cb25d368aa451389e8ebe07c9f7756aa96aae6f87a0487"
+      "sha256": "87ad62c350981c69a9c5fa31fd4d402d605837be17d7051b75b44e53e6489c56"
      },
      {
       "path": "audits/integrity/STAGE10_CHAT_EN_PREVIEW.md",
-      "sha256": "b4eb4697967ad07e27b7908bda3ce832bad6fca3257eb2fc6b4513cb6f5f5e31"
+      "sha256": "b20def38f0f2d9d88198bd41bdea50bffe8e03d899dca791f43ee2cc44937698"
      }
     ]
    }
@@ -34670,10 +35271,10 @@
   },
   {
    "id": "G4",
-   "status": "PARTLY CLOSED 2026-12-25: benchmark scores of SmolLM2-135M and Pythia-160m on the same harness and items (bench_*)",
-   "figure": "L5",
-   "missing": "public-model scores on the W2/W3 quantities (BLiMP, English and Twi held-out loss)",
-   "consequence": "L5 can compare benchmarks with two public models; W2/W3 comparisons remain nf1101-only"
+   "status": "CLOSED 2027-01-01: SmolLM2-135M and Pythia-160m scored on the W2/W3 quantities (BLiMP, EN, T_clean, T, F held-out test loss) by spec baselines_fair_d138 4cb1666f (fair_* groups; BASELINES_FAIR_D138_RESULT.md); benchmark scores since 2026-12-25 (bench_*)",
+   "figure": "L5, loss table, BLiMP line",
+   "missing": "nothing for the paper; descriptive single seed; Pythia rows carry the failed check 7.2 caveat",
+   "consequence": "W2/W3 verdicts stay nf1101-only as registered; the fair rows sit beside nf1101 and limit the comparative sentences"
   },
   {
    "id": "G5",
@@ -34735,7 +35336,7 @@
  "inputs_manifest": [
   {
    "path": "audits/integrity/STAGE10_CHAT_EN_PREVIEW.md",
-   "sha256": "b4eb4697967ad07e27b7908bda3ce832bad6fca3257eb2fc6b4513cb6f5f5e31"
+   "sha256": "b20def38f0f2d9d88198bd41bdea50bffe8e03d899dca791f43ee2cc44937698"
   },
   {
    "path": "audits/schemas/results_canonical.schema.json",
@@ -34776,6 +35377,10 @@
   {
    "path": "eval_vault/ACCEPTANCE_D138_W1_W6_INTERIM.md",
    "sha256": "23eb63d5280775262a638715f1fde51b32c0d464aae3692926049a7ac428e0b2"
+  },
+  {
+   "path": "eval_vault/BASELINES_FAIR_D138_RESULT.md",
+   "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307"
   },
   {
    "path": "eval_vault/BENCHMARKS_D138_RESULT.md",
@@ -34858,6 +35463,46 @@
    "sha256": "9a4b8b65004a0c6073ce19c7941f1870fa8ced6be6f6f39c15f5c786d74a1a6b"
   },
   {
+   "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+   "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9"
+  },
+  {
+   "path": "eval_vault/baselines_fair_d138/run_output/outputs_manifest.json",
+   "sha256": "31136f626d52508bf77ee564b5db54b4972bc06cc04c926a60841419362668c7"
+  },
+  {
+   "path": "eval_vault/baselines_fair_d138/run_output/prep.json",
+   "sha256": "fda2dcabca0ada67ce52ec2c81add4957d8bc410bb9b688ad9172e25784dcd63"
+  },
+  {
+   "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+   "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320"
+  },
+  {
+   "path": "eval_vault/baselines_fair_d138/run_output/scores/blimp_drago_d138.json",
+   "sha256": "90c0392c268d34f20846ae320ba8857e337be8496cdbaa6d1eae9ae2e4835f25"
+  },
+  {
+   "path": "eval_vault/baselines_fair_d138/run_output/scores/blimp_pythia_160m.json",
+   "sha256": "86112dd15d07f6d2adc4ccdd082354e7e103a84206285e3c50616eb6dc0772d5"
+  },
+  {
+   "path": "eval_vault/baselines_fair_d138/run_output/scores/blimp_smollm2_135m.json",
+   "sha256": "150ce36b3878f3a6ac459a378b3a69aa1bca6f20cc926c902f27d3a216edd010"
+  },
+  {
+   "path": "eval_vault/baselines_fair_d138/run_output/scores/heldout_drago_d138.json",
+   "sha256": "bb7b1a50ebdc6624a0378bdf1d3c526df9f4b2b5799b3590c044cbd502b66505"
+  },
+  {
+   "path": "eval_vault/baselines_fair_d138/run_output/scores/heldout_pythia_160m.json",
+   "sha256": "7ee5e8223cf36fce3fe2729dfbae7a4c4aedeb8f46f7d6ae3ffcf443b4ac0218"
+  },
+  {
+   "path": "eval_vault/baselines_fair_d138/run_output/scores/heldout_smollm2_135m.json",
+   "sha256": "d6ff98f9a829d17b308ff36bbd6141f28c664676642a146152dd4efa4f9b56e6"
+  },
+  {
    "path": "eval_vault/benchmarks_d138/benchmarks_d138/inputs.json",
    "sha256": "ffb25bb98da0139afec554ec640e9301955382a01328bedb8cecc36662925c93"
   },
@@ -34918,6 +35563,10 @@
    "sha256": "916a1a999228fe5118b40f9f1260e124dad8023c08333f8ba1293eb633877949"
   },
   {
+   "path": "eval_vault/specs/baselines_fair_d138.md",
+   "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5"
+  },
+  {
    "path": "eval_vault/specs/benchmarks_d138.md",
    "sha256": "2d5afaac6c3936f954a2b5cb6a873f627258a2889f9d04f9f5ac945241452cab"
   },
@@ -34931,7 +35580,7 @@
   },
   {
    "path": "eval_vault/tools/build_results_canonical.py",
-   "sha256": "0b5eb203592db7bb4ed06c28edfb0aea3bc3a9ed58b55b0a11a12d51a5a1ba9a"
+   "sha256": "26618520d582ea763326084d8817d2b92ece76da079bbfdf1ed7666d0f849c58"
   },
   {
    "path": "eval_vault/tools/w6_check.py",
@@ -35091,11 +35740,11 @@
   },
   {
    "path": "state/task_ledger.md",
-   "sha256": "5e6f5b7d689d4b0ec0df59a58b89fa1420c0e2b304bd66acf0caca14146c91e5"
+   "sha256": "64e33d3e8c6799d7b5cf5bb73326a00797af0da01c7f291c56bf151a30e25c69"
   },
   {
    "path": "state/verification_state.yaml",
-   "sha256": "c8d48f75eedff27ee1cb25d368aa451389e8ebe07c9f7756aa96aae6f87a0487"
+   "sha256": "87ad62c350981c69a9c5fa31fd4d402d605837be17d7051b75b44e53e6489c56"
   }
  ]
 }

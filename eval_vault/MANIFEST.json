@@ -1791,33 +1791,33 @@
   },
   "eval_vault/tools/build_results_canonical.py": {
    "dataset": "results_canonical",
-   "sha256": "0b5eb203592db7bb4ed06c28edfb0aea3bc3a9ed58b55b0a11a12d51a5a1ba9a",
-   "version": "1.3.4",
+   "sha256": "26618520d582ea763326084d8817d2b92ece76da079bbfdf1ed7666d0f849c58",
+   "version": "1.3.5",
    "previous": {
-    "version": "1.3.3",
-    "sha256": "db2817f96ee33622419ba8a7b1e90cb86fba92cf7f28a3cbbfdbd177194c520b"
+    "version": "1.3.4",
+    "sha256": "0b5eb203592db7bb4ed06c28edfb0aea3bc3a9ed58b55b0a11a12d51a5a1ba9a"
    },
-   "note": "builder; 1.3.4 adds the RFC-0006 3-arm dev-rule table (selection e6f48207 checked against each arm's result.json, rule re-derived)"
+   "note": "builder; 1.3.5 adds the fair same-size reference groups fair_* (spec 4cb1666f), the Pythia check 7.2 bound, compute.baselines_fair_d138 0.71 and project total 96.50"
   },
   "eval_vault/results_canonical.json": {
    "dataset": "results_canonical",
-   "sha256": "600f358d3743075bd1e19f1c1c02caf8674447836c04ec8efeebe072b661888f",
-   "version": "1.3.4",
+   "sha256": "4d8a20e9f3873ef9aaef346c5cce05d934e4b18f5152408b2db0c81cecf93f81",
+   "version": "1.3.5",
    "previous": {
-    "version": "1.3.3",
-    "sha256": "3fe88748baea07dfac3a682874336cab77bc61390e8eac01e9f68a2b0bb41426"
+    "version": "1.3.4",
+    "sha256": "600f358d3743075bd1e19f1c1c02caf8674447836c04ec8efeebe072b661888f"
    },
-   "note": "1.3.4: adds sft.rfc0006.results.dev_rule; otherwise as 1.3.3 (metrics/summary/compute identical to 1.3.2)"
+   "note": "1.3.5: adds fair_* metrics groups + baselines_fair_descriptive; base total 83.8416, project total 96.50; otherwise as 1.3.4"
   },
   "eval_vault/RESULTS_CANONICAL_NOTES.md": {
    "dataset": "results_canonical",
-   "sha256": "4b440a3fe56eb374e8cc78c98b016be2bb605309596b21f4d8c4ac28868df4ed",
-   "version": "1.6.0",
+   "sha256": "733fcb46b49b311c7d8015084632f6c893c7b9e4be90a1fbdb3314324f5a331c",
+   "version": "1.7.0",
    "previous": {
-    "version": "1.5.0",
-    "sha256": "549f867ca03b84daef05ac222d92c2e95de810bc5aa818b263751fba13109cd1"
+    "version": "1.6.0",
+    "sha256": "4b440a3fe56eb374e8cc78c98b016be2bb605309596b21f4d8c4ac28868df4ed"
    },
-   "note": "companion notes; 1.6.0 adds the 1.3.4 section (dev-rule table)"
+   "note": "companion notes; 1.7.0 adds the 1.3.5 section (fair baselines, compute)"
   },
   "eval_vault/sft_acceptance/packet_2026-12-27/packet_27dec_mt_spotcheck.xlsx": {
    "dataset": "sft_acceptance_rfc0005",
@@ -2284,6 +2284,78 @@
    "sha256": "28d53aac318a491341c3bb24b798e46f3492adff404971dad17c6b950f1b4ae4",
    "version": "1",
    "note": "byte copy of the hub RFC-0006 Run 1 record (train/sft-rfc0005-r6-lr1.5e-4/result.json)"
+  },
+  "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/outputs_manifest.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "31136f626d52508bf77ee564b5db54b4972bc06cc04c926a60841419362668c7",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/prep.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "fda2dcabca0ada67ce52ec2c81add4957d8bc410bb9b688ad9172e25784dcd63",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/blimp_drago_d138.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "90c0392c268d34f20846ae320ba8857e337be8496cdbaa6d1eae9ae2e4835f25",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/blimp_pythia_160m.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "86112dd15d07f6d2adc4ccdd082354e7e103a84206285e3c50616eb6dc0772d5",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/blimp_smollm2_135m.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "150ce36b3878f3a6ac459a378b3a69aa1bca6f20cc926c902f27d3a216edd010",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/heldout_drago_d138.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "bb7b1a50ebdc6624a0378bdf1d3c526df9f4b2b5799b3590c044cbd502b66505",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/heldout_pythia_160m.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "7ee5e8223cf36fce3fe2729dfbae7a4c4aedeb8f46f7d6ae3ffcf443b4ac0218",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/heldout_smollm2_135m.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "d6ff98f9a829d17b308ff36bbd6141f28c664676642a146152dd4efa4f9b56e6",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/BASELINES_FAIR_D138_RESULT.md": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307",
+   "version": "1.0.0",
+   "note": "ruling: Pythia check 7.2 failed -> usable with a stated caveat; sealed section 8 readings and permitted sentences"
+  },
+  "eval_vault/outbox_fair/handoff_baselines_fair_d138.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "5d4ac7b6ba3150ad39e058ca9ae295e53934a55845aad64c913da5264116426a",
+   "version": "1.0.0",
+   "note": "aggregate-only handoff to orchestrator/manuscript-author"
   }
  },
  "schema": "eval_vault manifest v1"

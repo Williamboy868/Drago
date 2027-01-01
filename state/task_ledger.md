@@ -689,3 +689,5 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2027-01-01: Drago-138M-chat-en PUBLIC on HF (verified). Fair-baseline run done (0.71 GPU-h; budget 96.5/200); one check false (pythia short docs). Human to download baselines_fair_d138 output folder; statistician to verify, rule on the check, and add to canonical; then author revision pass.
 
 - 2027-01-01: HUMAN: release base model Drago-138M (Apache-2.0) after the revision pass. Sequence: baseline folder -> statistician -> author revision (paper + base card) -> auditor Stage 10 (base) -> HF upload -> Stage 9 round 2.
+
+- 2027-01-01: Fair baselines ruled; canonical 1.3.5 (4d8a20e9). Dispatch manuscript-author: Stage 8 revision pass 1/2 (paper + base model card).

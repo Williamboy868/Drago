@@ -110,3 +110,19 @@ Built by `tools/build_results_canonical.py` 1.3.4. Only `sft.rfc0006.results.dev
   - **lr1.5e-4:** not eligible (EN val rise 3.23%, end-of-turn 46/50).
   - **lr1e-4:** the only eligible arm and the pick: end-of-turn 50/50, Twi dev replies English 23/25 (exactly the bar), EN val rise 2.315% (the card shows 2.31%: float 2.315 rounds down), T_clean val rise 0.76%. Its final sha is `01024c68...`, the model of record.
 - `outbox_r6/chat_card_numbers.json` is regenerated from 1.3.4.
+
+## Version 1.3.5 (2027-01-01)
+Built by `tools/build_results_canonical.py` 1.3.5. `curves`, `main_results`, the benchmark rows, every existing metrics group and every summary value outside `summary.compute` are identical to 1.3.4 (`600f358d...`). The exported macros gain the `fair_*` groups and `compute.baselines_fair_d138`. Only 3 existing macros change: the base total logged and with estimates, and the project total.
+- **Fair same-size references on the W2/W3 measurements** (spec `specs/baselines_fair_d138.md` `4cb1666f`, results `cf589e1f`, ruling `BASELINES_FAIR_D138_RESULT.md`). These are descriptive and single seed. They are not acceptance results or a gate input, and the W2/W3 verdicts are unchanged.
+  - **New metrics groups.** `fair_level_{drago,smollm,pythia}`, `fair_delta_{smollm,pythia}`, `fair_secondary_{smollm,pythia}`, `fair_blimp` and `fair_checks`.
+  - **Readings and ruling.** They are in `baselines_fair_descriptive`, which is not exported.
+  - **Copied, not recomputed.** Every value is copied from the notebook results. At build, the 10 output hashes are asserted, and each reading is re-derived from its interval sign and matched to the notebook's string.
+  - **Recomputed once, outside the builder.** The statistician recomputed all 12 paired intervals once from the per-document nats: difference 0.
+- **Failed check 7.2 (Pythia short documents, 0.00838 > 0.001 nats per document).** The builder computes the worst-case bound on each block (at most 6.3e-5 nats per byte) and the margin of each Pythia interval over it. It asserts every margin is above 10; the smallest is en_s2 at 70x. Ruling: the Pythia held-out rows are usable with a stated caveat. BLiMP is not affected.
+- **Compute.**
+  - `compute.baselines_fair_d138.gpu_hours` = 0.71, from the SEND line `GPU-h (wall, T4 x1) 0.71`. It is base-model evaluation.
+  - Base total with estimates: 83.1316 -> 83.8416. Logged: 82.6316 -> 83.3416.
+  - `summary.compute.project_total_gpu_hours`: 95.79 -> **96.50**. This equals `budget.gpu_hours_spent` 96.5, which the builder reads and asserts, and equals the compute handoff's 95.79 + 0.71.
+  - At 2 dp, 83.84 + 12.66 = 96.50 exactly (asserted). Instruction tuning is unchanged at 12.66.
+- **G4 closed.**
+- Provenance shas of `state/` files changed only because those files changed. Regenerate `paper/metrics.tex` (manuscript-author). The appendix compute table needs a fair-baseline row so that its parts add up to the base total.

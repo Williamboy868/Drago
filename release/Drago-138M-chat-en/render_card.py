@@ -1,4 +1,4 @@
-"""Fill README.template.md from the generated card numbers -> README.md. Stops on any unknown or unused key."""
+"""Fill README.template.md from the generated card numbers -> README.md. Stops on any unknown key."""
 import hashlib
 import json
 import re

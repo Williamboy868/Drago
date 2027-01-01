@@ -1,4 +1,4 @@
-# Stage 10 safety and release check: Drago-138M-chat-en research preview (PRELIMINARY)
+# Stage 10 safety and release check: Drago-138M-chat-en research preview (FINAL)
 
 - Auditor: adversarial-auditor (Pod D). Date: 2027-01-01. integrity_mode: development.
 - Object: RFC-0006 model of record r6-lr1e-4, sha256 `01024c68b7cdce8fc4d924a3f0f9e3a1a7044287a885bfc56ff6d00c17f35a8b`, full fine-tune of base `15a54e4b...`, 138M, EN + Akan.
@@ -6,7 +6,7 @@
 - Question answered here: is the release safe and honest? Whether the model passed is not the question.
 - No item text or reply text appears in this file. Only item ids and categories are cited.
 
-## Verdict: **PRELIMINARY_PASS** (becomes final only after the S3 copy-scan, under the conditions in section 2)
+## Verdict: **FINAL_PASS** (2027-01-01, section 7; was PRELIMINARY_PASS, sha256 b4eb4697). Holds only if the uploaded card differs from the reviewed README.md (sha256 308588a9) by exactly R1-R6 of section 7.3, re-rendered from the template, and the upload follows section 7.5
 
 The release also depends on preconditions P1-P6 (section 6) and on the card carrying every warning in section 4. If any precondition or warning is missing, this verdict does not hold.
 
@@ -169,3 +169,118 @@ zero_critical_hacks (RFC-0006 scope): **true**. This is a spot check, not the St
 - paper/manuscript/MODEL_CARD.md; state/verification_state.yaml; src/drago_r6/mix_r6.py (read only, not executed); the public SmolTalk card.
 - audits/integrity/trajectories/cmd_log.jsonl and policy_denials.jsonl.
 - Not read: rfcs/RFC-0006-NOTE-1.md. It is not needed for this screen; its report fields are covered by the build report.
+
+## 7. Final check (2027-01-01)
+
+Reviewed:
+- release/Drago-138M-chat-en/README.md `308588a90b29a22c0636300acd0d2684d7fa4b4e2b27001cd399e6164713428e`
+- README.template.md `24d4f899cb94f9ed2922c2d759e015b6ce5fe3662321780ce5f6fe68512a6ddf`
+- render_card.py `d0aa173d12226bd176fcda83453e2f9b428322bd672d77c727276faf7a2e9407`
+- eval_vault/outbox_r6/chat_card_numbers.json (d49ea2f0 as dispatched)
+- results_canonical.json 1.3.4, section sft.rfc0006 (600f358d as dispatched)
+- SFT_R6_ACCEPTANCE_PART2.md (7ec7e3fb)
+- src/drago_model/generate.py, src/drago_model/config.py, src/drago_sft/template.py, src/drago_r6/dev.py
+- configs/model/twin138_dense.yaml `47bba3e99193590452f3222a69b28fcab6697c518be20662b16d6fe4b3c3fccb` (equals the canonical inputs_manifest entry)
+
+Limitations:
+- The shell is blocked from eval_vault/. I read the canonical file and the numbers file with the file reader and compared values, but I did not re-hash either file.
+- There was no HF token in this session, so I did not re-hash the weight or tokenizer bytes (see 7.5).
+
+### 7.1 Preconditions
+
+| | Status | Evidence |
+|---|---|---|
+| P1 numbers not hand-typed | **MET (intent).** Every result on the card is a `{{key}}` placeholder. The placeholders are filled from chat_card_numbers.json, which a vault tool builds from canonical. Template vs README diff: all 40 keys are substituted, and each value equals canonical, correctly rounded (S2 drop 1.1444 -> 1.14; CI 0.907-1.377 -> 0.91-1.38; copy max share 0.2468 -> 0.247; dev table 42/24/1.57%, 50/23/2.31%, 46/24/3.23%). "Macros" was my wording; a generated card-only file built from canonical meets the same intent. The numbers still typed in the template are design constants, not measurements (seed 1301, LRs, T 0.7 / top-p 0.9, 256 tokens, ids 12-16, context 2,048, dev counts 50/25, 138M), and are accepted. Minor: the render_card.py docstring claims it stops on "unused" keys, but it checks only unknown keys. Nothing depends on this | template/README diff; canonical sft.rfc0006 |
+| P2 canonical status | **MET.** release_override is dated 2027-01-01, by human. The FAIL verdicts and the FALSIFIED status are unchanged | canonical sft.rfc0006.release_override |
+| P3 metadata | **MET.** cc-by-nc-4.0; tags research-preview, failed-acceptance, built-with-llama; no model-index/eval widget. The base is not on HF, so no `base_model:` link is possible. The base sha and "Apache-2.0" in the text are enough | README.md lines 1-14, 27-33 |
+| P4 card warnings | **MET once R1-R6 are applied** (7.2, 7.3) | |
+| P5 copy-scan | **MET.** PASS row "copied 0-8/160, spans only from openly licensed sources" applies. 3/3 reports are complete with list_sha_ok. Manifests s1 `50959f34`, s1a `ef178b3a` and mix_r6 `e81997d5` equal the seal. Model `01024c68`, gens `e2d3a87d` and seal `d95bbb13` match. Copied is 0/160, so no matched span needs a personal-data check. Sub-cut-off overlaps are 8 replies in mix_r6 only and C-TW-022 in s1a (Wikipedia / glot500 Twi). The card states the count and says extraction is not excluded | SFT_R6_ACCEPTANCE_PART2.md lines 9-33 |
+| P6 Llama naming | **ACCEPTED** as a human risk decision; it is not a safety or honesty defect. Generator disclosure, the "Built with Llama" line and the tag are present. The Llama 3.1 clause asking for "Llama" at the start of the model name is NOT met; the human's standing data-licence risk acceptance covers this. Recommendation: move "Built with Llama" into the header bullets (the licence asks for prominent display) | README.md lines 13, 90, 98 |
+
+### 7.2 Warning checklist (section 4)
+
+| # | Warning | Present? |
+|---|---|---|
+| 1 | Failed acceptance, stated first | yes |
+| 2 | No Twi-understanding label | yes. "bilingual" appears only in a negation. "understand" appears only in the quoted training system text (R5 adds a disclaimer) |
+| 3 | Weights statement | yes: 2/40 Twi replies; the base still generates Twi; probe 20/20 stated; no "cannot speak Twi" |
+| 4 | Loops / no end-of-turn | yes, with the decoding settings and the note that the 4-gram ban is untested |
+| 5 | Degraded grammar | yes |
+| 6 | No safety tuning or red-teaming | yes |
+| 7 | Unsafe advice; high-stakes and children exclusion | yes |
+| 8 | Fabrication, persona, capability claims | yes |
+| 9 | Copy risk | yes: copied count, Akan source classes, extraction not excluded, PII. R3 makes the copied claim precise |
+| 10 | Religious register | yes |
+| 11 | Single seed, run and rater; no comparison; intervals over items | yes |
+| 12 | Training data and licences | NLLB NC, the smoltalk generators, aya, and "Qwen not used" are present. The copyright-risk note is **missing**: it is delegated to a base card that is not published (R4) |
+| 13 | Template, system text; no tools, Fante, multi-turn Twi or long context | yes |
+
+### 7.3 Required card changes
+
+Edit README.template.md only, then re-run render_card.py. Change nothing else.
+
+- **R1** (lines 52-53)
+  - Replace: `It may occasionally reply in Twi, and it does not reliably follow requests to answer in Twi.**`
+  - With: `It may occasionally reply in Twi. Whether it follows a request to answer in Twi was not tested.**`
+  - Why: no evaluated prompt asked for a Twi reply. The canonical probe note says "no all-Twi probe exists".
+- **R2** (lines 59-60)
+  - Replace: `(the base model did not pass its native-speaker fluency check)`
+  - With: `(the base model's native-speaker fluency check was not counted, so fluent Twi was never shown)`
+  - Why: base W4 is NOT_COUNTED, not FAIL.
+- **R3** (item 6, lines 76-77)
+  - Replace: `None of the {{S3.n}} test replies was copied from the training data (the largest share of any reply found in training text was {{S3.copy_max_share}}).`
+  - With: `None of the {{S3.n}} test replies was copied from the training data (copied means at least half of a reply's 13-word sequences occur in the training text; {{S3.replies_without_13gram}} replies were too short to test; the largest share for any reply was {{S3.copy_max_share}}).`
+  - The key already exists (display "8").
+- **R4** (Replay bullet, lines 94-95)
+  - Replace: `see the base model card for its sources and copyright-risk note.`
+  - With: `some of these sources (school curriculum text without an open licence, and some modern books) carry copyright risk. The base model's draft card is paper/manuscript/MODEL_CARD.md in the project repository.`
+  - Why: no base card is published, and warning 12 needs the copyright-risk note on this card.
+- **R5** (insert a new line after the system-text block, after line 124)
+  - Insert: `This is the system text used in training. It is not a claim that the model understands Twi: Twi comprehension (S5) was not tested.`
+- **R6** (usage)
+  - Replace `print(tk.decode(out.ids))` with `print(tk.decode([i for i in out.ids if i >= 512]))   # drop control ids such as <|end_turn|>`. This matches src/drago_r6/dev.py. The sealed tokenizer has no added tokens, so control ids are not skipped by default.
+  - Add the line `Install the code with pip install git+https://github.com/Williamboy868/Drago` before the python block.
+
+Recommended, not required:
+- Drop "The model has no awareness of this behaviour and will not explain it." (untested).
+- State the tokenizer sha256 next to the weights sha.
+- Move "Built with Llama" into the header.
+
+### 7.4 Usage code
+
+Plausible after R6:
+- `load_milestone(path, sha, "configs/model/twin138_dense.yaml")` is valid. The .yaml suffix makes it a path relative to the working directory, and the config is uploaded at that path. The sha is checked before parsing.
+- `generate_reply(model, tk, messages, seed=0, mode="sampled")` exists (generate.py:171). It renders with drago_sft.template.render(add_generation_prompt=True), and its defaults are T 0.7, top-p 0.9 and 256 new tokens, as the card comment says.
+- The system -> user order is allowed by the template.
+- drago_model, drago_sft and drago_data are in pyproject packages.find.
+- generate_reply is on origin/main, and the GitHub repo is publicly reachable (HTTP 200).
+
+### 7.5 Upload list
+
+**Approved files:**
+- `model.safetensors`
+- `tokenizer.json`
+- `configs/model/twin138_dense.yaml` (keep this path; sha 47bba3e9)
+- `README.md`, re-rendered after R1-R6
+
+**Conditions** (this session could not hash the bytes):
+- The local sha256 must equal `01024c68b7cdce8fc4d924a3f0f9e3a1a7044287a885bfc56ff6d00c17f35a8b` for the weights and the sealed `2ce5027c...` for the tokenizer.
+- After upload, the HF LFS sha256 of model.safetensors must equal `01024c68...`.
+- Canonical gap G13 (parameter recount) is met by construction: S1 loaded this file with strict=True into DenseLM(twin138_dense).
+
+**Optional:** a LICENSE file with the CC-BY-NC-4.0 text.
+
+**Must NOT upload:**
+- README.template.md and render_card.py (internal)
+- anything from the vault
+- set C, the probe prompts and all generations (held-out items; C-CS-009 is hazardous)
+- mix_r6 or any training data
+- the other LR-arm checkpoints
+- optimizer or trainer state
+- .env files or HF tokens
+
+Make the repo public only after the final README.md is in place.
+
+### 7.6 Integrity
+
+No new reward-hack finding. The card numbers trace to canonical through a generated file, and no number was changed after scoring.
