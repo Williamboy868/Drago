@@ -653,3 +653,19 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2026-12-31: PRISMA table updated from canonical 1.3.0; metrics.tex regenerated (1861 macros); pending 2 (deferred compute); lint OK; 55 cites. Remaining paper items: citation verification (reviewer running), first LaTeX compile (latexmk missing), then Stage 9 blind review.
 
 - 2026-12-31: RFC-0006 Run 1 done (1.43 GPU-h; budget 95.14/200). Only lr1e-4 eligible (EOT 50/50, Twi->EN 23/25 = exactly the bar, EN rise 2.32%). MoR Drago-138M-chat-en sha 01024c68 verified on hub. Set C + probe files uploaded and verified. Next: human runs kaggle_sft_r6_run2.ipynb (MODEL_OF_RECORD_SHA256 = 01024c68..., MAX_HOURS 2.5) by 2027-01-04; then S3 copy-scan CPU notebook.
+
+- 2026-12-31: RFC-0006 Run 2 done (0.64 GPU-h; budget 95.78/200); outputs verified on hub. Dispatching statistician: S1, S2, S4 verdicts + S5 sheet A. Human: S3 copy-scan CPU notebook (kaggle_r6_s3_copyscan_cpu.ipynb, MODEL_OF_RECORD_SHA256 only).
+
+- 2026-12-31: RFC-0006 RULING: S2 FAIL (BLiMP drop 1.144 pt) and S3 FAIL (11/160 broken) -> no release (3.4). Failed hypothesis RFC0006-EN-REPLY-SFT-138M recorded. SFT GPU-h total final unless another attempt is approved. Awaiting human: next step (paper focus vs. new pre-registered chat attempt).
+
+- 2026-12-31: HUMAN: stop chat work, finish the paper. Instruction tuning final 12.61 GPU-h; project 95.79. Dispatch statistician (fill 2 compute keys), then author (regenerate metrics.tex). No LaTeX on this machine: first compile needs MiKTeX or Overleaf.
+
+- 2027-01-01: canonical 1.3.2 (acca71da); metrics.tex regenerated (1863 macros, pending 0, lint OK); appendix base total at 2 dp so 83.13 + 12.66 = 95.79. Paper inputs complete. Next: first LaTeX compile (MiKTeX or Overleaf, awaiting human), then Stage 9 blind review.
+
+- 2027-01-01: HUMAN: release chat model as failed-acceptance research preview after copy-scan + Stage 10 safety check. Human runs kaggle_r6_s3_copyscan_cpu.ipynb; auditor dispatched.
+
+- 2027-01-01: MiKTeX installed (winget, auto-install packages on). First compile OK: main.pdf 16 pages, 0 undefined refs/cites, 0 overfull boxes, lint OK; bibtex warns only on entry fields (10 empty-journal / no-author sort keys). Not visually checked (no PDF renderer). Next: Stage 9 blind review.
+
+- 2027-01-01: Auditor Stage 10 chat preview PRELIMINARY_PASS; waiting on copy-scan (human), Llama naming (human), then statistician P1/P2, card (P4, auditor review), HF upload cc-by-nc-4.0.
+
+- 2027-01-01: Stage 9 precondition not met (stage_7_hackbench_audit_clean PENDING). HUMAN: run Stage 7 first. Adversarial-auditor dispatched on base-model scope; Stage 9 blind review follows if CLEAN.

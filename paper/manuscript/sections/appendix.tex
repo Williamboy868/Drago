@@ -18,7 +18,7 @@ Decay diagnosis and contamination & \rd{2}{\ComputeDecayDiagnosisAndContamCpuHou
 Post-hoc decoding study & \rd{2}{\ComputeDecodingStudyGpuHours} & GPU-h \\
 Downstream benchmarks, three models & \rd{2}{\ComputeBenchmarksDonethreeeightGpuHours} & GPU-h \\
 \midrule
-Total, base model & \rd{1}{\ComputeBaseModelTotalGpuHoursWithEstimates} & GPU-h, including the estimate \\
+Total, base model & \rd{2}{\ComputeBaseModelTotalGpuHoursWithEstimates} & GPU-h, including the estimate \\
 Total, base model & \rd{2}{\ComputeBaseModelTotalCpuHours} & CPU-h \\
 \bottomrule
 \end{tabular}
@@ -30,9 +30,9 @@ The total is a \emph{lower bound}: smoke tests (including crashed attempts), spe
 processing on CPU and language-model agent usage are not included. The table covers only the work on the base model
 reported here.
 
-A further \SummaryComputeInstructionTuningGpuHours{} GPU-hours were spent on instruction-tuning experiments that are not
+A further \rd{2}{\SummaryComputeInstructionTuningGpuHours}{} GPU-hours were spent on instruction-tuning experiments that are not
 reported in this paper. Total project compute, including these hours, was
-\SummaryComputeProjectTotalGpuHours{} GPU-hours; it is also a lower bound.
+\rd{2}{\SummaryComputeProjectTotalGpuHours}{} GPU-hours; it is also a lower bound.
 
 \section{Benchmark paired differences}\label{app:bench}
 \begin{table}[h]

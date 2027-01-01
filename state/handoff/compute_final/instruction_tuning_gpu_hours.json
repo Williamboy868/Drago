@@ -1,0 +1,26 @@
+{
+  "prepared_by": "program-orchestrator",
+  "date": "2026-12-31",
+  "decision": "Human 2026-12-31: stop chat work, finish the paper. RFC-0006 ruled no release (S2, S3 FAIL). Instruction-tuning compute is final.",
+  "instruction_tuning_runs_gpu_h": {
+    "B1b teacher generation (Qwen2.5-7B-Instruct)": 1.31,
+    "B1a NLLB MT run 1": 2.84,
+    "B1a NLLB MT run 2": 3.63,
+    "B1a dev top-up": 0.05,
+    "B2 attempt 1 (crashed at startup)": 0.09,
+    "B2 rehearsal run 1": 0.61,
+    "B2 repeat": 0.55,
+    "B3 chat-only Run A": 1.46,
+    "RFC-0006 Run 1": 1.43,
+    "RFC-0006 Run 2": 0.64,
+    "NLLB eval-set drafts (sft_eval_mt_drafts, job df9184d8)": 0.05
+  },
+  "instruction_tuning_total_gpu_h": 12.66,
+  "project_ledger_total_gpu_h": 95.79,
+  "sources": [
+    "state/task_ledger.md (lines with each run's GPU-h)",
+    "state/verification_state.yaml budget.gpu_hours_spent and audit_log",
+    "git history of gpu_hours_spent (91.0 on 2026-12-25 = base 82.5 + 1.31 + 2.84 + 3.63 + 0.05 eval drafts + 0.05 + 0.63 benchmarks)"
+  ],
+  "notes": "Wall-clock session GPU-h, lower bound. Excludes RFC-0006 S3 copy-scan (CPU, not run). Ledger total 95.78 includes base model 82.5 (lower bound + 0.5 est.), benchmarks 0.63, eval drafts 0.05 and the 12.61 above. The ledger showed 95.78 because 91.01 had been rounded to 91.0 on 2026-12-25; the component sum 95.79 is authoritative and the ledger is corrected. 2027-01-01: eval-draft job 0.05 reclassified into instruction tuning (it drafted the SFT eval sets) so base 83.13 + 12.66 = 95.79 exactly; canonical 1.3.2 acca71da."
+}

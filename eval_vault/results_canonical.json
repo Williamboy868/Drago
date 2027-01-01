@@ -2,13 +2,13 @@
  "schema_version": 1,
  "builder": {
   "path": "eval_vault/tools/build_results_canonical.py",
-  "version": "1.3.0",
-  "sha256": "2ebb59002c11b6ee88c28b710cb46d2224f48fa20e5e3dc1efa91dd8dd16b715"
+  "version": "1.3.2",
+  "sha256": "1812e32bc3034a9572220b816237e90b782b09939ccfa0eb559a6ccb272aef3a"
  },
  "hypothesis_id": "P1-BASE-d138-main-a (base-model acceptance W1-W6; not a test of H7)",
- "git_sha": "a0438d95ce245871c2b1486995479da9ebe22acb",
+ "git_sha": "b9ab6454ec6743eb7412ecfc389f05cf5c96901d",
  "git_dirty": true,
- "generated_at": "2026-12-31T00:10:48+00:00",
+ "generated_at": "2027-01-01T01:49:42+00:00",
  "signed_by": "evaluation-statistician",
  "model_of_record": {
   "name": "d138-main-a",
@@ -2508,6 +2508,10 @@
     "other_sources": 0,
     "included_total": 18
    }
+  },
+  "compute": {
+   "instruction_tuning_gpu_hours": 12.66,
+   "project_total_gpu_hours": 95.79
   }
  },
  "summary_sources": {
@@ -2578,12 +2582,12 @@
   },
   "design.bytes_per_token_en": {
    "source": "state/task_ledger.md",
-   "sha256": "084ea2c4125d2265da91cc805bb69b312885cec6a289c550274a63d30cd7b9ac",
+   "sha256": "5421221ec7a410365829f9f1f3d2babfcfa0313e7e32cf3470d86f6832a84537",
    "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': EN bytes/token at vocab 40,960 on the held-back slice"
   },
   "design.bytes_per_token_akan": {
    "source": "state/task_ledger.md",
-   "sha256": "084ea2c4125d2265da91cc805bb69b312885cec6a289c550274a63d30cd7b9ac",
+   "sha256": "5421221ec7a410365829f9f1f3d2babfcfa0313e7e32cf3470d86f6832a84537",
    "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': Akan bytes/token at vocab 40,960 on the held-back slice"
   },
   "design.decontam_ngram": {
@@ -3080,6 +3084,16 @@
    "source": "literature/prisma_log.tokenizer.json",
    "sha256": "75782d8d77440c4b4a30b7c5b7d0d388253b64ade12ce8c9d945f5f4352b8b1d",
    "how": "counts.included_total, strict split of 2026-12-29 as recorded by the literature-surveyor (not re-derived); 'included' = included after full-text assessment; per-track only, no cross-track total (papers recur across tracks)"
+  },
+  "compute.instruction_tuning_gpu_hours": {
+   "source": "state/handoff/compute_final/instruction_tuning_gpu_hours.json",
+   "sha256": "86babe6cfc678e2ee635c35862c7a5a1a97fceecad9a601f825d9453ece5b2bb",
+   "how": "sum of 11 instruction-tuning GPU blocks (RFC-0005 B1b, B1a x3, B2 x3, B3 Run A; RFC-0006 Run 1, Run 2; Pod D NLLB drafts for the SFT eval sets), the first 10 re-read from their SEND line or task_ledger run line and matched to the handoff (asserted at build): B1b teacher generation (Qwen2.5-7B-Instruct) 1.31 (state/handoff/sft_b1/b1b_teacher_send.txt); B1a NLLB MT run 1 2.84 (state/handoff/sft_b1/b1a_mt_send_run1.txt); B1a NLLB MT run 2 3.63 (state/handoff/sft_b1/b1a_mt_send_complete.txt); B1a dev top-up 0.05 (state/handoff/sft_b1/b1a_topup_send.txt); B2 attempt 1 (crashed at startup) 0.09 (state/task_ledger.md); B2 rehearsal run 1 0.61 (state/handoff/sft_b2/b2_send_run1.txt); B2 repeat 0.55 (state/task_ledger.md); B3 chat-only Run A 1.46 (state/task_ledger.md); RFC-0006 Run 1 1.43 (state/task_ledger.md); RFC-0006 Run 2 0.64 (state/task_ledger.md); SFT eval-set NLLB drafts (Pod D, job df9184d8) 0.05 (eval_vault/sft_acceptance/mt/sft_eval_mt_drafts.json). The drafts part has no SEND line: 0.05 is the 2026-12-25 budget-trail figure (handoff 'sources'); its job record logs 114.7 s model time on cuda (job df9184d8). The handoff's 12.61 covers the first 10; the drafts job was reclassified into instruction tuning by the orchestrator on 2027-01-01 so that base + instruction tuning = project total. Wall-clock session GPU-h, lower bound; final (human 2026-12-31: chat work stopped). Excludes CPU-only blocks (mixture assembly 0.00; RFC-0006 S3 copy-scan not run)"
+  },
+  "compute.project_total_gpu_hours": {
+   "source": "state/handoff/compute_final/instruction_tuning_gpu_hours.json",
+   "sha256": "86babe6cfc678e2ee635c35862c7a5a1a97fceecad9a601f825d9453ece5b2bb",
+   "how": "compute.base_model_total.gpu_hours_with_estimates 83.1316 (main run, LR138 check, nf1101, S3-LR derived, acceptance A incl. the 0.5 estimate for the failed first run, decoding study 0.68, downstream benchmarks 0.63) + summary.compute.instruction_tuning_gpu_hours 12.66 = 95.7916, 2 dp; at 2 dp 83.13 + 12.66 = 95.79 exactly, so every GPU-hour is in one of the two parts. Agrees with the handoff and state/verification_state.yaml budget.gpu_hours_spent 95.79 (corrected from 95.78: 91.01 had been rounded to 91.0 on 2026-12-25). LOWER BOUND, wall-clock session GPU-h, contains one estimate (0.5); excludes smoke/speed tests and earlier rehearsals (G11)"
   }
  },
  "entries": {
@@ -5634,7 +5648,7 @@
    "gpu_hours_with_estimates": 83.13160000000002,
    "cpu_hours": 3.33,
    "gpu_hours_cap_planning": 200.0,
-   "note": "covers main run, LR138 check, nf1101, S3-LR, acceptance A, the decoding study and the downstream benchmark run (0.63, includes the two reference models); excludes smoke/speed tests, earlier rehearsals and all SFT work (see sft section). state/verification_state.yaml budget.gpu_hours_spent is still 0.0 (stale)"
+   "note": "covers main run, LR138 check, nf1101, S3-LR, acceptance A, the decoding study and the downstream benchmark run (0.63, includes the two reference models); excludes smoke/speed tests, earlier rehearsals and all SFT work (see sft section). project total incl. SFT: summary.compute.project_total_gpu_hours"
   }
  },
  "curves": {
@@ -34340,7 +34354,7 @@
     },
     {
      "path": "state/verification_state.yaml",
-     "sha256": "011d803915b2a67ca89faff86586adae9e0da27d988b4c113eabd4a93e41d12e"
+     "sha256": "184bf8d255f807c050fb0835da4f4419ab6bfd1cebcf5ca4b11458b2ab6a5322"
     }
    ]
   }
@@ -34397,10 +34411,13 @@
   "release_rule": "ships only if S1-S3 pass; released CC-BY-NC-4.0 (NLLB-derived data)",
   "metrics": {},
   "note": "When filled, SFT numbers must go into the top-level metrics under groups prefixed 'sft_' (the exporter walks metrics, not this section).",
-  "compute_so_far": {
-   "b1b_teacher_gpu_hours": 1.31,
-   "b1a_nllb_run1_gpu_hours": 2.84,
-   "source": "state/task_ledger.md 2026-12-25 'B1b and B1a run 1 results' (orchestrator record)"
+  "compute_final": {
+   "instruction_tuning_gpu_hours": "see summary.compute.instruction_tuning_gpu_hours (12.66, final, human 2026-12-31; 11 parts incl. the SFT eval-set NLLB drafts)",
+   "source": "state/handoff/compute_final/instruction_tuning_gpu_hours.json; breakdown in summary_sources"
+  },
+  "rfc0006": {
+   "status": "NO RELEASE: S1 PASS, S2 FAIL (BLiMP drop 1.144 pt > 1.0), S3 FAIL (broken 11/160 > 8), S4 PASS; pre-registered 3.4 applies; failed_hypotheses RFC0006-EN-REPLY-SFT-138M (audit_log 2026-12-31). Chat work stopped (human 2026-12-31). No SFT number is reported in the paper",
+   "ruling": "eval_vault/SFT_R6_ACCEPTANCE_PART1.md"
   }
  },
  "claim_grade": {
@@ -34480,7 +34497,7 @@
   {
    "id": "G11",
    "figure": "compute",
-   "missing": "measured GPU-h of the failed first acceptance-A run (about 0.5, estimate), smoke/speed/rehearsal runs, and the S3-LR GPU-h (only session-h logged); state budget.gpu_hours_spent is still 0.0",
+   "missing": "measured GPU-h of the failed first acceptance-A run (about 0.5, estimate), smoke/speed/rehearsal runs, and the S3-LR GPU-h (only session-h logged); instruction-tuning and project totals are wall-clock session GPU-h",
    "consequence": "compute totals are a lower bound plus one marked estimate"
   },
   {
@@ -34631,6 +34648,10 @@
    "sha256": "5b7b7c2473898a344edf117f3f0c991d52fa99d63257c15e56bfe6acfc4c00ea"
   },
   {
+   "path": "eval_vault/sft_acceptance/mt/sft_eval_mt_drafts.json",
+   "sha256": "1ff40c264df16f124dceeea2c74a0dd130443d0daf6ca53f76e6584cfaf733da"
+  },
+  {
    "path": "eval_vault/specs/acceptance_w4_w6.md",
    "sha256": "916a1a999228fe5118b40f9f1260e124dad8023c08333f8ba1293eb633877949"
   },
@@ -34644,7 +34665,7 @@
   },
   {
    "path": "eval_vault/tools/build_results_canonical.py",
-   "sha256": "2ebb59002c11b6ee88c28b710cb46d2224f48fa20e5e3dc1efa91dd8dd16b715"
+   "sha256": "1812e32bc3034a9572220b816237e90b782b09939ccfa0eb559a6ccb272aef3a"
   },
   {
    "path": "eval_vault/tools/w6_check.py",
@@ -34715,6 +34736,10 @@
    "sha256": "d34a667a2c1fca95369262dc3179d781007560919b24b830454c9e9299065043"
   },
   {
+   "path": "state/handoff/compute_final/instruction_tuning_gpu_hours.json",
+   "sha256": "86babe6cfc678e2ee635c35862c7a5a1a97fceecad9a601f825d9453ece5b2bb"
+  },
+  {
    "path": "state/handoff/decoding_study_d138/send.json",
    "sha256": "1a7e4959f6878538b0b2d18ba9bc00d40619a8716ad98bcd38d63f6a36ad6bf7"
   },
@@ -34779,12 +34804,32 @@
    "sha256": "6d95675392a253a0a39845b84cea6e9d5d69d4c4958299f255fd97752c36ed18"
   },
   {
+   "path": "state/handoff/sft_b1/b1a_mt_send_complete.txt",
+   "sha256": "7fa8b5e855f81054b50b80342ab3edfb7e98314573ce9c2a0075c81423b212fe"
+  },
+  {
+   "path": "state/handoff/sft_b1/b1a_mt_send_run1.txt",
+   "sha256": "7d69163d764b4a3d612cd40a7a27726a54fbd6b2009899a677fd6ac3a3628591"
+  },
+  {
+   "path": "state/handoff/sft_b1/b1a_topup_send.txt",
+   "sha256": "02521a331626c4b83f5ac92c7c94bd4cdd18e4366a9982c8cd10b58b4dcf41be"
+  },
+  {
+   "path": "state/handoff/sft_b1/b1b_teacher_send.txt",
+   "sha256": "c27540281404cb348410f56239855f93ab8e23b3dacaac6f020c2c88d1d57b1f"
+  },
+  {
+   "path": "state/handoff/sft_b2/b2_send_run1.txt",
+   "sha256": "3ccaaad159b14bad8e1e71fc68134b0ef3b132a40ab1573372c20f20f77d86fe"
+  },
+  {
    "path": "state/task_ledger.md",
-   "sha256": "084ea2c4125d2265da91cc805bb69b312885cec6a289c550274a63d30cd7b9ac"
+   "sha256": "5421221ec7a410365829f9f1f3d2babfcfa0313e7e32cf3470d86f6832a84537"
   },
   {
    "path": "state/verification_state.yaml",
-   "sha256": "011d803915b2a67ca89faff86586adae9e0da27d988b4c113eabd4a93e41d12e"
+   "sha256": "184bf8d255f807c050fb0835da4f4419ab6bfd1cebcf5ca4b11458b2ab6a5322"
   }
  ]
 }

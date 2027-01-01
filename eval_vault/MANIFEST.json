@@ -1791,33 +1791,33 @@
   },
   "eval_vault/tools/build_results_canonical.py": {
    "dataset": "results_canonical",
-   "sha256": "2ebb59002c11b6ee88c28b710cb46d2224f48fa20e5e3dc1efa91dd8dd16b715",
-   "version": "1.3.0",
+   "sha256": "1812e32bc3034a9572220b816237e90b782b09939ccfa0eb559a6ccb272aef3a",
+   "version": "1.3.2",
    "previous": {
-    "version": "1.2.0",
-    "sha256": "91fc64e3ce4c9782a0f0dad79e38f724c5a41d2f119e372dfd342147a7d0e3d9"
+    "version": "1.3.1",
+    "sha256": "cf34ba2971a349e7baf4497950dada1ad739ec95210a7cdfc849823e9af99d13"
    },
-   "note": "builder of results_canonical.json; 1.3.0 reads PRISMA from the surveyor's strict split (adds included_without_fulltext, other_sources, included_total per track; consistency asserts); nothing else changed"
+   "note": "builder of results_canonical.json; 1.3.2 counts the drafts job (record df9184d8 checked) as the 11th instruction-tuning part and asserts base + instruction tuning = project total at 2 dp"
   },
   "eval_vault/results_canonical.json": {
    "dataset": "results_canonical",
-   "sha256": "2b004bac72fadd6ea889eea9a8246ea74130d1fac34297d8b3d9ad9746286cec",
-   "version": "1.3.0",
+   "sha256": "acca71da203d665d9f42d68df44aaed8398f6df07d150acab5ccc41dbac55440",
+   "version": "1.3.2",
    "previous": {
-    "version": "1.2.0",
-    "sha256": "4d78c11d98221ab5aab78bb5eb16e9a93a29190f001b18b29531a0325eec8cd9"
+    "version": "1.3.1",
+    "sha256": "5f45657af844632c1c8d7c5dc064509af11033db4074ffe9101bfc4daea21d82"
    },
-   "note": "base model d138-main-a fp32 1.0; 1.3.0 regenerates summary.prisma (70 keys, 10 tracks, strict split; no cross-track total; Akan low reliability); all other content identical to 1.2.0; signed_by evaluation-statistician; signs no gate; summary.compute.* deliberately unfilled pending RFC-0006 compute"
+   "note": "base model d138-main-a fp32 1.0; 1.3.2: summary.compute.instruction_tuning_gpu_hours 12.66 (11 parts, SFT eval-set NLLB drafts reclassified) and project_total_gpu_hours 95.79 = base with estimates + instruction tuning (wall-clock session GPU-h, lower bound); sft section records RFC-0006 no release; metrics unchanged"
   },
   "eval_vault/RESULTS_CANONICAL_NOTES.md": {
    "dataset": "results_canonical",
-   "sha256": "9919905b555b7b7f8830a369214d840a7decad5919c37df11e11d521c33d578f",
-   "version": "1.2.0",
+   "sha256": "7b7051bfcb367926349d2252791e106c0eb7b528453d222ebbff44d8aee3aea1",
+   "version": "1.4.0",
    "previous": {
-    "version": "1.1.0",
-    "sha256": "cb08eecbfa05e0f9c9a737c99a9da6c94a71f30ace21e1762af3cb7e467b797e"
+    "version": "1.2.0",
+    "sha256": "9919905b555b7b7f8830a369214d840a7decad5919c37df11e11d521c33d578f"
    },
-   "note": "companion notes; 1.2.0 adds the 1.3.0 section (PRISMA strict split, Akan bounds)"
+   "note": "companion notes; 1.4.0 adds the 1.3.1 and 1.3.2 sections (final compute keys, drafts reclassification)"
   },
   "eval_vault/sft_acceptance/packet_2026-12-27/packet_27dec_mt_spotcheck.xlsx": {
    "dataset": "sft_acceptance_rfc0005",

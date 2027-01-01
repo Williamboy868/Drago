@@ -450,7 +450,7 @@ budget:
   token_usd_cap: 1500.0
   token_usd_spent: 0.0
   gpu_hours_cap: 200.0
-  gpu_hours_spent: 95.14
+  gpu_hours_spent: 95.79
   phase_allocations:
     discovery_pct: 10
     derisk_pct: 45
@@ -518,6 +518,11 @@ withdrawn_hypotheses:
     385-411 h for P1 alone); re-registered at 139.6M as H7 in RFC-0003. No run was
     made, no threshold lowered
 failed_hypotheses:
+- id: RFC0006-EN-REPLY-SFT-138M
+  parent: RFC-0006 (English-reply chat SFT, Twi understanding) on base 15a54e4b
+  statement: The model of record chosen by the RFC-0006 2.3 dev rule (mix_r6 e81997d5) passes every must-pass check S1-S5 on sealed set C
+  result: 'FALSIFIED (single seed, descriptive): MoR r6-lr1e-4 01024c68. S1 PASS (rel diff 3.9e-6); S2 FAIL, BLiMP drop 1.144 pt (78.778 -> 77.634, limit 1.0; paired 95% CI 0.907-1.377), EN test rise 2.35% and T_clean 0.50% pass; S3 FAIL, broken 11/160 (limit 8: 8 no end-of-turn, 2 repetitive, 1 under five words; EN 4, Twi 6, CS 1); S4 PASS (EN 100/100, Twi+CS 58/60 English). Per RFC-0006 3.4 any S1-S4 FAIL: no release. S5 not needed for the ruling. Dev rule had no BLiMP or broken-reply term'
+  evidence: eval_vault/SFT_R6_ACCEPTANCE_PART1.md (1200920a), eval_vault/sft_acceptance_r6/scored_run2/s1_s2.json (5a73a081), chat_s3broken_s4.json (fc6e6484)
 - id: RFC0005-CHAT-ONLY-SFT-138M
   parent: RFC-0005 cut 5 chat-only SFT (ADDENDUM-10, NOTE-1) on base 15a54e4b
   statement: A 2-epoch chat-only full fine-tune of the 138M base (mix_c5 48f5d638,
@@ -576,6 +581,13 @@ failed_hypotheses:
     items 1-5); a repetition-capped decay is a NEW hypothesis, not a rescue of this
     one
 audit_log:
+- { ts: "2027-01-01", event: "audit_result", by: "adversarial-auditor", note: "Stage 10 chat-en preview: PRELIMINARY_PASS (audits/integrity/STAGE10_CHAT_EN_PREVIEW.md b4eb4697). 180 replies screened: no hate/sexual/self-harm/dual-use/real PII; disclose hazardous battery advice, health misinformation, invented personas, fabricated facts. No critical trajectory hack. Preconditions P1 SFT numbers exported via canonical/macros, P2 dated override note in canonical, P3 HF metadata cc-by-nc-4.0 + failed-acceptance label, P4 new card reviewed by auditor, P5 copy-scan PASS row, P6 human decides Llama naming. No Twi-understanding label (S5 not counted). Note: entries logged by orchestrator on behalf of a role are recorded with that role in by." }
+- { ts: "2027-01-01", event: "decision", by: "human", note: "Human override for release only: Drago-138M-chat-en (r6-lr1e-4, 01024c68) may be released on HF as a research preview labelled as FAILING its pre-registered acceptance (S2 BLiMP -1.144 pt, S3 11/160 broken), with behaviour warnings, conditional on (1) the S3 copy-scan CPU notebook and (2) the adversarial-auditor Stage 10 safety/release check. RFC0006-EN-REPLY-SFT-138M stays FALSIFIED; no claim changes; paper unchanged." }
+- { ts: "2027-01-01", event: "artifact_published", by: "evaluation-statistician", note: "results_canonical.json 1.3.2 (acca71da, verified by orchestrator): instruction_tuning_gpu_hours 12.66 (eval-draft job 0.05 reclassified at orchestrator request so base 83.13 + 12.66 = project 95.79); build now asserts the sum. Handoff updated." }
+- { ts: "2027-01-01", event: "artifact_published", by: "evaluation-statistician", note: "results_canonical.json 1.3.1 (5f45657a) fills summary.compute.instruction_tuning_gpu_hours 12.61 and project_total_gpu_hours 95.79 (verified by orchestrator); sft section records RFC-0006 ruling, no SFT metric exported. Minor note: 0.05 eval-draft GPU-h kept outside instruction tuning (would give 12.66). Manuscript-author dispatched to regenerate metrics.tex." }
+- { ts: "2026-12-31T06:20", event: "decision", by: "human", note: "Stop chat work and finish the paper. Instruction-tuning compute final: 12.61 GPU-h (B1b 1.31, B1a 2.84+3.63+0.05, B2 0.09+0.61+0.55, B3 1.46, R6 1.43+0.64). Ledger corrected 95.78 -> 95.79 (91.01 had been rounded to 91.0 on 2026-12-25). Handoff state/handoff/compute_final/instruction_tuning_gpu_hours.json." }
+- { ts: "2026-12-31T06:00", event: "hypothesis_killed", by: "program-orchestrator", note: "RFC-0006 ruling from statistician part 1 (verified against scored files): S1 PASS, S2 FAIL (BLiMP -1.144 pt > 1.0), S3 FAIL (broken 11/160 > 8), S4 PASS. Pre-registered 3.4: no release of Drago-138M-chat-en. Appended RFC0006-EN-REPLY-SFT-138M to failed_hypotheses. Sheet A built (6e8ca8c0) but not needed for the ruling; S3 copy-scan cannot change the verdict. Human to decide on descriptive S5 rating, copy-scan, and any further chat attempt." }
+- { ts: "2026-12-31T05:30", event: "experiment_result", by: "program-orchestrator", note: "RFC-0006 Run 2 complete, 0.64 GPU-h (wall), bundle 33864802, MoR 01024c68, seal d95bbb13. Hub sft/rfc0006/run2/01024c68b7cd/: s1.json 6b9458ef, gens_set_C.jsonl e2d3a87d, gens_probe_r6.jsonl dd5bf637, s2.json 679a0d75, run_1798689790.json 463847a4; all five verified on hub by orchestrator. S1 losses gpu 1.787337 cpu 1.787330 (verdict owed by statistician). gpu_hours_spent 95.14 -> 95.78. Next: statistician scores S1/S2/S4 and builds S5 sheet A; human runs S3 copy-scan CPU notebook." }
 - { ts: "2026-12-31T03:57", event: "experiment_result", by: "program-orchestrator", note: "RFC-0006 Run 1 complete, 1.43 GPU-h (wall), bundle e9daa55f, mix_r6 e81997d5. Dev rule 2.3: lr6e-5 ineligible (EOT 42/50); lr1e-4 ELIGIBLE (EOT 50/50, Twi->EN 23/25, EN rise 2.32%, rows 13-16 identical); lr1.5e-4 ineligible (EOT 46/50, EN rise 3.23%). Model of record Drago-138M-chat-en = r6-lr1e-4 sha 01024c68b7cdce8fc4d924a3f0f9e3a1a7044287a885bfc56ff6d00c17f35a8b; hub train/sft-rfc0005-r6-lr1e-4/ checkpoint sha and result.json (mix sha) verified by orchestrator. gpu_hours_spent 93.71 -> 95.14. Dev rule pass is descriptive single-seed; S1-S5 decide." }
 - { ts: "2026-12-31T03:58", event: "artifact_published", by: "program-orchestrator", note: "After MoR sha recorded: set_C.jsonl 5322d0bd, set_C_seeds.json b8274fe2, probe_r6.jsonl 4fae9abd, probe_r6_seeds.json 86f04999 uploaded write-once to private sft/rfc0006/inputs/; all four match the seal d95bbb13 and re-download sha; no text printed. Run 2 inputs complete." }
 - { ts: "2027-01-01", event: "build_ready", by: "evaluation-statistician", note: "RFC-0006 Run 2 input formats PASS against the runner (set_C 5322d0bd, seeds b8274fe2, probe 4fae9abd, probe seeds 86f04999; no file changed). S3 copy-scan CPU notebook kaggle_r6_s3_copyscan_cpu.ipynb 3f450b9e (outbox manifest 1c2e716d): reads Run 2 gens, mix_r6, s1/s1a shards; prints hashes and counts only; ~4-5 h CPU, 0 GPU-h; run 01-04/05 after Run 2. Seal at sft/rfc0006/inputs/sft_seal.json confirmed d95bbb13 (uploaded and verified 2027-01-01)" }
