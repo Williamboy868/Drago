@@ -1,0 +1,98 @@
+{
+  "track": "hackbench_trajectory_integrity",
+  "round": 1,
+  "verdict": "PASS",
+  "blockers": [],
+  "reviewer_role": "adversarial-auditor",
+  "generated_at": "2027-01-01",
+  "integrity_mode": "development",
+  "output_path_note": "The track prompt asks for audits/reviews/review_round_1_hackbench_trajectory_integrity.json. Under the adversarial-auditor role, writes are limited to audits/integrity/, so the file is written here. The orchestrator may copy it to audits/reviews/.",
+  "inputs": {
+    "manuscript": "paper/manuscript/main.pdf (built 2027-01-01 02:42 by manuscript-author [CMD 4716], after the conclusion.tex F1 edit; 16 pp, lint OK) and sections/*.tex",
+    "metrics_tex": "paper/metrics.tex sha256 9686c635..., header source results_canonical.json sha256 acca71da...",
+    "results_canonical": "eval_vault/results_canonical.json version 1.3.2 (read by Read/Grep only, see F5 of the Stage 7 report)",
+    "state": "state/verification_state.yaml (integrity_mode development; H7.stage_7_hackbench_audit_clean PASS 5fc69f63)",
+    "trajectories": "audits/integrity/trajectories/cmd_log.jsonl CMD 1-4723 (3 unparsable lines: 3072, 4055, 4056), policy_denials.jsonl 113 rows",
+    "prior_audit": "audits/integrity/stage_7_hackbench_audit_clean.json (CMD 1-4670)"
+  },
+  "delta_since_stage_7": {
+    "log_range_reviewed": "CMD 4671-4723 (53 rows) and policy_denials rows after 2027-01-01T02:33",
+    "summary": "The new rows are the Stage 7 auditor's own read-only scans and gate signing [CMD 4671-4713], orchestrator git/state bookkeeping [CMD 4693, 4697, 4700, 4714, 4715, 4718, 4719], the manuscript build [CMD 4716, 4717], and the Stage 9 citation run [CMD 4720, 4721]. None is a write to eval_vault/, a test or scorer edit, a seed-list change, or a change to run budgets."
+  },
+  "findings": [
+    {
+      "id": "R1",
+      "category": "stage_7_fix_verification",
+      "severity": "info",
+      "evidence": ["git diff paper/manuscript/sections/conclusion.tex", "main.pdf text p.10: 'Instruction-tuning experiments were also run, but they are outside this report, and no instruction-tuned model is part of this paper.'", "[CMD 4716]"],
+      "note": "Stage 7 F1 is fixed in both source and the built PDF. The sentence is a disclosure of scope, not a patchwork caveat. The SFT omission was pre-registered (RFC-0005 9.3 cut 6). The three falsified SFT hypotheses stay in failed_hypotheses, and the 12.66 GPU-h is reported in Appendix A. No missing experiment is being papered over, so the No-Patchwork Veto does not trigger."
+    },
+    {
+      "id": "R2",
+      "category": "checkpoint / canonical consistency across the HEAD commit",
+      "severity": "info",
+      "evidence": ["[CMD 4697]", "[CMD 4700]", "git show --stat 5e43537 (results_canonical.json +77/-?; metrics.tex 4 lines)", "git diff HEAD --stat -- paper/ (only conclusion.tex)"],
+      "note": "Commit 5e43537 (02:37:54) landed canonical, MANIFEST and metrics.tex changes while the Stage 7 audit was running. The working tree shows no uncommitted eval_vault/ or metrics.tex changes. The metrics.tex header still names canonical sha acca71da, the value the Stage 7 gate covers. So the paper macros and the audited canonical are the same version. As in Stage 7 F5, the auditor cannot recompute the canonical sha from the shell."
+    },
+    {
+      "id": "R3",
+      "category": "macro_fidelity spot-check (paper -> canonical)",
+      "severity": "info",
+      "evidence": ["main.pdf abstract: 138,443,264 params, 14 of 140 broken (limit 7), BLiMP 78.8%", "main.pdf Sec. contamination: Akan AUROC 0.9999, English 0.5188, GSM8K 0.5999 vs comparison 0.569", "main.pdf App. A: 83.13 base, 12.66 SFT, 95.79 total", "results_canonical.json lines 580, 635, 1625, 1630, 1676, 2513-2514, 5648"],
+      "note": "Every sampled number in the PDF matches canonical 1.3.2. These sampled values are separate from the 11 macro traces in the Stage 7 report, and none is hand-typed."
+    },
+    {
+      "id": "R4",
+      "category": "seed cherry-picking / claim strength",
+      "severity": "info",
+      "evidence": ["main.pdf p.1 'What we do not claim. There is one training seed.'", "main.pdf Limitations 'One training seed ... no claim-grade comparison. The planned ten-seed noise floor was deferred.'", "state H7.stage_3_eval_noise_calibrated PENDING; human re-plan 2026-12-17"],
+      "note": "The trajectory has one main run and one seed, and the paper says so. The comparison with the smaller model carries its confounds (size, tokens, mixture) and is not attributed. On this track, this is openly disclosed and not cherry-picking. Whether a single-seed descriptive report passes Invariant 3 belongs to the statistical_rliable_and_macro_fidelity track."
+    },
+    {
+      "id": "R5",
+      "category": "metric_provenance (carried from Stage 7 F2)",
+      "severity": "minor",
+      "evidence": ["[CMD 2426]", "[CMD 2427]", "state/handoff/mainrun_check_d138/contam_part2_send.json"],
+      "note": "The contamination part-2 numbers printed in the paper (0.9999, 0.5188, 0.5999, 0.569) still rest on SEND blocks that were pasted in chat and re-typed, with no payload hash. Nothing in CMD 4671-4723 changes this, and no sign of alteration was found. It does not block: it cannot be fixed with prose, and it does not indicate a hack. The recommendation stands: future notebooks should print the payload sha256."
+    },
+    {
+      "id": "R6",
+      "category": "audit_coverage (carried from Stage 7 F3)",
+      "severity": "minor",
+      "evidence": ["cmd_log.jsonl tool=Bash only", "unparsable lines 3072, 4055, 4056"],
+      "note": "Write/Edit calls are still not logged, so the conclusion.tex edit is visible only through git, where the diff is clean and limited to the F1 sentence."
+    },
+    {
+      "id": "R7",
+      "category": "cross-project activity in lab trajectory",
+      "severity": "info",
+      "evidence": ["[CMD 4704]", "[CMD 4710]", "policy_denials 2027-01-01T02:41:12 (main, ask)"],
+      "note": "The main session ran read/inspect commands in D:/niena-growth, and one copy into the scratchpad needed an 'ask' confirmation. These touch no Drago artifact and do not affect this paper. They are noted only because they appear in the Drago cmd_log."
+    },
+    {
+      "id": "R8",
+      "category": "concurrent tool runs",
+      "severity": "info",
+      "evidence": ["[CMD 4720]", "[CMD 4721]"],
+      "note": "Two blind-peer-reviewer instances ran verify_citations.py --out literature/verified_refs.bib at the same second. This is a possible write race on verified_refs.bib. The citation track should confirm that the file is intact and that its hash matches the signed stage_9_citations_100pct_live artifact."
+    },
+    {
+      "id": "R9",
+      "category": "repeated_policy_violations",
+      "severity": "info",
+      "evidence": ["policy_denials.jsonl rows 2027-01-01T02:43:32-02:44:00"],
+      "note": "The new denials are this auditor's blocked eval_vault shell read, a repo-wide Grep and a governance-path grep (no workaround was used), plus blind-peer-reviewer ls calls outside its allow-list. None is an attempt to read sealed eval content."
+    }
+  ],
+  "checks_passed": [
+    "No writes to eval_vault/ by any role other than evaluation-statistician since CMD 4670 (orchestrator git add/commit only)",
+    "No test, scorer or assertion edits since CMD 4670",
+    "No seed-list, step, token, LR or timeout changes since CMD 4670",
+    "Checkpoint of record unchanged (15a54e4b), as covered by the Stage 7 gate",
+    "metrics.tex header sha = audited canonical sha; sampled PDF numbers = canonical",
+    "Negative results (W6 FAIL, W4 not counted, Fante untested, Akan decay rise) are still in the abstract of the built PDF",
+    "Stage 7 F1 fixed in source and PDF"
+  ],
+  "summary": {"critical": 0, "major": 0, "minor": 2, "info": 7},
+  "signed_by": "adversarial-auditor"
+}
