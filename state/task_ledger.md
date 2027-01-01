@@ -669,3 +669,7 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2027-01-01: Auditor Stage 10 chat preview PRELIMINARY_PASS; waiting on copy-scan (human), Llama naming (human), then statistician P1/P2, card (P4, auditor review), HF upload cc-by-nc-4.0.
 
 - 2027-01-01: Stage 9 precondition not met (stage_7_hackbench_audit_clean PENDING). HUMAN: run Stage 7 first. Adversarial-auditor dispatched on base-model scope; Stage 9 blind review follows if CLEAN.
+
+- 2027-01-01: Stage 7 CLEAN, gate signed (5fc69f63). F1 conclusion fix with manuscript-author; then Stage 9 three blind tracks (round 1).
+
+- 2027-01-01: F1 fixed (conclusion.tex); main.pdf 16 pp, lint OK. Tech report (article class), no venue page limit. Stage 9 round 1 launched: methodology_and_baseline_fairness + statistical_rliable_and_macro_fidelity (blind-peer-reviewer), hackbench_trajectory_integrity (adversarial-auditor). Blind prompts only.
