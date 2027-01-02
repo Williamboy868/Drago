@@ -695,3 +695,9 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2027-01-01: Drago-138M base model PUBLIC (Apache-2.0), Stage 10 gate signed. Chat card linked to base. Next: RGP-138 probe notebook (statistician), Stage 9 round 2 review.
 
 - 2027-01-01: Stage 9 round 2 launched (methodology, statistics: blind-peer-reviewer; trajectory: adversarial-auditor). main.pdf 18 pp, metrics from canonical 1.3.6 a5579601, lint OK. HUMAN intends to release the paper on HF after review + RGP-138.
+
+## 2027-01-02 Incident: per-item probe review pushed to public main
+Cause: commit 2de8d39 / merge fe62162 ran on the human's instruction before the auditor's publication check returned, and included audits/integrity/RGP138_PII_REVIEW.md (14 item ids + neutral source categories, no personal-data strings). Remedy: git rm --cached + .gitignore in 2f489a0, a few minutes later. Auditor assessment: minor, breaks the spec section 8 aggregate-only rule as a process matter, no hard-FAIL, no history rewrite needed. Lesson: stage files explicitly and exclude per-item review outputs before any commit that precedes an audit.
+
+## 2027-01-02 Incident: per-item probe review pushed to public main
+Cause: commit 2de8d39 / merge fe62162 ran on the human's instruction before the auditor's publication check returned, and included audits/integrity/RGP138_PII_REVIEW.md (14 item ids + neutral source categories, no personal-data strings). Remedy: git rm --cached + .gitignore in 2f489a0, minutes later. Auditor: minor, process breach of the spec section 8 aggregate-only rule, no hard-FAIL, no history rewrite needed. Lesson: stage files explicitly and exclude per-item review outputs before any commit that precedes an audit.
