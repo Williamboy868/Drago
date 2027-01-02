@@ -16,7 +16,10 @@ LAMBADA~\citep{bm_lambada2016} and the English sides of AfriMMLU and AfriXNLI.
 \paragraph{Protocol.} The same harness and items are used for this model and for two public base models of similar size,
 SmolLM2-135M~\citep{cp_smollm2_2025} and Pythia-160m~\citep{cp_pythia2023}, shown as context only. Options are scored by
 summed log-likelihood in fp32 with no sampling and no register tag. Most tasks are zero-shot; sentiment and topic tasks
-use fixed few-shot exemplars and a content-free calibration. The reference models saw different, and as reported much
+use fixed few-shot exemplars and a content-free calibration. Leaving prompts untagged may handicap this model on the
+Akan and Twi sets: on pure-Twi generation prompts the English share of its output was
+\frpct{\MetricsWfiveConditionsPTwiUntaggedEnRate} untagged against \frpct{\MetricsWfiveConditionsPTwiTwiEnRate} under
+\tagtwi{} (Section~\ref{sec:results}). That is a generation measure; the effect of tags on these scores was not measured. The reference models saw different, and as reported much
 larger, training data, which the project did not audit.
 
 \begin{table}[h]

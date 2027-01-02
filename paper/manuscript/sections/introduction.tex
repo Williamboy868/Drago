@@ -16,9 +16,12 @@ decontamination (Section~\ref{sec:data}).
 (Section~\ref{sec:model}).
 \item Acceptance checks fixed before scoring, reported in full, including a failed check and a rating that did not
 count (Sections~\ref{sec:evaluation} and~\ref{sec:results}).
-\item Descriptive single-seed downstream benchmarks beside two public base models (Section~\ref{sec:benchmarks}).
-\item A diagnosed negative result: concentrating repeated Akan text in the learning-rate decay made held-out Akan
-worse in this run (Sections~\ref{sec:decay} and~\ref{sec:failed}).
+\item Descriptive comparisons with two same-size public base models: held-out loss and BLiMP
+(Section~\ref{sec:fair}) and single-seed downstream benchmarks (Section~\ref{sec:benchmarks}).
+\item A negative result: the design premise that concentrating repeated, mostly pure Akan text in the learning-rate
+decay would improve held-out Akan loss was falsified in this run. Held-out Akan loss rose over the decay (Twi-clean
+\pct{\MetricsDiagDecayTCleanRelPct}) while loss on the repeated training text fell. The cause is not identified
+(Sections~\ref{sec:decay} and~\ref{sec:failed}).
 \end{itemize}
 
 \paragraph{What we do not claim.} There is one training seed. All intervals are over test items or documents and say

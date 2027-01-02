@@ -2,16 +2,23 @@
 Akan is scarce in open text, and much of what exists is religious. We report a small dense bilingual English--Akan
 base model (\MetricsTrainRunUniqueParams{} unique parameters, \rd{1}{\MetricsTrainRunTokensSeenBillion} billion training
 tokens, one training run), together with its data pipeline, its Akan-aware tokenizer and a set of acceptance checks
-fixed before the model was scored. On held-out data, BLiMP accuracy is \pct{\MetricsWtwoBlimpAccPct}, and loss per byte on English and on Twi (excluding listed
-religious websites) are lower than those of a smaller comparison model that differs in size, training tokens
-and data mixture, so the difference is not attributed to any one of them. \textbf{The model does not pass its own
+fixed before the model was scored. BLiMP accuracy is \pct{\MetricsWtwoBlimpAccPct}, and the load, English and Twi-loss
+checks passed. In a comparison run after acceptance, on the Twi test block, Drago has lower held-out loss per byte than
+two same-size public models (SmolLM2-135M and Pythia-160m), while on English it has higher loss than SmolLM2-135M and
+lower loss than Pythia-160m, and lower BLiMP accuracy than SmolLM2-135M, with no difference resolved against
+Pythia-160m (one checkpoint each; intervals over test documents [BLiMP: items]; training-seed variance not measured).
+The Twi difference is expected from those models' English-centric training data and is not evidence for the
+architecture, the training recipe or the data mixture. According to its technical report, SmolLM2's training data include the
+source of our English test block, so its lower English loss cannot be put down to data scale alone; BLiMP is public and
+may be in either reference corpus.
+\textbf{The model does not pass its own
 definition of a working model.} The check for broken generations \textbf{failed}: \MetricsWsixBroken{} of
 \MetricsWsixN{} continuations broke down (limit \MetricsWsixLimit{}), mostly by repetition. The native-speaker fluency
 rating \textbf{was not counted}: the rater accepted only \MetricsWfourControlsYes{} of \MetricsWfourControlsN{}
 human-written controls, repeat agreement was too low, and the repeat sheet was rated on the same day as the main one.
 Native acceptability of the model's Twi is therefore not shown. Fante was not tested. We also report a negative result
-from the training recipe: held-out Akan loss rose during the final learning-rate decay, in a pattern consistent with
-memorisation of repeated text. Post-acceptance
+on a design premise of the data recipe: held-out Akan loss rose during the final learning-rate decay, in a pattern consistent with
+memorisation of repeated text; its cause is not identified. Post-acceptance
 benchmarks, descriptive and single-seed, show no usable ability on the Twi choice tasks and, on English, scores above
 chance on several sets but below a public model of similar size on those.
 \end{abstract}

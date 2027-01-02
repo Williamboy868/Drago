@@ -1,0 +1,57 @@
+{
+  "table": [
+    {
+      "run": "r6-lr6e-5",
+      "lr": 6e-05,
+      "EN_rise": 0.01572,
+      "T_clean_rise": 0.00326,
+      "end_of_turn": 42,
+      "prompts": 50,
+      "twi_replies_english": 24,
+      "twi_prompts": 25,
+      "rows_13_16_identical": true,
+      "eligible": false,
+      "final_sha256": "64aebc93e200b2587096d19f10c03de668f03629185908144b1d8c913d126f11"
+    },
+    {
+      "run": "r6-lr1e-4",
+      "lr": 0.0001,
+      "EN_rise": 0.02315,
+      "T_clean_rise": 0.00759,
+      "end_of_turn": 50,
+      "prompts": 50,
+      "twi_replies_english": 23,
+      "twi_prompts": 25,
+      "rows_13_16_identical": true,
+      "eligible": true,
+      "final_sha256": "01024c68b7cdce8fc4d924a3f0f9e3a1a7044287a885bfc56ff6d00c17f35a8b"
+    },
+    {
+      "run": "r6-lr1.5e-4",
+      "lr": 0.00015,
+      "EN_rise": 0.03232,
+      "T_clean_rise": 0.01163,
+      "end_of_turn": 46,
+      "prompts": 50,
+      "twi_replies_english": 24,
+      "twi_prompts": 25,
+      "rows_13_16_identical": true,
+      "eligible": false,
+      "final_sha256": "ae8c66ab0aeb689f1d8dfe17724907d2511b74e9cb6cbd1bfcd88a6d2e3b698b"
+    }
+  ],
+  "pick": {
+    "run": "r6-lr1e-4",
+    "lr": 0.0001,
+    "EN_rise": 0.02315,
+    "T_clean_rise": 0.00759,
+    "end_of_turn": 50,
+    "prompts": 50,
+    "twi_replies_english": 23,
+    "twi_prompts": 25,
+    "rows_13_16_identical": true,
+    "eligible": true,
+    "final_sha256": "01024c68b7cdce8fc4d924a3f0f9e3a1a7044287a885bfc56ff6d00c17f35a8b"
+  },
+  "reason": "highest end-of-turn count among eligible runs; a gap of 1 or less goes to the lower LR"
+}

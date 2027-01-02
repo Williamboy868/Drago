@@ -31,7 +31,7 @@ Under the pre-registered definition the base model is **not a working model**. W
 - **Not exported.** `main_results`, `entries` (status, provenance with sha256, verdicts, wording rules), `curves` (per-step training log, held-out val per milestone, stratum epochs at milestones, LR138 curves), `failed_hypotheses` (H2-D15-DECAY-AKAN), `post_hoc_model_card_only`, `sft`, `claim_grade`, `gaps` and `inputs_manifest` (41 files with sha256).
 - **Held-out test by group** (`heldout_test_d138` / `_nf1101`). Religious-site and other documents are split as point values. They reproduce the registered T_clean, T, F and EN values to 1e-9. No new interval is computed.
 - **Decoding study.** Its numbers are deliberately absent, because its signed ruling says none go into this file. The model card reads them from `DECODING_STUDY_D138_RESULT.md`. It is labelled post-hoc and never framed as fixing W6.
-- **SFT.** The section is empty and pending. When the SFT ruling exists (due 2027-01-03), add its numbers to `metrics` as `sft_*` groups.
+- **SFT.** The section is not exported. Since 1.3.3 it holds the RFC-0006 chat-model acceptance numbers for the model card only (`sft.rfc0006.results`). They are never in `metrics` or `summary`, because the paper reports no SFT number. (This supersedes the 2026-12-25 plan to add `sft_*` metric groups.)
 
 ## Known gaps (details in `gaps`)
 - **G1.** T_clean on val exists only at 0.7-1.0.
@@ -87,3 +87,85 @@ Built by `tools/build_results_canonical.py` 1.3.2. The only value that changed i
 - **Project total** is unchanged at 95.79. It is now computed as base with estimates 83.1316 + 12.66 = 95.7916. At 2 decimals, 83.13 + 12.66 = 95.79 exactly, which the build checks, so the appendix claim that base with estimates + instruction tuning = project total holds.
 - The 1.3.1 bullet saying the drafts job is not part of instruction tuning is superseded by this version.
 - `failed_hypotheses` provenance shas changed only because the state files changed. Regenerate `paper/metrics.tex`.
+
+## Version 1.3.3 (2027-01-01)
+Built by `tools/build_results_canonical.py` 1.3.3. `metrics`, `summary`, `compute`, `curves`, `main_results` and the benchmark rows are identical to 1.3.2 (`acca71da...`). Exporting at the paper's precision gives the same macro lines as the current `paper/metrics.tex`. Only its header line changes, because it carries the canonical sha.
+- **P1 of `audits/integrity/STAGE10_CHAT_EN_PREVIEW.md`.** `sft.rfc0006.results` holds S1, S2, S3, S4 and the probe for the chat model r6-lr1e-4 `01024c68`, each with its scored source file and sha256. S5 is recorded as not counted.
+  - S3 gives broken 11/160 with its breakdown, and copied 0/160 from the three complete copy-scan reports. The max overlap share is 0.247, from `scored_run2/s3_copy_shares.json`, tool `r6_copy_shares.py`.
+  - S4 gives TW and CS Wilson bounds, computed at build with the sealed grader's `wilson()`. The EN and Twi+CS bounds are copied from the scored file and re-checked.
+- **Dev-rule table: pending.** The Run 1 selection record (hub `sft/rfc0006/r6/selection.json`) is not in eval_vault, and the hub was not readable from the statistician session. It is added in the next build once the file is placed at `eval_vault/sft_acceptance_r6/run1_inputs/selection.json`.
+- **P2.** `sft.rfc0006.release_override` records the human release override of 2027-01-01 (audit_log event `decision`) with the status "research preview, failed acceptance, CC-BY-NC-4.0". The verdicts are unchanged, and RFC0006-EN-REPLY-SFT-138M stays FALSIFIED. The old "NO RELEASE" status string is replaced by "ACCEPTANCE FAILED (unchanged) ... released only as a research preview by human override".
+- **Card numbers.** `outbox_r6/chat_card_numbers.json` is generated from this file by `tools/build_chat_card_numbers.py`. It holds key -> value and fixed display strings, plus the canonical sha. The card uses only these.
+- **Builder fix.** The orchestrator rewrote the compute handoff after 1.3.2 was built: it now lists the drafts job itself and totals 12.66. The assertion now follows the rewritten handoff, and the values are unchanged. The instruction-tuning source note now says the S3 copy scan ran on CPU (1.15 CPU-h, no GPU).
+- Provenance shas of `state/` files changed only because those files changed.
+
+## Version 1.3.4 (2027-01-01)
+Built by `tools/build_results_canonical.py` 1.3.4. Only `sft.rfc0006.results.dev_rule` is new. Everything else is as in 1.3.3 (`3fe88748...`), and the macro lines are still identical to `paper/metrics.tex`.
+- **Dev-rule table (RFC-0006 2.3, 3 arms, seed 1301).**
+  - **Record.** From the Run 1 selection record `sft_acceptance_r6/run1_inputs/selection.json` `e6f48207...`. The orchestrator downloaded it from hub `sft/rfc0006/r6/selection.json`, and it equals the hub file.
+  - **Checks.** Each row is checked against that arm's hub `train/sft-rfc0005-r6-<lr>/result.json`, copied to `run1_inputs/result_r6-<lr>.json`, for final sha, val rises, end-of-turn, Twi dev share and rows 13-16. Every arm records mix manifest `e81997d5...`, base `15a54e4b...` and seed 1301.
+  - **Eligibility and pick.** Both are re-derived at build and equal the record.
+- **Arm results.**
+  - **lr6e-5:** not eligible (end-of-turn 42/50).
+  - **lr1.5e-4:** not eligible (EN val rise 3.23%, end-of-turn 46/50).
+  - **lr1e-4:** the only eligible arm and the pick: end-of-turn 50/50, Twi dev replies English 23/25 (exactly the bar), EN val rise 2.315% (the card shows 2.31%: float 2.315 rounds down), T_clean val rise 0.76%. Its final sha is `01024c68...`, the model of record.
+- `outbox_r6/chat_card_numbers.json` is regenerated from 1.3.4.
+
+## Version 1.3.5 (2027-01-01)
+Built by `tools/build_results_canonical.py` 1.3.5. `curves`, `main_results`, the benchmark rows, every existing metrics group and every summary value outside `summary.compute` are identical to 1.3.4 (`600f358d...`). The exported macros gain the `fair_*` groups and `compute.baselines_fair_d138`. Only 3 existing macros change: the base total logged and with estimates, and the project total.
+- **Fair same-size references on the W2/W3 measurements** (spec `specs/baselines_fair_d138.md` `4cb1666f`, results `cf589e1f`, ruling `BASELINES_FAIR_D138_RESULT.md`). These are descriptive and single seed. They are not acceptance results or a gate input, and the W2/W3 verdicts are unchanged.
+  - **New metrics groups.** `fair_level_{drago,smollm,pythia}`, `fair_delta_{smollm,pythia}`, `fair_secondary_{smollm,pythia}`, `fair_blimp` and `fair_checks`.
+  - **Readings and ruling.** They are in `baselines_fair_descriptive`, which is not exported.
+  - **Copied, not recomputed.** Every value is copied from the notebook results. At build, the 10 output hashes are asserted, and each reading is re-derived from its interval sign and matched to the notebook's string.
+  - **Recomputed once, outside the builder.** The statistician recomputed all 12 paired intervals once from the per-document nats: difference 0.
+- **Failed check 7.2 (Pythia short documents, 0.00838 > 0.001 nats per document).** The builder computes the worst-case bound on each block (at most 6.3e-5 nats per byte) and the margin of each Pythia interval over it. It asserts every margin is above 10; the smallest is en_s2 at 70x. Ruling: the Pythia held-out rows are usable with a stated caveat. BLiMP is not affected.
+- **Compute.**
+  - `compute.baselines_fair_d138.gpu_hours` = 0.71, from the SEND line `GPU-h (wall, T4 x1) 0.71`. It is base-model evaluation.
+  - Base total with estimates: 83.1316 -> 83.8416. Logged: 82.6316 -> 83.3416.
+  - `summary.compute.project_total_gpu_hours`: 95.79 -> **96.50**. This equals `budget.gpu_hours_spent` 96.5, which the builder reads and asserts, and equals the compute handoff's 95.79 + 0.71.
+  - At 2 dp, 83.84 + 12.66 = 96.50 exactly (asserted). Instruction tuning is unchanged at 12.66.
+- **G4 closed.**
+- Provenance shas of `state/` files changed only because those files changed. Regenerate `paper/metrics.tex` (manuscript-author). The appendix compute table needs a fair-baseline row so that its parts add up to the base total.
+
+## Version 1.3.6 (2027-01-01)
+Built by `tools/build_results_canonical.py` 1.3.6. Every value in 1.3.5 (`4d8a20e9...`) is unchanged: `metrics` groups, `summary`, `compute`, `curves`, `main_results`, the benchmark and fair-baseline rows. Exporting at the paper's precision (4) adds 219 macro lines and changes or removes none. The compute identity still holds: 83.84 + 12.66 = 96.50 (asserted).
+- **Post-hoc decoding study exported for the base model card.** Spec `specs/decoding_study_d138.md` `adaa0f57...`, result `decoding_study/decoding_study_result.json` `b017b71a...`, note `DECODING_STUDY_D138_RESULT.md` `b6f3b1bf...`. Status `post-hoc`. Label: post-hoc, descriptive, not pre-registered, not an acceptance result.
+  - **Acceptance fact unchanged.** W6 = FAIL, 14/140 broken (limit 7), under the registered decoding T 0.7, top-p 0.9, no penalty (`metrics.w6`). It is not re-scored or replaced. The study's numbers never go in the main results table, the abstract-level summary or in place of W6.
+  - **Supersedes the Scope line of the 2026-12-25 note.** That line said none of the study's numbers go into `results_canonical.json` or `paper/metrics.tex`. The base model card recommends the 4-gram ban, so its evidence needs sourced macros. The note file itself is not edited; its sha is still asserted.
+  - **Groups.** `decstudy_rp{10,11,12}_ng{0,4}`, one per arm (repetition penalty x no-repeat 4-gram). `rp10_ng0` is the reference arm. Per arm: `repetition_penalty`, `no_repeat_ngram_size`, `reference_arm`. For `twi` (n 40), `en` (n 100) and `pooled` (n 140): `_broken`, `_n`, `_broken_rate`, `_broken_pct`, `_ci_low`, `_ci_high`. Also the Twi English share (mean, median, count > 0.30), mean words for Twi and English, and pooled broken reasons. The five non-reference arms add the paired-vs-reference discordant counts (`_arm_only`, `_ref_only`) and the exact McNemar p (`_mcnemar_p`, descriptive, no multiplicity correction).
+  - **Copied, not recomputed.** Intervals are the result file's Clopper-Pearson exact 95% values at its 4 decimals. The builder re-derives each with scipy and asserts agreement to 5e-5. It re-derives each McNemar p to 1e-4 and asserts every count equals the note's printed table. There are no `_pct` interval macros, because the source has 4 decimals only.
+  - **Caveats carried in `entries`.** Twi prompts are religious register and not comparable with W6. The reference arm is a new measurement, not a W6 replication. The ng4 coupling with the distinct-4 check applies. Only the broken check ran, so nothing here covers copying. One sample per prompt and arm.
+  - **The suggested default** `r1.0-ng4` is post-hoc and was chosen after seeing the acceptance failure. It is recorded in `post_hoc_model_card_only.decoding_study_d138.export` and is not exported.
+- **Not exportable (strings or booleans).** Arm ids, the suggested-default sentence, caveats and the tie-break rule. The exporter walks only numbers. The booleans `no_repeat_4gram` and `reference` are exported as numbers (`no_repeat_ngram_size` 0/4, `reference_arm` 0/1). Pooled McNemar p 0.0001 (three arms) is the source's rounding, not an exact value. Generation-shape columns (distinct-4 mean, new-token mean, EOS, hit limit, empty) and the per-language reasons stay in the result file.
+- **G10 closed.** The provenance shas of `state/` files changed only because those files changed. Regenerate `paper/metrics.tex` (manuscript-author).
+
+## Version 1.3.7 (2027-01-01)
+Built by `tools/build_results_canonical.py` 1.3.7 for the Stage 9 round 2 data items. Every value in 1.3.6 (`a5579601...`) is unchanged. Exporting at precision 4 adds 108 macro lines and changes or removes none. Published compute totals are unchanged: base with estimates 83.84, instruction tuning 12.66, project 96.50, all still lower bounds.
+- **KD5 reporting for the comparison model nf1101** (`summary.data.nf1101_*`). The realised religious share of Akan tokens is 34.5% (stable 32.3%, decay 43.1%). jw.org is 47.0% of the religious tokens (45.1%, 52.5%). The registered caps are 10% of Akan per phase and jw.org at most 50% of religious (RFC-0002 row 12). 23 religious sites are listed.
+  - **Source.** Copied from `CONTAMINATION_PLAN.md` section 12, and the quoted text is checked at build. This is the realised share over the run's epoch table that KD5 amendment section 4 condition 3 asks for. It replaces the planner figures: 29.3% was the first estimate (superseded), and 34.2% was the corrected plan.
+  - **How it was measured.** A token counts as religious if its document carries the religious tag, or if its web address is on the listed sites (including the recovered addresses of the 183 filter-cut documents). The Fante text is included.
+  - **Lower bound.** Unlisted sites and untagged non-web religious text are missed, and no document was read.
+  - **Not re-derived.** The per-stratum working is not on disk, so this build does not re-derive the figure.
+  - **Stale figure in state.** The "about 29%" in the `verification_state.yaml` deviation entry is the superseded estimate.
+- **`compute.uncounted_preliminary_upper_bound`.** This block is separate from every total. Each category gives a count and an upper bound in GPU-h:
+  - **Smoke tests:** 2 runs (c and d), logged 1.70, bound 1.70.
+  - **Crashed attempts:** 2 (smoke a and b, stopped at loader init, not logged). The bound is 1.88: each attempt is capped at one whole smoke-c session. Two more crashed attempts are already in the totals: 0.5 estimated and 0.09.
+  - **Speed benchmarks:** 1 run, logged 0.45. The bound is 1.39, which adds one smoke-c session as a start-up allowance.
+  - **Rehearsals and dry runs:** 1 on a GPU session, the R1-R14 dry run in main chain session 1. The bound is 1.91, covering all unlogged time of that session. It assumes Kaggle's 12 h session limit and reads the session end 12:39 as UTC. All other rehearsals ran on CPU or locally.
+  - **Four categories together:** at most 6.88.
+  - **Two other logged items outside the totals:** nf1101 session overhead 1.28 and the nf1101 leak test 0.17. With them, at most 8.33.
+  - **Scope.** The bound covers only events recorded in `state/`.
+- **`build_provenance` (chosen fix for the dirty-tree build; no commit made, none was asked for).** It records:
+  - git HEAD;
+  - sha256 and byte count of `git diff HEAD --no-color --no-ext-diff`, taken before the output is written;
+  - the same diff with the output file excluded;
+  - a per-file diff sha for each modified tracked input (1: `state/verification_state.yaml`);
+  - the sha256 of each of the 35 inputs git does not track, marked ignored or untracked.
+
+  The full-diff sha includes append-only audit logs that change on every tool call, so only the per-input shas stay checkable later. `git_dirty` stays true.
+- **Decoding-study macros.**
+  - `_ci_low_pct` / `_ci_high_pct` per arm and language: the exact Clopper-Pearson interval re-derived at full precision, checked against the file's 4 dp. For example, 1/100 gives 0.0253%, which no longer prints as 0.000.
+  - `decstudy_rule`: the spec section 5 thresholds (margin 0.05, words ratio 0.8, derived thresholds), each arm's criteria as 1/0, qualifies, `is_pick` and `n_qualifying`. The pick is re-derived and asserted equal to `r1.0-ng4`.
+  - `decstudy_pointer`: `en_share_tolerance` 0.05 and `min_words_fraction` 0.8, under the author's requested names.
+- **`fair_checks.pythia_stress_factor` = 10**, quoted from `BASELINES_FAIR_D138_RESULT.md` "Stress test".
+- G11 is partly addressed. Regenerate `paper/metrics.tex` (manuscript-author): `uv run python scripts/export_metrics_tex.py --precision 4`.

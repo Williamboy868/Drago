@@ -9,8 +9,14 @@ test text exists.
 \item \textbf{One rater, who is the project owner.} No inter-rater agreement.
 \item \textbf{Small Akan test blocks.} Twi-clean has \MetricsWthreeTwiDocs{} test documents. Variety-level results are
 not interpretable.
-\item \textbf{Weak comparison.} The loss comparison is against a smaller model that differs in several ways. Public
-models were scored only on the descriptive benchmarks, not on BLiMP or the held-out loss blocks.
+\item \textbf{Limited comparisons.} The acceptance floor is a smaller model that differs in several ways. The two
+same-size public models were compared after acceptance, one checkpoint each, on training data the project did not audit:
+SmolLM2 may have trained on documents from the English test block's source, BLiMP has long been public, and one
+Pythia-160m harness check failed (Section~\ref{sec:fair}).
+\item \textbf{Untagged prompts.} The benchmarks used no register tag, which may handicap the Twi sets.
+\item \textbf{Open gate.} The main run went ahead before the seed-noise calibration gate had passed; it has not passed.
+\item \textbf{Cause of the Akan rise not identified.} No control decay was run. A decay from the last stable-phase full
+state with the stable-phase Akan mixture is future work, with a repetition-capped decay as a possible second arm.
 \item \textbf{Narrow evaluation.} The downstream benchmarks are post-acceptance, single-seed and zero- or few-shot.
 No generation-based or native-judged task was run, and the English public sets were not audited for contamination.
 \item \textbf{Memorisation.} The model fitted repeated Akan strata closely; near-verbatim recall is a risk that the

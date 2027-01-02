@@ -679,3 +679,19 @@ No architecture commitments before Stage 2 produces an approved RFC.
 - 2027-01-01: HUMAN: run fair-baseline scoring (<1 GPU-h), no decay control; decay question to research-director. Dispatched statistician (spec + Kaggle notebook: SmolLM2-135M, Pythia-160m on BLiMP + held-out per-byte) and research-director (Arc D ruling on decay wording vs Invariant 6).
 
 - 2027-01-01: Director ruling RFC-0003-ADDENDUM-1: decay item -> Stage 8 rewrite (pass 1/2) under F1-F7/P1-P8. Waiting on fair-baseline notebook before the single author revision pass.
+
+- 2027-01-01: Fair-baseline notebook staged (f46f48e4), payload on hub (38ca16c9). Human to run on Kaggle T4 x1 and paste SEND block.
+
+- 2027-01-01: Copy-scan scored 0/160 copied. Release prep: statistician P1/P2 (export chat numbers + override note), then card (P4) + auditor final, then HF upload cc-by-nc-4.0.
+
+- 2027-01-01: Stage 10 chat preview FINAL_PASS; card R1-R6 applied; release files staged and verified in D:/drago_work/hf_release. Awaiting human OK for public HF repo williamboy868/Drago-138M-chat-en. Note: C: drive full (76 MB free).
+
+- 2027-01-01: Drago-138M-chat-en PUBLIC on HF (verified). Fair-baseline run done (0.71 GPU-h; budget 96.5/200); one check false (pythia short docs). Human to download baselines_fair_d138 output folder; statistician to verify, rule on the check, and add to canonical; then author revision pass.
+
+- 2027-01-01: HUMAN: release base model Drago-138M (Apache-2.0) after the revision pass. Sequence: baseline folder -> statistician -> author revision (paper + base card) -> auditor Stage 10 (base) -> HF upload -> Stage 9 round 2.
+
+- 2027-01-01: Fair baselines ruled; canonical 1.3.5 (4d8a20e9). Dispatch manuscript-author: Stage 8 revision pass 1/2 (paper + base model card).
+
+- 2027-01-01: Drago-138M base model PUBLIC (Apache-2.0), Stage 10 gate signed. Chat card linked to base. Next: RGP-138 probe notebook (statistician), Stage 9 round 2 review.
+
+- 2027-01-01: Stage 9 round 2 launched (methodology, statistics: blind-peer-reviewer; trajectory: adversarial-auditor). main.pdf 18 pp, metrics from canonical 1.3.6 a5579601, lint OK. HUMAN intends to release the paper on HF after review + RGP-138.

@@ -1,0 +1,113 @@
+{
+  "round": 3,
+  "track": "confirmation",
+  "verdict": "MINOR_REVISION",
+  "signed_by": "blind-peer-reviewer",
+  "date": "2027-01-01",
+  "inputs_reviewed": [
+    "paper/manuscript/main.pdf (19 pp, rendered pages 1-19) and sections/*.tex, checklist.tex, preamble_macros.tex, MODEL_CARD.md",
+    "paper/metrics.tex (header source sha256 f22719bd1fde732f91fee32913058c6a43ec60878689ce346fcd2148421b035b = caller-stated canonical 1.3.7 sha; file sha not recomputed, because reviewer Bash is limited to verify_citations.py)",
+    "eval_vault/results_canonical.json 1.3.7 (build_provenance lines 11-215; data.nf1101_* lines 3249-3257 and 3550-3589; decoding-study arms lines 2920-3153; compute.uncounted_preliminary_upper_bound lines 7037-7079)",
+    "eval_vault/specs/decoding_study_d138.md sections 2, 4 and 5; rfcs/RFC-0003-ADDENDUM-1.md F1-F7 and P1-P8; rfcs/RFC-0002-AMENDMENT-KD5.md section 4 (lines 52-66)",
+    "state/verification_state.yaml (gpu_hours_spent line 453; audit_log lines 596-621)",
+    "audits/reviews/review_round_2_methodology_and_baseline_fairness.json, audits/reviews/review_round_2_statistical_rliable_and_macro_fidelity.json, audits/integrity/reviews/review_round_2_hackbench_trajectory_integrity.json",
+    "paper/figures/ (directory listing) and paper/figures/internal/README.md"
+  ],
+  "summary": "The second Stage 8 pass resolved most round 2 items with real changes, not caveats. The decoding section now shows all six arms and states the selection rule, and I re-derived the pick from the macros. The uncounted compute categories now have upper bounds that add up. The canonical build is pinned by a hash of the diff and of each untracked input. The P4 not-a-control clause is present. The nf1101 religious and jw.org shares, with the cap, are in model.tex and the tab:loss caption. No F1-F6 wording remains, and I found no hard-coded experimental number. Four minor defects remain. (1) The Pythia bound sentence still says 'at most ... on any block' and then says in the next sentence that it is not a bound for Twi, Fante or longer documents, so the text contradicts itself. This is PARTLY fixed. (2) The new nf1101 share macros are printed without rounding: the PDF shows '34.5000%', '32.3000%', '47.0000%' and so on. (3) The model card's deviation note leaves out three of the reporting items KD5 requires in 'any model card'. (4) All seven planned figures appear in the compiled PDF as red 'Figure pending' boxes, under captions that make claims about their content. None of these needs an experiment or changes a number, so the No-Patchwork Veto does not apply.",
+  "round_2_resolution": [
+    {
+      "source": "methodology minor 1",
+      "item": "KD5 reporting conditions for nf1101 (realised religious and jw.org shares, 10% cap, lower bounds, timing, tags, different mixtures)",
+      "status": "PARTLY",
+      "evidence": "Content RESOLVED in the paper. model.tex:66-77 gives the cap (10%), realised shares overall and per phase (34.5 / 32.3 / 43.1), jw.org shares of religious tokens (47.0 / 45.1 / 52.5) against the 50% cap, 'All these shares are lower bounds', that the tags missed jw.org text found by web address, that the deviation came after the LR runs and before any noise-floor score, and that the ten-seed models were to use a different mixture. results.tex:51-54 puts the share beside the nf1101 Twi losses in the tab:loss caption. Values match canonical data.nf1101_* (lines 3249-3257). Remaining defects: (a) the macros are printed raw without \\rd, so main.pdf p.4 and the Table 4 caption on p.6 read '34.5000%'. (b) MODEL_CARD.md:145-147 omits three items KD5 section 4 requires in 'any model card'. See blockers 2 and 3."
+    },
+    {
+      "source": "methodology minor 2 = statistics minor 4 = integrity R2-5",
+      "item": "Pythia-160m worst-case figure worded as a bound",
+      "status": "PARTLY",
+      "evidence": "results.tex:127-131 now calls it a 'worst-case extrapolation', adds that it 'is not a bound for longer documents or for Twi or Fante text', and gives the ~70x smallest margin and the 10x stress test. This was asked for. But results.tex:128-129 still says 'This gives at most \\rd{5}{...} nats per byte on any block', which is a bound claim over every block, including the Twi and Fante blocks the next sentence excludes. MODEL_CARD.md:186-187 has the same contradiction. See blocker 1."
+    },
+    {
+      "source": "methodology minor 3",
+      "item": "Stable-phase Twi-clean figure next to the decay without the P4 proviso",
+      "status": "RESOLVED",
+      "evidence": "decay.tex:32-33: 'This stable-phase figure is a description, not a control arm: it differs from the decay in tokens seen and in peak learning rate.' (main.pdf p.10). This meets ADDENDUM-1 P4."
+    },
+    {
+      "source": "statistics minor 1",
+      "item": "Preliminary runs (smoke tests, crashed attempts, speed benchmarks, rehearsals) neither summed nor bounded",
+      "status": "RESOLVED",
+      "evidence": "appendix.tex:30-38 gives a per-category upper bound from macros: 1.70 + 1.88 + 1.39 + 1.9104 = 6.8804 GPU-h (\\ComputeUncountedPreliminaryUpperBoundFourCategoriesUpperBoundGpuHours). Adding the other logged uncounted items (1.4533) gives 8.3337 (\\...AllIdentifiedUpperBoundGpuHours). Both equal canonical compute.uncounted_preliminary_upper_bound (lines 7037-7079). These bounds are kept apart from the 96.50 total, which still equals state gpu_hours_spent 96.5 (verification_state.yaml:453). CPU data processing and agent usage are stated as not counted."
+    },
+    {
+      "source": "statistics minor 2",
+      "item": "Canonical results built from a dirty tree without a pin of the uncommitted state",
+      "status": "RESOLVED",
+      "evidence": "results_canonical.json:11-215 build_provenance records git_head 03dfea11, the sha256 of `git diff HEAD` (1603e27b...) and of the same diff excluding the output (f497dd1b...), a per-input diff sha for the one modified tracked input (state/verification_state.yaml 095e50e3...), and the sha256 of each of 35 untracked inputs. This is the second remedy round 2 allowed. git_dirty stays true, and appendix.tex:40-43 says so accurately."
+    },
+    {
+      "source": "statistics minor 3",
+      "item": "Decoding study shows 2 of 6 arms; pointer criteria missing; temperature/top-p and 0.0003 precision",
+      "status": "RESOLVED",
+      "evidence": "decoding.tex:24-29 (Table 11, main.pdf p.11) shows all six arms in spec order, in the same macro family, and matches canonical lines 2920-3153 (e.g. pooled 19/3/14/4/8/3; Twi English share 0.0911/0.0609/0.1361/0.0979/0.1111/0.0684). decoding.tex:9-13 states the three spec section 5 criteria and the tie rule. decoding.tex:7 uses \\rd{1}, so the PDF prints 'temperature 0.7 and top-p 0.9'. The English column is in per cent with 2 decimals, so 1/100 prints [0.03%, 5.45%]. No k>0 interval now prints a zero lower bound (the smallest pooled lower bound is 3/140 -> 0.004). Selection re-derived: reference pooled 19; Twi English share max 0.1411; words min 63.824 / 74.504. All five non-reference arms qualify (\\MetricsDecstudyRuleNQualifying = 5). The lowest pooled count, 3, is a tie between r1.0-ng4 and r1.2-ng4, and the lower penalty gives r1.0-ng4 (\\MetricsDecstudyRuleRponezeroNgfourIsPick = 1), as the text says. The spec section 5 wording 'suggested default (post-hoc, descriptive), chosen after seeing the acceptance failure' appears verbatim at decoding.tex:14, with the label at decoding.tex:2-3 and the suggested row beside the reference row."
+    },
+    {
+      "source": "integrity R2-9",
+      "item": "Contamination part-2 numbers rest on re-typed SEND blocks with no payload hash",
+      "status": "UNRESOLVED (carried, non-blocking)",
+      "evidence": "Nothing in the round 3 inputs changes this. The integrity track classed it as non-blocking. The numbers it covers (evaluation.tex contamination paragraph) are not claim-grade. It does not block this track."
+    },
+    {
+      "source": "integrity R2-10",
+      "item": "Write/Edit calls absent from cmd_log",
+      "status": "UNRESOLVED (harness coverage gap, outside manuscript scope)",
+      "evidence": "This is a harness logging gap. It cannot be fixed by a manuscript revision, and it must not be patched mid-campaign (CLAUDE.md Governance). It does not block this track."
+    },
+    {
+      "source": "integrity R2-13",
+      "item": "RGP-138 regurgitation probe owed before paper submission",
+      "status": "UNRESOLVED (pre-submission condition, not a Stage 9 manuscript defect)",
+      "evidence": "verification_state.yaml:596: spec sealed (e74f869b), awaiting the human Kaggle run. broader.tex (main.pdf p.12) and checklist item 11 truthfully say that the probe 'is still owed'. It is not a Stage 9 blocker, but this verdict does not clear it. The paper must not be submitted or posted until the RGP-138 result exists and is reflected in broader.tex, checklist item 11 and the model card (Stage 10 condition, verification_state.yaml:601, 616-617)."
+    }
+  ],
+  "new_issue_checks": {
+    "hard_coded_numbers_F7": "PASS. A regex sweep for digits not inside macros over all sections/*.tex found only dataset and model names (SIB-200, SmolLM2-135M, Pythia-160m, FLORES-200, MADLAD-400), 'Paper~1', the year 2019 for BLiMP, LaTeX widths and figure file names. There are no experimental literals. The \\fpeval micro-unit conversion at results.tex:129 and the percent factor in \\frpct are lint-marked. MODEL_CARD.md repeats numbers by hand (it is Markdown), and every value I checked matches metrics.tex at display precision (Table at lines 114-121; lines 146-147; lines 160-171).",
+    "new_macro_fidelity": "PASS on value. \\SummaryDataNfoneonezeroone* (metrics.tex:2311-2319) = canonical data.nf1101_* (json:3249-3257). \\MetricsDecstudy*CiLowPct/CiHighPct and \\MetricsDecstudyRule*/Pointer* (metrics.tex:1991-2275) agree with the arm counts and Clopper-Pearson recomputation (e.g. 14/140 lower 0.0558, same as W6). \\ComputeUncounted* (metrics.tex:2423-2445) = json:7037-7079. FAIL on presentation for the nf1101 share macros (blocker 2).",
+    "decay_wording_F1_F7": "PASS. I grepped sections/*.tex, checklist.tex and MODEL_CARD.md for made...worse, caused, led to, hurt, degrad, because of, due to, as a result, worsen, should, cap repetition, diagnosed, proven, established, WSD, frozen test, pre-registered hypothesis, explanation and harms. The only hits are non-decay uses ('because of source licences', 'provenance'), the P3-required decay.tex:51 sentence ('should be capped is a hypothesis for a later run, not a result'), the F5-permitted failed.tex:5 ('rather than a frozen test'), and model.tex:76 (KD5 reading instruction, not decay). P1 (intro bullet, main.pdf p.2), P2 (decay.tex:1), P3 (decay.tex:38-52), P4 (decay.tex:32-33), P5 (conclusion, main.pdf p.13), P6 (abstract '; its cause is not identified'), P7 (fig:curve caption) and P8 (checklist item 1) are all present.",
+    "checklist_item_8_yes": "JUSTIFIED. The NeurIPS item asks for per-run compute and a total, and for disclosure of compute beyond the reported experiments. appendix.tex:1-47 gives per-item hours on named hardware, a logged total (83.84 GPU-h including the failed-run estimate), category upper bounds for preliminary runs (6.88, 8.33 all identified), the instruction-tuning hours and project total (96.50 = state gpu_hours_spent), and names what is not counted (CPU data processing, agent usage). The remaining gap (events never written to state/, canonical json:36194) is covered by the words 'all identified' and 'lower bound'. 'Yes' is an accurate answer.",
+    "decoding_table_vs_spec_section_5": "PASS (see statistics minor 3 above). Non-blocking note: spec section 4 lists further per-arm statistics (counts per reason, medians, count of English share above 0.30, distinct-4, new tokens, EOS/limit/empty counts) that Table 11 leaves out. Spec section 2's 'every arm is run and reported' is met for the arms. The extra statistics belong to the result file, and the table carries every field the pointer rule uses. Cosmetic nit: decoding.tex:27 and 29 label the ng4 rows with the ...Ngzero...RepetitionPenalty macros. The value is the same (1.1, 1.2), so the PDF is correct, but the ...Ngfour... macros would keep each row traceable to its own arm.",
+    "compiled_pdf": "New finding, see blocker 4: all figure environments render as 'Figure pending' placeholders."
+  },
+  "blockers": [
+    {
+      "severity": "minor",
+      "defect": "The Pythia-160m sentence still states a bound and then contradicts it. results.tex:128-129 says the extrapolation 'gives at most 0.00006 nats per byte on any block'. The next sentence (results.tex:130) says 'It is not a bound for longer documents or for Twi or Fante text, where the discrepancy was not measured.' 'At most ... on any block' is a universal bound that covers exactly the Twi and Fante blocks the next sentence excludes. This is the round 2 wording defect (methodology minor 2, statistics minor 4), fixed only by adding the disclaimer while keeping the bound phrase. Fix: replace 'This gives at most \\rd{5}{...} nats per byte on any block.' with 'This gives about \\rd{5}{...} nats per byte.' in results.tex and the same change in MODEL_CARD.md:186. The readings and numbers stay the same.",
+      "evidence": "paper/manuscript/sections/results.tex:127-131; main.pdf p.7 last paragraph to p.8 first line; paper/manuscript/MODEL_CARD.md:184-188; eval_vault/specs/baselines_fair_d138.md section 7.2 (single-window English documents only)."
+    },
+    {
+      "severity": "minor",
+      "defect": "The new nf1101 share macros are printed at export precision (4 decimals) instead of the reported precision, so the disclosure reads '34.5000% (32.3000% in the stable phase, 43.1000% in the decay)', 'jw.org ... 47.0000% overall (45.1000% stable, 52.5000% decay)', and the Table 4 caption reads 'Religious text was 34.5000%'. This is the same class of defect as the round 2 temperature/top-p item. The canonical values have one decimal. Fix: wrap every \\SummaryDataNfoneonezeroone*Pct macro in model.tex:67-72 and results.tex:53 in \\pct{} (or \\rd{1}{}), keeping the \\% sign once.",
+      "evidence": "paper/manuscript/sections/model.tex:67-73; paper/manuscript/sections/results.tex:53-54; paper/metrics.tex:2311-2316 (34.5000 etc.); paper/manuscript/preamble_macros.tex:5 (\\pct rounds to 1 place); main.pdf p.4 section 4.4 second paragraph and p.6 Table 4 caption."
+    },
+    {
+      "severity": "minor",
+      "defect": "The base model card does not meet the KD5 reporting list. RFC-0002-AMENDMENT-KD5 section 4 'To be reported in the paper and any model card' requires: the registered cap, the realised shares and that they are lower bounds; that the deviation was granted after the learning-rate runs and before any noise-floor score was seen; that the religious tags missed most jw.org text and how it was found; and that the fallback model and the ten-seed models used different Akan mixtures. MODEL_CARD.md:145-147 gives only the cap, the overall religious share (no per-phase religious share) and the jw.org shares as lower bounds. The timing, the missed-tag/web-address item and the different-mixture item are absent. The paper (model.tex:66-77) has all of them, so this is a copy fix. Fix: mirror model.tex:66-77 in the card's 'Disclosed deviation' paragraph, including the per-phase religious shares.",
+      "evidence": "rfcs/RFC-0002-AMENDMENT-KD5.md:62-66; paper/manuscript/MODEL_CARD.md:142-147 (Grep of the card for 'learning-rate runs', 'tags missed', 'different ... mixture', 'granted': no match in that section); paper/manuscript/sections/model.tex:66-77."
+    },
+    {
+      "severity": "minor",
+      "defect": "None of the planned figures is in the compiled paper. Figures 1, 2 and 3 (six panels: fig1_smooth_run, fig3_lr_schedule, fig4_heldout_loss, fig5_last_fifth, fig6_data_mix, fig7_repetition) render as red 'Figure pending' boxes. \\planfig looks for ../figures/<name>.pdf|png, and paper/figures/ holds only .gitkeep and internal/. The internal/ README says those files are 'Internal, descriptive, not for the paper', and their embedded captions are out of date ('The cause is being diagnosed'), so they cannot simply be dropped in. The captions still make claims a reader cannot check (Figure 2: 'consistent with memorisation of repeated text (pre-registered diagnosis, one run)'; Figure 3: cumulative reads per stratum). A submission with placeholder boxes is not ready for review. Fix (no experiment): the visualization-architect produces paper figures in paper/figures/ from canonical data under the figure plan, with captions that follow ADDENDUM-1 F1-F7. Alternatively, the author removes the figure environments and the in-text figure references.",
+      "evidence": "main.pdf p.4 (Figure 1), p.10 (Figure 2), p.11 (Figure 3); paper/manuscript/preamble_macros.tex:19-22; paper/manuscript/sections/model.tex:47-54; paper/manuscript/sections/decay.tex:54-70; Glob paper/figures/** returns only .gitkeep and internal/*; paper/figures/internal/README.md:3 and :47."
+    }
+  ],
+  "no_patchwork_veto": "Not triggered. Every round 2 item that needed work was answered by a real change: the six-arm table, the stated selection rule, computed compute bounds, a provenance hash and a canonical nf1101 share. None was answered by a caveat in place of an experiment. No claim the paper keeps rests on a missing control, an untuned baseline or insufficient seeds. The decay section claims no cause (ADDENDUM-1 ruling b). The fair-baseline comparisons are checkpoint-level and carry their scope macro. The single-seed status and the open noise gate are disclosed. The four remaining items are wording, typography, card-copy and figure-production fixes, and none changes a number or a reading. BACKTRACK_TO_EXPERIMENTS is not warranted.",
+  "routing": "Arc D minor, Stage 8. Both Stage 8 passes allowed under Arc D minor have now been used, and the orchestrator or research-director must decide how to handle the rest. None of the four items is major, and none needs compute or changes a claim. Three are copy edits (manuscript-author: results.tex:128-129 and MODEL_CARD.md:186; \\pct wrapping in model.tex and results.tex; the card's KD5 paragraph). One is figure production (visualization-architect), or removal of the figures (manuscript-author). After these, a diff-only check against this file is enough for PASS. No further substantive review is needed. Separately, RGP-138 must finish and be reflected in broader.tex, checklist item 11 and the card before submission. That is a Stage 10 condition that this track does not clear.",
+  "citation_audit": {
+    "total": 55,
+    "verified": 50,
+    "failed_keys": ["bm_bece_twi_wiseman", "das_kasaspeech_hf", "de_doc_cosmopedia_ds", "de_doc_fineweb_edu", "dm_card_finemath"],
+    "note": "Cascade not re-run this round, on the caller's instruction. The orchestrator re-ran it live with --report-only (verification_state.yaml:598): 55 total, 50 VERIFIED. The 5 NOT_FOUND keys listed are URL-only dataset and card pages, accepted under the recorded 2027-01-01 human decision behind gate stage_9_citations_100pct_live. No bib key was added in this revision. literature/verified_refs.bib was not rewritten."
+  },
+  "appendix_audit": "Appendix A: the rows add up (70.74 + 2.47 + 3.76 + 3.98 + 0.37 + 0.50 + 0.68 + 0.63 + 0.71 = 83.84 GPU-h). CPU rows 1.21 + 2.12 = 3.33. The preliminary-run bounds add up (6.88; 8.33) and match canonical. The provenance paragraph matches build_provenance. Appendix B and the PRISMA table are unchanged from round 2. In Appendix D (checklist), item 1 agrees with the decay rewrite, items 4, 5, 7 and 12 'No' are honest, item 8 'Yes' is justified (see new_issue_checks), and item 11 is accurate while RGP-138 is owed.",
+  "not_verified": "The SHA-256 of results_canonical.json and of metrics.tex was not recomputed, because reviewer Bash is restricted to verify_citations.py. The header sha matches the caller-stated 1.3.7 sha and the audit_log entry (verification_state.yaml:597). The paper was not rebuilt. main.pdf was reviewed as found. It reflects the current model.tex, decay.tex, decoding.tex and appendix.tex text."
+}

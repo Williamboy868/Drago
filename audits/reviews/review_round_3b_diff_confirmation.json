@@ -1,0 +1,69 @@
+{
+  "round": 3,
+  "track": "confirmation_diff",
+  "verdict": "PASS",
+  "signed_by": "blind-peer-reviewer",
+  "date": "2027-01-02",
+  "scope": "Diff-only confirmation under rfcs/RFC-0003-ADDENDUM-2.md condition C3, after the third and final Stage 8 pass. Checked against review_round_3_confirmation.json blockers 1-4 and the addendum's closed items 1-6 (including recheck F1/F2 from audits/integrity/STAGE10_BASE_CARD_RECHECK_R2.md). Not a full re-review. I received no author reasoning.",
+  "inputs_reviewed": [
+    "paper/manuscript/sections/results.tex, model.tex, decoding.tex, decay.tex (full current text)",
+    "paper/manuscript/preamble_macros.tex (full)",
+    "paper/manuscript/MODEL_CARD.md lines 100-209",
+    "paper/manuscript/main.pdf pages 1-12 (rendered)",
+    "paper/metrics.tex lines 1991-2319 (decoding-study, design and nf1101 macros)",
+    "Grep sweeps over paper/manuscript/**/*.tex and MODEL_CARD.md for figure environments and references, raw *Pct macros, frpct/num misuse on Pct macros, and the ADDENDUM-1 F1-F6 causal-wording terms"
+  ],
+  "round_3_blockers": [
+    {
+      "blocker": 1,
+      "item": "Pythia-160m sentence: bound phrase contradicting the next sentence",
+      "status": "RESOLVED",
+      "evidence": "results.tex:128-129 now reads 'This gives about \\rd{5}{...} nats per byte.' The next sentence, results.tex:130, is kept as it was ('It is not a bound for longer documents or for Twi or Fante text...'). main.pdf p.7 renders 'about 0.000 06 nats per byte'. MODEL_CARD.md:191 reads 'this gives about 0.00006 nats per byte', and card lines 191-192 keep the not-a-bound sentence. 'at most' and 'on any block' no longer appear in either file."
+    },
+    {
+      "blocker": 2,
+      "item": "nf1101 share macros printed at export precision (34.5000%)",
+      "status": "RESOLVED",
+      "evidence": "model.tex:58-63 wraps every \\SummaryDataNfoneonezeroone*Pct macro in \\pct{}, and results.tex:53-54 wraps both the share and the cap. main.pdf p.4 renders '34.5% (32.3% ... 43.1% ...)', '47.0% overall (45.1% stable, 52.5% decay)', and the Table 4 caption on p.6 renders '34.5% ... above the 10.0% cap'. Sweep for other raw *Pct macros: data.tex:45 (\\SummaryDataReligiousCapPct = 10), evaluation.tex:30-31 (\\SummaryDesignBrokenDistinctPct = 50, \\SummaryDesignBrokenEnglishPct = 50) and model.tex:64 (\\SummaryDataNfoneonezerooneJwCapPctOfReligious = 50; its name does not end in Pct). All four are integer registered thresholds and print correctly as 10% and 50% (main.pdf p.2, p.4), so the 4-dp export defect does not apply to them. No \\frpct or \\num is applied to a per-cent macro."
+    },
+    {
+      "blocker": 3,
+      "item": "Base model card missing the KD5 reporting items",
+      "status": "RESOLVED",
+      "evidence": "MODEL_CARD.md:145-152 mirrors model.tex:57-68 sentence for sentence. It gives the 10% cap; the realised religious share of 34.5% overall, 32.3% stable and 43.1% decay; jw.org shares of 47.0%, 45.1% and 52.5% against the 50% per-phase cap, with the decay exceedance; 'All these shares are lower bounds'; tags missed jw.org text, which was found by web address; the deviation was granted after the LR runs and before any noise-floor score; the planned ten-seed models were to use a different, corrected Akan mixture. Every value equals metrics.tex:2311-2318 at the printed precision. The card uses 'floor model' for the same model the paper calls 'comparison model', and card line 142 defines that term."
+    },
+    {
+      "blocker": 4,
+      "item": "Figures rendered as 'Figure pending' boxes",
+      "status": "RESOLVED (by removal, per ADDENDUM-2 item 4)",
+      "evidence": "A grep of paper/manuscript/**/*.tex for planfig, fig:, figure, Figure, pending and includegraphics finds no figure environment, no \\ref{fig:*}, no 'Figure N' mention and no placeholder. The only hits are prose uses of the word 'figure' (decay.tex:32, 43; results.tex:131; checklist.tex:24) and the main.tex comment about pending_macros. preamble_macros.tex no longer defines \\planfig. main.pdf pp.1-12 show no 'Figure pending' box, and the sections that held figures (4 model, 8 decay, 9 decoding) now contain only tables and text. The Figure 2 and Figure 3 caption claims went with the figures. No replacement sentence was added."
+    }
+  ],
+  "addendum_items": [
+    {"item": 1, "status": "RESOLVED", "evidence": "As round 3 blocker 1: results.tex:128-130 and MODEL_CARD.md:190-193."},
+    {"item": 2, "status": "RESOLVED", "evidence": "As round 3 blocker 2: model.tex:58-63 and results.tex:53-54. The follow-up sweep found no other raw 4-dp *Pct macro."},
+    {"item": 3, "status": "RESOLVED", "evidence": "As round 3 blocker 3: MODEL_CARD.md:145-152."},
+    {"item": 4, "status": "RESOLVED", "evidence": "As round 3 blocker 4: no figure environment or reference remains, and \\planfig was deleted from preamble_macros.tex."},
+    {"item": "5a", "status": "RESOLVED", "evidence": "MODEL_CARD.md:119 'Penalty 1.1, ban on' pooled interval reads [0.008, 0.072]. \\MetricsDecstudyRponeoneNgfourPooledCiHighPct = 7.1537 (metrics.tex:2131) gives 0.072. main.pdf p.11 Table 11 prints 0.072."},
+    {"item": "5b", "status": "RESOLVED", "evidence": "decoding.tex:24-29: every Twi and pooled interval cell is now \\rd{3}{\\fpeval{<...CiLowPct|CiHighPct>/100}}, rounded once from the Pct macro and lint-marked. This holds for all 24 cells, not only the flagged one. I recomputed each cell from metrics.tex:1991-2219, and the card (MODEL_CARD.md:116-121) and Table 11 (main.pdf p.11) agree in all 24 cells, e.g. penalty 1.2 ban off pooled upper 10.9489% -> 0.109 in both (F2 fixed), and reference Twi [0.166, 0.465] and pooled [0.084, 0.204]. English cells (\\rd{2} on Pct), English shares and mean words also agree between card and table (2.86/13.89, 0.03/5.45, 4.20/16.40, 1.10/9.93; 0.091/0.061/0.136/0.098/0.111/0.068; 79.8/93.1 ... 73.7/95.1). None of the 4-dp Pct values sits on a rounding boundary at 3 dp, so single rounding is exact."},
+    {"item": 6, "status": "RESOLVED", "evidence": "decoding.tex:27 uses \\MetricsDecstudyRponeoneNgfourRepetitionPenalty (metrics.tex:2105 = 1.1000) and decoding.tex:29 uses \\MetricsDecstudyRponetwoNgfourRepetitionPenalty (metrics.tex:2193 = 1.2000). The printed values are unchanged."}
+  ],
+  "diff_checks": {
+    "hard_coded_numbers": "PASS. The changed text (model.tex:57-68, results.tex:53-54 and 128-129, decoding.tex:24-29, the removed figure blocks) has no experimental literal. The only numeric operators are the lint-marked /100 per-cent-to-proportion conversions in decoding.tex and the pre-existing lint-marked /1000000 micro-unit conversion at results.tex:129. MODEL_CARD.md is Markdown and repeats values by hand, and every changed value matches metrics.tex at the printed precision (see items 3, 5a and 5b).",
+    "decay_wording_F1_F6": "PASS. A grep of sections/*.tex, checklist.tex and MODEL_CARD.md for 'made ... worse', caused, 'led to', hurt, degrad, 'because of', 'due to', 'as a result', worsen, 'cap repetition', diagnosed, proven, established, WSD and harms finds only non-decay uses (checklist.tex:13 'because of source licences'; 'provenance' in four places). decay.tex changed only by removing the figure block. P2-P4 and the 'cause ... not identified' sentences are intact (decay.tex:1, 32-33, 45-52; main.pdf p.10).",
+    "no_new_claims_or_numbers": "PASS. No sentence, number, claim or limitation beyond the closed list was added. The KD5 card paragraph copies existing paper text. Figure removal deleted captions and added nothing. No table was renumbered in a way that breaks the card's 'Table 11' cross-reference (main.pdf p.11 is still Table 11, because figure removal does not affect table numbering).",
+    "figure_pending_and_dangling_refs": "PASS. Zero occurrences in source. None in main.pdf pp.1-12. See blocker 4.",
+    "table11_vs_card_vs_pct_macros": "PASS. All cells agree three ways (Table 11, card, once-rounded *Pct macros). See item 5b.",
+    "cap_10.0_vs_10_note": "Not blocking. The nf1101 religious cap prints as '10.0%' in model.tex:58 (main.pdf p.4) and in the Table 4 caption (results.tex:54, p.6), because item 2 required \\pct{} on every \\SummaryDataNfoneonezeroone*Pct macro. The same value prints as '10%' in data.tex:45 (p.2, the main-run cap macro, printed raw) and in MODEL_CARD.md:146. The jw.org cap in the same model.tex paragraph prints as '50%'. The value is identical everywhere (metrics.tex:2310 and 2317 = 10), so no printed number disagrees with canonical, Invariant 5 is not breached, and no reading changes. The only cost is typographic: a registered integer cap shown with a spurious decimal, once beside a '50%' cap in the same paragraph. I do not raise this as a defect under the closed list, because the addendum dictated the \\pct wrapping. If a later version touches this text, print both caps the same way, e.g. \\rd{0}{...}\\% or raw \\SummaryDataNfoneonezerooneReligiousCapPct\\%, so that paper and card read '10%'."
+  },
+  "blockers": [],
+  "no_patchwork_veto": "Not triggered. Every item was closed by the required edit. None was closed by a caveat in place of evidence. Removing the figures is not scope narrowing: each quantity they would have shown is already in Tables 4, 5, 10 and 11 and in the text through macros, and the removal deleted only caption claims that could not be checked (Figure 2 'consistent with memorisation'; Figure 3 cumulative reads). No control, baseline or statistical-power defect is introduced or exposed by this diff.",
+  "carried_conditions_not_cleared": "This verdict does not clear RGP-138. The regurgitation probe must be run and reflected in broader.tex, checklist item 11 and the model card before the paper is submitted or posted (ADDENDUM-2 C6; main.pdf p.12 still truthfully says the probe 'is still owed'). Integrity items R2-9 and R2-10 stay carried and non-blocking. The Stage 10 base-card gate also needs the adversarial-auditor's C4 re-check and a recomputed card sha. This track does not provide either.",
+  "citation_audit": {
+    "total": 55,
+    "verified": 50,
+    "failed_keys": ["bm_bece_twi_wiseman", "das_kasaspeech_hf", "de_doc_cosmopedia_ds", "de_doc_fineweb_edu", "dm_card_finemath"],
+    "note": "Not re-run, on the caller's instruction. The diff adds no bib key. Status is carried from round 3: 5 URL-only dataset and card pages accepted under the recorded 2027-01-01 human decision."
+  },
+  "not_verified": "The git diff against 03dfea1 was not run, because reviewer Bash is restricted to verify_citations.py. I reviewed the current file state against the round 3 line references. I did not run scripts/build_and_lint_paper.py and did not recompute any sha256. main.pdf reflects the current source, since it renders the 'about' wording, the 0.072 and 0.109 cells and no figures. I viewed only main.pdf pages 1-12. Pages 13-19 (references, appendices, checklist) were checked only through the source grep, which found no figure environment in appendix.tex or checklist.tex."
+}

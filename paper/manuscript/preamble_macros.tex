@@ -5,6 +5,8 @@
 \newcommand{\pct}[1]{\rd{1}{#1}\%}
 % \frpct{\Macro}: a macro stored as a fraction, shown as a percentage.
 \newcommand{\frpct}[1]{\rd{1}{\fpeval{(#1)*100}}\%} % lint-ok: unit conversion factor
+\newcommand{\scopedoc}{(one checkpoint each; intervals over test documents; training-seed variance not measured)}
+\newcommand{\scopeitem}{(one checkpoint each; intervals over items; training-seed variance not measured)}
 \newcommand{\ci}{95\%} % lint-ok: confidence-level convention of the signed rulings
 \newcommand{\licbase}{Apache-2.0} % lint-ok: licence identifier
 \newcommand{\hashbase}{\texttt{15a54e4b\ldots}} % lint-ok: file hash prefix
@@ -13,8 +15,3 @@
 \newcommand{\openE}{\textipa{E}}
 \newcommand{\openO}{\textipa{O}}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-% Planned figures (rfcs/FIGURE_PLAN_138M.md), produced by the visualization-architect in paper/figures/.
-\newcommand{\planfig}[1]{%
-  \IfFileExists{../figures/#1.pdf}{\includegraphics[width=\linewidth]{../figures/#1.pdf}}{%
-  \IfFileExists{../figures/#1.png}{\includegraphics[width=\linewidth]{../figures/#1.png}}{%
-  \fbox{\parbox{0.9\linewidth}{\centering\textcolor{red}{Figure pending:} \texttt{\detokenize{#1}}}}}}}

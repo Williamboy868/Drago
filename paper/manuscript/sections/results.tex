@@ -48,7 +48,10 @@ Source-labelled Fante (not tested) & \MetricsWthreeFanteFullDocs & \rd{3}{\Metri
 [\rd{1}{\MetricsWthreeFanteFullRelCiLowPct}, \rd{1}{\MetricsWthreeFanteFullRelCiHighPct}] \\
 \bottomrule
 \end{tabular}
-\caption{Held-out test loss in nats per byte; lower is better. One run of each model.}
+\caption{Held-out test loss in nats per byte against the comparison model, which is the pre-registered acceptance
+floor (its weights are not released); lower is better. One run of each model. Religious text was
+\pct{\SummaryDataNfoneonezerooneReligiousSharePct} of the comparison model's Akan training tokens (a lower bound), above the
+\pct{\SummaryDataNfoneonezerooneReligiousCapPct} cap (Section~\ref{sec:model}).}
 \label{tab:loss}
 \end{table}
 
@@ -56,6 +59,79 @@ Without its largest document, the Twi-clean difference is \rd{3}{\MetricsWthreeT
 [\rd{3}{\MetricsWthreeTwiWithoutLargestCiLow}, \rd{3}{\MetricsWthreeTwiWithoutLargestCiHigh}]. Religious-site pages hold
 \frpct{\MetricsWthreeFanteFullReligiousBytesShare} of the Fante test bytes, too little other text remains, and the
 interval for the whole block includes zero: nothing is claimed about Fante.
+
+\subsection{Same-size public reference models (after acceptance, descriptive)}\label{sec:fair}
+\begin{table}[h]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & This model & \multicolumn{2}{c}{SmolLM2-135M} & \multicolumn{2}{c}{Pythia-160m} \\
+Test block & Documents & loss & loss & difference [\ci{} interval] & loss & difference [\ci{} interval] \\
+\midrule
+English & \MetricsFairLevelDragoEnDocs & \rd{4}{\MetricsFairLevelDragoEn} & \rd{4}{\MetricsFairLevelSmollmEn} & \rd{4}{\MetricsFairDeltaSmollmEn} [\rd{4}{\MetricsFairDeltaSmollmEnLo}, \rd{4}{\MetricsFairDeltaSmollmEnHi}] & \rd{4}{\MetricsFairLevelPythiaEn} & \rd{4}{\MetricsFairDeltaPythiaEn} [\rd{4}{\MetricsFairDeltaPythiaEnLo}, \rd{4}{\MetricsFairDeltaPythiaEnHi}] \\
+Twi-clean (registered) & \MetricsFairLevelDragoTCleanDocs & \rd{4}{\MetricsFairLevelDragoTClean} & \rd{4}{\MetricsFairLevelSmollmTClean} & \rd{4}{\MetricsFairDeltaSmollmTClean} [\rd{4}{\MetricsFairDeltaSmollmTCleanLo}, \rd{4}{\MetricsFairDeltaSmollmTCleanHi}] & \rd{4}{\MetricsFairLevelPythiaTClean} & \rd{4}{\MetricsFairDeltaPythiaTClean} [\rd{4}{\MetricsFairDeltaPythiaTCleanLo}, \rd{4}{\MetricsFairDeltaPythiaTCleanHi}] \\
+Twi-clean without its largest document & --- & --- & --- & \rd{4}{\MetricsFairDeltaSmollmTCleanWoLargest} [\rd{4}{\MetricsFairDeltaSmollmTCleanWoLargestLo}, \rd{4}{\MetricsFairDeltaSmollmTCleanWoLargestHi}] & --- & \rd{4}{\MetricsFairDeltaPythiaTCleanWoLargest} [\rd{4}{\MetricsFairDeltaPythiaTCleanWoLargestLo}, \rd{4}{\MetricsFairDeltaPythiaTCleanWoLargestHi}] \\
+Twi, all & \MetricsFairLevelDragoTDocs & \rd{4}{\MetricsFairLevelDragoT} & \rd{4}{\MetricsFairLevelSmollmT} & \rd{4}{\MetricsFairDeltaSmollmT} [\rd{4}{\MetricsFairDeltaSmollmTLo}, \rd{4}{\MetricsFairDeltaSmollmTHi}] & \rd{4}{\MetricsFairLevelPythiaT} & \rd{4}{\MetricsFairDeltaPythiaT} [\rd{4}{\MetricsFairDeltaPythiaTLo}, \rd{4}{\MetricsFairDeltaPythiaTHi}] \\
+Source-labelled Fante\textsuperscript{a} & \MetricsFairLevelDragoFDocs & \rd{4}{\MetricsFairLevelDragoF} & \rd{4}{\MetricsFairLevelSmollmF} & \rd{4}{\MetricsFairDeltaSmollmF} [\rd{4}{\MetricsFairDeltaSmollmFLo}, \rd{4}{\MetricsFairDeltaSmollmFHi}] & \rd{4}{\MetricsFairLevelPythiaF} & \rd{4}{\MetricsFairDeltaPythiaF} [\rd{4}{\MetricsFairDeltaPythiaFLo}, \rd{4}{\MetricsFairDeltaPythiaFHi}] \\
+\bottomrule
+\end{tabular}}
+\caption{Held-out test loss in nats per stored byte, and paired differences (this model minus reference; negative means
+this model has the lower loss). One checkpoint each; intervals over test documents; training-seed variance not measured.
+\textsuperscript{a}Descriptive only: religious sites hold \MetricsFairDeltaSmollmFReligiousDocs{} of
+\MetricsFairLevelDragoFDocs{} documents and \pct{\MetricsFairDeltaSmollmFReligiousBytesPct} of bytes. The Pythia-160m
+columns carry the failed self-check described in the text.}
+\label{tab:fair-loss}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Model & BLiMP accuracy [\ci{} interval] & This model minus reference [\ci{} interval] \\
+\midrule
+This model & \rd{4}{\MetricsFairBlimpDrago} [\rd{4}{\MetricsFairBlimpDragoLo}, \rd{4}{\MetricsFairBlimpDragoHi}] & --- \\
+SmolLM2-135M & \rd{4}{\MetricsFairBlimpSmollm} [\rd{4}{\MetricsFairBlimpSmollmLo}, \rd{4}{\MetricsFairBlimpSmollmHi}] & \rd{4}{\MetricsFairBlimpDeltaSmollm} [\rd{4}{\MetricsFairBlimpDeltaSmollmLo}, \rd{4}{\MetricsFairBlimpDeltaSmollmHi}] \\
+Pythia-160m & \rd{4}{\MetricsFairBlimpPythia} [\rd{4}{\MetricsFairBlimpPythiaLo}, \rd{4}{\MetricsFairBlimpPythiaHi}] & \rd{4}{\MetricsFairBlimpDeltaPythia} [\rd{4}{\MetricsFairBlimpDeltaPythiaLo}, \rd{4}{\MetricsFairBlimpDeltaPythiaHi}] \\
+\bottomrule
+\end{tabular}
+\caption{BLiMP test split, mean over \MetricsFairBlimpParadigms{} paradigms (\MetricsFairBlimpNItems{} items). One
+checkpoint each; intervals over items; training-seed variance not measured.}
+\label{tab:fair-blimp}
+\end{table}
+
+\paragraph{English.} Drago has higher held-out loss per byte than SmolLM2-135M on this test block \scopedoc. Drago has
+lower held-out loss per byte than Pythia-160m on this test block \scopedoc. The two references disagree, so no statement
+about same-size public models as a group is made for English. According to its technical report, SmolLM2's training data
+include FineWeb-Edu~\citep{cp_smollm2_2025}, the source of our English held-out block, which is held out from Drago only;
+SmolLM2 may therefore have trained on these documents, and its lower English loss cannot be put down to data scale alone.
+Pythia's Pile~\citep{cp_pythia2023} predates FineWeb-Edu~\citep{de_fineweb2024}, but both draw on Common Crawl. This
+exposure was not audited.
+
+\paragraph{Twi.} On Twi-clean and on the full Twi block, Drago has lower held-out loss per byte than SmolLM2-135M on this
+test block \scopedoc. On the same two blocks, Drago has lower held-out loss per byte than Pythia-160m on this test block
+\scopedoc. Without its largest document the Twi-clean difference keeps its sign against both references \scopedoc. This
+difference is expected from those models' English-centric training data~\citep{cp_smollm2_2025,cp_pythia2023} and is not
+evidence for the architecture, the training recipe or the data mixture.
+
+\paragraph{Fante.} Loss on the source-labelled Fante held-out set is given in Table~\ref{tab:fair-loss}, with its
+religious-site share. It is descriptive only; Fante remains not tested.
+
+\paragraph{BLiMP.} Drago has lower BLiMP accuracy than SmolLM2-135M \scopeitem. Against Pythia-160m: no difference
+resolved \scopeitem. BLiMP~\citep{de_warstadt2020blimp} has been public since 2019 and may be in either reference corpus;
+this was not audited.
+
+\paragraph{A failed harness check.} For Pythia-160m one harness self-check failed: on the \MetricsFairChecksShortDocsN{}
+shortest English test documents the windowed scorer and a direct pass differed by up to
+\rd{4}{\MetricsFairChecksShortDocsMaxDiffNatsPythia} nats per document (tolerance
+\rd{3}{\MetricsFairChecksShortDocsTolNats}). As a worst-case extrapolation, we apply the largest per-token
+discrepancy seen on these single-window documents to every token. This gives about
+\rd{5}{\fpeval{\MetricsFairChecksPythiaBoundMicroNatsPerByteF/1000000}} nats per byte. % lint-ok: micro-unit conversion
+It is not a bound for longer documents or for Twi or Fante text, where the discrepancy was not measured. The smallest
+margin of a difference over the extrapolated figure is about \rd{0}{\MetricsFairChecksPythiaMarginOverBoundEnStwo} times
+(the s2 stratum of the English block), and in a stress test with the discrepancy inflated
+\MetricsFairChecksPythiaStressFactor{} times, no interval changed
+sign. The failed check therefore changes no reading.
 
 \subsection{Native rating (W4): not counted}
 The rating does not count, for three independent reasons: the rater accepted \MetricsWfourControlsYes{} of

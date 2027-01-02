@@ -45,6 +45,25 @@ with the same pass mark, question and decoding. The repaired set draws its \Metr
 Loss is in nats per byte on test documents disjoint from training, scored in fp32 with the same windows for both
 models. Intervals are \ci{} paired bootstraps over documents. Religious-site pages are reported separately.
 
+\paragraph{BLiMP split.} A development split of BLiMP pairs was set aside before training for the continuation
+triggers. All BLiMP accuracies in this report are on the remaining test split (\MetricsWtwoBlimpItems{} scored items).
+
+\paragraph{Public reference models.} After the acceptance results were known, SmolLM2-135M~\citep{cp_smollm2_2025} and
+Pythia-160m~\citep{cp_pythia2023} were scored on the same held-out test documents and BLiMP items, under a specification
+sealed by hash before any reference score existed. The comparison is descriptive: it is not an acceptance test, feeds no
+gate and changes no verdict. There is one checkpoint per model. Intervals are paired bootstraps over documents (BLiMP:
+items), and the denominator is the stored bytes for all three models. The reference models read the text after the
+normalisation of our tokenizer pipeline. On English, the decoded text is shorter than the stored text by
+\rd{2}{\MetricsFairChecksEnSthreeDecodedBytesShorterPct}\% and
+\rd{2}{\MetricsFairChecksEnStwoDecodedBytesShorterPct}\% of bytes in the two strata of the English block, because
+apostrophes inside words are folded; the direction of the effect is unknown. The Twi and Fante text is byte-identical.
+Two secondary variants (without the final end-of-text target, and with a decoded-byte denominator) have the same sign in
+every block.
+
+\paragraph{Noise floor: a deviation.} The lab's own rule required a seed-noise calibration gate to pass before model
+code. The main run went ahead with that gate still open, because the planned ten-seed noise floor was deferred under the
+deadline. The gate has not passed, and no seed-noise floor exists for any metric in this report.
+
 \subsection{Rater}
 The only rater is the project owner, a native Akan speaker, blind to the source of each item. This design supports no
 statement about agreement between raters.
@@ -67,8 +86,9 @@ control is uninformative (AUROC \rd{4}{\MetricsContamPositiveControlEnglishAuroc
 \rd{4}{\MetricsContamPositiveControlEnglishCiLow} to \rd{4}{\MetricsContamPositiveControlEnglishCiHigh}), so the English
 result is not evidence that any English benchmark is clean; English rests on the n-gram scans. On GSM8K~\citep{de_cobbe2021gsm8k} the score is
 \rd{4}{\MetricsContamBenchmarksGsmeightkMinkAuroc} (\rd{4}{\MetricsContamBenchmarksGsmeightkMinkCiLow} to
-\rd{4}{\MetricsContamBenchmarksGsmeightkMinkCiHigh}), just below the pre-registered threshold of
-\rd{2}{\MetricsContamPositiveControlThresholdMink}, against
-\rd{3}{\MetricsContamBenchmarksGsmeightkMinkAurocNfoneonezeroone} on the comparison model. These are contamination
+\rd{4}{\MetricsContamBenchmarksGsmeightkMinkCiHigh}). The point estimate is under the pre-registered threshold of
+\rd{2}{\MetricsContamPositiveControlThresholdMink}, but the interval includes the threshold, so the result is
+inconclusive: the check neither flags nor clears GSM8K. The comparison model scores
+\rd{3}{\MetricsContamBenchmarksGsmeightkMinkAurocNfoneonezeroone}. These are contamination
 scores only: no GSM8K performance score was run. The downstream benchmarks that were run are reported in
 Section~\ref{sec:benchmarks}.

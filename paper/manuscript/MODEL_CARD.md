@@ -1,18 +1,35 @@
-# Model card: Drago base model (`d138-main-a`)
+---
+license: apache-2.0
+language:
+- en
+- ak
+pipeline_tag: text-generation
+tags:
+- base-model
+- akan
+- twi
+- failed-acceptance
+inference: false
+---
 
-Draft. By Williams Adusei, Niena Labs. Values marked `TODO(name)` are filled from `paper/metrics.tex` before release; the name in
-brackets is the macro to use.
+<!-- Experimental values on this card are copied, at display precision, from paper/metrics.tex, which is generated from the
+project's canonical results file (sha256 a5579601999b2f21f1aa85d482a74b7340fd21c40ab4e0a019638c04056ed58e). -->
+
+# Drago-138M (base model, `d138-main-a`)
+
+By Williams Adusei, Niena Labs.
 
 **This model is not a "working model" under the lab's own pre-registered definition.** It failed the check for broken
 generations (W6), and the native-speaker fluency rating (W4) did not count. Read "Known issues" first.
 
 ## Model
 
-- Plain dense causal language model, `twin138_dense`, TODO(MetricsTrainRunUniqueParams) parameters.
-- Context TODO(SummaryDesignContextLen) tokens. Byte-level BPE tokenizer, TODO(SummaryDesignVocabSize) entries.
-- Trained once (one seed) on TODO(MetricsTrainRunTokensSeenBillion) billion tokens, fp16 on free Kaggle GPUs.
+- Plain dense causal language model, `twin138_dense`, 138,443,264 parameters.
+- Context 2,048 tokens. Byte-level BPE tokenizer, 40,960 entries.
+- Trained once (one seed) on 3.0 billion tokens, fp16 on free Kaggle GPUs.
 - File of record: the fp32 final milestone, sha256
   `15a54e4bea0969cded0a8222267382b3d01fa0a78f2f007580567911265774ed`.
+- Tokenizer file `tokenizer.json`, sha256 `2ce5027cb9bc77553008bd0d7c42cce0548e79a7498916de7135d4c424e44f92`. The usage code checks the weights hash only; check the tokenizer hash yourself.
 - A base model: it continues text. It is not an assistant.
 
 ## Intended use
@@ -24,6 +41,31 @@ generations (W6), and the native-speaker fluency rating (W4) did not count. Read
 Not intended for: use by end users without further tuning and safety testing; factual question answering; medical,
 legal, financial or other high-stakes use; translation; any use that depends on Fante support.
 
+## How to use
+
+The model needs the Drago code, not the `transformers` library: https://github.com/Williamboy868/Drago
+
+```bash
+pip install git+https://github.com/Williamboy868/Drago
+pip install torch safetensors tokenizers
+```
+
+You also need `model.safetensors` and `tokenizer.json` from this repository, and `configs/model/twin138_dense.yaml` (included in this repository at that path, and in the code repository). Other reserved control ids (variety tags, chat and tool ids) were not evaluated on this base model.
+
+```python
+from tokenizers import Tokenizer
+from drago_model.generate import load_milestone, generate
+
+tk = Tokenizer.from_file("tokenizer.json")
+model = load_milestone("model.safetensors",
+                       "15a54e4bea0969cded0a8222267382b3d01fa0a78f2f007580567911265774ed",
+                       "configs/model/twin138_dense.yaml")
+ids = [tk.token_to_id("<|bos|>")] + tk.encode("Ghana is a country", add_special_tokens=False).ids
+new = generate(model, ids, seed=0, temperature=0.7, top_p=0.9, max_new_tokens=128,
+               eos_id=tk.token_to_id("<|eos|>"))
+print(tk.decode([i for i in new if i >= 512]))   # ids below 512 are reserved control ids
+```
+
 ## Languages
 
 | Language | Status |
@@ -33,66 +75,150 @@ legal, financial or other high-stakes use; translation; any use that depends on 
 | Fante | **Not tested** |
 
 Register tags: `<|twi|>` asks for pure Twi and `<|twi-en|>` for mixed Twi-English. The tags shift register, but
-`<|twi-en|>` did **not** produce more English than `<|twi|>`, so mixing control is not shown. On mixed prompts the
-model largely follows the prompt's own register.
+`<|twi-en|>` did **not** produce more English than `<|twi|>`, so mixing control is not shown.
 
 ## Known issues
 
-1. **Repetition loops (W6 FAIL).** Under the registered decoding (temperature and nucleus sampling, no penalty), too
-   many continuations broke down, mostly by looping, in both languages. TODO(MetricsWsixBroken / MetricsWsixN, limit
-   MetricsWsixLimit).
-2. **Native fluency not shown (W4 not counted).** The single rater rejected too many of the human-written controls,
-   agreed with themselves too rarely, and rated the repeat sheet on the same day. The model's score was also below
-   the pass mark. TODO(MetricsWfourYes / MetricsWfourN; controls MetricsWfourControlsYes).
-3. **Akan got worse late in training.** During the final learning-rate decay, held-out Akan loss rose (Twi and
-   source-labelled Fante) while English improved. The released checkpoint is the final one, as pre-registered, not the
-   one with the lowest Akan loss. TODO(MetricsDiagDecayTCleanRelPct, MetricsDiagDecayFRelPct).
+1. **Repetition loops (W6 FAIL).** Under the registered decoding (temperature 0.7, top-p 0.9, no penalty), 14 of 140
+   continuations broke down (limit 7), mostly by looping, in both languages.
+2. **Native fluency not shown (W4 not counted).** The single rater accepted only 14 of 20 human-written controls, repeat
+   agreement was too low, and the repeat sheet was rated on the same day. The model's continuations received 21 of 40
+   acceptable judgements, below the pass mark.
+3. **Held-out Akan loss rose late in training.** Over the final learning-rate decay, Twi-clean loss rose by 4.8% and
+   source-labelled Fante loss by 6.8%, while loss on the repeated training text fell. This matches a pre-registered
+   memorisation reading in one run; the cause is not identified. The released checkpoint is the final one, as
+   pre-registered, not the one with the lowest Akan loss.
 4. **Risk of copying text word for word.** The model fitted repeated pure-Akan training text very closely. Affected
-   source classes: school curriculum text, Wikipedia, speech transcripts and web Twi. No continuation met the copy
-   criterion, TODO(MetricsWsixCopied / MetricsWsixN), but that check does not exclude shorter verbatim recall, and a
-   regurgitation probe is still owed.
-5. **Religious-register effects.** Much Akan text on the web is religious. Listed religious sites were skipped and
-   religious text was capped in training, but it remains in the data, and about half of the full Akan evaluation text
-   comes from religious sites. Religious phrasing in Twi output is to be expected, and behaviour may differ between
-   religious and everyday text. This has not been measured separately for generation.
-6. **Contamination.** The behavioural check could not assess English. Akan benchmarks were not flagged, but the check
-   only detects text read many times. Any GSM8K score must carry its membership value,
-   TODO(MetricsContamBenchmarksGsmeightkMinkAuroc), just below the threshold.
-7. No safety tuning: output may be false, offensive or contain personal information that filters missed.
+   source classes: school curriculum text, Wikipedia, speech transcripts and web Twi. 0 of 140 continuations met the copy
+   criterion, but that check does not exclude shorter verbatim recall, and a regurgitation probe is still owed. The instruction-tuned preview is a fine-tune of this model and carries the same risk.
+5. **Religious register.** Much Akan text on the web is religious. Listed religious sites were skipped and religious text
+   was capped in training, but it remains in the data, and about half of the full Akan evaluation text comes from
+   religious sites. Expect religious phrasing in Twi output. This has not been measured separately for generation.
+6. **Contamination.** The behavioural check could not assess English. Akan benchmarks were not flagged, but the check only
+   detects text read many times. For GSM8K the membership score is 0.5999 (95% interval 0.5794 to 0.6236); the interval
+   includes the threshold 0.60, so the check is inconclusive.
+7. **No safety tuning and no red-teaming.** The model was never tested with adversarial or harmful prompts. Output may be false or offensive, including false statements about real people, organisations and political parties. **Personal data:** before training, e-mail addresses, IP addresses, Ghanaian phone numbers and international numbers written with a leading "+" were replaced by placeholders, which the model sometimes writes (`<EMAIL>`, `<PHONE>`, `<IP>`). Names, postal addresses, ID numbers and other phone formats (for example North American numbers written without "+") were not filtered, and sampled outputs contain phone numbers, postal addresses and web addresses. Do not treat any name, contact detail or address in the output as real or correct.
 
-## Recommended decoding
+## Decoding suggestion
 
-**Ban repeated 4-grams (no-repeat n-gram size 4), repetition penalty 1.0 (off).** This setting was **chosen after
-seeing the acceptance result (post-hoc)**.
+**Ban repeated 4-grams (no-repeat n-gram size 4), with no repetition penalty.** This setting was **chosen after seeing the
+acceptance result (post-hoc)**. It is the suggested default (post-hoc, descriptive), chosen after seeing the acceptance failure, from a small study on fresh prompts. The
+study is descriptive, not pre-registered and not an acceptance result. The acceptance result remains W6 FAIL.
 
-> Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under
-> T 0.7, top-p 0.9.
+Six arms were run: repetition penalty 1.0, 1.1 and 1.2, each with and without the ban, at temperature 0.7 and top-p 0.9,
+with one sample per prompt. The suggested setting was picked by a pointer rule fixed before the outputs were seen; it
+had the same pooled broken count as penalty 1.2 with the ban, and ties go to the lower penalty, then to n-gram off.
 
-Decoding study: fresh prompts, temperature 0.7, top-p 0.9, 128 new tokens, one sample per prompt and arm. Broken
-continuations, with exact 95% intervals:
+Broken continuations, with exact (Clopper-Pearson) 95% intervals on the proportion (the English intervals in per cent). This is the same study as Table 11 of the technical report:
 
-| Repetition penalty, 4-gram ban | Twi (n=40) | English (n=100) | Pooled (n=140) |
-|---|---|---|---|
-| 1.0, off (reference) | 12 [0.166, 0.465] | 7 [0.029, 0.139] | 19 [0.084, 0.204] |
-| **1.0, on (suggested)** | 2 [0.006, 0.169] | 1 [0.000, 0.055] | 3 [0.004, 0.061] |
-| 1.1, off | 5 [0.042, 0.268] | 9 [0.042, 0.164] | 14 [0.056, 0.162] |
-| 1.1, on | 3 [0.016, 0.204] | 1 [0.000, 0.055] | 4 [0.008, 0.072] |
-| 1.2, off | 4 [0.028, 0.237] | 4 [0.011, 0.099] | 8 [0.025, 0.110] |
-| 1.2, on | 2 [0.006, 0.169] | 1 [0.000, 0.055] | 3 [0.004, 0.061] |
+| Arm | Twi | English (interval in %) | Pooled | Twi: English share, mean | Mean words, Twi / English |
+|---|---|---|---|---|---|
+| Reference: penalty 1.0, ban off | 12 of 40 [0.166, 0.465] | 7 of 100 [2.86%, 13.89%] | 19 of 140 [0.084, 0.204] | 0.091 | 79.8 / 93.1 |
+| Suggested: penalty 1.0, ban on | 2 of 40 [0.006, 0.169] | 1 of 100 [0.03%, 5.45%] | 3 of 140 [0.004, 0.061] | 0.061 | 79.4 / 92.6 |
+| Penalty 1.1, ban off | 5 of 40 [0.042, 0.268] | 9 of 100 [4.20%, 16.40%] | 14 of 140 [0.056, 0.162] | 0.136 | 76.6 / 93.8 |
+| Penalty 1.1, ban on | 3 of 40 [0.016, 0.204] | 1 of 100 [0.03%, 5.45%] | 4 of 140 [0.008, 0.072] | 0.098 | 71.3 / 92.0 |
+| Penalty 1.2, ban off | 4 of 40 [0.028, 0.237] | 4 of 100 [1.10%, 9.93%] | 8 of 140 [0.025, 0.109] | 0.111 | 75.4 / 92.3 |
+| Penalty 1.2, ban on | 2 of 40 [0.006, 0.169] | 1 of 100 [0.03%, 5.45%] | 3 of 140 [0.004, 0.061] | 0.068 | 73.7 / 95.1 |
 
-Source: `eval_vault/DECODING_STUDY_D138_RESULT.md`.
-
-Caveats:
-- The Twi prompts are religious-register text, so no number here is comparable with W6.
+- The Twi prompts of that study are religious-register text, so it is not comparable with W6.
 - The ban works on tokens while part of the broken-output rule counts words, so it makes that part harder to fail by
   construction.
 - No native speaker judged the output, and no copy scan was run. Banning repeats can also suppress legitimate Twi
   repetition.
+- The `generate` function above does not implement the ban.
+- English share and length are shown because anti-repetition settings can change register and length.
+
+## Evaluation summary
+
+| Check | Outcome |
+|---|---|
+| W1: loads and runs on GPU and CPU | PASS |
+| W2: English grammar and held-out loss | PASS (BLiMP 78.8%; English test loss below the pre-registered floor model) |
+| W3: Twi held-out loss, non-religious sites | PASS against the pre-registered floor model. Fante not tested |
+| W4: native-speaker fluency | **NOT COUNTED** (not passed) |
+| W5: register control | Reported only; mixing control not shown |
+| W6: broken and copied output | **FAIL** (broken output); copy criterion not met by any continuation |
+
+The floor model is a smaller private model whose weights are not released. One training run; intervals are over test
+items, not training seeds. The one rater is the project owner.
+
+**Disclosed deviation in the floor model's data.** The floor model's data broke a registered cap, and this is a disclosed
+deviation. Religious text was limited to 10% of Akan tokens in every phase, but realised 34.5% (32.3% in the stable phase,
+43.1% in the decay). The share of jw.org text among religious tokens was 47.0% overall (45.1% stable, 52.5% decay),
+against a per-phase cap of 50%, so that cap was exceeded in the decay. All these shares are lower bounds. The religious
+tags had missed most jw.org text, which was found by web address. The deviation was granted after the floor model's
+learning-rate runs and before any noise-floor score had been seen. The planned ten-seed models were to use a different,
+corrected Akan mixture; they were not run. The floor model's Twi losses should be read with its religious share beside
+them.
+
+## Same-size public models (after acceptance, descriptive)
+
+On the Twi test block, Drago has lower held-out loss per byte than two same-size public models (SmolLM2-135M and
+Pythia-160m), while on English it has higher loss than SmolLM2-135M and lower loss than Pythia-160m, and lower BLiMP
+accuracy than SmolLM2-135M, with no difference resolved against Pythia-160m (one checkpoint each; intervals over test
+documents [BLiMP: items]; training-seed variance not measured). The Twi difference is expected from those models'
+English-centric training data and is not evidence for the architecture, the training recipe or the data mixture.
+
+Held-out loss in nats per stored byte (lower is better). Differences are Drago minus the reference, with 95% paired
+intervals over documents.
+
+| Test block (documents) | Drago | SmolLM2-135M | Difference | Pythia-160m | Difference |
+|---|---|---|---|---|---|
+| English (3,127) | 0.6742 | 0.6025 | +0.0717 [0.0699, 0.0736] | 0.6940 | -0.0198 [-0.0218, -0.0178] |
+| Twi-clean (27) | 1.0528 | 1.6940 | -0.6412 [-0.7011, -0.5435] | 1.8575 | -0.8047 [-0.8664, -0.6990] |
+| Twi, all (71) | 1.1481 | 1.7741 | -0.6260 [-0.6603, -0.5842] | 1.9441 | -0.7960 [-0.8335, -0.7477] |
+| Source-labelled Fante (25), descriptive only | 1.3655 | 1.8054 | -0.4399 [-0.5523, -0.3652] | 1.9715 | -0.6059 [-0.7181, -0.5299] |
+
+| BLiMP test split | Accuracy [95% interval] | Drago minus reference [95% interval] |
+|---|---|---|
+| Drago | 0.7878 [0.7848, 0.7907] | |
+| SmolLM2-135M | 0.8041 [0.8012, 0.8069] | -0.0163 [-0.0196, -0.0131] |
+| Pythia-160m | 0.7859 [0.7830, 0.7888] | +0.0019 [-0.0014, +0.0051] (no difference resolved) |
+
+Caveats:
+
+- **English exposure.** According to its technical report (arXiv:2502.02737), SmolLM2's training data include FineWeb-Edu, the source of our
+  English held-out block, which is held out from Drago only; SmolLM2 may therefore have trained on these documents, and
+  its lower English loss cannot be put down to data scale alone. Pythia's Pile predates FineWeb-Edu, but both draw on
+  Common Crawl. This exposure was not audited.
+- **Fante** is not tested. Religious sites hold 19 of the 25 documents and 69.5% of the bytes of that set.
+- **BLiMP** has been public since 2019 and may be in either reference corpus; this was not audited.
+- **Text normalisation.** The reference models read the normalised text of our tokenizer pipeline. On English, the decoded
+  text is 0.16% and 0.23% of bytes shorter than the stored text in the two strata (apostrophe folding); the direction of
+  the effect is unknown. Twi and Fante text is byte-identical.
+- **Failed harness check.** For Pythia-160m, on the 20 shortest English test documents the windowed scorer and a direct
+  pass differed by up to 0.0084 nats per document (tolerance 0.001); as a worst-case
+  extrapolation applied to every token, this gives about 0.00006 nats per byte. It is not a bound for longer
+  documents or for Twi or Fante text, where the discrepancy was not measured. The smallest margin of a difference over
+  this figure is about 70 times (the s2 stratum of the English block), and it changes no reading.
+
+## Downstream benchmarks (descriptive, single seed)
+
+Run after acceptance, not pre-registered as acceptance, one training run per model, no register tag, intervals over test
+items only. The full table, with SmolLM2-135M and Pythia-160m on the same items, is in the technical report.
+
+Scores are length-normalised accuracy on the test items. The n-gram contamination scan flagged 19 of 2,375 ARC-Easy items and 2 of 497 AfriMMLU Twi items; without them the scores are 0.468 and 0.228. The behavioural contamination check could not assess English, so the English scores are not shown to be free of contamination.
+
+| Benchmark | This model | Chance |
+|---|---|---|
+| BECE Asante, Paper 1 | 0.283 | 0.250 |
+| AfriMMLU Twi | 0.227 | 0.250 |
+| ARC-Easy | 0.467 | 0.250 |
+| SciQ | 0.688 | 0.250 |
+| PIQA | 0.613 | 0.500 |
+| HellaSwag | 0.319 | 0.250 |
+
+The model shows no usable ability on the Twi choice tasks. Do not rely on it for question answering.
+
+## Chat version
+
+An instruction-tuned checkpoint is published separately as a **research preview that failed its acceptance tests**:
+https://huggingface.co/williamboy868/Drago-138M-chat-en (licence CC-BY-NC-4.0, not Apache-2.0). Read its card before
+using it.
 
 ## Licence
 
-The model weights are licensed under **Apache-2.0**. The training corpus is not released, and its sources keep their own
-licences.
+The weights of this base model are licensed under **Apache-2.0**. The training corpus is not released, and its sources keep their own licences. The licence covers the weights only and grants no rights in any training text the model reproduces (see Known issues 4). Some training sources carry copyright risk (school curriculum text for which no open licence was found; some modern books); the project owner accepted that risk for this public release.
 
 ## Data provenance (summary)
 
@@ -101,37 +227,7 @@ licences.
   Ministry of Education SHS Akan curriculum, Twi Wikipedia, GhanaNLP, GlotStoryBook and WAXAL transcripts.
   (KasaSpeech was prepared but contributed no training tokens.)
 - No machine-transcribed speech was used.
-- Excluded: jw.org and other listed religious sites, Goldfish, Glot500 and MADLAD-400 Akan, MAFAND-MT training text,
+- Excluded: pages from jw.org and other listed religious sites (skipped by web address at load time; text copied from them onto other sites may remain, so this card does not claim the model saw no jw.org text), Goldfish, Glot500 and MADLAD-400 Akan, MAFAND-MT training text,
   and all Twi tweet corpora (evaluation only).
 - Every document is tagged with source, licence string and risk. Some sources carry copyright risk (no open licence was
-  found for the curriculum; some modern books). The training corpus is not released.
-
-## Evaluation summary
-
-| Check | Outcome |
-|---|---|
-| W1: loads and runs on GPU and CPU | PASS |
-| W2: English grammar and held-out loss | PASS. TODO(MetricsWtwoBlimpAccPct, MetricsWtwoEnRelPct) |
-| W3: Twi held-out loss, non-religious sites | PASS against a smaller comparison model. TODO(MetricsWthreeTwiRelPct). Fante not tested |
-| W4: native-speaker fluency | **NOT COUNTED** (not passed) |
-| W5: register control | Reported only; mixing control not shown |
-| W6: broken and copied output | **FAIL** (broken output); copy criterion not met by any continuation |
-
-One training run; intervals are over test items, not training seeds. The one rater is the project owner. No public
-model was compared on the acceptance checks.
-
-## Downstream benchmarks (descriptive, single seed)
-
-Run after acceptance, not pre-registered as acceptance, one training run per model, intervals over test items only.
-The full table, with SmolLM2-135M and Pythia-160m on the same items, is in the technical report.
-
-| Benchmark | This model | Chance |
-|---|---|---|
-| BECE Asante, Paper 1 | TODO(MetricsBenchBeceAsantePoneDragoAccNorm) | TODO(MetricsBenchBeceAsantePoneChance) |
-| AfriMMLU Twi | TODO(MetricsBenchAfrimmluTwiDragoAccNorm) | TODO(MetricsBenchAfrimmluTwiChance) |
-| ARC-Easy | TODO(MetricsBenchArcEasyDragoAccNorm) | TODO(MetricsBenchArcEasyChance) |
-| SciQ | TODO(MetricsBenchSciqDragoAccNorm) | TODO(MetricsBenchSciqChance) |
-| PIQA | TODO(MetricsBenchPiqaDragoAccNorm) | TODO(MetricsBenchPiqaChance) |
-| HellaSwag | TODO(MetricsBenchHellaswagDragoAccNorm) | TODO(MetricsBenchHellaswagChance) |
-
-The Twi choice scores are at chance. Do not rely on this model for question answering.
+  found for the curriculum; some modern books).

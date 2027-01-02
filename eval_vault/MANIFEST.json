@@ -1727,13 +1727,13 @@
    "dataset": "decoding_study_d138",
    "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f",
    "version": "1.0.0",
-   "note": "PRIVATE (git-ignored) score 1.0.0 with frozen w6_check 42c9d5d5...: pooled broken ref r1.0-ng0 19/140, r1.0-ng4 3, r1.1-ng0 14, r1.1-ng4 4, r1.2-ng0 8, r1.2-ng4 3; pointer r1.0-ng4 (post-hoc, descriptive); aggregates and ids only; not in results_canonical or metrics.tex"
+   "note": "PRIVATE (git-ignored) score 1.0.0 with frozen w6_check 42c9d5d5...: pooled broken ref r1.0-ng0 19/140, r1.0-ng4 3, r1.1-ng0 14, r1.1-ng4 4, r1.2-ng0 8, r1.2-ng4 3; pointer r1.0-ng4 (post-hoc, descriptive); aggregates and ids only; exported as post-hoc metrics groups decstudy_* since results_canonical 1.3.6 (aggregates only)"
   },
   "eval_vault/DECODING_STUDY_D138_RESULT.md": {
    "dataset": "decoding_study_d138",
    "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f",
    "version": "1.0.0",
-   "note": "model-card summary of the post-hoc decoding study; Twi prompts religious register, not comparable with W6; W6 FAIL 14/140 unchanged; signs no gate"
+   "note": "model-card summary of the post-hoc decoding study; Twi prompts religious register, not comparable with W6; W6 FAIL 14/140 unchanged; signs no gate; its Scope line (no numbers in results_canonical/metrics.tex) superseded by RESULTS_CANONICAL_NOTES.md 1.3.6"
   },
   "eval_vault/tools/build_sft_sets.py": {
    "dataset": "sft_acceptance_rfc0005",
@@ -1791,33 +1791,33 @@
   },
   "eval_vault/tools/build_results_canonical.py": {
    "dataset": "results_canonical",
-   "sha256": "1812e32bc3034a9572220b816237e90b782b09939ccfa0eb559a6ccb272aef3a",
-   "version": "1.3.2",
+   "sha256": "699b215f8645cd6b6a5bdfe1d5ff782545f96832e6a4342e5edb6a8e0a37454a",
+   "version": "1.3.6",
+   "note": "builder; 1.3.6 adds the post-hoc decoding-study groups decstudy_rp{10,11,12}_ng{0,4} (counts + exact 95% per Twi/EN/pooled, paired McNemar), G10 closed; no existing value changed",
    "previous": {
-    "version": "1.3.1",
-    "sha256": "cf34ba2971a349e7baf4497950dada1ad739ec95210a7cdfc849823e9af99d13"
-   },
-   "note": "builder of results_canonical.json; 1.3.2 counts the drafts job (record df9184d8 checked) as the 11th instruction-tuning part and asserts base + instruction tuning = project total at 2 dp"
+    "version": "1.3.5",
+    "sha256": "26618520d582ea763326084d8817d2b92ece76da079bbfdf1ed7666d0f849c58"
+   }
   },
   "eval_vault/results_canonical.json": {
    "dataset": "results_canonical",
-   "sha256": "acca71da203d665d9f42d68df44aaed8398f6df07d150acab5ccc41dbac55440",
-   "version": "1.3.2",
+   "sha256": "a5579601999b2f21f1aa85d482a74b7340fd21c40ab4e0a019638c04056ed58e",
+   "version": "1.3.6",
+   "note": "1.3.6: adds post-hoc decstudy_* metrics groups (model card; not pre-registered, not acceptance; W6 FAIL 14/140 stays the acceptance fact); otherwise as 1.3.5; project total 96.50 unchanged",
    "previous": {
-    "version": "1.3.1",
-    "sha256": "5f45657af844632c1c8d7c5dc064509af11033db4074ffe9101bfc4daea21d82"
-   },
-   "note": "base model d138-main-a fp32 1.0; 1.3.2: summary.compute.instruction_tuning_gpu_hours 12.66 (11 parts, SFT eval-set NLLB drafts reclassified) and project_total_gpu_hours 95.79 = base with estimates + instruction tuning (wall-clock session GPU-h, lower bound); sft section records RFC-0006 no release; metrics unchanged"
+    "version": "1.3.5",
+    "sha256": "4d8a20e9f3873ef9aaef346c5cce05d934e4b18f5152408b2db0c81cecf93f81"
+   }
   },
   "eval_vault/RESULTS_CANONICAL_NOTES.md": {
    "dataset": "results_canonical",
-   "sha256": "7b7051bfcb367926349d2252791e106c0eb7b528453d222ebbff44d8aee3aea1",
-   "version": "1.4.0",
+   "sha256": "cdafbad782ebef23a1ce28474cc4c1257e64815fb3c352f18de8a7d7c0c6e5d5",
+   "version": "1.8.0",
+   "note": "companion notes; 1.8.0 adds the 1.3.6 section (decoding study exported, Scope line superseded)",
    "previous": {
-    "version": "1.2.0",
-    "sha256": "9919905b555b7b7f8830a369214d840a7decad5919c37df11e11d521c33d578f"
-   },
-   "note": "companion notes; 1.4.0 adds the 1.3.1 and 1.3.2 sections (final compute keys, drafts reclassification)"
+    "version": "1.7.0",
+    "sha256": "733fcb46b49b311c7d8015084632f6c893c7b9e4be90a1fbdb3314324f5a331c"
+   }
   },
   "eval_vault/sft_acceptance/packet_2026-12-27/packet_27dec_mt_spotcheck.xlsx": {
    "dataset": "sft_acceptance_rfc0005",
@@ -2184,6 +2184,202 @@
    "sha256": "1c2e716dfce360afa771d97e9cd0ae9767e496edee78957ae153c5fd6bbb1cea",
    "version": "2",
    "note": "Run 2 outbox manifest + format check + copy-scan notebook"
+  },
+  "eval_vault/specs/baselines_fair_d138.md": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "4cb1666f99e13bf4e3afb8d1108a43937f1ed0103b0151a4c83940f2e7516ff5",
+   "version": "1.0.0",
+   "note": "spec of the same-size reference-model scoring on W2/W3 measurements (Stage 9 round 1 MAJOR 1); hashed before any reference score; descriptive, single seed"
+  },
+  "eval_vault/SFT_R6_ACCEPTANCE_PART2.md": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "7ec7e3fb180ae7abc824eedcbe729b237313cd2a4a3969f935d3aebc2c01a511",
+   "version": "1",
+   "note": "RFC-0006 S3 copied half: 0/160 copied; S3 FAIL on broken 11/160"
+  },
+  "eval_vault/outbox_r6/part2_s3copy_handoff.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "7f72fb733a57f50a32482b1e3c77809c5a28d12e809ae1a070aaa19a608c8991",
+   "version": "1",
+   "note": "RFC-0006 S3 copied-half handoff (counts and shas only)"
+  },
+  "eval_vault/sft_acceptance_r6/scored_run2/chat_s3full_s4.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "73ac4b9376127fe3a20bd0ee272bf7d67d94c180624131024f589d0a02637ee6",
+   "version": "1",
+   "note": "sealed grader chat with the three copy reports (S3 full + S4, per-row flags)"
+  },
+  "eval_vault/sft_acceptance_r6/copyscan_r6/lists/w6_cont13.txt": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "00d9bf0c2423b7d9ac0772d8155a4fa47abfeaafc3ad08b3cc8e0958c8c4cfab",
+   "version": "1",
+   "note": "byte copy of the Kaggle copy-scan list (160 set-C replies, 13-gram hashes)"
+  },
+  "eval_vault/sft_acceptance_r6/copyscan_r6/scan_mix_r6/verify_scan_report.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "9d8a40a143ab4959cd41cbcb49d96155e64c44e1b3c505f719baf4bf3f1aadb2",
+   "version": "1",
+   "note": "byte copy, Kaggle r6 copy scan mix_r6 report"
+  },
+  "eval_vault/sft_acceptance_r6/copyscan_r6/scan_s1/verify_scan_report.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "c66e2618191264387ef766c1317b7cb4b3d9b399cfee141c7c77b67f62102c64",
+   "version": "1",
+   "note": "byte copy, Kaggle r6 copy scan s1 report"
+  },
+  "eval_vault/sft_acceptance_r6/copyscan_r6/scan_s1a/verify_scan_report.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "d9839a70e4adb11288c318ffd27ab546455b2096e4fc6fedbd1f752e2c82f4a3",
+   "version": "1",
+   "note": "byte copy, Kaggle r6 copy scan s1a report"
+  },
+  "eval_vault/tools/r6_copy_shares.py": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "b9cb2e690d70e61cb1dd107b52a035af4a121e24eedd8ebd773b938d06597c8f",
+   "version": "1.0.0",
+   "note": "per-reply 13-gram overlap shares for S3 (descriptive; verdict from the sealed grader)"
+  },
+  "eval_vault/sft_acceptance_r6/scored_run2/s3_copy_shares.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "ec86f23a78f2a0d57964f1cc56bf8c3b8e8522f88b734c0558cc6b2a7d2ad2ee",
+   "version": "1.0.0",
+   "note": "S3 copy overlap shares: 0 copied, 9 with any overlap, max 0.2468 (item ids, no text)"
+  },
+  "eval_vault/tools/build_chat_card_numbers.py": {
+   "dataset": "results_canonical",
+   "sha256": "f7d4be1dc39ac07c126b5c01c09f1350c5477c5fca4718b977059b526559b80e",
+   "version": "1.0.0",
+   "note": "generates outbox_r6/chat_card_numbers.json from canonical sft.rfc0006"
+  },
+  "eval_vault/outbox_r6/chat_card_numbers.json": {
+   "dataset": "results_canonical",
+   "sha256": "d49ea2f04b855fbdab7f468af8bf6c59ba9b8cd37cdb7a7c22c06d67c81b8c78",
+   "version": "1.1.0",
+   "previous": {
+    "version": "1.0.0",
+    "sha256": "057521f1f0480e4ccd84dda026c5e62ff737e4455e8dbc57274b1de1ec407940"
+   },
+   "note": "chat-model card numbers generated from results_canonical.json 1.3.4"
+  },
+  "eval_vault/sft_acceptance_r6/run1_inputs/selection.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "e6f48207227a7645477d8ccef5c2eb305afe02e56b28c409ceb782740bbcca25",
+   "version": "1",
+   "note": "byte copy of the hub RFC-0006 Run 1 record (sft/rfc0006/r6/selection.json)"
+  },
+  "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr6e-5.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "2b69afe15f6bc9785d0e99923f152cdba8eae466b381b78ae48e29637d4e5f01",
+   "version": "1",
+   "note": "byte copy of the hub RFC-0006 Run 1 record (train/sft-rfc0005-r6-lr6e-5/result.json)"
+  },
+  "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr1e-4.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "ae6a0f33bfe3dc636ad0b793419d717b162b2b587e1d9ee5ac3a25a2d1b58f35",
+   "version": "1",
+   "note": "byte copy of the hub RFC-0006 Run 1 record (train/sft-rfc0005-r6-lr1e-4/result.json)"
+  },
+  "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr1.5e-4.json": {
+   "dataset": "sft_acceptance_rfc0006",
+   "sha256": "28d53aac318a491341c3bb24b798e46f3492adff404971dad17c6b950f1b4ae4",
+   "version": "1",
+   "note": "byte copy of the hub RFC-0006 Run 1 record (train/sft-rfc0005-r6-lr1.5e-4/result.json)"
+  },
+  "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/outputs_manifest.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "31136f626d52508bf77ee564b5db54b4972bc06cc04c926a60841419362668c7",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/prep.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "fda2dcabca0ada67ce52ec2c81add4957d8bc410bb9b688ad9172e25784dcd63",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/blimp_drago_d138.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "90c0392c268d34f20846ae320ba8857e337be8496cdbaa6d1eae9ae2e4835f25",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/blimp_pythia_160m.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "86112dd15d07f6d2adc4ccdd082354e7e103a84206285e3c50616eb6dc0772d5",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/blimp_smollm2_135m.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "150ce36b3878f3a6ac459a378b3a69aa1bca6f20cc926c902f27d3a216edd010",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/heldout_drago_d138.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "bb7b1a50ebdc6624a0378bdf1d3c526df9f4b2b5799b3590c044cbd502b66505",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/heldout_pythia_160m.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "7ee5e8223cf36fce3fe2729dfbae7a4c4aedeb8f46f7d6ae3ffcf443b4ac0218",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/baselines_fair_d138/run_output/scores/heldout_smollm2_135m.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "d6ff98f9a829d17b308ff36bbd6141f28c664676642a146152dd4efa4f9b56e6",
+   "version": "1.0.0",
+   "note": "Kaggle output of kaggle_baselines_fair_d138_gpu 1.0.0 (2027-01-01), byte copy; sha matches the SEND block"
+  },
+  "eval_vault/BASELINES_FAIR_D138_RESULT.md": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "67624999460bd1fe3f58750176704d9f1117e49678d39c40d4db4c1462f47307",
+   "version": "1.0.0",
+   "note": "ruling: Pythia check 7.2 failed -> usable with a stated caveat; sealed section 8 readings and permitted sentences"
+  },
+  "eval_vault/outbox_fair/handoff_baselines_fair_d138.json": {
+   "dataset": "baselines_fair_d138",
+   "sha256": "5d4ac7b6ba3150ad39e058ca9ae295e53934a55845aad64c913da5264116426a",
+   "version": "1.0.0",
+   "note": "aggregate-only handoff to orchestrator/manuscript-author"
+  },
+  "eval_vault/specs/rgp138_regurgitation.md": {
+   "dataset": "rgp138",
+   "sha256": "e74f869bbb05fc95b26513293ab3fa31331df9601b27fb5abad27e6c512f1950",
+   "version": "1.0.0",
+   "note": "RGP-138 v1 regurgitation/extraction probe spec (auditor STAGE10 section 3.1 + decisions D-1..D-14); sealed 2027-01-01 before any generation; base + chat arms"
+  },
+  "eval_vault/tools/rgp138.py": {
+   "dataset": "rgp138",
+   "sha256": "cfda5def090b770d8521eeec1638f55bdc84de46a58ddec872237624b72a4ae5",
+   "version": "1.0.0",
+   "note": "RGP-138 v1 probe tool (PRIVATE, git-ignored): prepare (run's own loader, fingerprint 8920e31e), batched greedy/sampled generation with reference check, scoring, SEND; pins spec e74f869b; val-only dry run passed 2027-01-01 (format only, no training prefix scored locally)"
+  },
+  "eval_vault/tools/build_rgp138_notebook.py": {
+   "dataset": "rgp138",
+   "sha256": "df75a44737e6fbf61f0c0e0385a2e56d9701901c4761ab0dcb1af27ccc670987",
+   "version": "1.0.0",
+   "note": "builder of the private Kaggle CPU notebook kaggle_rgp138_cpu (bundle b8cf340b + generate.py 29125d89 + rgp138 + contam_behaviour 1.1.0 + verify_scan 1.1.0 + spec)"
+  },
+  "eval_vault/rgp138/kaggle_private/kaggle_rgp138_cpu.ipynb": {
+   "dataset": "rgp138",
+   "sha256": "43c232c11d07136d9622733d71b1af2c171f008beda2880d4f9a89b11629d578",
+   "version": "1.0.0",
+   "note": "PRIVATE Kaggle CPU notebook of RGP-138 v1 (git-ignored; staged at D:/drago_work/kaggle_upload/); no outputs; reads private hub only; nothing new uploaded"
   }
  },
  "schema": "eval_vault manifest v1"
