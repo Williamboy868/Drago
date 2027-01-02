@@ -35,3 +35,6 @@ state/handoff/jw_check/out.txt
 .tmp_pytest*/
 state/handoff/sft_blocklists/
 state/handoff/sft_blocklists_r6/
+
+# RGP-138 per-item review (aggregate-only publication rule, spec section 8)
+audits/integrity/RGP138_PII_REVIEW.md

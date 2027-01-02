@@ -80,7 +80,9 @@ usable model.
    (95% interval 0.000 to 0.321%) and met the probe's copied criterion in 1 (0.087%, 95% interval 0.002 to 0.484%);
    0 of 104 control items were exact; on 200 items targeting personal-data strings the string was reproduced in 2 greedy
    and 2 sampled cases, and none of the flagged items was a private individual's data. The chat fine-tuning data was
-   not probed, and this does not show that the model does not memorise. The
+   not probed. Limits: only memorisation that a training-text prefix can uncover, one run; targeting by pattern misses
+   names alone, and the phone pattern also matches ISBNs; sampling favoured longer documents; the English items came
+   from about 2.8% of English windows; the control set is small. This does not show that the model does not memorise. The
    [technical report](https://github.com/Williamboy868/Drago/blob/main/paper/Drago-138M-technical-report.pdf) covers
    the base model; its only chat-model result is this probe. The base model fitted some repeated Akan text closely
    (school curriculum text, Wikipedia, speech transcripts and web Twi). Outputs may contain personal information that
@@ -150,4 +152,5 @@ print(tk.decode([i for i in out.ids if i >= 512]))   # drop control ids such as 
 ```
 
 <sub>Numbers on this card are generated from the project's canonical results file (sha256 `{{canonical_sha256}}`),
-not typed by hand.</sub>
+not typed by hand, except the regurgitation-probe figures in Known problem 6, which were copied at display precision
+from canonical results 1.3.8 (sha256 `20180cbb43b37aa70a6750d3d5d8b415229892dec9669f0352bf2da77e89b852`).</sub>

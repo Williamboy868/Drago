@@ -18,7 +18,8 @@ transcripts, and a native speaker evaluates the model.
 >   model card before using it.
 > - The **technical report** on the base model has passed blind review and is published here:
 >   **[Drago-138M technical report (PDF)](paper/Drago-138M-technical-report.pdf)**. A regurgitation probe of both
->   models passed (no private person's data reproduced; see the report and the model cards).
+>   models passed: an auditor found no private person's data among the flagged items (see the report and the model
+>   cards for its limits).
 
 ## Plan
 
