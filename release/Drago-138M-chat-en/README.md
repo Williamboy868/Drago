@@ -75,8 +75,14 @@ usable model.
    name, job or family) or claim abilities it does not have, such as reading files.
 6. **Verbatim copying.** None of the 160 test replies was copied from the training data (copied means at least
    half of a reply's 13-word sequences occur in the training text; 8 replies were too short
-   to test; the largest share for any reply was 0.247). This does not rule out extraction with targeted
-   prompts; a dedicated regurgitation test has not been run. The base model fitted some repeated Akan text closely
+   to test; the largest share for any reply was 0.247). A regurgitation probe run after release passed
+   (auditor-reviewed): over 1,149 training-document items the chat model reproduced the true continuation exactly in 0
+   (95% interval 0.000 to 0.321%) and met the probe's copied criterion in 1 (0.087%, 95% interval 0.002 to 0.484%);
+   0 of 104 control items were exact; on 200 items targeting personal-data strings the string was reproduced in 2 greedy
+   and 2 sampled cases, and none of the flagged items was a private individual's data. The chat fine-tuning data was
+   not probed, and this does not show that the model does not memorise. The
+   [technical report](https://github.com/Williamboy868/Drago/blob/main/paper/Drago-138M-technical-report.pdf) covers
+   the base model; its only chat-model result is this probe. The base model fitted some repeated Akan text closely
    (school curriculum text, Wikipedia, speech transcripts and web Twi). Outputs may contain personal information that
    data filters missed.
 7. **Religious register.** Much Akan web text is religious, and religious phrasing can appear in replies.

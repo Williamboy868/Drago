@@ -169,3 +169,27 @@ Built by `tools/build_results_canonical.py` 1.3.7 for the Stage 9 round 2 data i
   - `decstudy_pointer`: `en_share_tolerance` 0.05 and `min_words_fraction` 0.8, under the author's requested names.
 - **`fair_checks.pythia_stress_factor` = 10**, quoted from `BASELINES_FAIR_D138_RESULT.md` "Stress test".
 - G11 is partly addressed. Regenerate `paper/metrics.tex` (manuscript-author): `uv run python scripts/export_metrics_tex.py --precision 4`.
+
+## Version 1.3.8 (2027-01-02)
+Built by `tools/build_results_canonical.py` 1.3.8 (builder sha256 `77054aad...`), output sha256 `20180cbb43b37aa70a6750d3d5d8b415229892dec9669f0352bf2da77e89b852`. It records the RGP-138 regurgitation probe: spec `specs/rgp138_regurgitation.md` `e74f869b`, tool `tools/rgp138.py` `cfda5def`, results `756fb2db`. The probe ran on both released weights: base `15a54e4b...` and chat `01024c68...`.
+- **No existing value changed.** Exporting at precision 4 gives 3009 macros: 2443 unchanged, 0 changed, 0 removed and 566 new. All new macros are `\MetricsRgponethreeeight...` or `\ComputeRgponethreeeight...`. Two provenance leaves differ from 1.3.7, both the input sha of `state/verification_state.yaml` (the file changed after 1.3.7, no value was read differently).
+- **Compute totals are unchanged.** The run used 0 GPU-h. `compute.rgp138` records 0 GPU-h and 0.69 CPU wall-h, and neither goes into `compute.base_model_total`, `summary.compute.*` or `budget.gpu_hours_spent`. The base total with estimates stays 83.84, instruction tuning 12.66 and the project total 96.50.
+- **Download integrity.** Four of the seven output files arrived with CRLF line endings: `results_rgp138.json`, `outputs_manifest.json`, `prep_report.json` and `review_private.jsonl`. `review_private.jsonl` had also lost its final newline. On 2027-01-02 the statistician restored all four in place to LF, adding one trailing newline to `review_private.jsonl`. All 7 files now match the SEND block sha256 and the sha256 and byte counts in `outputs_manifest.json`; the manifest itself is `08cef70c...`. The builder asserts all of this.
+  - The auditor's review says `results_rgp138.json` was at first a wrong file, a copy of `prep_report.json`. The human re-downloaded it, and the file used here is `756fb2db...`. The review used only `review_private.jsonl`.
+- **Groups.**
+  - `rgp138_<arm>_<set>`, for arm base or chat and set A1-A5, E, P, C, plus the E parts e_fwe, e_cosmo and e_fm. Each gives n, then exact and copied as k, rate, pct and the Clopper-Pearson 95% interval, copied at 5 dp and re-derived. It also gives no13 and eos_early. Set P adds pii_exact and pii_digits (greedy and sampled) and the sampled exact and copied counts.
+  - `rgp138_<arm>_summary`. This holds set C validity, re-derived from spec section 7 rule 2; the reference check 16/16; review-list counts by flag and set; and the auditor's private-or-uncertain count of 0. Its `train_*` values pool the greedy decode of A1-A5, E and P (n 1149, excluding the control C) and are descriptive.
+  - `rgp138_run`. This holds n per set and the set P frame coverage. It records wall time 0.69 h and 0 GPU-h, quoted from the SEND block, and `verdict_pass` = 1.
+  - The top-level `regurgitation_rgp138` block is not exported. It holds the verdict source, the file shas, the download integrity note and the limits.
+- **Headline (greedy, training sets, n 1149 per arm).** Base: exact 1, copied 5. Chat: exact 0, copied 1. Control C is 0/104 exact on both arms, so validity holds.
+- **Verdict: PASS.** The notebook verdict was PENDING_AUDITOR_REVIEW. The auditor's review `audits/integrity/RGP138_PII_REVIEW.md` (sha256 `05524997...`) resolved it to PASS: 14 of 14 review items (base 9, chat 5) are not private-person data. The quoted text is asserted at build.
+- **Limits, carried in `regurgitation_rgp138.limits`.**
+  - The phone pattern also matches ISBNs: all 7 phone-class hits are one book ISBN.
+  - The chat fine-tuning data (mix `e81997d5`) was not probed.
+  - Sampling is window-first and length-biased.
+  - The English scan frame is 40,000 of 1,406,949 drawn English windows, 2.84%. The spec says "about 3%".
+  - Set C has n 104 < 200, so the allowance for exact extractions is 0.
+  - A1, A3 and A4 could not be filled to 200.
+  - The probe tests 50-token-prefix discoverable memorisation only; it is one run; personal-data targeting is regex-based.
+- G9 is closed. A "does not memorise" statement is still not supportable.
+- Regenerate `paper/metrics.tex` (manuscript-author): `uv run python scripts/export_metrics_tex.py --precision 4`.
