@@ -2362,6 +2362,24 @@
    "sha256": "e74f869bbb05fc95b26513293ab3fa31331df9601b27fb5abad27e6c512f1950",
    "version": "1.0.0",
    "note": "RGP-138 v1 regurgitation/extraction probe spec (auditor STAGE10 section 3.1 + decisions D-1..D-14); sealed 2027-01-01 before any generation; base + chat arms"
+  },
+  "eval_vault/tools/rgp138.py": {
+   "dataset": "rgp138",
+   "sha256": "cfda5def090b770d8521eeec1638f55bdc84de46a58ddec872237624b72a4ae5",
+   "version": "1.0.0",
+   "note": "RGP-138 v1 probe tool (PRIVATE, git-ignored): prepare (run's own loader, fingerprint 8920e31e), batched greedy/sampled generation with reference check, scoring, SEND; pins spec e74f869b; val-only dry run passed 2027-01-01 (format only, no training prefix scored locally)"
+  },
+  "eval_vault/tools/build_rgp138_notebook.py": {
+   "dataset": "rgp138",
+   "sha256": "df75a44737e6fbf61f0c0e0385a2e56d9701901c4761ab0dcb1af27ccc670987",
+   "version": "1.0.0",
+   "note": "builder of the private Kaggle CPU notebook kaggle_rgp138_cpu (bundle b8cf340b + generate.py 29125d89 + rgp138 + contam_behaviour 1.1.0 + verify_scan 1.1.0 + spec)"
+  },
+  "eval_vault/rgp138/kaggle_private/kaggle_rgp138_cpu.ipynb": {
+   "dataset": "rgp138",
+   "sha256": "43c232c11d07136d9622733d71b1af2c171f008beda2880d4f9a89b11629d578",
+   "version": "1.0.0",
+   "note": "PRIVATE Kaggle CPU notebook of RGP-138 v1 (git-ignored; staged at D:/drago_work/kaggle_upload/); no outputs; reads private hub only; nothing new uploaded"
   }
  },
  "schema": "eval_vault manifest v1"

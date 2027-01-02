@@ -18,9 +18,10 @@ stated; benchmark scoring was fixed before scoring; full configurations are in t
 \clitem{Statistical significance}{No.}{Intervals are bootstraps or exact intervals over items, documents or prompts, with
 the method named per result. There is one training seed, so no interval reflects training variance and no interquartile
 mean over seeds is computed.}{Sections~\ref{sec:results},~\ref{sec:limitations}}
-\clitem{Compute resources}{No.}{Hardware and per-item hours are given, including one failed run (estimated). Smoke tests,
-crashed attempts, speed benchmarks and rehearsals are not included, and no run log exists to sum them, so the totals are
-lower bounds. The total project figure also counts GPU-hours of instruction-tuning experiments that are not reported
+\clitem{Compute resources}{Yes.}{Hardware and per-item hours are given, including one failed run (estimated). Smoke
+tests, crashed attempts, speed benchmarks and rehearsals are outside the logged totals and are given as upper bounds by
+category, so the logged totals are lower bounds. CPU data processing and language-model agent usage are not counted. The
+total project figure also counts GPU-hours of instruction-tuning experiments that are not reported
 here.}{Appendix~\ref{app:compute}}
 \clitem{Code of ethics}{Yes.}{Licence and copyright risks are disclosed; the only human participant is the project
 owner.}{Section~\ref{sec:impact}}

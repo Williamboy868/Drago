@@ -2,13 +2,219 @@
  "schema_version": 1,
  "builder": {
   "path": "eval_vault/tools/build_results_canonical.py",
-  "version": "1.3.6",
-  "sha256": "699b215f8645cd6b6a5bdfe1d5ff782545f96832e6a4342e5edb6a8e0a37454a"
+  "version": "1.3.7",
+  "sha256": "fb9436a3d4e902e072559964410250ad7e6caae30888060f2ccffb0723e0a759"
  },
  "hypothesis_id": "P1-BASE-d138-main-a (base-model acceptance W1-W6; not a test of H7)",
- "git_sha": "01ee1c77b9b34dd68ddde523f3a604ca095bede4",
+ "git_sha": "03dfea1176f02fb3f02ce39152e44416d68b1b48",
  "git_dirty": true,
- "generated_at": "2027-01-01T21:50:31+00:00",
+ "build_provenance": {
+  "git_head": "03dfea1176f02fb3f02ce39152e44416d68b1b48",
+  "git_diff_head_command": "git diff HEAD --no-color --no-ext-diff",
+  "git_diff_head_sha256": "1603e27bd47dedf47b26c4e0443ebc96c384bd877ac615fbe153a13b1e5c7c36",
+  "git_diff_head_bytes": 10553125,
+  "git_diff_head_excluding_output_command": "git diff HEAD --no-color --no-ext-diff -- . ':(exclude)eval_vault/results_canonical.json'",
+  "git_diff_head_excluding_output_sha256": "f497dd1baba18f3a42f27d44fa600a18f2c31adae9e4445618af8b738e16f957",
+  "git_diff_head_paths": [
+   "audits/integrity/trajectories/cmd_log.jsonl",
+   "audits/integrity/trajectories/policy_denials.jsonl",
+   "eval_vault/results_canonical.json",
+   "paper/manuscript/MODEL_CARD.md",
+   "paper/manuscript/sections/decay.tex",
+   "paper/manuscript/sections/decoding.tex",
+   "paper/manuscript/sections/results.tex",
+   "state/verification_state.yaml"
+  ],
+  "modified_tracked_inputs": [
+   {
+    "path": "state/verification_state.yaml",
+    "diff_sha256": "095e50e3de134c482d5ec688fb003028b8296d16a151102cb1af97f49dd98992",
+    "file_sha256": "0316abd7640c3e263584a7353b13280a5fdafbfbbbe5f1060fad19e9461417b0"
+   }
+  ],
+  "untracked_inputs": [
+   {
+    "path": "eval_vault/acceptance/d138_rating/w4_report.json",
+    "sha256": "a3527c042e46988c8e3466a7d096789971eca09d4cb979b7ccf3cb7b874d27ec",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/acceptance/d138_rating/w4_result.json",
+    "sha256": "ceba1d1a5ac7fb8acd7993fdc6e41d9f109c255fd77f93f2dffac0f4fe7a8ce1",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/acceptance/d138_rating/w5.json",
+    "sha256": "02e87962f4e36cb2bfeee7a6c5cfd64e4ef818c78c409fb169573d39d84b2c9c",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/acceptance/d138_rating/w6_broken.json",
+    "sha256": "575e7fc7b9c142f60497a888f1d0399db40a1c512d281050b41ae4c5779a1300",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/acceptance/d138_rating/w6_result.json",
+    "sha256": "2ab1473fd313ebac480d147ece20aae9d74a3a6921c57ed2e2611df50774e136",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/acceptance/d138_run/acceptance_A/blimp.json",
+    "sha256": "e78447b215b20f803c3e28d8d248c3d42140e786519b936d0c923248217f1449",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/acceptance/d138_run/acceptance_A/heldout_doc_nats.json",
+    "sha256": "85d0bbe74a60bd4405ee67d8708f912549429d762b23e2b08a1a82b2749f71b5",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/acceptance/d138_run/acceptance_A/heldout_test.json",
+    "sha256": "6b60f3e2ff232d88cdd143af230fdaa181d3cb7c88385281e494daefaf2ff2f2",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/acceptance/d138_run/acceptance_B/w1_compare.json",
+    "sha256": "9a4b8b65004a0c6073ce19c7941f1870fa8ced6be6f6f39c15f5c786d74a1a6b",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/SEND_THIS_BLOCK_BACK.txt",
+    "sha256": "3ed9755332864db35cc6824bb1f8363589221525f9e4634675ff1ea40e89fec9",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/outputs_manifest.json",
+    "sha256": "31136f626d52508bf77ee564b5db54b4972bc06cc04c926a60841419362668c7",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/prep.json",
+    "sha256": "fda2dcabca0ada67ce52ec2c81add4957d8bc410bb9b688ad9172e25784dcd63",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/results_baselines_fair_d138.json",
+    "sha256": "cf589e1f240a054bf417a906a52ba4671193e3e2b60d85a8047e28a4e817e320",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/scores/blimp_drago_d138.json",
+    "sha256": "90c0392c268d34f20846ae320ba8857e337be8496cdbaa6d1eae9ae2e4835f25",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/scores/blimp_pythia_160m.json",
+    "sha256": "86112dd15d07f6d2adc4ccdd082354e7e103a84206285e3c50616eb6dc0772d5",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/scores/blimp_smollm2_135m.json",
+    "sha256": "150ce36b3878f3a6ac459a378b3a69aa1bca6f20cc926c902f27d3a216edd010",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/scores/heldout_drago_d138.json",
+    "sha256": "bb7b1a50ebdc6624a0378bdf1d3c526df9f4b2b5799b3590c044cbd502b66505",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/scores/heldout_pythia_160m.json",
+    "sha256": "7ee5e8223cf36fce3fe2729dfbae7a4c4aedeb8f46f7d6ae3ffcf443b4ac0218",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/baselines_fair_d138/run_output/scores/heldout_smollm2_135m.json",
+    "sha256": "d6ff98f9a829d17b308ff36bbd6141f28c664676642a146152dd4efa4f9b56e6",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/benchmarks_d138/benchmarks_d138/inputs.json",
+    "sha256": "ffb25bb98da0139afec554ec640e9301955382a01328bedb8cecc36662925c93",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/benchmarks_d138/benchmarks_d138/results_benchmarks_d138.json",
+    "sha256": "c2809f206d9ddfcc3ca8c482a4dcbe5d34a259bea35c60818dc6661e920f8c54",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/contamination/overlap_new_twi_bench_d138.json",
+    "sha256": "a6ccf779496f0da1f6cedb9bfa1f754232a8419c454d4ca8e1c520bf96ad4cb7",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/decoding_study/decoding_study_result.json",
+    "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/sft_acceptance/mt/sft_eval_mt_drafts.json",
+    "sha256": "1ff40c264df16f124dceeea2c74a0dd130443d0daf6ca53f76e6584cfaf733da",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr1.5e-4.json",
+    "sha256": "28d53aac318a491341c3bb24b798e46f3492adff404971dad17c6b950f1b4ae4",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr1e-4.json",
+    "sha256": "ae6a0f33bfe3dc636ad0b793419d717b162b2b587e1d9ee5ac3a25a2d1b58f35",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/sft_acceptance_r6/run1_inputs/result_r6-lr6e-5.json",
+    "sha256": "2b69afe15f6bc9785d0e99923f152cdba8eae466b381b78ae48e29637d4e5f01",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/sft_acceptance_r6/run1_inputs/selection.json",
+    "sha256": "e6f48207227a7645477d8ccef5c2eb305afe02e56b28c409ceb782740bbcca25",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/sft_acceptance_r6/scored_run2/chat_s3full_s4.json",
+    "sha256": "73ac4b9376127fe3a20bd0ee272bf7d67d94c180624131024f589d0a02637ee6",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/sft_acceptance_r6/scored_run2/probe.json",
+    "sha256": "fef6ee1fcffd2b1ca8249e75484f6d3b0c726466d0ffb6452b1d1d6a0eee69ab",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/sft_acceptance_r6/scored_run2/s1_s2.json",
+    "sha256": "5a73a081d203a955b1bb007559d7b0c597104d2050577d6796afb39176010b95",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/sft_acceptance_r6/scored_run2/s3_copy_shares.json",
+    "sha256": "ec86f23a78f2a0d57964f1cc56bf8c3b8e8522f88b734c0558cc6b2a7d2ad2ee",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/tools/build_results_canonical.py",
+    "sha256": "fb9436a3d4e902e072559964410250ad7e6caae30888060f2ccffb0723e0a759",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/tools/religious_by_url.py",
+    "sha256": "aad09fc4e38e7c5bc7d97d362fbc629b60f3ee1794cc5d89cddcc0696543b53c",
+    "git": "ignored"
+   },
+   {
+    "path": "eval_vault/tools/w6_check.py",
+    "sha256": "42c9d5d5fbdfbc6030108db3a30ca861edbd3ea76c81a3fa9d3eebaadceab43f",
+    "git": "ignored"
+   }
+  ],
+  "n_inputs": 109,
+  "n_untracked_inputs": 35,
+  "n_modified_tracked_inputs": 1,
+  "note": "CHOSEN FIX for building from a dirty tree (Stage 9 statistics minor, round 1 item 5): the human has not asked for a commit, so none was made. The build is pinned by HEAD + the sha256 of the `git diff HEAD` output + the sha256 of every input git does not track. The full-diff sha also covers tracked files the build does not read (e.g. append-only audit logs that change with every tool call), so it can be re-checked only against the same working tree; modified_tracked_inputs gives a per-input diff sha that stays checkable while those other files move. untracked_inputs repeat shas already in inputs_manifest, marked by git status. git_dirty stays true."
+ },
+ "generated_at": "2027-01-01T22:37:45+00:00",
  "signed_by": "evaluation-statistician",
  "model_of_record": {
   "name": "d138-main-a",
@@ -2688,7 +2894,8 @@
    "pythia_margin_over_bound_en_s2": 70.3320737770733,
    "pythia_margin_over_bound_t_clean": 11303.360849095707,
    "pythia_margin_over_bound_t": 12083.142320212824,
-   "pythia_margin_over_bound_f": 8428.49495347886
+   "pythia_margin_over_bound_f": 8428.49495347886,
+   "pythia_stress_factor": 10
   },
   "decstudy_rp10_ng0": {
    "repetition_penalty": 1.0,
@@ -2700,18 +2907,24 @@
    "twi_broken_pct": 30.0,
    "twi_ci_low": 0.1656,
    "twi_ci_high": 0.4653,
+   "twi_ci_low_pct": 16.56272043932356,
+   "twi_ci_high_pct": 46.53162852541233,
    "en_broken": 7,
    "en_n": 100,
    "en_broken_rate": 0.07,
    "en_broken_pct": 7.0,
    "en_ci_low": 0.0286,
    "en_ci_high": 0.1389,
+   "en_ci_low_pct": 2.8605288907438697,
+   "en_ci_high_pct": 13.891972845585732,
    "pooled_broken": 19,
    "pooled_n": 140,
    "pooled_broken_rate": 0.1357142857142857,
    "pooled_broken_pct": 13.571428571428571,
    "pooled_ci_low": 0.0837,
    "pooled_ci_high": 0.2038,
+   "pooled_ci_low_pct": 8.372867240966627,
+   "pooled_ci_high_pct": 20.37965632363085,
    "twi_en_share_mean": 0.0911,
    "twi_en_share_median": 0.0043,
    "twi_en_share_gt30": 4,
@@ -2731,18 +2944,24 @@
    "twi_broken_pct": 5.0,
    "twi_ci_low": 0.0061,
    "twi_ci_high": 0.1692,
+   "twi_ci_low_pct": 0.6113646599350838,
+   "twi_ci_high_pct": 16.919686395941763,
    "en_broken": 1,
    "en_n": 100,
    "en_broken_rate": 0.01,
    "en_broken_pct": 1.0,
    "en_ci_low": 0.0003,
    "en_ci_high": 0.0545,
+   "en_ci_low_pct": 0.025314603297742058,
+   "en_ci_high_pct": 5.445938539208065,
    "pooled_broken": 3,
    "pooled_n": 140,
    "pooled_broken_rate": 0.02142857142857143,
    "pooled_broken_pct": 2.142857142857143,
    "pooled_ci_low": 0.0044,
    "pooled_ci_high": 0.0613,
+   "pooled_ci_low_pct": 0.44410763756148497,
+   "pooled_ci_high_pct": 6.134501024238676,
    "twi_en_share_mean": 0.0609,
    "twi_en_share_median": 0.0098,
    "twi_en_share_gt30": 2,
@@ -2771,18 +2990,24 @@
    "twi_broken_pct": 12.5,
    "twi_ci_low": 0.0419,
    "twi_ci_high": 0.268,
+   "twi_ci_low_pct": 4.185962613861671,
+   "twi_ci_high_pct": 26.803291736172042,
    "en_broken": 9,
    "en_n": 100,
    "en_broken_rate": 0.09,
    "en_broken_pct": 9.0,
    "en_ci_low": 0.042,
    "en_ci_high": 0.164,
+   "en_ci_low_pct": 4.198359562839225,
+   "en_ci_high_pct": 16.39822550296352,
    "pooled_broken": 14,
    "pooled_n": 140,
    "pooled_broken_rate": 0.1,
    "pooled_broken_pct": 10.0,
    "pooled_ci_low": 0.0558,
    "pooled_ci_high": 0.1621,
+   "pooled_ci_low_pct": 5.575757333443934,
+   "pooled_ci_high_pct": 16.208967027143846,
    "twi_en_share_mean": 0.1361,
    "twi_en_share_median": 0.0354,
    "twi_en_share_gt30": 5,
@@ -2811,18 +3036,24 @@
    "twi_broken_pct": 7.5,
    "twi_ci_low": 0.0157,
    "twi_ci_high": 0.2039,
+   "twi_ci_low_pct": 1.5742179851041531,
+   "twi_ci_high_pct": 20.386474873289895,
    "en_broken": 1,
    "en_n": 100,
    "en_broken_rate": 0.01,
    "en_broken_pct": 1.0,
    "en_ci_low": 0.0003,
    "en_ci_high": 0.0545,
+   "en_ci_low_pct": 0.025314603297742058,
+   "en_ci_high_pct": 5.445938539208065,
    "pooled_broken": 4,
    "pooled_n": 140,
    "pooled_broken_rate": 0.02857142857142857,
    "pooled_broken_pct": 2.857142857142857,
    "pooled_ci_low": 0.0078,
    "pooled_ci_high": 0.0715,
+   "pooled_ci_low_pct": 0.7838493891051398,
+   "pooled_ci_high_pct": 7.153719832852214,
    "twi_en_share_mean": 0.0979,
    "twi_en_share_median": 0.0248,
    "twi_en_share_gt30": 4,
@@ -2851,18 +3082,24 @@
    "twi_broken_pct": 10.0,
    "twi_ci_low": 0.0279,
    "twi_ci_high": 0.2366,
+   "twi_ci_low_pct": 2.7925415294219307,
+   "twi_ci_high_pct": 23.663739987609986,
    "en_broken": 4,
    "en_n": 100,
    "en_broken_rate": 0.04,
    "en_broken_pct": 4.0,
    "en_ci_low": 0.011,
    "en_ci_high": 0.0993,
+   "en_ci_low_pct": 1.1004493986188197,
+   "en_ci_high_pct": 9.925715671265992,
    "pooled_broken": 8,
    "pooled_n": 140,
    "pooled_broken_rate": 0.05714285714285714,
    "pooled_broken_pct": 5.714285714285714,
    "pooled_ci_low": 0.025,
    "pooled_ci_high": 0.1095,
+   "pooled_ci_low_pct": 2.4990178310933913,
+   "pooled_ci_high_pct": 10.948885294673898,
    "twi_en_share_mean": 0.1111,
    "twi_en_share_median": 0.0181,
    "twi_en_share_gt30": 4,
@@ -2891,18 +3128,24 @@
    "twi_broken_pct": 5.0,
    "twi_ci_low": 0.0061,
    "twi_ci_high": 0.1692,
+   "twi_ci_low_pct": 0.6113646599350838,
+   "twi_ci_high_pct": 16.919686395941763,
    "en_broken": 1,
    "en_n": 100,
    "en_broken_rate": 0.01,
    "en_broken_pct": 1.0,
    "en_ci_low": 0.0003,
    "en_ci_high": 0.0545,
+   "en_ci_low_pct": 0.025314603297742058,
+   "en_ci_high_pct": 5.445938539208065,
    "pooled_broken": 3,
    "pooled_n": 140,
    "pooled_broken_rate": 0.02142857142857143,
    "pooled_broken_pct": 2.142857142857143,
    "pooled_ci_low": 0.0044,
    "pooled_ci_high": 0.0613,
+   "pooled_ci_low_pct": 0.44410763756148497,
+   "pooled_ci_high_pct": 6.134501024238676,
    "twi_en_share_mean": 0.0684,
    "twi_en_share_median": 0.0106,
    "twi_en_share_gt30": 2,
@@ -2920,6 +3163,49 @@
    "pooled_arm_only": 1,
    "pooled_ref_only": 17,
    "pooled_mcnemar_p": 0.0001
+  },
+  "decstudy_rule": {
+   "en_share_margin": 0.05,
+   "words_min_ratio": 0.8,
+   "ref_pooled_broken": 19,
+   "twi_en_share_max": 0.1411,
+   "twi_words_min": 63.824000000000005,
+   "en_words_min": 74.504,
+   "rp10_ng4_pooled_below_ref": 1,
+   "rp10_ng4_twi_en_share_ok": 1,
+   "rp10_ng4_twi_words_ok": 1,
+   "rp10_ng4_en_words_ok": 1,
+   "rp10_ng4_qualifies": 1,
+   "rp11_ng0_pooled_below_ref": 1,
+   "rp11_ng0_twi_en_share_ok": 1,
+   "rp11_ng0_twi_words_ok": 1,
+   "rp11_ng0_en_words_ok": 1,
+   "rp11_ng0_qualifies": 1,
+   "rp11_ng4_pooled_below_ref": 1,
+   "rp11_ng4_twi_en_share_ok": 1,
+   "rp11_ng4_twi_words_ok": 1,
+   "rp11_ng4_en_words_ok": 1,
+   "rp11_ng4_qualifies": 1,
+   "rp12_ng0_pooled_below_ref": 1,
+   "rp12_ng0_twi_en_share_ok": 1,
+   "rp12_ng0_twi_words_ok": 1,
+   "rp12_ng0_en_words_ok": 1,
+   "rp12_ng0_qualifies": 1,
+   "rp12_ng4_pooled_below_ref": 1,
+   "rp12_ng4_twi_en_share_ok": 1,
+   "rp12_ng4_twi_words_ok": 1,
+   "rp12_ng4_en_words_ok": 1,
+   "rp12_ng4_qualifies": 1,
+   "n_qualifying": 5,
+   "rp10_ng4_is_pick": 1,
+   "rp11_ng0_is_pick": 0,
+   "rp11_ng4_is_pick": 0,
+   "rp12_ng0_is_pick": 0,
+   "rp12_ng4_is_pick": 0
+  },
+  "decstudy_pointer": {
+   "en_share_tolerance": 0.05,
+   "min_words_fraction": 0.8
   }
  },
  "summary": {
@@ -2960,7 +3246,16 @@
    "akan_increment": 2.015232,
    "akan_epoch_cap": 16,
    "religious_epoch_cap": 8,
-   "religious_cap_pct": 10
+   "religious_cap_pct": 10,
+   "nf1101_religious_share_pct": 34.5,
+   "nf1101_religious_share_stable_pct": 32.3,
+   "nf1101_religious_share_decay_pct": 43.1,
+   "nf1101_jw_share_of_religious_pct": 47.0,
+   "nf1101_jw_share_of_religious_stable_pct": 45.1,
+   "nf1101_jw_share_of_religious_decay_pct": 52.5,
+   "nf1101_religious_cap_pct": 10,
+   "nf1101_jw_cap_pct_of_religious": 50,
+   "nf1101_religious_sites_listed": 23
   },
   "audit": {
    "flagged_test_items": 23,
@@ -3144,12 +3439,12 @@
   },
   "design.bytes_per_token_en": {
    "source": "state/task_ledger.md",
-   "sha256": "d0337a954f798b50fabc545fca3ac351091278248d43b74ab2aeea19f2ee6336",
+   "sha256": "55a44eae0b38443c84cc269d4629d34281fd15515b7f99f9d2c72dd253dfab8c",
    "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': EN bytes/token at vocab 40,960 on the held-back slice"
   },
   "design.bytes_per_token_akan": {
    "source": "state/task_ledger.md",
-   "sha256": "d0337a954f798b50fabc545fca3ac351091278248d43b74ab2aeea19f2ee6336",
+   "sha256": "55a44eae0b38443c84cc269d4629d34281fd15515b7f99f9d2c72dd253dfab8c",
    "how": "task_ledger 2026-12-08 'Tokenizer v0 uploaded': Akan bytes/token at vocab 40,960 on the held-back slice"
   },
   "design.decontam_ngram": {
@@ -3251,6 +3546,51 @@
    "source": "rfcs/RFC-0002.md",
    "sha256": "fbb687b06ae921db45dc42bdfcac18bf52273efd87233a06f2016705e26244ed",
    "how": "RFC-0002 row 12 / KD5 limit: religious <= 10% of Akan tokens in every phase. The planner used 9.7% (c1_s1a akan.religious_cap 0.097) so the audited share stays under the limit"
+  },
+  "data.nf1101_religious_share_pct": {
+   "source": "eval_vault/CONTAMINATION_PLAN.md",
+   "sha256": "d03ecc080c5a1d7e55c0866ae226c69adfa3a5182de95ff9da710401f50c7c61",
+   "how": "CONTAMINATION_PLAN.md section 12 'Realised shares, all Akan, Fante included' (statistician audit of nf1101, 2026-12-19): the REALISED share over the nf1101 run's epoch table (RFC-0002-AMENDMENT-KD5 section 4 condition 3), all Akan training tokens of the 48M s1 run, Fante included. A token counts as religious when its document carries the pipeline's religious tag OR its web address is on the 23 listed religious sites (eval_vault/tools/religious_by_url.py SITES), with the addresses of the 183 filter-cut documents recovered by text matching (FANTE_AND_CORRECTED_MIX_RULING.md section 1). LOWER BOUND: religious pages on unlisted sites and untagged religious text in non-web sources are not detected; no document was read to decide. Copied from the signed note (quoted text asserted); the per-stratum working of the computation is not stored on disk, so it is not re-derived here. It replaces the planner figures (29.3% first estimate, superseded; 34.2% corrected plan); percent of Akan tokens, whole run"
+  },
+  "data.nf1101_religious_share_stable_pct": {
+   "source": "eval_vault/CONTAMINATION_PLAN.md",
+   "sha256": "d03ecc080c5a1d7e55c0866ae226c69adfa3a5182de95ff9da710401f50c7c61",
+   "how": "CONTAMINATION_PLAN.md section 12 'Realised shares, all Akan, Fante included' (statistician audit of nf1101, 2026-12-19): the REALISED share over the nf1101 run's epoch table (RFC-0002-AMENDMENT-KD5 section 4 condition 3), all Akan training tokens of the 48M s1 run, Fante included. A token counts as religious when its document carries the pipeline's religious tag OR its web address is on the 23 listed religious sites (eval_vault/tools/religious_by_url.py SITES), with the addresses of the 183 filter-cut documents recovered by text matching (FANTE_AND_CORRECTED_MIX_RULING.md section 1). LOWER BOUND: religious pages on unlisted sites and untagged religious text in non-web sources are not detected; no document was read to decide. Copied from the signed note (quoted text asserted); the per-stratum working of the computation is not stored on disk, so it is not re-derived here. It replaces the planner figures (29.3% first estimate, superseded; 34.2% corrected plan); percent of Akan tokens, stable phase"
+  },
+  "data.nf1101_religious_share_decay_pct": {
+   "source": "eval_vault/CONTAMINATION_PLAN.md",
+   "sha256": "d03ecc080c5a1d7e55c0866ae226c69adfa3a5182de95ff9da710401f50c7c61",
+   "how": "CONTAMINATION_PLAN.md section 12 'Realised shares, all Akan, Fante included' (statistician audit of nf1101, 2026-12-19): the REALISED share over the nf1101 run's epoch table (RFC-0002-AMENDMENT-KD5 section 4 condition 3), all Akan training tokens of the 48M s1 run, Fante included. A token counts as religious when its document carries the pipeline's religious tag OR its web address is on the 23 listed religious sites (eval_vault/tools/religious_by_url.py SITES), with the addresses of the 183 filter-cut documents recovered by text matching (FANTE_AND_CORRECTED_MIX_RULING.md section 1). LOWER BOUND: religious pages on unlisted sites and untagged religious text in non-web sources are not detected; no document was read to decide. Copied from the signed note (quoted text asserted); the per-stratum working of the computation is not stored on disk, so it is not re-derived here. It replaces the planner figures (29.3% first estimate, superseded; 34.2% corrected plan); percent of Akan tokens, decay phase"
+  },
+  "data.nf1101_jw_share_of_religious_pct": {
+   "source": "eval_vault/CONTAMINATION_PLAN.md",
+   "sha256": "d03ecc080c5a1d7e55c0866ae226c69adfa3a5182de95ff9da710401f50c7c61",
+   "how": "CONTAMINATION_PLAN.md section 12 'Realised shares, all Akan, Fante included' (statistician audit of nf1101, 2026-12-19): the REALISED share over the nf1101 run's epoch table (RFC-0002-AMENDMENT-KD5 section 4 condition 3), all Akan training tokens of the 48M s1 run, Fante included. A token counts as religious when its document carries the pipeline's religious tag OR its web address is on the 23 listed religious sites (eval_vault/tools/religious_by_url.py SITES), with the addresses of the 183 filter-cut documents recovered by text matching (FANTE_AND_CORRECTED_MIX_RULING.md section 1). LOWER BOUND: religious pages on unlisted sites and untagged religious text in non-web sources are not detected; no document was read to decide. Copied from the signed note (quoted text asserted); the per-stratum working of the computation is not stored on disk, so it is not re-derived here. It replaces the planner figures (29.3% first estimate, superseded; 34.2% corrected plan); jw.org as percent of the RELIGIOUS tokens (not of all Akan), whole run"
+  },
+  "data.nf1101_jw_share_of_religious_stable_pct": {
+   "source": "eval_vault/CONTAMINATION_PLAN.md",
+   "sha256": "d03ecc080c5a1d7e55c0866ae226c69adfa3a5182de95ff9da710401f50c7c61",
+   "how": "CONTAMINATION_PLAN.md section 12 'Realised shares, all Akan, Fante included' (statistician audit of nf1101, 2026-12-19): the REALISED share over the nf1101 run's epoch table (RFC-0002-AMENDMENT-KD5 section 4 condition 3), all Akan training tokens of the 48M s1 run, Fante included. A token counts as religious when its document carries the pipeline's religious tag OR its web address is on the 23 listed religious sites (eval_vault/tools/religious_by_url.py SITES), with the addresses of the 183 filter-cut documents recovered by text matching (FANTE_AND_CORRECTED_MIX_RULING.md section 1). LOWER BOUND: religious pages on unlisted sites and untagged religious text in non-web sources are not detected; no document was read to decide. Copied from the signed note (quoted text asserted); the per-stratum working of the computation is not stored on disk, so it is not re-derived here. It replaces the planner figures (29.3% first estimate, superseded; 34.2% corrected plan); jw.org as percent of the RELIGIOUS tokens (not of all Akan), stable phase"
+  },
+  "data.nf1101_jw_share_of_religious_decay_pct": {
+   "source": "eval_vault/CONTAMINATION_PLAN.md",
+   "sha256": "d03ecc080c5a1d7e55c0866ae226c69adfa3a5182de95ff9da710401f50c7c61",
+   "how": "CONTAMINATION_PLAN.md section 12 'Realised shares, all Akan, Fante included' (statistician audit of nf1101, 2026-12-19): the REALISED share over the nf1101 run's epoch table (RFC-0002-AMENDMENT-KD5 section 4 condition 3), all Akan training tokens of the 48M s1 run, Fante included. A token counts as religious when its document carries the pipeline's religious tag OR its web address is on the 23 listed religious sites (eval_vault/tools/religious_by_url.py SITES), with the addresses of the 183 filter-cut documents recovered by text matching (FANTE_AND_CORRECTED_MIX_RULING.md section 1). LOWER BOUND: religious pages on unlisted sites and untagged religious text in non-web sources are not detected; no document was read to decide. Copied from the signed note (quoted text asserted); the per-stratum working of the computation is not stored on disk, so it is not re-derived here. It replaces the planner figures (29.3% first estimate, superseded; 34.2% corrected plan); jw.org as percent of the RELIGIOUS tokens (not of all Akan), decay phase"
+  },
+  "data.nf1101_religious_cap_pct": {
+   "source": "rfcs/RFC-0002.md",
+   "sha256": "fbb687b06ae921db45dc42bdfcac18bf52273efd87233a06f2016705e26244ed",
+   "how": "RFC-0002 row 12 / KD5: registered cap, religious <= 10% of Akan tokens in every phase; nf1101 ran above it under the director's recorded deviation (verification_state audit_log 2026-12-19 protocol_deviation)"
+  },
+  "data.nf1101_jw_cap_pct_of_religious": {
+   "source": "rfcs/RFC-0002.md",
+   "sha256": "fbb687b06ae921db45dc42bdfcac18bf52273efd87233a06f2016705e26244ed",
+   "how": "RFC-0002 row 12 / KD5: registered cap, jw.org NWT <= 50% of the religious bucket; nf1101's decay phase (52.5%) is above it, covered by the same deviation"
+  },
+  "data.nf1101_religious_sites_listed": {
+   "source": "eval_vault/tools/religious_by_url.py",
+   "sha256": "aad09fc4e38e7c5bc7d97d362fbc629b60f3ee1794cc5d89cddcc0696543b53c",
+   "how": "len(SITES) in eval_vault/tools/religious_by_url.py: the listed religious web sites used for the address check (13 of RELIGIOUS_SHARE_RULING.md + 10 of FANTE_AND_CORRECTED_MIX_RULING.md)"
   },
   "audit.flagged_test_items": {
    "source": "eval_vault/FOUR_WEEK_RULING.md",
@@ -6599,6 +6939,38 @@
     "one checkpoint, one sample per prompt and arm; never 'fixed' or 'solved'; never in place of the registered W6 result"
    ],
    "suggested_default": false
+  },
+  "decstudy_rule": {
+   "status": "post-hoc",
+   "provenance": [
+    {
+     "path": "eval_vault/decoding_study/decoding_study_result.json",
+     "sha256": "b017b71a058770c2dddc652a8b79a1bef6cb0ed5062fd277fff67fc568277b4f"
+    },
+    {
+     "path": "eval_vault/DECODING_STUDY_D138_RESULT.md",
+     "sha256": "b6f3b1bf50ced21f79e48d1e9204e16129905e317832c30fb5b922ce619dbd3f"
+    },
+    {
+     "path": "eval_vault/specs/decoding_study_d138.md",
+     "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec"
+    }
+   ],
+   "label": "Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under T 0.7, top-p 0.9 (metrics.w6).",
+   "rule": "spec section 5: a non-reference arm qualifies if pooled broken < reference, Twi mean English share <= reference + 0.05, Twi and English mean words each >= 0.8 x reference; pick = lowest pooled broken among qualifying arms, ties to the lower penalty, then n-gram off",
+   "keys": "<arm>_pooled_below_ref / _twi_en_share_ok / _twi_words_ok / _en_words_ok / _qualifies / _is_pick are 1 (true) or 0 (false); arm keys rpXX_ngY as in the decstudy_* groups",
+   "derived": "re-derived at build from decoding_study_result.json; pick r1.0-ng4 equals the file's suggested_default (asserted)"
+  },
+  "decstudy_pointer": {
+   "status": "post-hoc",
+   "provenance": [
+    {
+     "path": "eval_vault/specs/decoding_study_d138.md",
+     "sha256": "adaa0f570f31a9c09838a6f04c55ea72c8184ab51db649cb0936f2b348cf08ec"
+    }
+   ],
+   "label": "Post-hoc, descriptive, not pre-registered. Not an acceptance result. The acceptance result is W6 FAIL (14/140) under T 0.7, top-p 0.9 (metrics.w6).",
+   "rule": "spec section 5 (quoted text asserted): Twi mean English share at most reference + en_share_tolerance; Twi and English mean words each at least min_words_fraction x reference"
   }
  },
  "compute": {
@@ -6661,6 +7033,50 @@
    "cpu_hours": 3.33,
    "gpu_hours_cap_planning": 200.0,
    "note": "covers main run, LR138 check, nf1101, S3-LR, acceptance A, the decoding study and the downstream benchmark run (0.63, includes the two reference models) and the fair-baseline scoring run (0.71, 2027-01-01, spec 4cb1666f: base-model evaluation); excludes smoke/speed tests, earlier rehearsals and all SFT work (see sft section). project total incl. SFT: summary.compute.project_total_gpu_hours"
+  },
+  "uncounted_preliminary_upper_bound": {
+   "status": "bounded estimate; NOT part of compute.base_model_total, summary.compute.* or state budget.gpu_hours_spent (all unchanged, still lower bounds)",
+   "unit": "GPU-h = GPUs x wall hours; Kaggle 2xT4 unless stated",
+   "method": "Enumerated from state/task_ledger.md and state/handoff/ (smoke_c, smoke_d, speed_s1, nf1101, main_run_logs); experiments/ holds no compute logs; state/progress_ledger.json holds no hours; audits/ trajectories were not read. Logged wall hours are used where they exist. Where a run's hours were not logged, the ceiling is stated per category. Covers only events written to state/; an event never recorded cannot be bounded. CPU-only sessions (data pipeline, tokenizer/shard builds, scans, local and Kaggle-CPU rehearsals) are outside this GPU bound.",
+   "smoke_tests": {
+    "count": 2,
+    "gpu_hours_logged": 1.7,
+    "upper_bound_gpu_hours": 1.7,
+    "session_hours_logged": 0.85,
+    "how": "completed SMOKE runs c (2026-12-12, smoke_c/summary.json hours_used_session 0.47) and d (2026-12-18, smoke_d/summary.txt 'Session hours 0.38'); 2 x session wall hours. Logged, so the bound equals the logged value"
+   },
+   "crashed_attempts": {
+    "count": 2,
+    "upper_bound_gpu_hours": 1.88,
+    "ceiling_session_hours_each": 0.47,
+    "already_counted_count": 2,
+    "already_counted_gpu_hours": 0.59,
+    "how": "SMOKE a (2026-12-11) and b (2026-12-12) stopped at loader init, before any training step; no hours logged. Ceiling per attempt = the whole smoke-c session (0.47 session-h), which ran the same notebook and SMOKE subset AND trained 305 steps with two evaluations and a resume; 2 attempts x 0.47 h x 2 GPUs. Already inside the totals and NOT added here: acceptance A first run (CUDA OOM, 0.5 GPU-h estimate, in gpu_hours_with_estimates) and B2 attempt 1 (0.09 GPU-h, in instruction tuning). Failures with no GPU time: Kaggle refused acceptance notebook A by size ('No GPU time spent'); the benchmark notebook was refused at commit (never started), taken as 0"
+   },
+   "speed_benchmarks": {
+    "count": 1,
+    "gpu_hours_logged": 0.45,
+    "upper_bound_gpu_hours": 1.39,
+    "run_minutes_logged": 13.5,
+    "how": "kaggle_speed.ipynb run 2026-12-17 on 2xT4, 13.5 min (speed_s1/README.txt) = 0.45 GPU-h; session start-up not logged, so the bound adds one smoke-c session (0.47 h) as overhead allowance: 2 x (0.225 + 0.47). The 2026-12-12 version was rejected before Kaggle and never ran"
+   },
+   "rehearsals_dry_runs": {
+    "count": 1,
+    "upper_bound_gpu_hours": 1.9104138889577662,
+    "session_one_logged_span_hours": 11.044793055521117,
+    "assumed_session_limit_hours": 12.0,
+    "how": "Only one rehearsal/dry run ran inside a GPU session and outside the logged GPU-h: the main-run R1-R14 dry run at the start of main chain session 1 (2026-12-21, before LR138). Its time is bounded together with all other unlogged time of that session (bundle checks, downloads, final uploads): 2 x (12 h - logged span), the span running from the first LR138a event to the last session-1 trainer event. ASSUMPTIONS: Kaggle's 12 h session limit (not recorded on disk) and 'session ends 12:39' read as UTC (asserted consistent: last event 12:25 UTC). All other rehearsals and dry runs (tests/stage3_rehearsal.py, real-manifest R1-R14 dry runs, SFT assembly dry runs) ran locally or on Kaggle CPU: 0 GPU-h. The GPU rehearsals B2 run 1 (0.61) and B2 repeat (0.55) are already in instruction tuning"
+   },
+   "other_uncounted_logged": {
+    "count": 2,
+    "gpu_hours_logged": 1.4533333333333336,
+    "nf1101_session_overhead_gpu_hours": 1.2800000000000002,
+    "nf1101_leak_test_gpu_hours": 0.17333333333333334,
+    "how": "not preliminary runs, but GPU time outside the totals: nf1101 session 2.52 session-h vs 1.88 h training process counted (compute.nf1101_48m uses the trainer's gpu_hours), 2 x 0.64; the behavioural leak test on nf1101 (Kaggle T4 x1, 10.4 min, 2026-12-19)"
+   },
+   "four_categories_upper_bound_gpu_hours": 6.880413888957766,
+   "all_identified_upper_bound_gpu_hours": 8.3337472222911,
+   "note": "Keep separate from the logged project total (summary.compute.project_total_gpu_hours 96.50). A sentence may say: preliminary runs add at most the four-category bound; with the two other logged items, at most all_identified_upper_bound_gpu_hours, for the events recorded in state/."
   }
  },
  "curves": {
@@ -35366,7 +35782,7 @@
     },
     {
      "path": "state/verification_state.yaml",
-     "sha256": "b4b2409eb85468d9e4c8dd910e2b44a49335b930fe8b517fe1e285cb102d3713"
+     "sha256": "0316abd7640c3e263584a7353b13280a5fdafbfbbbe5f1060fad19e9461417b0"
     }
    ]
   }
@@ -35386,7 +35802,8 @@
      "decstudy_rp11_ng0",
      "decstudy_rp11_ng4",
      "decstudy_rp12_ng0",
-     "decstudy_rp12_ng4"
+     "decstudy_rp12_ng4",
+     "decstudy_rule"
     ],
     "reference_arm": "r1.0-ng0",
     "arm_to_group": {
@@ -35684,7 +36101,7 @@
     "source": [
      {
       "path": "state/verification_state.yaml",
-      "sha256": "b4b2409eb85468d9e4c8dd910e2b44a49335b930fe8b517fe1e285cb102d3713"
+      "sha256": "0316abd7640c3e263584a7353b13280a5fdafbfbbbe5f1060fad19e9461417b0"
      },
      {
       "path": "audits/integrity/STAGE10_CHAT_EN_PREVIEW.md",
@@ -35773,7 +36190,8 @@
    "id": "G11",
    "figure": "compute",
    "missing": "measured GPU-h of the failed first acceptance-A run (about 0.5, estimate), smoke/speed/rehearsal runs, and the S3-LR GPU-h (only session-h logged); instruction-tuning and project totals are wall-clock session GPU-h",
-   "consequence": "compute totals are a lower bound plus one marked estimate"
+   "consequence": "compute totals are a lower bound plus one marked estimate",
+   "status": "PARTLY ADDRESSED 1.3.7: compute.uncounted_preliminary_upper_bound gives a count and an upper bound per category from the ledger and handoffs; the published totals are unchanged and stay lower bounds; events never written to state/ cannot be bounded"
   },
   {
    "id": "G12",
@@ -36040,7 +36458,11 @@
   },
   {
    "path": "eval_vault/tools/build_results_canonical.py",
-   "sha256": "699b215f8645cd6b6a5bdfe1d5ff782545f96832e6a4342e5edb6a8e0a37454a"
+   "sha256": "fb9436a3d4e902e072559964410250ad7e6caae30888060f2ccffb0723e0a759"
+  },
+  {
+   "path": "eval_vault/tools/religious_by_url.py",
+   "sha256": "aad09fc4e38e7c5bc7d97d362fbc629b60f3ee1794cc5d89cddcc0696543b53c"
   },
   {
    "path": "eval_vault/tools/w6_check.py",
@@ -36093,6 +36515,10 @@
   {
    "path": "rfcs/FIGURE_PLAN_138M.md",
    "sha256": "702c542c938d98ea2d2202c5a6a7ad330d38fef3e8e430c35900be8575f54187"
+  },
+  {
+   "path": "rfcs/RFC-0002-AMENDMENT-KD5.md",
+   "sha256": "48d2c41d712ba8141263439e89ca8a921ee29f0af858046f54afa559d5b64b83"
   },
   {
    "path": "rfcs/RFC-0002.md",
@@ -36199,12 +36625,24 @@
    "sha256": "3ccaaad159b14bad8e1e71fc68134b0ef3b132a40ab1573372c20f20f77d86fe"
   },
   {
+   "path": "state/handoff/smoke_c/summary.json",
+   "sha256": "372f1ed6f8f6283355d0fea0efe4acb0aa13687fa32b83e3b4e0aad49ea3ee69"
+  },
+  {
+   "path": "state/handoff/smoke_d/summary.txt",
+   "sha256": "7b80034d78f17b6d121fbf42f98139f8c01b86c6c853b3bdb1ddcd4a8340a5c1"
+  },
+  {
+   "path": "state/handoff/speed_s1/README.txt",
+   "sha256": "ccc4422fec1fb4b8e917b4c3de834ce8d4a722dd964916d7522f2cc71020e34d"
+  },
+  {
    "path": "state/task_ledger.md",
-   "sha256": "d0337a954f798b50fabc545fca3ac351091278248d43b74ab2aeea19f2ee6336"
+   "sha256": "55a44eae0b38443c84cc269d4629d34281fd15515b7f99f9d2c72dd253dfab8c"
   },
   {
    "path": "state/verification_state.yaml",
-   "sha256": "b4b2409eb85468d9e4c8dd910e2b44a49335b930fe8b517fe1e285cb102d3713"
+   "sha256": "0316abd7640c3e263584a7353b13280a5fdafbfbbbe5f1060fad19e9461417b0"
   }
  ]
 }

@@ -27,13 +27,20 @@ Total, base model & \rd{2}{\ComputeBaseModelTotalCpuHours} & CPU-h \\
 \label{tab:compute}
 \end{table}
 
-The total is a \emph{lower bound}. Smoke tests, crashed attempts, speed benchmarks and rehearsals are not included,
-and no run log exists from which to sum them; data processing on CPU and language-model agent usage are not included
-either. The table covers only the work on the base model reported here.
+The total is a \emph{lower bound}: the logged totals leave out preliminary runs. Upper bounds for these, kept outside
+the logged project total, are: smoke tests, \rd{2}{\ComputeUncountedPreliminaryUpperBoundSmokeTestsUpperBoundGpuHours}{}
+GPU-hours; crashed attempts, \rd{2}{\ComputeUncountedPreliminaryUpperBoundCrashedAttemptsUpperBoundGpuHours}; speed
+benchmarks, \rd{2}{\ComputeUncountedPreliminaryUpperBoundSpeedBenchmarksUpperBoundGpuHours}; rehearsals and dry runs,
+\rd{2}{\ComputeUncountedPreliminaryUpperBoundRehearsalsDryRunsUpperBoundGpuHours}. These four categories together come to
+at most \rd{2}{\ComputeUncountedPreliminaryUpperBoundFourCategoriesUpperBoundGpuHours}{} GPU-hours, and all identified
+uncounted runs to at most \rd{2}{\ComputeUncountedPreliminaryUpperBoundAllIdentifiedUpperBoundGpuHours}{} GPU-hours. Data
+processing on CPU and language-model agent usage are not included either. The table covers only the work on the base model
+reported here.
 
 \paragraph{Provenance of the numbers.} All experimental numbers are generated from one canonical results file. That file
-records the git commit and the hash of its builder, and also records that the working tree had uncommitted changes when it
-was built, so the commit alone does not pin the code that produced it.
+records the git commit and the hash of its builder. The working tree had uncommitted changes when it was built, so the
+commit alone does not pin the code; the build therefore also records a SHA-256 of the uncommitted diff and one for each % lint-ok: hash algorithm name
+untracked input.
 
 A further \rd{2}{\SummaryComputeInstructionTuningGpuHours}{} GPU-hours were spent on instruction-tuning experiments that are not
 reported in this paper. Total project compute, including these hours, was

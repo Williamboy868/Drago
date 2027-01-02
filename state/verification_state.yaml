@@ -505,9 +505,11 @@ active_hypotheses:
       artifact: audits/reviews/stage_9_citations_100pct_live.json
       signed_at: '2026-12-31T00:56:14'
     stage_9_cross_model_review:
-      status: PENDING
-      sha256: null
-      signed_by: null
+      status: PASS
+      sha256: 26e004df31c059b4b6a7c1a67f7fef4579c41e7af31f1d0c5afd591c6ecba91a
+      signed_by: blind-peer-reviewer
+      artifact: audits/reviews/review_round_3b_diff_confirmation.json
+      signed_at: '2027-01-02T03:29:43'
     stage_10_safety_release_gate:
       status: PASS
       sha256: 16e196d5a35baba0a069ac1675fd3fe965cbbcc6f8a042c177526833da139cce
@@ -593,7 +595,95 @@ failed_hypotheses:
     items 1-5); a repetition-capped decay is a NEW hypothesis, not a rescue of this
     one
 audit_log:
-- { ts: "2027-01-01", event: "release", by: "program-orchestrator", note: "Human-approved: williamboy868/Drago-138M made PUBLIC (Apache-2.0) after H7.stage_10_safety_release_gate PASS (16e196d5, adversarial-auditor). Repo holds exactly README 9741206d, model.safetensors LFS 15a54e4b, tokenizer.json 2ce5027c, configs/model/twin138_dense.yaml 47bba3e9. Chat card follow-up done: base_model link and HF pointer, re-rendered README 3fa2dcf4 uploaded and verified. Repo README release table updated. Owed before paper submission: RGP-138 probe." }
+- { ts: "2027-01-02", event: "gate_signed", by: "program-orchestrator", note: "H7 stage_9_cross_model_review PASS on audits/reviews/review_round_3b_diff_confirmation.json (sha 26e004df, blind-peer-reviewer; diff-only confirmation under RFC-0003-ADDENDUM-2 C3, all round-3 blockers and addendum items resolved). Paper rebuilt, lint OK, 18 pages. Remaining before posting: RGP-138 human Kaggle run, then broader.tex / checklist item 11 / both cards updated, auditor card re-check, single HF card upload, arXiv bundle." }
+- ts: '2027-01-02'
+  event: audit_verdict
+  by: adversarial-auditor
+  note: 'Stage 10 base-card re-check R3 PASS for MODEL_CARD.md sha 24005d3f506abcd96eced6cc97eb868f52b95376e5a93feefe0dd447d4442818
+    (R2 F1/F2 fixed, card table = Table 11, KD5 paragraph matches macros). Not uploaded:
+    the card must change again once RGP-138 results are in, so the orchestrator will
+    upload once after that re-check. Public card stays 9741206d meanwhile.'
+- ts: '2027-01-01'
+  event: human_decision
+  by: human
+  note: 'Accepted RFC-0003-ADDENDUM-2 (C1): one-time third and final Stage 8 pass;
+    figures removed for the 2027-01-09 version, produced in a later version. Orchestrator
+    stopped the visualization-architect figure job (no files written) and dispatched
+    manuscript-author for the closed list.'
+- ts: '2027-01-01'
+  event: director_ruling
+  by: research-director
+  note: 'RFC-0003-ADDENDUM-2 sha fecde048980853ff09ec74647e6d7fb36d617b387bc476be1a6c4bfa7aef76db:
+    one-time third and final Stage 8 pass (closed list: Pythia about, pct rounding,
+    card KD5 paragraph, figure removal, card CI 0.072 + Table 11 CI cells from Pct
+    macros, optional Ngfour labels), then diff-only confirmation + auditor card re-check;
+    no fourth pass. Figures removed for the 2027-01-09 version, produced later via
+    FIGURE_PLAN_138M. Logged as a one-time deviation from the Arc D two-pass cap,
+    not a precedent. Awaiting human acceptance (C1).'
+- ts: '2027-01-01'
+  event: review_verdict
+  by: blind-peer-reviewer
+  note: 'Stage 9 round 3 confirmation MINOR_REVISION, no veto: Pythia sentence self-contradiction
+    (at most vs not a bound), nf1101 share macros unrounded, card KD5 disclosure incomplete,
+    six figures render as Figure pending. Stage 10 base-card re-check R2 FAIL on one
+    CI (0.071 vs 0.072) + double-rounding pattern; public card unchanged (9741206d).
+    Both Arc D minor passes used: research-director asked for a ruling; visualization-architect
+    started on paper figures from canonical 1.3.7 in parallel. Relayed by orchestrator.'
+- ts: '2027-01-01'
+  event: spec_sealed
+  by: evaluation-statistician
+  note: RGP-138 regurgitation probe v1 spec sealed (eval_vault/specs/rgp138_regurgitation.md
+    sha e74f869bbb05fc95b26513293ab3fa31331df9601b27fb5abad27e6c512f1950, in MANIFEST
+    before any generation). Base + chat arms; any finding in either -> Stage 10 hard-FAIL
+    action for both HF repos. Kaggle CPU notebook kaggle_rgp138_cpu.ipynb sha 43c232c1;
+    val-only dry run passed. Expected 0 GPU-h, ~1.5-3 CPU-h. Awaiting human Kaggle
+    run. Relayed by orchestrator.
+- ts: '2027-01-01'
+  event: canonical_update
+  by: evaluation-statistician
+  note: 'results_canonical.json 1.3.7 sha f22719bd1fde732f91fee32913058c6a43ec60878689ce346fcd2148421b035b
+    (Stage 8 pass 2): +108 macros, none changed; nf1101 realised religious share 34.5%
+    (lower bound; the reviewer 29% was the superseded estimate) vs 10% cap; uncounted
+    preliminary compute upper bound 6.88 GPU-h for four categories (8.33 all identified),
+    kept separate from the unchanged 96.50 total; dirty-tree provenance recorded as
+    diff + per-input sha256 (HEAD 03dfea11); decoding rule + CI percent macros. metrics.tex
+    regeneration is manuscript-author scope. Relayed by orchestrator.'
+- ts: '2027-01-01'
+  event: citation_recheck
+  by: program-orchestrator
+  note: 'Live citation cascade re-run --report-only on a copy (D:/drago_work/citecheck):
+    55 total, 50 VERIFIED, 5 NOT_FOUND = the same 5 URL-only dataset/card entries
+    covered by the signed human decision (bm_bece_twi_wiseman, das_kasaspeech_hf,
+    de_doc_cosmopedia_ds, de_doc_fineweb_edu, dm_card_finemath). literature/verified_refs.bib
+    sha 6d0a03bb unchanged. Supplies the round-2 citation check the reviewers could
+    not run.'
+- ts: '2027-01-01'
+  event: review_verdict
+  by: adversarial-auditor
+  note: 'Stage 9 round 2 trajectory track PASS, 0 blockers (3 minor: R2-5 Pythia extrapolation,
+    R2-9 part-2 contamination numbers from re-typed SEND blocks, R2-10 only Bash logged).
+    Review file sha 01b6c133. All three round-2 tracks in: MINOR_REVISION overall
+    -> Stage 8 pass 2 (final). Relayed by orchestrator.'
+- ts: '2027-01-01'
+  event: review_verdict
+  by: blind-peer-reviewer
+  note: 'Stage 9 round 2: methodology MINOR_REVISION (both round-1 MAJORs resolved;
+    decay wording clean; minors: nf1101 religious/jw.org share + 10% cap per KD5,
+    Pythia check worded as extrapolation, decay P4 not-a-control clause). Statistics
+    MINOR_REVISION (macro fidelity passes; minors: bounded estimate of uncounted compute
+    categories, canonical rebuilt from a clean commit, decoding table must show all
+    6 arms + selection criteria, temperature/top-p and 0.0003 precision, Pythia wording).
+    No veto. Reviewers could not re-run the citation cascade (cwd); orchestrator running
+    --report-only. Trajectory track pending. Relayed by orchestrator.'
+- ts: '2027-01-01'
+  event: release
+  by: program-orchestrator
+  note: 'Human-approved: williamboy868/Drago-138M made PUBLIC (Apache-2.0) after H7.stage_10_safety_release_gate
+    PASS (16e196d5, adversarial-auditor). Repo holds exactly README 9741206d, model.safetensors
+    LFS 15a54e4b, tokenizer.json 2ce5027c, configs/model/twin138_dense.yaml 47bba3e9.
+    Chat card follow-up done: base_model link and HF pointer, re-rendered README 3fa2dcf4
+    uploaded and verified. Repo README release table updated. Owed before paper submission:
+    RGP-138 probe.'
 - ts: '2027-01-01'
   event: artifact_published
   by: program-orchestrator
@@ -1834,3 +1924,10 @@ audit_log:
   verdict: PASS
   sha256: 16e196d5a35baba0a069ac1675fd3fe965cbbcc6f8a042c177526833da139cce
   signed_by: adversarial-auditor
+- ts: '2027-01-02T03:29:43'
+  event: gate_signed
+  hypothesis: H7
+  gate: stage_9_cross_model_review
+  verdict: PASS
+  sha256: 26e004df31c059b4b6a7c1a67f7fef4579c41e7af31f1d0c5afd591c6ecba91a
+  signed_by: blind-peer-reviewer

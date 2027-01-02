@@ -138,3 +138,34 @@ Built by `tools/build_results_canonical.py` 1.3.6. Every value in 1.3.5 (`4d8a20
   - **The suggested default** `r1.0-ng4` is post-hoc and was chosen after seeing the acceptance failure. It is recorded in `post_hoc_model_card_only.decoding_study_d138.export` and is not exported.
 - **Not exportable (strings or booleans).** Arm ids, the suggested-default sentence, caveats and the tie-break rule. The exporter walks only numbers. The booleans `no_repeat_4gram` and `reference` are exported as numbers (`no_repeat_ngram_size` 0/4, `reference_arm` 0/1). Pooled McNemar p 0.0001 (three arms) is the source's rounding, not an exact value. Generation-shape columns (distinct-4 mean, new-token mean, EOS, hit limit, empty) and the per-language reasons stay in the result file.
 - **G10 closed.** The provenance shas of `state/` files changed only because those files changed. Regenerate `paper/metrics.tex` (manuscript-author).
+
+## Version 1.3.7 (2027-01-01)
+Built by `tools/build_results_canonical.py` 1.3.7 for the Stage 9 round 2 data items. Every value in 1.3.6 (`a5579601...`) is unchanged. Exporting at precision 4 adds 108 macro lines and changes or removes none. Published compute totals are unchanged: base with estimates 83.84, instruction tuning 12.66, project 96.50, all still lower bounds.
+- **KD5 reporting for the comparison model nf1101** (`summary.data.nf1101_*`). The realised religious share of Akan tokens is 34.5% (stable 32.3%, decay 43.1%). jw.org is 47.0% of the religious tokens (45.1%, 52.5%). The registered caps are 10% of Akan per phase and jw.org at most 50% of religious (RFC-0002 row 12). 23 religious sites are listed.
+  - **Source.** Copied from `CONTAMINATION_PLAN.md` section 12, and the quoted text is checked at build. This is the realised share over the run's epoch table that KD5 amendment section 4 condition 3 asks for. It replaces the planner figures: 29.3% was the first estimate (superseded), and 34.2% was the corrected plan.
+  - **How it was measured.** A token counts as religious if its document carries the religious tag, or if its web address is on the listed sites (including the recovered addresses of the 183 filter-cut documents). The Fante text is included.
+  - **Lower bound.** Unlisted sites and untagged non-web religious text are missed, and no document was read.
+  - **Not re-derived.** The per-stratum working is not on disk, so this build does not re-derive the figure.
+  - **Stale figure in state.** The "about 29%" in the `verification_state.yaml` deviation entry is the superseded estimate.
+- **`compute.uncounted_preliminary_upper_bound`.** This block is separate from every total. Each category gives a count and an upper bound in GPU-h:
+  - **Smoke tests:** 2 runs (c and d), logged 1.70, bound 1.70.
+  - **Crashed attempts:** 2 (smoke a and b, stopped at loader init, not logged). The bound is 1.88: each attempt is capped at one whole smoke-c session. Two more crashed attempts are already in the totals: 0.5 estimated and 0.09.
+  - **Speed benchmarks:** 1 run, logged 0.45. The bound is 1.39, which adds one smoke-c session as a start-up allowance.
+  - **Rehearsals and dry runs:** 1 on a GPU session, the R1-R14 dry run in main chain session 1. The bound is 1.91, covering all unlogged time of that session. It assumes Kaggle's 12 h session limit and reads the session end 12:39 as UTC. All other rehearsals ran on CPU or locally.
+  - **Four categories together:** at most 6.88.
+  - **Two other logged items outside the totals:** nf1101 session overhead 1.28 and the nf1101 leak test 0.17. With them, at most 8.33.
+  - **Scope.** The bound covers only events recorded in `state/`.
+- **`build_provenance` (chosen fix for the dirty-tree build; no commit made, none was asked for).** It records:
+  - git HEAD;
+  - sha256 and byte count of `git diff HEAD --no-color --no-ext-diff`, taken before the output is written;
+  - the same diff with the output file excluded;
+  - a per-file diff sha for each modified tracked input (1: `state/verification_state.yaml`);
+  - the sha256 of each of the 35 inputs git does not track, marked ignored or untracked.
+
+  The full-diff sha includes append-only audit logs that change on every tool call, so only the per-input shas stay checkable later. `git_dirty` stays true.
+- **Decoding-study macros.**
+  - `_ci_low_pct` / `_ci_high_pct` per arm and language: the exact Clopper-Pearson interval re-derived at full precision, checked against the file's 4 dp. For example, 1/100 gives 0.0253%, which no longer prints as 0.000.
+  - `decstudy_rule`: the spec section 5 thresholds (margin 0.05, words ratio 0.8, derived thresholds), each arm's criteria as 1/0, qualifies, `is_pick` and `n_qualifying`. The pick is re-derived and asserted equal to `r1.0-ng4`.
+  - `decstudy_pointer`: `en_share_tolerance` 0.05 and `min_words_fraction` 0.8, under the author's requested names.
+- **`fair_checks.pythia_stress_factor` = 10**, quoted from `BASELINES_FAIR_D138_RESULT.md` "Stress test".
+- G11 is partly addressed. Regenerate `paper/metrics.tex` (manuscript-author): `uv run python scripts/export_metrics_tex.py --precision 4`.

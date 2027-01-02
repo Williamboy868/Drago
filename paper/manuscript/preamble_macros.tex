@@ -15,8 +15,3 @@
 \newcommand{\openE}{\textipa{E}}
 \newcommand{\openO}{\textipa{O}}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-% Planned figures (rfcs/FIGURE_PLAN_138M.md), produced by the visualization-architect in paper/figures/.
-\newcommand{\planfig}[1]{%
-  \IfFileExists{../figures/#1.pdf}{\includegraphics[width=\linewidth]{../figures/#1.pdf}}{%
-  \IfFileExists{../figures/#1.png}{\includegraphics[width=\linewidth]{../figures/#1.png}}{%
-  \fbox{\parbox{0.9\linewidth}{\centering\textcolor{red}{Figure pending:} \texttt{\detokenize{#1}}}}}}}

@@ -107,14 +107,18 @@ study is descriptive, not pre-registered and not an acceptance result. The accep
 
 Six arms were run: repetition penalty 1.0, 1.1 and 1.2, each with and without the ban, at temperature 0.7 and top-p 0.9,
 with one sample per prompt. The suggested setting was picked by a pointer rule fixed before the outputs were seen; it
-had the same pooled broken count as penalty 1.2 with the ban, and the tie went to the lower penalty.
+had the same pooled broken count as penalty 1.2 with the ban, and ties go to the lower penalty, then to n-gram off.
 
-Broken continuations, with exact (Clopper-Pearson) 95% intervals on the proportion:
+Broken continuations, with exact (Clopper-Pearson) 95% intervals on the proportion (the English intervals in per cent). This is the same study as Table 11 of the technical report:
 
-| Arm | Twi | English | Pooled | Twi: English share, mean | Mean words, Twi / English |
+| Arm | Twi | English (interval in %) | Pooled | Twi: English share, mean | Mean words, Twi / English |
 |---|---|---|---|---|---|
-| Reference: penalty 1.0, ban off | 12 of 40 [0.1656, 0.4653] | 7 of 100 [0.0286, 0.1389] | 19 of 140 [0.0837, 0.2038] | 0.091 | 79.8 / 93.1 |
-| Suggested: penalty 1.0, ban on | 2 of 40 [0.0061, 0.1692] | 1 of 100 [0.0003, 0.0545] | 3 of 140 [0.0044, 0.0613] | 0.061 | 79.4 / 92.6 |
+| Reference: penalty 1.0, ban off | 12 of 40 [0.166, 0.465] | 7 of 100 [2.86%, 13.89%] | 19 of 140 [0.084, 0.204] | 0.091 | 79.8 / 93.1 |
+| Suggested: penalty 1.0, ban on | 2 of 40 [0.006, 0.169] | 1 of 100 [0.03%, 5.45%] | 3 of 140 [0.004, 0.061] | 0.061 | 79.4 / 92.6 |
+| Penalty 1.1, ban off | 5 of 40 [0.042, 0.268] | 9 of 100 [4.20%, 16.40%] | 14 of 140 [0.056, 0.162] | 0.136 | 76.6 / 93.8 |
+| Penalty 1.1, ban on | 3 of 40 [0.016, 0.204] | 1 of 100 [0.03%, 5.45%] | 4 of 140 [0.008, 0.072] | 0.098 | 71.3 / 92.0 |
+| Penalty 1.2, ban off | 4 of 40 [0.028, 0.237] | 4 of 100 [1.10%, 9.93%] | 8 of 140 [0.025, 0.109] | 0.111 | 75.4 / 92.3 |
+| Penalty 1.2, ban on | 2 of 40 [0.006, 0.169] | 1 of 100 [0.03%, 5.45%] | 3 of 140 [0.004, 0.061] | 0.068 | 73.7 / 95.1 |
 
 - The Twi prompts of that study are religious-register text, so it is not comparable with W6.
 - The ban works on tokens while part of the broken-output rule counts words, so it makes that part harder to fail by
@@ -137,6 +141,15 @@ Broken continuations, with exact (Clopper-Pearson) 95% intervals on the proporti
 
 The floor model is a smaller private model whose weights are not released. One training run; intervals are over test
 items, not training seeds. The one rater is the project owner.
+
+**Disclosed deviation in the floor model's data.** The floor model's data broke a registered cap, and this is a disclosed
+deviation. Religious text was limited to 10% of Akan tokens in every phase, but realised 34.5% (32.3% in the stable phase,
+43.1% in the decay). The share of jw.org text among religious tokens was 47.0% overall (45.1% stable, 52.5% decay),
+against a per-phase cap of 50%, so that cap was exceeded in the decay. All these shares are lower bounds. The religious
+tags had missed most jw.org text, which was found by web address. The deviation was granted after the floor model's
+learning-rate runs and before any noise-floor score had been seen. The planned ten-seed models were to use a different,
+corrected Akan mixture; they were not run. The floor model's Twi losses should be read with its religious share beside
+them.
 
 ## Same-size public models (after acceptance, descriptive)
 
@@ -174,8 +187,10 @@ Caveats:
   text is 0.16% and 0.23% of bytes shorter than the stored text in the two strata (apostrophe folding); the direction of
   the effect is unknown. Twi and Fante text is byte-identical.
 - **Failed harness check.** For Pythia-160m, on the 20 shortest English test documents the windowed scorer and a direct
-  pass differed by up to 0.0084 nats per document (tolerance 0.001); applied as a worst case to every token, this moves
-  its loss on any block by at most 0.00006 nats per byte, which changes no reading.
+  pass differed by up to 0.0084 nats per document (tolerance 0.001); as a worst-case
+  extrapolation applied to every token, this gives about 0.00006 nats per byte. It is not a bound for longer
+  documents or for Twi or Fante text, where the discrepancy was not measured. The smallest margin of a difference over
+  this figure is about 70 times (the s2 stratum of the English block), and it changes no reading.
 
 ## Downstream benchmarks (descriptive, single seed)
 
