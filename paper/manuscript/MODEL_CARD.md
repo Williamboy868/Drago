@@ -13,7 +13,7 @@ inference: false
 ---
 
 <!-- Experimental values on this card are copied, at display precision, from paper/metrics.tex, which is generated from the
-project's canonical results file (sha256 a5579601999b2f21f1aa85d482a74b7340fd21c40ab4e0a019638c04056ed58e). -->
+project's canonical results file (sha256 20180cbb43b37aa70a6750d3d5d8b415229892dec9669f0352bf2da77e89b852). -->
 
 # Drago-138M (base model, `d138-main-a`)
 
@@ -42,6 +42,8 @@ Not intended for: use by end users without further tuning and safety testing; fa
 legal, financial or other high-stakes use; translation; any use that depends on Fante support.
 
 ## How to use
+
+Technical report: https://github.com/Williamboy868/Drago/blob/main/paper/Drago-138M-technical-report.pdf
 
 The model needs the Drago code, not the `transformers` library: https://github.com/Williamboy868/Drago
 
@@ -90,7 +92,15 @@ Register tags: `<|twi|>` asks for pure Twi and `<|twi-en|>` for mixed Twi-Englis
    pre-registered, not the one with the lowest Akan loss.
 4. **Risk of copying text word for word.** The model fitted repeated pure-Akan training text very closely. Affected
    source classes: school curriculum text, Wikipedia, speech transcripts and web Twi. 0 of 140 continuations met the copy
-   criterion, but that check does not exclude shorter verbatim recall, and a regurgitation probe is still owed. The instruction-tuned preview is a fine-tune of this model and carries the same risk.
+   criterion, but that check does not exclude shorter verbatim recall. The instruction-tuned preview is a fine-tune of this model and carries the same risk.
+   **Regurgitation probe (run after release): PASS.** The model was given prefixes of training documents, with greedy
+   decoding. Over 1,149 items it reproduced the true continuation exactly in 1 (0.087%, 95% interval 0.002 to 0.484%) and met the
+   probe's copied criterion in 5 (0.435%, 95% interval 0.141 to 1.013%). On the control set, 0 of 104 were exact. On items that target
+   personal-data strings (200), the string was reproduced exactly in 2 greedy and 3 sampled cases. An auditor
+   found none of the flagged items to be a private individual's data. Limits: only memorisation that a training-text
+   prefix can uncover, one run; targeting by pattern misses names alone, and the phone pattern also matches ISBNs;
+   sampling favoured longer documents; the English items came from about 2.8% of English windows; the control set is
+   small; the chat fine-tuning data was not probed. This does not show that the model does not memorise.
 5. **Religious register.** Much Akan text on the web is religious. Listed religious sites were skipped and religious text
    was capped in training, but it remains in the data, and about half of the full Akan evaluation text comes from
    religious sites. Expect religious phrasing in Twi output. This has not been measured separately for generation.

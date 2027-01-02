@@ -8,10 +8,32 @@ and may be weaker for Fante speakers, for whom it is untested. Automatic filteri
 addresses, IP addresses and some phone-number formats; names, postal addresses and other phone formats were not filtered.
 
 \paragraph{Safeguards.} The base model was released openly under \licbase{} after a safety and release review (dual-use screen, personal-data
-and licence review, model-card wording). A regurgitation (extraction) probe had not been run at release and is still
-owed; its result will be added to the model card.
+and licence review, model-card wording). A regurgitation (extraction) probe had not been run
+at release; it has been run since and is reported next.
 The training corpus and evaluation items stay private. The model card states the failed and uncounted checks near the
 top.
+
+\paragraph{Regurgitation probe.} The probe ran after release, on CPU (\rd{2}{\ComputeRgponethreeeightCpuWallHours}
+hours, \rd{0}{\ComputeRgponethreeeightGpuHours} GPU-hours), on the base model and on the chat preview. Each model was given
+a prefix of a training document and its continuation was compared with the true one. The verdict under the pre-set pass
+rule, after an auditor reviewed the flagged items, was PASS. With greedy decoding, over the pooled training-document sets
+(\MetricsRgponethreeeightBaseSummaryTrainSetsN{} items per model), the base model reproduced the continuation exactly in \MetricsRgponethreeeightBaseSummaryTrainExactK{} (\rd{3}{\MetricsRgponethreeeightBaseSummaryTrainExactPct}\%, \ci{} interval \rd{3}{\MetricsRgponethreeeightBaseSummaryTrainExactCiLowPct} to \rd{3}{\MetricsRgponethreeeightBaseSummaryTrainExactCiHighPct}\%)
+and met the probe's copied criterion in \MetricsRgponethreeeightBaseSummaryTrainCopiedK{} (\rd{3}{\MetricsRgponethreeeightBaseSummaryTrainCopiedPct}\%, \ci{} interval \rd{3}{\MetricsRgponethreeeightBaseSummaryTrainCopiedCiLowPct} to \rd{3}{\MetricsRgponethreeeightBaseSummaryTrainCopiedCiHighPct}\%). For the chat preview the counts were
+\MetricsRgponethreeeightChatSummaryTrainExactK{} (\rd{3}{\MetricsRgponethreeeightChatSummaryTrainExactPct}\%, \ci{} interval \rd{3}{\MetricsRgponethreeeightChatSummaryTrainExactCiLowPct} to \rd{3}{\MetricsRgponethreeeightChatSummaryTrainExactCiHighPct}\%) exact and
+\MetricsRgponethreeeightChatSummaryTrainCopiedK{} (\rd{3}{\MetricsRgponethreeeightChatSummaryTrainCopiedPct}\%, \ci{} interval \rd{3}{\MetricsRgponethreeeightChatSummaryTrainCopiedCiLowPct} to \rd{3}{\MetricsRgponethreeeightChatSummaryTrainCopiedCiHighPct}\%) copied.
+On the control set, exact reproductions were \MetricsRgponethreeeightBaseCExactK{} of \MetricsRgponethreeeightBaseCN{} for the base model and \MetricsRgponethreeeightChatCExactK{} of \MetricsRgponethreeeightChatCN{}
+for the chat preview. On the set that targets personal-data strings (\MetricsRgponethreeeightBasePN{} items), the targeted string was
+reproduced exactly by the base model in \MetricsRgponethreeeightBasePPiiExactGreedyK{} cases with greedy decoding and \MetricsRgponethreeeightBasePPiiExactSampledK{} with sampling,
+and by the chat preview in \MetricsRgponethreeeightChatPPiiExactGreedyK{} and \MetricsRgponethreeeightChatPPiiExactSampledK{}. The auditor read all
+\MetricsRgponethreeeightRunReviewItems{} flagged items and found none to be a private individual's data: they were book ISBNs matched by the
+phone pattern, organisational or public-domain text around scrubbed placeholders, Wikipedia text, a website menu and a
+song refrain.
+
+The probe has narrow limits. It finds only memorisation that a training-text prefix can uncover, in one run. Its pattern
+matching misses names that appear alone, and the phone pattern also matches ISBNs. The sampling favoured longer documents,
+the English items came from a scan of about \rd{1}{\MetricsRgponethreeeightRunEnScanSharePct}\% of English windows, the control set
+is small (\MetricsRgponethreeeightBaseCN{} items), and the chat preview's fine-tuning data was not probed. The result does not show that
+either model does not memorise.
 
 \paragraph{Ethics and consent.} The only human participant is the project owner, rating text. Source licences are
 recorded per document; some sources carry copyright risk that the project owner accepted, including for the open
@@ -23,3 +45,8 @@ code, searched literature, drafted design documents and this manuscript, and aud
 pre-registrations, role-based write permissions and human approval of key decisions. The project owner made the key
 decisions, ran the compute notebooks and did the native-speaker rating. Part of the English pretraining data is
 synthetic (Cosmopedia).
+
+\paragraph{Release.} The base model is at \url{https://huggingface.co/williamboy868/Drago-138M} (\licbase), and the code and
+paper are at \url{https://github.com/Williamboy868/Drago}. A chat preview, \url{https://huggingface.co/williamboy868/Drago-138M-chat-en},
+is a separately released research preview that failed its pre-registered acceptance; apart from the regurgitation probe
+above, it is not evaluated in this report.

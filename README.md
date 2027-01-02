@@ -9,14 +9,16 @@ Most multilingual models see only a few million Akan tokens, mostly religious te
 first-class language. Its data comes from school curriculum, books, web text, Wikipedia and speech
 transcripts, and a native speaker evaluates the model.
 
-> **Status (1 Jan 2027):**
+> **Status (2 Jan 2027):**
 > - The **138M base model is trained** (3.0B tokens) and has been through its acceptance tests. It is a research
 >   base model, not a working assistant (see *Results*). It is public as
 >   **[Drago-138M](https://huggingface.co/williamboy868/Drago-138M)** (Apache-2.0).
 > - An English-replying chat fine-tune, **[Drago-138M-chat-en](https://huggingface.co/williamboy868/Drago-138M-chat-en)**,
 >   is public as a **research preview that failed its pre-registered acceptance tests** (CC-BY-NC-4.0). Read its
 >   model card before using it.
-> - The **technical report** (base model only) is in blind review. The deadline is **9 January 2027**.
+> - The **technical report** on the base model has passed blind review and is published here:
+>   **[Drago-138M technical report (PDF)](paper/Drago-138M-technical-report.pdf)**. A regurgitation probe of both
+>   models passed (no private person's data reproduced; see the report and the model cards).
 
 ## Plan
 
@@ -79,7 +81,8 @@ the cause is not identified (see `failed_hypotheses` in [state/verification_stat
 and [rfcs/RFC-0003-ADDENDUM-1.md](rfcs/RFC-0003-ADDENDUM-1.md)).
 
 A fair comparison with public models of the same size (SmolLM2-135M and Pythia-160m) on the same held-out
-text and BLiMP has been run for the technical report and is being checked.
+text and BLiMP is in the [technical report](paper/Drago-138M-technical-report.pdf). No claim-grade comparison is
+made: every model was trained once (one seed).
 
 ## Fine-tuning
 
@@ -179,7 +182,7 @@ Test items, held-out splits and blocklists are kept out of this repository.
 | `literature/` | Literature reviews, licence checks and verified references |
 | `state/` | Lab state: decisions, task ledger, progress ledger |
 | `eval_vault/`, `audits/` | Evaluation specs, rulings and integrity audits (access-restricted roles; test items are not committed) |
-| `paper/` | Technical report on the base model (in blind review) |
+| `paper/` | Technical report on the base model ([PDF](paper/Drago-138M-technical-report.pdf); LaTeX source in `paper/manuscript/`) |
 | `scripts/` | Lab tooling: state validation, gate signing, citation verification, metric export |
 
 ## Quick start
