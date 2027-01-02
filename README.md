@@ -233,5 +233,5 @@ Total compute so far is about 96.5 GPU-hours on free Kaggle GPUs.
 
 ## Team
 
-- **Williams**, co-founder of Niena Labs: project lead
+- **Williams Adusei**, co-founder of Niena Labs: project lead
 - **Yaw Adomako**, co-founder of Niena Labs: collaborator
