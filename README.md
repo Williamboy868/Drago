@@ -16,10 +16,10 @@ transcripts, and a native speaker evaluates the model.
 > - An English-replying chat fine-tune, **[Drago-138M-chat-en](https://huggingface.co/williamboy868/Drago-138M-chat-en)**,
 >   is public as a **research preview that failed its pre-registered acceptance tests** (CC-BY-NC-4.0). Read its
 >   model card before using it.
-> - The **technical report** on the base model has passed blind review and is published here:
->   **[Drago-138M technical report (PDF)](paper/Drago-138M-technical-report.pdf)**. A regurgitation probe of both
->   models passed: an auditor found no private person's data among the flagged items (see the report and the model
->   cards for its limits).
+> - The **technical report** on the base model passed blind review (three rounds) and is published in this repo:
+>   **[Drago-138M technical report (PDF)](paper/Drago-138M-technical-report.pdf)**. It is not on arXiv yet.
+> - A **regurgitation probe** of both models passed (2 Jan 2027). An auditor found no private person's data among
+>   the flagged items. See *Technical report* below, and the model cards for its limits.
 
 ## Plan
 
@@ -73,7 +73,7 @@ The base model was tested against acceptance checks fixed before it was scored:
 | W6: broken generations | **FAIL**: 14 of 140 generations were broken, mostly repetition loops |
 
 Because W4 and W6 did not pass, the base model is **not** described as a working model. A post-hoc decoding
-study found that blocking repeated 4-grams removes most repetition loops; the model card will recommend it.
+study found that blocking repeated 4-grams removes most repetition loops; the model card recommends it.
 
 One data hypothesis failed and is on record. The recipe put repeated, human-written Akan text into the final
 learning-rate decay, expecting held-out Akan loss to improve. Instead, held-out Akan loss rose during the decay
@@ -81,9 +81,44 @@ while loss on the repeated training text fell. One run cannot separate the data 
 the cause is not identified (see `failed_hypotheses` in [state/verification_state.yaml](state/verification_state.yaml)
 and [rfcs/RFC-0003-ADDENDUM-1.md](rfcs/RFC-0003-ADDENDUM-1.md)).
 
-A fair comparison with public models of the same size (SmolLM2-135M and Pythia-160m) on the same held-out
-text and BLiMP is in the [technical report](paper/Drago-138M-technical-report.pdf). No claim-grade comparison is
-made: every model was trained once (one seed).
+A fair comparison with public models of the same size (SmolLM2-135M and Pythia-160m), scored with the same
+harness on the same held-out text and BLiMP items, is in the [technical report](paper/Drago-138M-technical-report.pdf).
+Drago's held-out Twi loss is much lower than both; on English held-out loss and BLiMP it falls between them. Each
+model was trained once (one seed), so these are descriptive comparisons, not claim-grade ones.
+
+## Technical report
+
+**[Drago: a small bilingual English–Akan (Twi) base model, its corpus, evaluation and acceptance results](paper/Drago-138M-technical-report.pdf)**
+(Williams Adusei, Niena Labs, January 2027). It covers the base model only: data, tokenizer, model, the
+pre-registered acceptance results, the fair baseline comparison, the decoding study, the failed decay hypothesis,
+compute, and safety. The chat preview appears only in the regurgitation probe.
+
+- **Review:** three rounds of blind review (methodology and baseline fairness, statistics and number fidelity,
+  command-log integrity) and a final confirmation of the last changes. All 55 references were checked live; 50
+  resolve in the literature databases and 5 are dataset or model-card web pages.
+- **Numbers:** every number in the paper is generated from the canonical results file
+  (`eval_vault/results_canonical.json`, version 1.3.8) through `paper/metrics.tex`; none is typed by hand.
+- **Regurgitation probe (RGP-138):** prompts made from training-document prefixes, greedy decoding, 1,149 items per
+  model. The base model reproduced the true continuation exactly once and closely 5 times; the chat preview 0 and 1
+  times; 0 of 104 control items were exact for either. On items built around personal-data patterns, every hit
+  was checked by an auditor, and none was a private individual's data. This does not show that the models do not
+  memorise; the limits are listed in the report and on the cards.
+- **Not in this version:** figures (planned for a later version), and multi-seed results.
+- **Rebuild:** the LaTeX source is in `paper/manuscript/`; build with
+  `uv run python scripts/build_and_lint_paper.py` (needs a LaTeX install such as MiKTeX or TeX Live).
+
+To cite it:
+
+```bibtex
+@techreport{adusei2027drago,
+  title       = {Drago: a small bilingual English--Akan (Twi) base model, its corpus, evaluation and acceptance results},
+  author      = {Adusei, Williams},
+  institution = {Niena Labs},
+  year        = {2027},
+  type        = {Technical report},
+  url         = {https://github.com/Williamboy868/Drago/blob/main/paper/Drago-138M-technical-report.pdf}
+}
+```
 
 ## Fine-tuning
 
@@ -219,17 +254,20 @@ The operating rules are in [CLAUDE.md](CLAUDE.md) and [GEMINI.md](GEMINI.md).
 
 ## Release
 
-The code is public. Every model release goes through a safety review first.
+The code is public. Every release goes through a safety review first, and both model cards were re-checked and
+updated on 2 Jan 2027 with the regurgitation probe result and a link to the report.
 
 | Release | Licence | Status |
 |---|---|---|
 | [Drago-138M-chat-en](https://huggingface.co/williamboy868/Drago-138M-chat-en) (research preview, failed acceptance) | CC-BY-NC-4.0, because its Twi prompts were translated with NLLB-200, which is non-commercial | **Public** (1 Jan 2027) |
 | [Drago-138M](https://huggingface.co/williamboy868/Drago-138M) base model | Apache-2.0 | **Public** (1 Jan 2027) |
-| Technical report | | In blind review |
+| [Technical report (PDF)](paper/Drago-138M-technical-report.pdf) | | **Published in this repo** (2 Jan 2027); arXiv later |
 | New Akan and code-switching evaluation sets | | Later, where source licences allow |
 
 The training datasets stay private; each source's provenance is tracked so a release can be filtered.
-Total compute so far is about 96.5 GPU-hours on free Kaggle GPUs.
+Total compute so far is 96.5 logged GPU-hours on free Kaggle GPUs (83.8 for the base model, 12.7 for
+instruction tuning), plus at most about 8.3 GPU-hours of smoke tests, crashed attempts and rehearsals that were not
+logged. The regurgitation probe ran on CPU.
 
 ## Team
 
